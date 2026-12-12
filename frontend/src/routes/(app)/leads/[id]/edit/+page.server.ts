@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   EDITABLE_FIELDS,
@@ -62,7 +63,7 @@ export const actions: Actions = {
     if (!values.first_name && !values.last_name) {
       return fail(400, {
         values,
-        errors: { last_name: 'A lead needs a name to be findable. First or last will do.' }
+        errors: { last_name: m.crm_leads_name_required() }
       });
     }
 
@@ -73,7 +74,7 @@ export const actions: Actions = {
       const { error, fieldErrors } = saveRefusal(
         err,
         custom.definitions,
-        'Could not save this lead.'
+        m.crm_leads_update_failed()
       );
       return fail(400, { values, message: error, fieldErrors });
     }

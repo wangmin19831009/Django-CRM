@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   getHelpCenterSettings,
@@ -29,7 +30,7 @@ export const actions: Actions = {
       // the union of the two.
       const update: { error: string; values?: typeof values } =
         apiStatus(err) === 403
-          ? { error: 'Only an admin can change the help center.' }
+          ? { error: m.settings_help_center_change_forbidden() }
           : { error: saveErrorMessage(err, readableError), values };
       return fail(apiStatus(err) === 403 ? 403 : 400, { update });
     }

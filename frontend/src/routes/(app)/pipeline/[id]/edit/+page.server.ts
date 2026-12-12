@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   EDITABLE_FIELDS,
@@ -59,7 +60,7 @@ export const actions: Actions = {
       // checks are a UX hint and the serializer is the rule.
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not save the deal.')
+        ...saveRefusal(err, custom.definitions, m.crm_pipeline_update_failed())
       });
     }
 

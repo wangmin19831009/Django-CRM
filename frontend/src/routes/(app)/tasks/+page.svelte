@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -20,12 +21,25 @@
   import Avatar from '#lib/v2/components/Avatar.svelte';
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
   import { count, relativeDays, daysSince } from '#lib/v2/format.js';
-  import { TASK_PRIORITY_TONE, TASK_STATUS_TONE } from '#lib/v2/enums.js';
+  import {
+    TASK_PRIORITY_TONE,
+    TASK_PRIORITY_LABEL,
+    TASK_STATUS_TONE,
+    TASK_STATUS_LABEL
+  } from '#lib/v2/enums.js';
   import { enhance } from '$app/forms';
   import { CircleCheck, Circle, Plus } from '@lucide/svelte';
   import type { PageProps } from './$types';
 
   let { data, form }: PageProps = $props();
+
+  const parentLabels = {
+    account: m.work_tasks_parent_kind_account,
+    deal: m.work_tasks_parent_kind_deal,
+    ticket: m.work_tasks_parent_kind_ticket,
+    lead: m.work_tasks_parent_kind_lead,
+    project: m.work_tasks_parent_kind_project
+  };
 
   let totals = $derived(data.totals);
   let tasks = $derived(data.tasks);
@@ -41,19 +55,20 @@
   };
 </script>
 
-<PageHeader title="Tasks">
+<PageHeader title={m.nav_tasks()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.open)}</span> open ·
-    <span class="v2-num" style="color:var(--v2-rust)">{count(totals.overdue)}</span> overdue
+    {m.work_tasks_open_count_label()} <span class="v2-num">{count(totals.open)}</span> ·
+    {m.work_tasks_overdue_count_label()}
+    <span class="v2-num" style="color:var(--v2-rust)">{count(totals.overdue)}</span>
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn v2-btn-primary" href={resolve('tasks/new')}><Plus />New task</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('tasks/new')}><Plus />{m.nav_new_task()}</a>
   {/snippet}
 </PageHeader>
 
 {#if page.url.search}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered list.
+    {m.work_tasks_filtered_stats_hint()}
   </p>
 {/if}
 
@@ -62,13 +77,17 @@
 <div class="v2-pad" style="padding-top:14px;flex:none">
   <div class="v2-stats">
     <StatCard
-      label="Overdue"
+      label={m.work_tasks_overdue()}
       value={count(totals.overdue)}
       tone={totals.overdue ? 'rust' : 'slate'}
-      detail={totals.overdue ? 'Do these before anything else' : 'Nothing late'}
+      detail={totals.overdue ? m.work_tasks_overdue_stat_hint() : m.work_tasks_none_overdue_hint()}
     />
-    <StatCard label="Due this week" value={count(totals.due_this_week)} tone="clay" />
-    <StatCard label="Open" value={count(totals.open)} tone="ink" />
+    <StatCard
+      label={m.work_tasks_due_this_week()}
+      value={count(totals.due_this_week)}
+      tone="clay"
+    />
+    <StatCard label={m.work_tasks_open()} value={count(totals.open)} tone="ink" />
     <!-- The mock's fourth card was "Done this week". `Task` has no
          `completed_at`, so nothing records when a task was finished and that
          number could only have been invented. This one is real, and it is the
@@ -76,15 +95,21 @@
          and never appears in "due this week", so nothing ever puts it in front
          of anyone. -->
     <StatCard
-      label="No due date"
+      label={m.work_tasks_no_due_date()}
       value={count(totals.no_due_date)}
       tone={totals.no_due_date ? 'clay' : 'slate'}
-      detail={totals.no_due_date ? 'These never come up on their own' : 'Everything is dated'}
+      detail={totals.no_due_date ? m.work_tasks_undated_hint() : m.work_tasks_all_dated_hint()}
     />
   </div>
 </div>
 
-<FilterBar page="tasks" url={page.url} people={data.people} meId={data.meId} meta="Newest first" />
+<FilterBar
+  page="tasks"
+  url={page.url}
+  people={data.people}
+  meId={data.meId}
+  meta={m.work_tasks_newest_first()}
+/>
 
 {#if form?.error}
   <p class="v2-pad v2-form-error" role="alert">{form.error}</p>
@@ -93,16 +118,16 @@
 <div class="v2-scroll">
   {#if tasks.length === 0}
     <EmptyState
-      title={data.showAll ? 'No tasks yet' : 'Nothing on your list'}
+      title={data.showAll ? m.work_tasks_no_tasks_yet() : m.work_tasks_nothing_on_your_list()}
       body={data.showAll
-        ? 'Tasks show up here when you add one, or when a deal, ticket or lead needs a follow-up scheduled.'
-        : 'Everything on your list is done. Show completed to see what you finished.'}
+        ? m.work_tasks_empty_task_list_hint()
+        : m.work_tasks_empty_open_list_hint()}
     >
       {#snippet icon()}<CircleCheck size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('tasks/new')}>New task</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('tasks/new')}>{m.nav_new_task()}</a>
         {#if !data.showAll}
-          <a class="v2-btn" href={resolve('tasks?all=1')}>Show completed</a>
+          <a class="v2-btn" href={resolve('tasks?all=1')}>{m.work_tasks_show_completed()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -111,13 +136,13 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th style="width:38px"><span class="v2-sr-only">Done</span></th>
-            <th>Task</th>
-            <th>Attached to</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th>Owner</th>
-            <th class="v2-r">Due</th>
+            <th style="width:38px"><span class="v2-sr-only">{m.work_tasks_done()}</span></th>
+            <th>{m.work_tasks_task()}</th>
+            <th>{m.work_tasks_attached_to()}</th>
+            <th>{m.common_priority()}</th>
+            <th>{m.common_status()}</th>
+            <th>{m.work_tasks_owner()}</th>
+            <th class="v2-r">{m.work_tasks_due()}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,7 +170,9 @@
                     type="submit"
                     class="v2-tick"
                     disabled={saving[t.id]}
-                    aria-label={t.is_done ? `Reopen ${t.title}` : `Mark ${t.title} done`}
+                    aria-label={t.is_done
+                      ? m.work_tasks_reopen_named_task({ title: t.title })
+                      : m.work_tasks_mark_named_task_done({ title: t.title })}
                   >
                     {#if t.is_done}
                       <CircleCheck size={17} style="color:var(--v2-moss)" />
@@ -170,14 +197,22 @@
                   <a href={resolve(asInternalPath(t.related.href))} style="color:inherit"
                     >{t.related.name}</a
                   >
-                  <span class="v2-table-secondary v2-task-kind">{t.related.kind}</span>
+                  <span class="v2-table-secondary v2-task-kind"
+                    >{parentLabels[t.related.kind]()}</span
+                  >
                 {:else}
                   <span class="v2-muted">—</span>
                 {/if}
               </td>
-              <td><Pill tone={TASK_PRIORITY_TONE[t.priority]}>{t.priority}</Pill></td>
+              <td
+                ><Pill tone={TASK_PRIORITY_TONE[t.priority]}
+                  >{TASK_PRIORITY_LABEL[t.priority] ?? t.priority}</Pill
+                ></td
+              >
               <td data-m="tag">
-                <Pill tone={TASK_STATUS_TONE[t.status]}>{t.status}</Pill>
+                <Pill tone={TASK_STATUS_TONE[t.status]}
+                  >{TASK_STATUS_LABEL[t.status] ?? t.status}</Pill
+                >
               </td>
               <td data-m="hide">
                 {#if t.assigned_names.length}
@@ -187,7 +222,7 @@
                     {/each}
                   </span>
                 {:else}
-                  <span class="v2-muted">nobody</span>
+                  <span class="v2-muted">{m.work_tasks_nobody()}</span>
                 {/if}
               </td>
               <td
@@ -196,9 +231,9 @@
                 style={late ? 'color:var(--v2-rust);font-weight:600' : ''}
               >
                 {#if !t.due_date}
-                  <span class="v2-muted">no due date</span>
+                  <span class="v2-muted">{m.work_tasks_undated_row()}</span>
                 {:else if late}
-                  {late}d late
+                  {m.work_tasks_days_late_short({ count: late })}
                 {:else}
                   {relativeDays(t.due_date)}
                 {/if}
@@ -209,13 +244,15 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{tasks.length}</span> of
-      <span class="v2-num">{count(data.showAll ? totals.count : totals.open)}</span>
-      {data.showAll ? 'tasks' : 'open'}
+      {data.showAll ? m.work_tasks_showing_tasks() : m.work_tasks_showing_open_tasks()}
+      <span class="v2-num">{tasks.length}</span>
+      / <span class="v2-num">{count(data.showAll ? totals.count : totals.open)}</span>
       {#if !data.showAll}
-        · <a href={resolve('tasks?all=1')} style="color:inherit">include completed</a>
+        · <a href={resolve('tasks?all=1')} style="color:inherit"
+          >{m.work_tasks_include_completed()}</a
+        >
       {:else}
-        · <a href={resolve('tasks')} style="color:inherit">open only</a>
+        · <a href={resolve('tasks')} style="color:inherit">{m.work_tasks_open_only()}</a>
       {/if}
     </p>
   {/if}

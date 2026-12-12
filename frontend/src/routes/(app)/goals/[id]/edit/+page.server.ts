@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
   getGoalForEdit,
@@ -25,7 +26,7 @@ export const load: PageServerLoad = async (event) => {
     return await getGoalForEdit(event, event.params.id);
   } catch (err) {
     if (apiStatus(err) === 404) {
-      error(404, 'That goal does not exist, or you cannot see it.');
+      error(404, m.work_goals_goal_not_found());
     }
     throw err;
   }
@@ -52,11 +53,11 @@ export const actions: Actions = {
       await updateGoal(event, event.params.id, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { values, error: 'Only an admin can change goals.' });
+        return fail(403, { values, error: m.work_goals_edit_forbidden() });
       }
       return fail(400, {
         values,
-        error: readableError(err, 'Could not save this goal.')
+        error: readableError(err, m.work_goals_save_failed())
       });
     }
 
@@ -68,11 +69,11 @@ export const actions: Actions = {
       await deleteGoal(event, event.params.id);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { error: 'Only an admin can delete goals.' });
+        return fail(403, { error: m.work_goals_delete_forbidden() });
       }
       // Already gone is the outcome the caller wanted; treat 404 as done.
       if (apiStatus(err) === 404) redirect(303, '/goals');
-      return fail(400, { error: readableError(err, 'Could not delete this goal.') });
+      return fail(400, { error: readableError(err, m.work_goals_delete_failed()) });
     }
 
     redirect(303, '/goals');

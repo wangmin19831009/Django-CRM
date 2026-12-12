@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   getGoalFormOptions,
@@ -43,11 +44,11 @@ export const actions: Actions = {
       await createGoal(event, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { values, error: 'Only an admin can create goals.' });
+        return fail(403, { values, error: m.work_goals_create_forbidden() });
       }
       return fail(400, {
         values,
-        error: readableError(err, 'Could not create this goal.')
+        error: readableError(err, m.work_goals_create_failed())
       });
     }
 

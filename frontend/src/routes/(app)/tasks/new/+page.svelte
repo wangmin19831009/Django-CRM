@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * A new task.
@@ -20,12 +21,12 @@
   let { data, form }: PageProps = $props();
 
   const KINDS = [
-    { key: '', label: 'Nothing' },
-    { key: 'account', label: 'An account' },
-    { key: 'opportunity', label: 'A deal', module: 'deals' },
-    { key: 'case', label: 'A ticket', module: 'tickets' },
-    { key: 'lead', label: 'A lead', module: 'leads' },
-    { key: 'project', label: 'A project', module: 'projects' }
+    { key: '', label: m.work_tasks_parent_none() },
+    { key: 'account', label: m.work_tasks_an_account() },
+    { key: 'opportunity', label: m.work_tasks_a_deal(), module: 'deals' },
+    { key: 'case', label: m.work_tasks_a_ticket(), module: 'tickets' },
+    { key: 'lead', label: m.work_tasks_a_lead(), module: 'leads' },
+    { key: 'project', label: m.work_tasks_a_project(), module: 'projects' }
   ];
   let kinds = $derived(KINDS.filter((k) => !k.module || isOn(data.modules, k.module)));
 
@@ -34,11 +35,11 @@
   let options = $derived(kind ? (data.parents[kind] ?? []) : []);
 </script>
 
-<PageHeader title="New task" record center width="62ch">
+<PageHeader title={m.nav_new_task()} record center width="62ch">
   {#snippet crumb()}
-    <a href={resolve('tasks')}>Tasks</a>
+    <a href={resolve('tasks')}>{m.nav_tasks()}</a>
     <ChevronRight size={12} />
-    <span>New</span>
+    <span>{m.work_tasks_new()}</span>
   {/snippet}
 </PageHeader>
 
@@ -55,46 +56,45 @@
     {/if}
 
     <label class="v2-field">
-      <span class="v2-label">Task</span>
+      <span class="v2-label">{m.work_tasks_task()}</span>
       <input
         class="v2-input"
         name="title"
         required
         maxlength="200"
         value={values.title ?? ''}
-        placeholder="Send the security addendum to Northwind"
+        placeholder={m.work_tasks_task_title_example()}
       />
     </label>
 
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <label class="v2-field" style="flex:1;min-width:150px">
-        <span class="v2-label">Priority</span>
+        <span class="v2-label">{m.common_priority()}</span>
         <select class="v2-input" name="priority" value={values.priority ?? 'Medium'}>
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
+          <option value="Low">{m.enum_task_priority_low()}</option>
+          <option value="Medium">{m.enum_task_priority_medium()}</option>
+          <option value="High">{m.enum_task_priority_high()}</option>
         </select>
       </label>
       <label class="v2-field" style="flex:1;min-width:150px">
-        <span class="v2-label">Status</span>
+        <span class="v2-label">{m.common_status()}</span>
         <select class="v2-input" name="status" value={values.status ?? 'New'}>
-          <option value="New">New</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
+          <option value="New">{m.enum_task_status_new()}</option>
+          <option value="In Progress">{m.enum_task_status_in_progress()}</option>
+          <option value="Completed">{m.enum_task_status_completed()}</option>
         </select>
       </label>
       <label class="v2-field" style="flex:1;min-width:150px">
-        <span class="v2-label">Due</span>
+        <span class="v2-label">{m.work_tasks_due()}</span>
         <input class="v2-input" type="date" name="due_date" value={values.due_date ?? ''} />
       </label>
     </div>
     <p class="v2-sub" style="font-size:11.5px;margin:-6px 0 16px">
-      A task with no due date never becomes overdue and never appears in "due this week". It is a
-      real choice, not a blank you forgot.
+      {m.work_tasks_no_due_date_form_hint()}
     </p>
 
     <label class="v2-field">
-      <span class="v2-label">Attached to</span>
+      <span class="v2-label">{m.work_tasks_attached_to()}</span>
       <select class="v2-input" name="parent_kind" bind:value={kind}>
         {#each kinds as k (k.key)}
           <option value={k.key}>{k.label}</option>
@@ -104,23 +104,21 @@
 
     {#if kind}
       <label class="v2-field">
-        <span class="v2-label">Which one</span>
+        <span class="v2-label">{m.work_tasks_which_one()}</span>
         <select class="v2-input" name="parent_{kind}" required>
-          <option value="">Choose…</option>
+          <option value="">{m.work_tasks_choose()}</option>
           {#each options as option (option.id)}
             <option value={option.id} selected={values[kind] === option.id}>{option.name}</option>
           {/each}
         </select>
         {#if options.length === 0}
-          <span class="v2-sub" style="font-size:11.5px"
-            >Nothing to pick. Either there are none, or that list did not load.</span
-          >
+          <span class="v2-sub" style="font-size:11.5px">{m.work_tasks_parent_options_empty()}</span>
         {/if}
       </label>
     {/if}
 
     <label class="v2-field">
-      <span class="v2-label">Assign to</span>
+      <span class="v2-label">{m.work_tasks_assign_to()}</span>
       <select
         class="v2-input"
         name="assigned_to"
@@ -132,18 +130,17 @@
         {/each}
       </select>
       <span class="v2-sub" style="font-size:11.5px">
-        Optional, and more than one is allowed. Leave it empty and the task is yours to pick up.
+        {m.work_tasks_assignment_create_hint()}
       </span>
     </label>
 
     <label class="v2-field">
-      <span class="v2-label">Note</span>
+      <span class="v2-label">{m.work_tasks_note()}</span>
       <textarea
         class="v2-input"
         name="description"
         rows="4"
-        placeholder="Context anyone picking this up would need."
-        >{values.description ?? ''}</textarea
+        placeholder={m.work_tasks_note_placeholder()}>{values.description ?? ''}</textarea
       >
     </label>
 
@@ -151,12 +148,12 @@
       fields={data.customFields ?? []}
       typed={form?.values?.custom_fields}
       errors={form?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <div style="display:flex;gap:9px;margin-top:6px">
-      <button class="v2-btn v2-btn-primary" type="submit">Create task</button>
-      <a class="v2-btn" href={resolve('tasks')}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit">{m.work_tasks_create_task()}</button>
+      <a class="v2-btn" href={resolve('tasks')}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

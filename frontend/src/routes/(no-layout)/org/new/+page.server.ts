@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Create an organization: `POST /api/org/`, which answers 201 with the new
  * org, then an optional industry app installed on it.
@@ -73,7 +74,7 @@ export const actions: Actions = {
     if (!user) {
       return {
         error: {
-          name: 'You must be logged in to create an organization'
+          name: m.user_org_create_requires_sign_in()
         }
       };
     }
@@ -88,7 +89,7 @@ export const actions: Actions = {
     if (!orgName || orgName.trim().length === 0) {
       return {
         error: {
-          name: 'Organization name is required'
+          name: m.user_org_name_required()
         }
       };
     }
@@ -98,7 +99,7 @@ export const actions: Actions = {
       if (!jwtAccess) {
         return {
           error: {
-            name: 'Authentication required'
+            name: m.user_org_authentication_required()
           }
         };
       }
@@ -245,17 +246,14 @@ export const actions: Actions = {
         const errors = failure.response.data?.errors;
         return {
           error: {
-            name:
-              errors?.name?.[0] ||
-              errors?.timezone?.[0] ||
-              'Organization with this name may already exist'
+            name: errors?.name?.[0] || errors?.timezone?.[0] || m.user_org_name_may_exist()
           }
         };
       }
 
       return {
         error: {
-          name: 'An unexpected error occurred while creating the organization.'
+          name: m.user_org_unexpected_create_error()
         }
       };
     }

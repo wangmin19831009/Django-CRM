@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import FilterBar from '#lib/v2/components/FilterBar.svelte';
   import Pill from '#lib/v2/components/Pill.svelte';
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
+  import { INDUSTRY_LABEL } from '#lib/v2/enums.js';
   import { moneyEach, count } from '#lib/v2/format.js';
   import { activeChips, activePresetKey } from '#lib/v2/filters.js';
   import { Download, Plus, Building2 } from '@lucide/svelte';
@@ -33,10 +35,11 @@
   );
 </script>
 
-<PageHeader title="Accounts">
+<PageHeader title={m.nav_accounts()}>
   {#snippet sub()}
     <!-- The count is the size of the whole result set, not of this page. -->
-    <span class="v2-num">{count(totals.count)}</span> accounts
+    <span class="v2-num">{count(totals.count)}</span>
+    {m.crm_accounts_accounts()}
     <!-- `customers` is counted from the rows actually loaded, because the
          accounts endpoint returns no aggregate for it (see the note in
          `lib/server/v2/accounts.js`). Printing it beside a whole-set count
@@ -44,7 +47,7 @@
          covered everything, so it is shown only when this page IS the whole
          set. A figure that disappears beats a figure that is wrong. -->
     {#if dealsOn && (totals.shown ?? 0) >= (totals.count ?? 0)}
-      · <span class="v2-num">{count(totals.customers)}</span> with a deal won
+      · <span class="v2-num">{count(totals.customers)}</span> {m.crm_accounts_with_a_deal_won()}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -55,15 +58,17 @@
       href="{resolve('api/accounts/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.crm_accounts_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('accounts/new')}><Plus />New account</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('accounts/new')}
+      ><Plus />{m.crm_accounts_new_account()}</a
+    >
   {/snippet}
 </PageHeader>
 
 {#if isFiltered}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered list.
+    {m.crm_accounts_filtered_totals_hint()}
   </p>
 {/if}
 
@@ -74,22 +79,22 @@
   tags={data.tags}
   meId={data.meId}
   saved={data.savedViews}
-  meta={dealsOn ? 'Sorted by revenue won' : null}
+  meta={dealsOn ? m.crm_accounts_sorted_by_revenue_won() : null}
 />
 
 <div class="v2-scroll">
   {#if accounts.length === 0}
     <EmptyState
-      title="No accounts yet"
-      body={leadsOn
-        ? 'An account is a company you sell to. One appears automatically the first time you convert a lead, or you can add one directly.'
-        : 'An account is a company you sell to. Add the first one to get started.'}
+      title={m.crm_accounts_no_accounts_yet()}
+      body={leadsOn ? m.crm_accounts_empty_body_with_leads() : m.crm_accounts_empty_body()}
     >
       {#snippet icon()}<Building2 size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('accounts/new')}>New account</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('accounts/new')}
+          >{m.crm_accounts_new_account()}</a
+        >
         {#if leadsOn}
-          <a class="v2-btn" href={resolve('leads')}>Go to leads</a>
+          <a class="v2-btn" href={resolve('leads')}>{m.crm_accounts_go_to_leads()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -98,14 +103,14 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Account</th>
-            <th>Industry</th>
+            <th>{m.common_account()}</th>
+            <th>{m.filters_industry()}</th>
             {#if dealsOn}
-              <th class="v2-r">Won</th>
-              <th class="v2-r">Open pipeline</th>
+              <th class="v2-r">{m.crm_accounts_won()}</th>
+              <th class="v2-r">{m.crm_accounts_open_pipeline()}</th>
             {/if}
-            {#if invoicesOn}<th class="v2-r">Past due</th>{/if}
-            {#if ticketsOn}<th>Tickets</th>{/if}
+            {#if invoicesOn}<th class="v2-r">{m.crm_accounts_past_due()}</th>{/if}
+            {#if ticketsOn}<th>{m.nav_tickets()}</th>{/if}
           </tr>
         </thead>
         <tbody>
@@ -115,12 +120,13 @@
                 <a class="v2-row-link" href={resolve(`accounts/${a.id}`)}>
                   <div class="v2-table-primary">{a.name}</div>
                   <div class="v2-table-secondary">
-                    {[a.city, a.country_display].filter(Boolean).join(', ') || 'No address'}
+                    {[a.city, a.country_display].filter(Boolean).join(', ') ||
+                      m.crm_accounts_no_address()}
                   </div>
                 </a>
               </td>
               <td class="v2-muted" data-m="hide" style="font-size:12.5px">
-                {a.industry || '—'}
+                {a.industry ? (INDUSTRY_LABEL[a.industry]?.toUpperCase() ?? a.industry) : '—'}
               </td>
               <!-- All four figures are computed by the API over the whole
                    related set, never derived from the rows on screen. Money is
@@ -131,14 +137,14 @@
                 </td>
                 <!-- Labelled on a phone: without the header row, two money
                    columns side by side are two unattributed numbers. -->
-                <td class="v2-r v2-num" data-l="Pipeline">
+                <td class="v2-r v2-num" data-l={m.common_pipeline()}>
                   {a.pipeline_by_currency?.length ? moneyEach(a.pipeline_by_currency) : '—'}
                 </td>
               {/if}
               {#if invoicesOn}
                 <td
                   class="v2-r v2-num"
-                  data-l="Past due"
+                  data-l={m.crm_accounts_past_due()}
                   style={a.overdue_by_currency?.length
                     ? 'color:var(--v2-rust);font-weight:600'
                     : ''}
@@ -149,7 +155,9 @@
               {#if ticketsOn}
                 <td>
                   {#if a.open_tickets}
-                    <Pill tone="slate">{a.open_tickets} open</Pill>
+                    <Pill tone="slate"
+                      >{m.crm_accounts_open_ticket_count({ count: a.open_tickets })}</Pill
+                    >
                   {:else}
                     <span class="v2-muted">—</span>
                   {/if}
@@ -162,13 +170,14 @@
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
       {#if totals.shown < totals.count}
-        Showing <span class="v2-num">{totals.shown}</span> of
+        {m.crm_accounts_showing()} <span class="v2-num">{totals.shown}</span>
+        {m.crm_accounts_of()}
         <span class="v2-num">{count(totals.count)}</span>
       {:else}
-        Showing all <span class="v2-num">{count(totals.count)}</span>
+        {m.crm_accounts_showing_all()} <span class="v2-num">{count(totals.count)}</span>
       {/if}
       {#if totals.inactive}
-        · <span class="v2-num">{totals.inactive}</span> inactive not shown
+        · <span class="v2-num">{totals.inactive}</span> {m.crm_accounts_inactive_not_shown()}
       {/if}
     </p>
   {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -11,29 +12,33 @@
 
   let { data }: PageProps = $props();
 
-  let plural = $derived(t(data.org?.terminology, 'lead.plural', 'Leads'));
+  let plural = $derived(t(data.org?.terminology, 'lead.plural', m.nav_leads()));
 
   const share = (row: { answered: number }, n: number) => (row.answered ? `${n}%` : '—');
 </script>
 
-<PageHeader title="Response time">
+<PageHeader title={m.crm_leads_response_time()}>
   {#snippet crumb()}
     <a href={resolve('leads')}>{plural}</a>
     <ChevronRight size={12} />
-    <span>Response time</span>
+    <span>{m.crm_leads_response_time()}</span>
   {/snippet}
   {#snippet sub()}
-    How fast {plural.toLowerCase()} got a first reply, per person{data.since
-      ? `, since ${shortDate(data.since)}`
-      : ''}.
+    {data.since
+      ? m.crm_leads_response_time_description_since({
+          name: plural.toLowerCase(),
+          date: shortDate(data.since)
+        })
+      : m.crm_leads_response_time_description({ name: plural.toLowerCase() })}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('leads/outcomes')}><Trophy />Outcomes</a>
-    <nav class="periods" aria-label="Period">
+    <a class="v2-btn" href={resolve('leads/outcomes')}><Trophy />{m.crm_leads_outcomes()}</a>
+    <nav class="periods" aria-label={m.crm_leads_period()}>
       {#each data.periods as n (n)}
         <a
           href={resolve(asInternalPath(`/leads/response-times?days=${n}`))}
-          aria-current={n === data.days ? 'page' : undefined}>{n} days</a
+          aria-current={n === data.days ? 'page' : undefined}
+          >{m.crm_leads_period_days({ count: n })}</a
         >
       {/each}
     </nav>
@@ -43,8 +48,8 @@
 <div class="v2-scroll">
   {#if data.rows.length === 0}
     <EmptyState
-      title="Nothing to measure yet"
-      body="Response times appear once someone logs a first call, message, email or meeting on a lead."
+      title={m.crm_leads_nothing_to_measure_yet()}
+      body={m.crm_leads_response_time_empty_body()}
     >
       {#snippet icon()}<Timer size={21} />{/snippet}
     </EmptyState>
@@ -53,25 +58,29 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Person</th>
-            <th class="v2-r">Answered</th>
-            <th class="v2-r">Median</th>
-            <th class="v2-r">Within 5 min</th>
-            <th class="v2-r">Within an hour</th>
-            <th class="v2-r">Waiting now</th>
+            <th>{m.common_person()}</th>
+            <th class="v2-r">{m.crm_leads_answered()}</th>
+            <th class="v2-r">{m.crm_leads_median()}</th>
+            <th class="v2-r">{m.crm_leads_within_5_min()}</th>
+            <th class="v2-r">{m.crm_leads_within_an_hour()}</th>
+            <th class="v2-r">{m.crm_leads_waiting_now()}</th>
           </tr>
         </thead>
         <tbody>
           {#each data.rows as row (row.profile || row.name)}
             <tr>
               <td><div class="v2-table-primary">{row.name}</div></td>
-              <td class="v2-r v2-num" data-l="Answered">{row.answered}</td>
-              <td class="v2-r v2-num" data-l="Median">
+              <td class="v2-r v2-num" data-l={m.crm_leads_answered()}>{row.answered}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_median()}>
                 {row.median_seconds === null ? '—' : spanText(row.median_seconds)}
               </td>
-              <td class="v2-r v2-num" data-l="Within 5 min">{share(row, row.within_5_minutes)}</td>
-              <td class="v2-r v2-num" data-l="Within an hour">{share(row, row.within_1_hour)}</td>
-              <td class="v2-r v2-num" data-l="Waiting now">
+              <td class="v2-r v2-num" data-l={m.crm_leads_within_5_min()}
+                >{share(row, row.within_5_minutes)}</td
+              >
+              <td class="v2-r v2-num" data-l={m.crm_leads_within_an_hour()}
+                >{share(row, row.within_1_hour)}</td
+              >
+              <td class="v2-r v2-num" data-l={m.crm_leads_waiting_now()}>
                 {#if row.unanswered_now && row.profile}
                   <a
                     class="waiting"
@@ -94,13 +103,11 @@
 
   <div class="v2-pad notes">
     <p>
-      A lead's response time runs from when it was created to the first outgoing call, meeting,
-      email, WhatsApp or text logged on it, and counts for whoever logged that. A call nobody
-      answered still counts. Times run on the clock, nights and weekends included.
+      {m.crm_leads_response_time_method()}
     </p>
     <p>
-      Waiting now is the {plural.toLowerCase()} assigned to them that are still waiting for a first reply.
-      {data.isAdmin ? '' : 'You see your own row; an admin sees everyone’s.'}
+      {m.crm_leads_response_time_waiting_definition({ name: plural.toLowerCase() })}
+      {data.isAdmin ? '' : m.crm_leads_report_visibility()}
     </p>
   </div>
 </div>

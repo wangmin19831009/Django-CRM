@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { addDealNote, deleteDeal, getDeal } from '#lib/server/v2/deals.js';
 import { invoiceFromDeal } from '#lib/server/v2/invoices.js';
@@ -52,7 +53,7 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
         error:
           (typeof message === 'string' && message) ||
-          readableError(err, 'Could not raise an invoice from this deal.')
+          readableError(err, m.crm_pipeline_create_invoice_failed())
       });
     }
     redirect(303, created?.id ? `/invoices/${created.id}` : '/invoices');
@@ -68,7 +69,7 @@ export const actions: Actions = {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { error: readableError(err, 'Could not delete this deal.') });
+      return fail(code, { error: readableError(err, m.crm_pipeline_delete_failed()) });
     }
     redirect(303, '/pipeline');
   }

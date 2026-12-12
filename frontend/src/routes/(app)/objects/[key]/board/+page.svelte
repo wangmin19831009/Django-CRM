@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -105,10 +106,9 @@
         return true;
       }
       const refusal = result.type === 'failure' ? result.data?.error : undefined;
-      moveError =
-        (typeof refusal === 'string' && refusal) || 'Could not move the record, so it went back.';
+      moveError = (typeof refusal === 'string' && refusal) || m.objects_board_move_failed();
     } catch {
-      moveError = 'Could not move the record, so it went back.';
+      moveError = m.objects_board_move_failed();
     }
     await refreshAll();
     return false;
@@ -127,16 +127,18 @@
   }
 </script>
 
-<PageHeader title="{def.label_plural} board">
+<PageHeader title={m.objects_board_title({ label: def.label_plural })}>
   {#snippet sub()}
-    <span class="v2-num">{count(total)}</span> by {data.fieldLabel.toLowerCase()}
+    <span class="v2-num">{count(total)}</span>
+    {m.objects_board_group_by({ field: data.fieldLabel.toLowerCase() })}
   {/snippet}
   {#snippet actions()}
     <a
       class="v2-btn v2-btn-quiet"
-      href="{resolve(asInternalPath(`/objects/${def.key}`))}{page.url.search}"><List />List</a
+      href="{resolve(asInternalPath(`/objects/${def.key}`))}{page.url.search}"
+      ><List />{m.objects_list_list()}</a
     >
-    <span class="v2-btn" aria-current="true"><Columns3 />Board</span>
+    <span class="v2-btn" aria-current="true"><Columns3 />{m.objects_board_label()}</span>
   {/snippet}
 </PageHeader>
 
@@ -160,9 +162,9 @@
 
 <p class="v2-sub v2-pad" style="font-size:11.5px;margin:10px 0 0;flex:none">
   {#if writable}
-    Drag a card, or use "Move to" on it, to change its {data.fieldLabel.toLowerCase()}.
+    {m.objects_board_move_hint({ field: data.fieldLabel.toLowerCase() })}
   {:else}
-    This board is read-only.
+    {m.objects_board_read_only()}
   {/if}
 </p>
 <div class="v2-board" style="padding-top:12px">
@@ -175,12 +177,12 @@
       </div>
       {#if lane.truncated}
         <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-          Showing the first <span class="v2-num">{lane.rows.length}</span>.
+          {m.objects_board_truncated()} <span class="v2-num">{lane.rows.length}</span>
         </p>
       {/if}
       {#if lane.kind === 'other'}
         <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-          Values that are no longer choices. Move a card out to fix it.
+          {m.objects_board_old_values()}
         </p>
       {/if}
       <div
@@ -221,11 +223,11 @@
             {#if controls.moveSelect}
               <select
                 class="v2-input ob-move"
-                aria-label="Move {card.name} to"
+                aria-label={m.objects_board_move_card({ name: card.name })}
                 disabled={busy}
                 onchange={(e) => moveBySelect(card.id, e)}
               >
-                <option value="">Move to…</option>
+                <option value="">{m.objects_board_move_to()}</option>
                 {#each moveTargets(data.lanes, data.required, lane.id) as target (target.id)}
                   <option value={target.id}>{target.label}</option>
                 {/each}
@@ -233,7 +235,9 @@
             {/if}
           </div>
         {:else}
-          <p class="v2-sub" style="padding:10px 2px;font-size:12px">Nothing here.</p>
+          <p class="v2-sub" style="padding:10px 2px;font-size:12px">
+            {m.objects_board_lane_empty()}
+          </p>
         {/each}
       </div>
     </section>

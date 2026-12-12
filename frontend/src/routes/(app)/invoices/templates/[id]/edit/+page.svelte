@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Editing an invoice template: the brand fields, the boilerplate text, and
@@ -44,11 +45,11 @@
   let values: TemplateValues = $derived(form?.values ?? data.template ?? {});
 </script>
 
-<PageHeader title={data.template?.name ?? 'Edit template'} record center width="72ch">
+<PageHeader title={data.template?.name ?? m.billing_template_edit()} record center width="72ch">
   {#snippet crumb()}
-    <a href={resolve('invoices/templates')}>Templates</a>
+    <a href={resolve('invoices/templates')}>{m.billing_template_heading()}</a>
     <ChevronRight size={12} />
-    <span>Edit</span>
+    <span>{m.common_edit()}</span>
   {/snippet}
 </PageHeader>
 
@@ -58,15 +59,14 @@
       <div class="v2-next" role="note">
         <Lock size={17} style="flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">Admins only</div>
+          <div style="font-weight:600">{m.billing_form_admins_only()}</div>
           <div class="v2-sub" style="margin-top:2px">
-            A template decides how every invoice in the org prints, so only an administrator can
-            change one. You can still see the catalogue on the templates page.
+            {m.billing_template_edit_restricted()}
           </div>
         </div>
       </div>
       <a class="v2-btn" href={resolve('invoices/templates')} style="margin-top:16px"
-        >Back to templates</a
+        >{m.billing_template_back()}</a
       >
     </div>
   {:else}
@@ -85,13 +85,13 @@
       {/if}
 
       <label class="v2-field">
-        <span class="v2-label">Name</span>
+        <span class="v2-label">{m.common_name()}</span>
         <input class="v2-input" name="name" required maxlength="100" value={values.name ?? ''} />
       </label>
 
       <div class="color-row">
         <label class="color-field">
-          <span class="v2-label">Primary colour</span>
+          <span class="v2-label">{m.billing_template_primary_colour()}</span>
           <input
             class="color-swatch"
             type="color"
@@ -100,7 +100,7 @@
           />
         </label>
         <label class="color-field">
-          <span class="v2-label">Secondary colour</span>
+          <span class="v2-label">{m.billing_template_secondary_colour()}</span>
           <input
             class="color-swatch"
             type="color"
@@ -112,53 +112,69 @@
 
       <label class="v2-field">
         <span class="v2-label">
-          Logo <span class="opt"
-            >{data.template?.has_logo ? '(replaces the current one)' : '(optional)'}</span
+          {m.billing_template_logo()}
+          <span class="opt"
+            >{data.template?.has_logo
+              ? m.billing_template_logo_replaces()
+              : m.billing_form_optional_hint()}</span
           >
         </span>
         <input class="v2-input" type="file" name="logo" accept="image/*" />
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Default notes <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_default_notes()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input" name="default_notes" rows="3"
           >{values.default_notes ?? ''}</textarea
         >
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Default terms <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_default_terms()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input" name="default_terms" rows="3"
           >{values.default_terms ?? ''}</textarea
         >
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Footer text <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_footer_text()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input" name="footer_text" rows="2">{values.footer_text ?? ''}</textarea>
       </label>
 
       <div class="markup-note" role="note">
         <FileCode size={14} style="flex:none;margin-top:2px" />
         <div>
-          <strong>Custom layout</strong>
+          <strong>{m.billing_template_custom_layout()}</strong>
           <div class="v2-sub" style="margin-top:2px">
-            Filling these in replaces the whole printed document, the line-item table and the totals
-            included. Nothing checks that what you write still prints an amount due. Leave both
-            empty to use the built-in layout. Emptying a field that has markup in it now clears it.
+            {m.billing_template_markup_edit_hint()}
           </div>
         </div>
       </div>
 
       <label class="v2-field">
-        <span class="v2-label">Template HTML <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_html()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input mono" name="template_html" rows="10" spellcheck="false"
           >{values.template_html ?? ''}</textarea
         >
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Template CSS <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_css()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input mono" name="template_css" rows="6" spellcheck="false"
           >{values.template_css ?? ''}</textarea
         >
@@ -166,14 +182,13 @@
 
       {#if data.template?.is_default}
         <p class="v2-sub" style="font-size:11.5px;margin:0 0 16px">
-          This is the org default, so these changes apply to every new invoice. Which template is
-          the default is changed from the templates page, not here.
+          {m.billing_template_default_edit_hint()}
         </p>
       {/if}
 
       <div style="display:flex;gap:9px;margin-top:6px">
-        <button class="v2-btn v2-btn-primary" type="submit">Save changes</button>
-        <a class="v2-btn" href={resolve('invoices/templates')}>Cancel</a>
+        <button class="v2-btn v2-btn-primary" type="submit">{m.billing_form_save_changes()}</button>
+        <a class="v2-btn" href={resolve('invoices/templates')}>{m.common_cancel()}</a>
       </div>
     </form>
   {/if}

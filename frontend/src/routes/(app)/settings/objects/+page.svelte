@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Custom objects: org-defined record types. Admins add and manage them
    * here; members reach the records from the sidebar.
@@ -43,27 +44,33 @@
   }
 </script>
 
-<PageHeader title="Custom objects">
+<PageHeader title={m.settings_objects_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(objects.length - archived)}</span> in use
+    <span class="v2-num">{count(objects.length - archived)}</span> {m.settings_objects_in_use()}
   {/snippet}
   {#snippet actions()}
     {#if canAdd && !creating}
-      <button class="v2-btn v2-btn-primary" onclick={openCreate}><Plus />New object</button>
+      <button class="v2-btn v2-btn-primary" onclick={openCreate}
+        ><Plus />{m.settings_objects_new()}</button
+      >
     {/if}
   {/snippet}
 </PageHeader>
 
 <div class="v2-pad" style="padding-top:16px;flex:none">
   <div class="v2-stats">
-    <StatCard label="Active objects" value={count(objects.length - archived)} tone="ink" />
-    <StatCard label="Archived" value={count(archived)} tone="slate" />
     <StatCard
-      label="Objects used"
+      label={m.settings_objects_active_count()}
+      value={count(objects.length - archived)}
+      tone="ink"
+    />
+    <StatCard label={m.settings_objects_archived()} value={count(archived)} tone="slate" />
+    <StatCard
+      label={m.settings_objects_used_count()}
       value={count(objects.length)}
       tone="slate"
-      detail={`of ${limit} objects`}
+      detail={m.settings_objects_usage_limit({ count: limit })}
     />
   </div>
 </div>
@@ -72,50 +79,49 @@
   <div class="v2-pad" style="padding-bottom:32px">
     {#if data.can_edit && !data.answer.has_custom_objects}
       <p class="v2-sub" style="font-size:12.5px;margin:0 0 16px;max-width:66ch">
-        Custom objects are not included in this organization's plan. Existing objects stay readable,
-        and can be archived, restored or deleted.
+        {m.settings_objects_plan_unavailable_detail()}
         {#if plansHref}
-          <a href={resolve(asInternalPath(plansHref))}>See plans</a>
+          <a href={resolve(asInternalPath(plansHref))}>{m.settings_objects_see_plans()}</a>
         {/if}
       </p>
     {/if}
 
     {#if creating && canAdd}
       <SettingsFormPanel
-        title="New custom object"
+        title={m.settings_objects_create_title()}
         action="?/create"
         error={form?.create?.error}
-        submitLabel="Add object"
+        submitLabel={m.settings_objects_create_submit()}
         oncancel={() => (creating = false)}
         ondone={() => (creating = false)}
       >
         {#snippet fields()}
           <div class="v2-field">
-            <label for="o-label">Name (singular)</label>
+            <label for="o-label">{m.settings_objects_name_singular()}</label>
             <input
               id="o-label"
               class="v2-input"
               name="label"
               maxlength="64"
               required
-              placeholder="Property"
+              placeholder={m.settings_objects_name_singular_example()}
               value={label}
               oninput={onLabel}
             />
           </div>
           <div class="v2-field">
-            <label for="o-plural">Name (plural)</label>
+            <label for="o-plural">{m.settings_objects_name_plural()}</label>
             <input
               id="o-plural"
               class="v2-input"
               name="label_plural"
               maxlength="64"
               required
-              placeholder="Properties"
+              placeholder={m.settings_objects_name_plural_example()}
             />
           </div>
           <div class="v2-field">
-            <label for="o-key">Key</label>
+            <label for="o-key">{m.settings_objects_key()}</label>
             <input
               id="o-key"
               class="v2-input"
@@ -123,38 +129,39 @@
               maxlength="28"
               pattern={'[a-z][a-z0-9_]{1,27}'}
               required
-              placeholder="property"
+              placeholder={m.settings_objects_key_example()}
               bind:value={key}
               oninput={() => (keyEdited = true)}
             />
             <p class="v2-hint">
-              Lowercase letters, numbers and underscores, starting with a letter. Cannot be changed
-              later.
+              {m.settings_objects_key_hint()}
             </p>
           </div>
           <div class="v2-field">
-            <label for="o-name-label">What each record's name is called</label>
+            <label for="o-name-label">{m.settings_objects_record_name_label()}</label>
             <input
               id="o-name-label"
               class="v2-input"
               name="name_label"
               maxlength="64"
-              placeholder="Name"
+              placeholder={m.common_name()}
             />
           </div>
           <div class="v2-field v2-sfp-wide">
-            <label for="o-desc">Description</label>
+            <label for="o-desc">{m.common_description()}</label>
             <textarea id="o-desc" class="v2-input" name="description" rows="2"></textarea>
           </div>
           <fieldset class="v2-field v2-sfp-wide" style="border:0;padding:0;margin:0">
-            <legend class="v2-label" style="padding:0">Who can see its records</legend>
+            <legend class="v2-label" style="padding:0"
+              >{m.settings_objects_visibility_prompt()}</legend
+            >
             <label class="o-choice">
               <input type="radio" name="record_access" value="own" checked />
-              Only the people involved
+              {m.settings_objects_visibility_involved()}
             </label>
             <label class="o-choice">
               <input type="radio" name="record_access" value="everyone" />
-              Everyone in this organization
+              {m.settings_objects_visibility_everyone()}
             </label>
           </fieldset>
         {/snippet}
@@ -162,19 +169,16 @@
     {/if}
 
     {#if !objects.length}
-      <EmptyState
-        title="No custom objects yet"
-        body="A custom object is a record type of your own, such as properties, vehicles or projects, with the fields you choose."
-      />
+      <EmptyState title={m.settings_objects_empty_title()} body={m.settings_objects_empty_body()} />
     {:else}
       <div class="v2-table-wrap" style="margin-left:0;margin-right:0">
         <table class="v2-table">
           <thead>
             <tr>
-              <th>Object</th>
-              <th>Status</th>
-              <th>Records visible to</th>
-              <th>Key</th>
+              <th>{m.settings_objects_object()}</th>
+              <th>{m.common_status()}</th>
+              <th>{m.settings_objects_visibility_column()}</th>
+              <th>{m.settings_objects_key()}</th>
             </tr>
           </thead>
           <tbody>
@@ -192,10 +196,12 @@
                   </a>
                 </td>
                 <td data-m="tag">
-                  {#if !o.is_active}<Pill tone="slate">Archived</Pill>{/if}
+                  {#if !o.is_active}<Pill tone="slate">{m.settings_objects_archived()}</Pill>{/if}
                 </td>
                 <td data-m="meta"
-                  >{o.record_access === 'everyone' ? 'Everyone' : 'People involved'}</td
+                  >{o.record_access === 'everyone'
+                    ? m.settings_objects_audience_everyone()
+                    : m.settings_objects_audience_involved()}</td
                 >
                 <td data-m="meta"><code class="o-key">{o.key}</code></td>
               </tr>

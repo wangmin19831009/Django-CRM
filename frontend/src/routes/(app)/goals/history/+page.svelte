@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * How did we do, one finished period at a time.
    *
@@ -50,14 +51,17 @@
 
   /** The owner of a goal, in the words the list page uses. */
   const owner = (g: { assigned_to: { name: string } | null; team: { name: string } | null }) =>
-    g.assigned_to ? g.assigned_to.name : g.team ? `${g.team.name} (team)` : 'Whole org';
+    g.assigned_to
+      ? g.assigned_to.name
+      : g.team
+        ? m.work_goals_team_name({ name: g.team.name })
+        : m.work_goals_whole_org();
 </script>
 
-<PageHeader title="Goal history">
-  {#snippet crumb()}<a href={resolve('goals')}>Goals</a> ›{/snippet}
+<PageHeader title={m.work_goals_goal_history()}>
+  {#snippet crumb()}<a href={resolve('goals')}>{m.nav_goals()}</a> ›{/snippet}
   {#snippet sub()}
-    Finished periods, newest first. A closed period is settled, so these are results rather than
-    pace.
+    {m.work_goals_history_intro()}
   {/snippet}
 </PageHeader>
 
@@ -68,12 +72,12 @@
            goals and their teams', so "nothing has finished yet" would be a
            claim about the org that a member cannot actually see. -->
       <EmptyState
-        title="No finished periods yet"
-        body="Once a goal's period ends it moves here with what it attained. Goals still running are on the goals page."
+        title={m.work_goals_no_finished_periods_yet()}
+        body={m.work_goals_history_empty_hint()}
       >
         {#snippet icon()}<History size={21} />{/snippet}
         {#snippet actions()}
-          <a class="v2-btn" href={resolve('goals')}>Back to goals</a>
+          <a class="v2-btn" href={resolve('goals')}>{m.work_goals_back_to_goals()}</a>
         {/snippet}
       </EmptyState>
     {:else}
@@ -89,12 +93,14 @@
                   {PERIOD_TYPE_LABEL[period.period_type]} · {GOAL_TYPE_LABEL[
                     period.goal_type
                   ]}{period.currency ? ` (${period.currency})` : ''} ·
+                  {m.work_goals_history_goals_met()}
                   <span class="v2-num">{period.attained_count}</span>
-                  of <span class="v2-num">{period.goals_count}</span>
-                  {period.goals_count === 1 ? 'goal' : 'goals'} met
+                  / <span class="v2-num">{period.goals_count}</span>
                 </div>
               </div>
-              <Pill tone={tone(period.percent)}>{period.percent}% of target</Pill>
+              <Pill tone={tone(period.percent)}
+                >{m.work_goals_target_percent({ percent: period.percent })}</Pill
+              >
             </header>
 
             <div class="v2-bar" style="margin-top:11px">
@@ -107,7 +113,7 @@
             </div>
             <div class="v2-bar-legend">
               <span class="v2-num">{unit(period, period.achieved)}</span>
-              <span>of <span class="v2-num">{unit(period, period.target)}</span></span>
+              <span>/ <span class="v2-num">{unit(period, period.target)}</span></span>
             </div>
 
             <ul class="goals">
@@ -118,7 +124,9 @@
                   <span class="v2-num figures">
                     {unit(g, g.progress_value)} / {unit(g, g.target_value)}
                   </span>
-                  <Pill tone={met(g) ? 'moss' : 'slate'}>{met(g) ? 'Met' : 'Missed'}</Pill>
+                  <Pill tone={met(g) ? 'moss' : 'slate'}
+                    >{met(g) ? m.work_goals_met() : m.work_goals_missed()}</Pill
+                  >
                 </li>
               {/each}
             </ul>
@@ -127,8 +135,7 @@
       </div>
 
       <p class="v2-sub" style="font-size:11.5px;margin-top:14px">
-        The twelve most recent periods you can see. Attainment is recomputed from the closed-won
-        deals of each period, so it matches what the goals page showed while the period was running.
+        {m.work_goals_history_footer()}
       </p>
     {/if}
   </div>

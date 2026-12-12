@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listTasks, setTaskDone, FILTER_FIELDS } from '#lib/server/v2/tasks.js';
 import { readFilters, buildFilterQuery } from '#lib/server/v2/filter-params.js';
@@ -60,7 +61,7 @@ export const actions: Actions = {
     const form = await event.request.formData();
     const id = form.get('id')?.toString();
     const done = form.get('done')?.toString() === 'true';
-    if (!id) return fail(400, { error: 'Which task?' });
+    if (!id) return fail(400, { error: m.work_tasks_task_id_required() });
 
     try {
       await setTaskDone(event, id, done);
@@ -70,8 +71,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'That task is not yours to change.'
-            : readableError(err, 'That did not save. Try again.')
+            ? m.work_tasks_task_change_forbidden()
+            : readableError(err, m.work_tasks_toggle_failed())
       });
     }
     return { done };

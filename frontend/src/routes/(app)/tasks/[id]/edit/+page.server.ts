@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { getTask, getTaskFormOptions, updateTask, type TaskValues } from '#lib/server/v2/tasks.js';
 import { listTickets } from '#lib/server/v2/tickets.js';
@@ -61,7 +62,7 @@ export const load: PageServerLoad = async (event) => {
               `${l.first_name} ${l.last_name}`.trim() ||
               l.company_name ||
               l.email ||
-              '(unnamed lead)'
+              m.work_tasks_unnamed_lead()
           }))
         : []
   };
@@ -145,7 +146,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values: { ...values, parent_kind: kind, parent_id: id },
-        ...saveRefusal(err, custom.definitions, 'Could not save this task.')
+        ...saveRefusal(err, custom.definitions, m.work_tasks_save_failed())
       });
     }
 

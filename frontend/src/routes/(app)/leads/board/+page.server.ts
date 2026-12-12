@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { getLeadBoard, moveLead } from '#lib/server/v2/lead-board.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -26,15 +27,15 @@ export const actions = {
     const stageId = String(form.get('stage_id') || '');
     const aboveId = String(form.get('above_id') || '');
     const belowId = String(form.get('below_id') || '');
-    if (!id || !stageId) return fail(400, { error: 'Missing lead or stage.' });
+    if (!id || !stageId) return fail(400, { error: m.crm_leads_missing_lead_or_stage() });
     try {
       await moveLead({ cookies }, id, { stageId, aboveId, belowId });
       return { success: true };
     } catch (err) {
       if (apiStatus(err) === 404) {
-        return fail(404, { error: 'That lead is not one you can move.' });
+        return fail(404, { error: m.crm_leads_move_lead_unavailable() });
       }
-      return fail(400, { error: readableError(err, 'Could not move the lead.') });
+      return fail(400, { error: readableError(err, m.crm_leads_move_failed()) });
     }
   }
 } satisfies Actions;

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   getBusinessHours,
@@ -45,9 +46,6 @@ function readDays(form: FormData) {
   });
 }
 
-/** The one 403 body all three admin-only writes share, turned into a sentence. */
-const FORBIDDEN = 'Only admins can update business hours.';
-
 /**
  * All three actions below are admin-only, enforced server-side by
  * `BusinessCalendarView.put` / `BusinessHolidayListView.post` /
@@ -72,10 +70,14 @@ export const actions: Actions = {
       await updateBusinessHours(event, calendar.id, days, meta);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { updateHours: { error: FORBIDDEN } });
+        return fail(403, {
+          updateHours: { error: m.settings_business_hours_only_admins_can_update_business_hours() }
+        });
       }
       return fail(400, {
-        updateHours: { error: readableError(err, 'Could not save business hours.') }
+        updateHours: {
+          error: readableError(err, m.settings_business_hours_could_not_save_business_hours())
+        }
       });
     }
     return { hoursUpdated: true };
@@ -95,9 +97,15 @@ export const actions: Actions = {
       existing = await addHolidayWrite(event, calendar.id, { date, name });
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { addHoliday: { error: FORBIDDEN } });
+        return fail(403, {
+          addHoliday: { error: m.settings_business_hours_only_admins_can_update_business_hours() }
+        });
       }
-      return fail(400, { addHoliday: { error: readableError(err, 'Could not add the holiday.') } });
+      return fail(400, {
+        addHoliday: {
+          error: readableError(err, m.settings_business_hours_could_not_add_the_holiday())
+        }
+      });
     }
     const storedName = existing?.name ?? '';
     if (storedName && storedName !== name) {
@@ -114,10 +122,16 @@ export const actions: Actions = {
       await removeHolidayWrite(event, calendar.id, holidayId);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { removeHoliday: { error: FORBIDDEN } });
+        return fail(403, {
+          removeHoliday: {
+            error: m.settings_business_hours_only_admins_can_update_business_hours()
+          }
+        });
       }
       return fail(400, {
-        removeHoliday: { error: readableError(err, 'Could not remove the holiday.') }
+        removeHoliday: {
+          error: readableError(err, m.settings_business_hours_could_not_remove_the_holiday())
+        }
       });
     }
     return { holidayRemoved: true };

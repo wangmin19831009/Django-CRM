@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -54,22 +55,26 @@
   {/snippet}
   {#snippet actions()}
     {#if data.hasBoard}
-      <span class="v2-btn" aria-current="true"><List />List</span>
-      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(boardHref))}><Columns3 />Board</a>
+      <span class="v2-btn" aria-current="true"><List />{m.objects_list_list()}</span>
+      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(boardHref))}
+        ><Columns3 />{m.objects_board_label()}</a
+      >
     {/if}
     {#if canImport}
-      <button class="v2-btn" onclick={() => (importOpen = true)}><Upload />Import</button>
+      <button class="v2-btn" onclick={() => (importOpen = true)}
+        ><Upload />{m.objects_list_import()}</button
+      >
     {/if}
     <a
       class="v2-btn"
       href="{resolve(asInternalPath(`/api/objects/${def.key}/export`))}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.objects_list_export()}
     </a>
     {#if canCreate}
       <a class="v2-btn v2-btn-primary" href={resolve(asInternalPath(`/objects/${def.key}/new`))}
-        ><Plus />New {def.label}</a
+        ><Plus />{m.objects_record_new({ label: def.label })}</a
       >
     {/if}
   {/snippet}
@@ -105,24 +110,24 @@
       name="q"
       value={data.q}
       maxlength="100"
-      placeholder="Search by {def.name_label.toLowerCase()}"
-      aria-label="Search {def.label_plural}"
+      placeholder={m.objects_list_search_by({ label: def.name_label.toLowerCase() })}
+      aria-label={m.objects_list_search_records({ label: def.label_plural })}
     />
-    <button class="v2-btn" type="submit">Search</button>
+    <button class="v2-btn" type="submit">{m.common_search()}</button>
   </form>
 
   {#if rows.length === 0}
     <EmptyState
-      title={filtered ? 'No matches' : `No ${def.label_plural.toLowerCase()} yet`}
-      body={filtered
-        ? 'Nothing matches these filters. Try fewer, or a shorter search.'
-        : `Records of this kind will be listed here.`}
+      title={filtered
+        ? m.objects_list_no_matches()
+        : m.objects_list_empty({ label: def.label_plural.toLowerCase() })}
+      body={filtered ? m.objects_list_no_matches_hint() : m.objects_list_empty_hint()}
     >
       {#snippet icon()}<Boxes size={21} />{/snippet}
       {#snippet actions()}
         {#if canCreate && !filtered}
           <a class="v2-btn v2-btn-primary" href={resolve(asInternalPath(`/objects/${def.key}/new`))}
-            >New {def.label}</a
+            >{m.objects_record_new({ label: def.label })}</a
           >
         {/if}
       {/snippet}
@@ -134,8 +139,8 @@
           <tr>
             <th>{def.name_label}</th>
             {#each data.columns as c (c.key)}<th>{c.label}</th>{/each}
-            <th>Assigned to</th>
-            <th>Tags</th>
+            <th>{m.objects_list_assignees()}</th>
+            <th>{m.common_tags()}</th>
           </tr>
         </thead>
         <tbody>
@@ -153,8 +158,10 @@
                 <td data-m="meta" data-l={data.columns[i].label}>{cell}</td>
               {/each}
               <td class="v2-muted" data-m="hide">{r.assignees.join(', ')}</td>
-              <td class="v2-muted" data-m="meta" data-l={r.tags.length ? 'Tags' : undefined}
-                >{r.tags.join(', ')}</td
+              <td
+                class="v2-muted"
+                data-m="meta"
+                data-l={r.tags.length ? m.common_tags() : undefined}>{r.tags.join(', ')}</td
               >
             </tr>
           {/each}
@@ -162,18 +169,20 @@
       </table>
     </div>
     <p class="v2-sub v2-pad ol-foot">
-      Showing <span class="v2-num">{rows.length}</span> of
-      <span class="v2-num">{count(data.page.count)}</span>
+      {m.objects_list_showing()} <span class="v2-num">{rows.length}</span>
+      {m.objects_list_showing_of()} <span class="v2-num">{count(data.page.count)}</span>
     </p>
     {#if data.pageNumber > 1 || hasNext}
-      <nav class="v2-pad ol-pager" aria-label="Pages">
+      <nav class="v2-pad ol-pager" aria-label={m.objects_list_pages()}>
         {#if data.pageNumber > 1}
           <a class="v2-btn" href={resolve(asInternalPath(pageQuery(data.pageNumber - 1)))}
-            >Previous</a
+            >{m.objects_list_previous()}</a
           >
         {/if}
         {#if hasNext}
-          <a class="v2-btn" href={resolve(asInternalPath(pageQuery(data.pageNumber + 1)))}>Next</a>
+          <a class="v2-btn" href={resolve(asInternalPath(pageQuery(data.pageNumber + 1)))}
+            >{m.objects_list_next()}</a
+          >
         {/if}
       </nav>
     {/if}

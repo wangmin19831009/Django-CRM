@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Organization Selection Page - API Version
  *
@@ -66,7 +67,7 @@ export const actions: Actions = {
     const orgId = formData.get('org_id')?.toString();
 
     if (!orgId || !UUID_RE.test(orgId)) {
-      return fail(400, { error: 'Invalid Organization ID' });
+      return fail(400, { error: m.user_org_invalid_org_id() });
     }
 
     const jwtAccess = cookies.get('jwt_access');
@@ -129,7 +130,7 @@ export const actions: Actions = {
         throw error; // Re-throw redirect
       }
       console.error('Org switch failed:', describeError(error));
-      return fail(500, { error: 'Failed to switch organization' });
+      return fail(500, { error: m.user_org_switch_failed() });
     }
   }
 };

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Your own API tokens.
    *
@@ -34,6 +35,13 @@
 
   let { data, form }: PageProps = $props();
 
+  const expiryLabels = {
+    '90': m.user_profile_token_expiry_90_days,
+    '30': m.user_profile_token_expiry_30_days,
+    '365': m.user_profile_token_expiry_year,
+    never: m.user_profile_token_expiry_never
+  };
+
   let creating = $state(false);
   let busy = $state(false);
   let copied = $state(false);
@@ -67,15 +75,15 @@
   }
 </script>
 
-<PageHeader title="Your API tokens">
-  {#snippet crumb()}<a href={resolve('profile')}>Profile</a> ›{/snippet}
+<PageHeader title={m.user_profile_your_api_tokens()}>
+  {#snippet crumb()}<a href={resolve('profile')}>{m.user_profile_profile()}</a> ›{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(data.live)}</span>
-    live of <span class="v2-num">{count(data.tokens.length)}</span> you have issued
+    {m.user_profile_token_live_count()} <span class="v2-num">{count(data.live)}</span> /
+    <span class="v2-num">{count(data.tokens.length)}</span>
   {/snippet}
   {#snippet actions()}
     <button class="v2-btn v2-btn-primary" onclick={() => (creating = !creating)}>
-      <Plus />New token
+      <Plus />{m.user_profile_new_token()}
     </button>
   {/snippet}
 </PageHeader>
@@ -89,11 +97,10 @@
         style="padding:15px 16px;margin-bottom:18px;border-color:color-mix(in srgb, var(--v2-moss) 40%, var(--v2-line))"
       >
         <div style="font-weight:650;font-size:13px">
-          “{form.created.name}” created, copy it now
+          {m.user_profile_token_created({ name: form.created.name })}
         </div>
         <p class="v2-sub" style="font-size:12px;margin:4px 0 10px">
-          This is the only time the full token is shown. Store it somewhere safe; it cannot be
-          retrieved again.
+          {m.user_profile_token_copy_once()}
         </p>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <code
@@ -103,7 +110,9 @@
             {form.created.token}
           </code>
           <button class="v2-btn v2-btn-sm" onclick={() => copyToken(form.created.token)}>
-            {#if copied}<Check size={13} />Copied{:else}<Copy size={13} />Copy{/if}
+            {#if copied}<Check size={13} />{m.common_copied()}{:else}<Copy
+                size={13}
+              />{m.common_copy()}{/if}
           </button>
         </div>
       </div>
@@ -111,7 +120,7 @@
 
     {#if form?.error}
       <div style="margin-bottom:16px">
-        <NextAction label="That did not work" text={form.error} tone="rust" />
+        <NextAction label={m.user_profile_that_did_not_work()} text={form.error} tone="rust" />
       </div>
     {/if}
 
@@ -125,7 +134,7 @@
       >
         <div style="flex:1;min-width:200px">
           <label class="v2-label" for="token-name" style="display:block;margin-bottom:4px">
-            What is this token for?
+            {m.user_profile_what_is_this_token_for()}
           </label>
           <input
             id="token-name"
@@ -134,33 +143,37 @@
             maxlength="255"
             class="v2-input"
             style="width:100%"
-            placeholder="e.g. My export script"
+            placeholder={m.user_profile_token_name_example()}
           />
         </div>
         <div style="flex:1;min-width:160px">
           <label class="v2-label" for="token-access" style="display:block;margin-bottom:4px">
-            Access
+            {m.user_profile_access()}
           </label>
           <select id="token-access" name="access" class="v2-input" style="width:100%">
-            <option value="read" selected>Read only</option>
+            <option value="read" selected>{m.user_profile_read_only()}</option>
             <!-- "Everything you can", not "everything": a token acts as you and
                  inherits your role, so it can never reach past what you can. -->
-            <option value="full">Everything you can</option>
+            <option value="full">{m.user_profile_everything_you_can()}</option>
           </select>
         </div>
         <div style="flex:1;min-width:140px">
           <label class="v2-label" for="token-expiry" style="display:block;margin-bottom:4px">
-            Expires
+            {m.user_profile_expires()}
           </label>
           <select id="token-expiry" name="expiry" class="v2-input" style="width:100%">
             {#each EXPIRY_CHOICES as choice (choice.value)}
-              <option value={choice.value}>{choice.label}</option>
+              <option value={choice.value}
+                >{expiryLabels[choice.value as keyof typeof expiryLabels]()}</option
+              >
             {/each}
           </select>
         </div>
-        <button class="v2-btn v2-btn-primary" disabled={busy}>Create token</button>
+        <button class="v2-btn v2-btn-primary" disabled={busy}
+          >{m.user_profile_create_token()}</button
+        >
         <button type="button" class="v2-btn" disabled={busy} onclick={() => (creating = false)}>
-          Cancel
+          {m.common_cancel()}
         </button>
         {#if form?.create?.error}
           <p
@@ -174,14 +187,11 @@
     {/if}
 
     {#if data.tokens.length === 0}
-      <EmptyState
-        title="No tokens yet"
-        body="A token lets a script, an integration or an agent call the API as you, with your role and your org. Create one when you need it, and revoke it the moment you do not."
-      >
+      <EmptyState title={m.user_profile_no_tokens_yet()} body={m.user_profile_token_empty_hint()}>
         {#snippet icon()}<KeyRound size={21} />{/snippet}
         {#snippet actions()}
           <button class="v2-btn v2-btn-primary" onclick={() => (creating = true)}>
-            Create your first token
+            {m.user_profile_create_your_first_token()}
           </button>
         {/snippet}
       </EmptyState>
@@ -190,11 +200,11 @@
         <table class="v2-table">
           <thead>
             <tr>
-              <th>Token</th>
-              <th data-m="hide">Can do</th>
-              <th data-m="hide">Last used</th>
-              <th data-m="hide">Expires</th>
-              <th class="v2-r">State</th>
+              <th>{m.user_profile_token()}</th>
+              <th data-m="hide">{m.user_profile_can_do()}</th>
+              <th data-m="hide">{m.user_profile_last_used()}</th>
+              <th data-m="hide">{m.user_profile_expires()}</th>
+              <th class="v2-r">{m.user_profile_state()}</th>
             </tr>
           </thead>
           <tbody>
@@ -218,7 +228,7 @@
                   {#if t.last_used_at}
                     {relativeDays(t.last_used_at)}
                   {:else}
-                    <span class="v2-muted">never used</span>
+                    <span class="v2-muted">{m.user_profile_never_used()}</span>
                   {/if}
                   {#if stale}
                     <span
@@ -233,7 +243,7 @@
                   {#if t.expires_at}
                     {shortDate(t.expires_at)}
                   {:else}
-                    <span class="v2-sub">never expires</span>
+                    <span class="v2-sub">{m.user_profile_never_expires()}</span>
                   {/if}
                 </td>
                 <td class="v2-r" data-m="tag">
@@ -242,7 +252,9 @@
                     {#if t.is_live}
                       <form method="POST" action="?/revoke" use:enhance={working}>
                         <input type="hidden" name="id" value={t.id} />
-                        <button class="v2-btn v2-btn-sm" disabled={busy}>Revoke</button>
+                        <button class="v2-btn v2-btn-sm" disabled={busy}
+                          >{m.user_profile_revoke()}</button
+                        >
                       </form>
                     {/if}
                   </span>
@@ -259,11 +271,9 @@
     >
       <ShieldAlert size={16} style="color:var(--v2-clay);flex:none;margin-top:1px" />
       <div>
-        <div style="font-weight:600;font-size:13px">A token is you</div>
+        <div style="font-weight:600;font-size:13px">{m.user_profile_a_token_is_you()}</div>
         <p class="v2-sub" style="font-size:12px;margin:4px 0 0">
-          It authenticates as your profile and inherits your role and your org, so anyone holding it
-          can do what you can. Keep it out of shared repositories and screenshots, and revoke it
-          here the moment it is not needed. An admin can see and revoke it too.
+          {m.user_profile_token_security_hint()}
         </p>
       </div>
     </div>

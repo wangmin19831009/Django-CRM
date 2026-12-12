@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * One lead webhook: where to post and with what key, test it, switch it,
    * replace its key, set what a post becomes, and read its newest deliveries.
@@ -53,16 +54,12 @@
   );
 
   /** What each preset's sender asks for, in its own words. */
-  const HOW = {
-    google_ads:
-      "In the Google Ads lead form, add a webhook: paste the URL as the webhook URL and the key as the key. Google's Send test data arrives here as a test.",
-    tally:
-      'In Tally, add a webhook under Integrations: paste the URL, and paste the key as its signing secret.',
-    gravity_forms:
-      'With the Gravity Forms Webhooks add-on, add a feed that posts to the URL, with a request header Authorization set to Bearer, a space, and the key.',
-    generic:
-      'Post JSON or a form to the URL with the header Authorization: Bearer and the key. A tool that only takes a URL can add ?key= and the key to it instead, though the header is safer.'
-  } as Record<string, string>;
+  const HOW: Record<string, () => string> = {
+    google_ads: m.settings_lead_capture_google_ads_setup,
+    tally: m.settings_lead_capture_tally_setup,
+    gravity_forms: m.settings_lead_capture_gravity_forms_setup,
+    generic: m.settings_lead_capture_generic_setup
+  };
 
   // The stored owner and tags when the pickers cannot offer them (someone
   // deactivated, a tag archived): a select with no matching option submits
@@ -72,7 +69,7 @@
       ? null
       : missingOption(data.people, {
           id: data.intake.assignee,
-          name: data.intake.assignee_name ?? 'A former member'
+          name: data.intake.assignee_name ?? m.settings_lead_capture_a_former_member()
         })
   );
   let activeTags = $derived(data.forbidden ? [] : data.tags.filter((t) => t.is_active !== false));
@@ -83,28 +80,32 @@
           activeTags,
           data.intake.tags.map((id) => ({
             id,
-            name: data.tags.find((t) => t.id === id)?.name ?? 'A removed tag'
+            name:
+              data.tags.find((t) => t.id === id)?.name ?? m.settings_lead_capture_a_removed_tag()
           }))
         )
   );
+  const fieldPathExample = 'data.email';
 </script>
 
 {#if data.forbidden}
-  <PageHeader title="Webhook">
+  <PageHeader title={m.settings_lead_capture_webhook()}>
     {#snippet crumb()}<SettingsCrumb />{/snippet}
   </PageHeader>
   <div class="v2-pad" style="padding-top:40px">
     <NextAction
-      label="Admins only"
-      text="Each webhook holds a key that creates leads in this organization, so only admins can see or change them."
+      label={m.automation_admins_only()}
+      text={m.settings_lead_capture_admins_only_hint()}
     />
   </div>
 {:else}
   {@const i = data.intake}
   {@const state = intakeState(i)}
-  <PageHeader title={i.name || 'Webhook'}>
+  <PageHeader title={i.name || m.settings_lead_capture_webhook()}>
     {#snippet crumb()}
-      <a href={resolve('settings/lead-capture')} style="color:inherit">Lead capture</a>
+      <a href={resolve('settings/lead-capture')} style="color:inherit"
+        >{m.settings_lead_capture_title()}</a
+      >
     {/snippet}
     {#snippet sub()}
       {presetLabel(i.preset)} · <Pill tone={state.tone}>{state.label}</Pill>
@@ -114,63 +115,76 @@
   <div class="v2-scroll">
     <div class="v2-pad" style="padding-top:16px;padding-bottom:32px">
       {#if replacedKey}
-        <KeyOnce title="Key replaced. Copy the new one now" secret={replacedKey} replaced />
+        <KeyOnce
+          title={m.settings_lead_capture_key_replaced_copy_the_new_one_now()}
+          secret={replacedKey}
+          replaced
+        />
       {/if}
       {#if actionError}
         <div style="margin-bottom:16px">
-          <NextAction label="That did not work" text={actionError} tone="rust" />
+          <NextAction
+            label={m.settings_lead_capture_that_did_not_work()}
+            text={actionError}
+            tone="rust"
+          />
         </div>
       {/if}
       {#if form?.tested}
-        <p class="v2-sub ic-note">Test sent. It is at the top of the deliveries below.</p>
+        <p class="v2-sub ic-note">{m.settings_lead_capture_test_sent_it_is_at_the_top()}</p>
       {:else if form?.saved}
-        <p class="v2-sub ic-note">Saved.</p>
+        <p class="v2-sub ic-note">{m.automation_saved()}</p>
       {/if}
 
       <section class="v2-card ic-card">
-        <h2 class="v2-section ic-head">Where to send leads</h2>
-        <CopyValue label="Webhook URL" value={i.url} id="ic-url" />
+        <h2 class="v2-section ic-head">{m.settings_lead_capture_where_to_send_leads()}</h2>
+        <CopyValue label={m.settings_lead_capture_webhook_url()} value={i.url} id="ic-url" />
         <p class="v2-sub ic-text">
-          Key ending in <span class="v2-num">{i.key_hint || '????'}</span>. It was shown once, when
-          the webhook was added or its key last replaced.
+          {m.settings_lead_capture_key_hint()}
+          <span class="v2-num">{i.key_hint || '????'}</span
+          >{m.settings_lead_capture_key_shown_once()}
         </p>
-        <p class="v2-sub ic-text">{HOW[i.preset] ?? HOW.generic}</p>
+        <p class="v2-sub ic-text">{(HOW[i.preset] ?? HOW.generic)()}</p>
         {#if i.last_received_at}
-          <p class="v2-sub ic-text">Last post {relativeTime(i.last_received_at)}.</p>
+          <p class="v2-sub ic-text">
+            {m.settings_lead_capture_last_post_at({ date: relativeTime(i.last_received_at) })}
+          </p>
         {/if}
         {#if i.last_error}
           <p class="v2-sub ic-text" style="color:var(--v2-clay)">
-            Last refused post: {i.last_error}
+            {m.settings_lead_capture_last_refused_post({ error: i.last_error })}
           </p>
         {/if}
         <div class="ic-actions">
           {#if i.is_active}
             <form method="POST" action="?/test" use:enhance={working}>
-              <button class="v2-btn v2-btn-primary ic-tap" disabled={busy}>Send a test</button>
+              <button class="v2-btn v2-btn-primary ic-tap" disabled={busy}
+                >{m.settings_lead_capture_send_a_test()}</button
+              >
             </form>
           {/if}
           <form method="POST" action="?/toggle" use:enhance={working}>
             <input type="hidden" name="is_active" value={i.is_active ? 'false' : 'true'} />
             <button class="v2-btn ic-tap" disabled={busy}>
-              {i.is_active ? 'Switch off' : 'Switch on'}
+              {i.is_active ? m.automation_switch_off() : m.settings_lead_capture_switch_on()}
             </button>
           </form>
           <ConfirmAction
             action="?/key"
-            label="Replace key"
-            confirmLabel="Replace it"
-            explain="A new key is shown once. The current one keeps working for 7 days."
+            label={m.settings_lead_capture_replace_key()}
+            confirmLabel={m.settings_lead_capture_replace_it()}
+            explain={m.settings_lead_capture_a_new_key_is_shown_once_the()}
           />
           <ConfirmAction
             action="?/remove"
-            label="Delete"
-            confirmLabel="Delete permanently"
-            explain="The URL stops working at once and its delivery log goes with it. Leads it made stay."
+            label={m.common_delete()}
+            confirmLabel={m.automation_delete_permanently()}
+            explain={m.settings_lead_capture_delete_webhook_confirm()}
           />
         </div>
         {#if !i.is_active}
           <p class="v2-sub ic-text">
-            Switched off: posts to the URL are refused, answered as if it did not exist.
+            {m.settings_lead_capture_webhook_inactive_hint()}
           </p>
         {/if}
       </section>
@@ -182,10 +196,10 @@
         class="v2-card ic-card"
         style="margin-bottom:22px"
       >
-        <h2 class="v2-section ic-head">What a post becomes</h2>
+        <h2 class="v2-section ic-head">{m.settings_lead_capture_what_a_post_becomes()}</h2>
         <div class="ic-grid">
           <div class="v2-field ic-wide">
-            <label for="ic-name">Name</label>
+            <label for="ic-name">{m.common_name()}</label>
             <input
               id="ic-name"
               name="name"
@@ -196,29 +210,29 @@
             />
           </div>
           <div class="v2-field">
-            <label for="ic-source">Source</label>
+            <label for="ic-source">{m.settings_lead_capture_source()}</label>
             <select id="ic-source" name="default_source" class="v2-input" value={i.default_source}>
-              <option value="">Not specified</option>
+              <option value="">{m.settings_lead_capture_not_specified()}</option>
               {#each sourceOptions(data.sources, i.default_source) as s (s.key)}
                 <option value={s.key}>{s.label}</option>
               {/each}
             </select>
           </div>
           <div class="v2-field">
-            <label for="ic-detail">Sub-source</label>
+            <label for="ic-detail">{m.settings_lead_capture_sub_source()}</label>
             <input
               id="ic-detail"
               name="source_detail"
               class="v2-input"
               maxlength="100"
-              placeholder="e.g. Spring campaign"
+              placeholder={m.settings_lead_capture_e_g_spring_campaign()}
               value={i.source_detail}
             />
           </div>
           <div class="v2-field">
-            <label for="ic-owner">Owner of each new lead</label>
+            <label for="ic-owner">{m.settings_lead_capture_owner_of_each_new_lead()}</label>
             <select id="ic-owner" name="assignee" class="v2-input" value={i.assignee ?? ''}>
-              <option value="">Nobody</option>
+              <option value="">{m.settings_lead_capture_nobody()}</option>
               {#if missingOwner}
                 <option value={missingOwner.id}>
                   {inactiveOptionLabel(missingOwner.name)}
@@ -229,12 +243,11 @@
               {/each}
             </select>
             <p class="v2-hint">
-              A lead that matches one already here keeps its owner. To share new leads out in turn,
-              use an automation rule.
+              {m.settings_lead_capture_webhook_owner_hint()}
             </p>
           </div>
           <div class="v2-field">
-            <label for="ic-tags">Tag each lead with</label>
+            <label for="ic-tags">{m.settings_lead_capture_tag_each_lead_with()}</label>
             <select id="ic-tags" name="tags" class="v2-input ic-multi" multiple size="4">
               {#each missingTags as t (t.id)}
                 <option value={t.id} selected>{inactiveOptionLabel(t.name)}</option>
@@ -247,11 +260,10 @@
         </div>
 
         <div class="ic-mapping">
-          <div class="v2-label" style="margin-bottom:4px">Fields</div>
+          <div class="v2-label" style="margin-bottom:4px">{m.settings_lead_capture_fields()}</div>
           <p class="v2-sub ic-text" style="margin-top:0">
-            Name each field by its path in the post, with dots between levels, for example
-            <code>data.email</code>. A field no row uses goes into the lead's enquiry text, so
-            nothing anyone typed is lost.
+            {m.settings_lead_capture_mapping_field_path_hint()}
+            <code>{fieldPathExample}</code>{m.settings_lead_capture_mapping_unused_fields_hint()}
           </p>
           <MappingEditor
             rows={i.mapping}
@@ -260,38 +272,38 @@
         </div>
 
         <button class="v2-btn v2-btn-primary ic-tap" style="margin-top:16px" disabled={busy}>
-          Save
+          {m.common_save()}
         </button>
       </form>
 
       <div class="ic-deliveries-head">
-        <h2 class="v2-section">Deliveries</h2>
+        <h2 class="v2-section">{m.settings_lead_capture_deliveries()}</h2>
         <a
           class="v2-btn v2-btn-sm ic-tap"
           href={resolve(asInternalPath(`/settings/lead-capture/${i.id}`))}
         >
-          Refresh
+          {m.settings_lead_capture_refresh()}
         </a>
       </div>
       <p class="v2-sub ic-text" style="margin-top:0">
-        The newest 50 posts, accepted or refused. Posts are kept for 30 days.
+        {m.settings_lead_capture_deliveries_retention_hint()}
       </p>
 
       {#if data.deliveriesFailed}
-        <p class="v2-error">The deliveries could not be loaded. Refresh to try again.</p>
+        <p class="v2-error">{m.settings_lead_capture_deliveries_load_error()}</p>
       {:else if !data.deliveries.length}
         <p class="v2-sub" style="font-size:12.5px">
-          Nothing has arrived yet. Send a test, or post a lead from the tool.
+          {m.settings_lead_capture_deliveries_empty_hint()}
         </p>
       {:else}
         <div class="v2-table-wrap">
           <table class="v2-table">
             <thead>
               <tr>
-                <th>When</th>
-                <th>Result</th>
-                <th>Lead</th>
-                <th data-m="hide">Sender's id</th>
+                <th>{m.settings_lead_capture_when()}</th>
+                <th>{m.settings_lead_capture_result()}</th>
+                <th>{m.settings_lead_capture_lead()}</th>
+                <th data-m="hide">{m.settings_lead_capture_sender_id()}</th>
               </tr>
             </thead>
             <tbody>
@@ -300,7 +312,9 @@
                 <tr>
                   <td data-m="title">
                     <div class="v2-table-primary">
-                      {d.received_at ? relativeTime(d.received_at) : 'Unknown time'}
+                      {d.received_at
+                        ? relativeTime(d.received_at)
+                        : m.settings_lead_capture_unknown_time()}
                     </div>
                     {#if d.error}
                       <div class="v2-table-secondary" style="overflow-wrap:anywhere">{d.error}</div>
@@ -310,10 +324,10 @@
                   <td data-m="meta">
                     {#if d.lead}
                       <a class="ic-lead" href={resolve(asInternalPath(`/leads/${d.lead}`))}
-                        >Open lead</a
+                        >{m.settings_lead_capture_open_lead()}</a
                       >
                     {:else}
-                      <span class="v2-muted">No lead</span>
+                      <span class="v2-muted">{m.settings_lead_capture_no_lead()}</span>
                     {/if}
                   </td>
                   <td data-m="hide" class="v2-num v2-muted" style="overflow-wrap:anywhere">

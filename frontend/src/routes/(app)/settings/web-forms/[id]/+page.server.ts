@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
   getWebForm,
@@ -29,7 +30,7 @@ export const load: PageServerLoad = async (event) => {
   try {
     detail = await getWebForm(event, id);
   } catch (err) {
-    if (apiStatus(err) === 404) error(404, 'That web form does not exist.');
+    if (apiStatus(err) === 404) error(404, m.settings_web_forms_form_not_found());
     throw err;
   }
 
@@ -146,7 +147,7 @@ function readValues(form: FormData) {
 
 function actionError(err: unknown, forbidden: string, fallback: string) {
   if (apiStatus(err) === 403) return { status: 403, message: forbidden };
-  if (apiStatus(err) === 404) return { status: 404, message: 'That form no longer exists.' };
+  if (apiStatus(err) === 404) return { status: 404, message: m.settings_web_forms_missing_form() };
   return { status: 400, message: readableError(err, fallback) };
 }
 
@@ -158,8 +159,8 @@ export const actions: Actions = {
     } catch (err) {
       const { status, message } = actionError(
         err,
-        'Only an admin can change a web form.',
-        'Could not save the form.'
+        m.settings_web_forms_update_forbidden(),
+        m.settings_web_forms_update_failed()
       );
       return fail(status, { save: { error: message } });
     }
@@ -174,8 +175,8 @@ export const actions: Actions = {
       // reason is the entire useful content of the response.
       const { status, message } = actionError(
         err,
-        'Only an admin can publish a web form.',
-        'Could not publish the form.'
+        m.settings_web_forms_publish_forbidden(),
+        m.settings_web_forms_publish_failed()
       );
       return fail(status, { publish: { error: message } });
     }
@@ -188,8 +189,8 @@ export const actions: Actions = {
     } catch (err) {
       const { status, message } = actionError(
         err,
-        'Only an admin can unpublish a web form.',
-        'Could not unpublish the form.'
+        m.settings_web_forms_unpublish_forbidden(),
+        m.settings_web_forms_unpublish_failed()
       );
       return fail(status, { unpublish: { error: message } });
     }
@@ -202,8 +203,8 @@ export const actions: Actions = {
     } catch (err) {
       const { status, message } = actionError(
         err,
-        'Only an admin can remove a web form.',
-        'Could not remove the form.'
+        m.settings_web_forms_delete_forbidden(),
+        m.settings_web_forms_delete_failed()
       );
       return fail(status, { delete: { error: message } });
     }

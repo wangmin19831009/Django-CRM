@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createObject, listObjectsForSettings } from '#lib/server/v2/custom-objects.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -23,11 +24,11 @@ export const actions: Actions = {
     } catch (err) {
       if (apiStatus(err) === 403) {
         return fail(403, {
-          create: { error: apiErrorBody(err)?.detail ?? 'Only an admin can add custom objects.' }
+          create: { error: apiErrorBody(err)?.detail ?? m.settings_objects_create_forbidden() }
         });
       }
       return fail(400, {
-        create: { error: readableError(err, 'Could not add the object.'), values: body }
+        create: { error: readableError(err, m.settings_objects_create_failed()), values: body }
       });
     }
     redirect(303, `/settings/objects/${encodeURIComponent(String(body.key))}`);

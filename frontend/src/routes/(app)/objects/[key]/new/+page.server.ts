@@ -1,9 +1,9 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
   checkKey,
   createRecord,
   getObject,
-  OBJECT_GONE,
   recordWriteError,
   type RecordDetail
 } from '#lib/server/v2/custom-objects.js';
@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ cookies, params }) => {
     getOrgPeopleAndTeams(cookies),
     activeTagChoices({ cookies })
   ]);
-  if (definition.is_active === false) error(404, OBJECT_GONE);
+  if (definition.is_active === false) error(404, m.objects_record_object_not_found());
   const plain = definition.fields.filter((f) => f.field_type !== 'link');
   return {
     definition,

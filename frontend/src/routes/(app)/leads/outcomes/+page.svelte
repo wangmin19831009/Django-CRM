@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -11,8 +12,8 @@
 
   let { data }: PageProps = $props();
 
-  let singular = $derived(t(data.org?.terminology, 'lead.singular', 'Lead'));
-  let plural = $derived(t(data.org?.terminology, 'lead.plural', 'Leads'));
+  let singular = $derived(t(data.org?.terminology, 'lead.singular', m.crm_leads_lead()));
+  let plural = $derived(t(data.org?.terminology, 'lead.plural', m.nav_leads()));
   let empty = $derived(data.rows.every((r) => !r.won && !r.lost && !r.new_leads));
   let measuringLater = $derived(
     !!data.since && !!data.measured_since && data.measured_since > data.since
@@ -22,27 +23,35 @@
   const span = (n: number | null) => (n === null ? '—' : spanText(n));
 </script>
 
-<PageHeader title="Outcomes">
+<PageHeader title={m.crm_leads_outcomes()}>
   {#snippet crumb()}
     <a href={resolve('leads')}>{plural}</a>
     <ChevronRight size={12} />
-    <span>Outcomes</span>
+    <span>{m.crm_leads_outcomes()}</span>
   {/snippet}
   {#snippet sub()}
-    Who turns {plural.toLowerCase()} into wins, and how long it takes, per person{data.since
-      ? `, since ${shortDate(data.since)}`
-      : ''}.
+    {data.since
+      ? m.crm_leads_outcomes_description_since({
+          name: plural.toLowerCase(),
+          date: shortDate(data.since)
+        })
+      : m.crm_leads_outcomes_description({ name: plural.toLowerCase() })}
     {#if measuringLater}
-      <span class="measuring">Measuring since {shortDate(data.measured_since)}</span>
+      <span class="measuring"
+        >{m.crm_leads_measuring_since({ date: shortDate(data.measured_since) })}</span
+      >
     {/if}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('leads/response-times')}><Timer />Response time</a>
-    <nav class="periods" aria-label="Period">
+    <a class="v2-btn" href={resolve('leads/response-times')}
+      ><Timer />{m.crm_leads_response_time()}</a
+    >
+    <nav class="periods" aria-label={m.crm_leads_period()}>
       {#each data.periods as n (n)}
         <a
           href={resolve(asInternalPath(`/leads/outcomes?days=${n}`))}
-          aria-current={n === data.days ? 'page' : undefined}>{n} days</a
+          aria-current={n === data.days ? 'page' : undefined}
+          >{m.crm_leads_period_days({ count: n })}</a
         >
       {/each}
     </nav>
@@ -51,10 +60,7 @@
 
 <div class="v2-scroll">
   {#if empty}
-    <EmptyState
-      title="No outcomes yet"
-      body="Outcomes appear once a lead is won or lost, or a new one arrives, in this period."
-    >
+    <EmptyState title={m.crm_leads_no_outcomes_yet()} body={m.crm_leads_outcomes_empty_body()}>
       {#snippet icon()}<Trophy size={21} />{/snippet}
     </EmptyState>
   {:else}
@@ -62,37 +68,39 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Person</th>
-            <th class="v2-r">Won</th>
-            <th class="v2-r">Lost</th>
-            <th class="v2-r">Win rate</th>
-            <th class="v2-r">Median time to win</th>
-            <th class="v2-r">New leads</th>
+            <th>{m.common_person()}</th>
+            <th class="v2-r">{m.crm_leads_won()}</th>
+            <th class="v2-r">{m.crm_leads_lost()}</th>
+            <th class="v2-r">{m.crm_leads_win_rate()}</th>
+            <th class="v2-r">{m.crm_leads_median_time_to_win()}</th>
+            <th class="v2-r">{m.crm_leads_new_leads()}</th>
           </tr>
         </thead>
         <tbody>
           {#each data.rows as row (row.profile || row.name)}
             <tr>
               <td><div class="v2-table-primary">{row.name}</div></td>
-              <td class="v2-r v2-num" data-l="Won">{row.won}</td>
-              <td class="v2-r v2-num" data-l="Lost">{row.lost}</td>
-              <td class="v2-r v2-num" data-l="Win rate">{rate(row.win_rate)}</td>
-              <td class="v2-r v2-num" data-l="Median time to win">
+              <td class="v2-r v2-num" data-l={m.crm_leads_won()}>{row.won}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_lost()}>{row.lost}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_win_rate()}>{rate(row.win_rate)}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_median_time_to_win()}>
                 {span(row.median_seconds_to_win)}
               </td>
-              <td class="v2-r v2-num" data-l="New leads">{row.new_leads}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_new_leads()}>{row.new_leads}</td>
             </tr>
           {/each}
           {#if data.totals}
             <tr class="totals">
-              <td><div class="v2-table-primary">Everyone</div></td>
-              <td class="v2-r v2-num" data-l="Won">{data.totals.won}</td>
-              <td class="v2-r v2-num" data-l="Lost">{data.totals.lost}</td>
-              <td class="v2-r v2-num" data-l="Win rate">{rate(data.totals.win_rate)}</td>
-              <td class="v2-r v2-num" data-l="Median time to win">
+              <td><div class="v2-table-primary">{m.crm_leads_everyone()}</div></td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_won()}>{data.totals.won}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_lost()}>{data.totals.lost}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_win_rate()}
+                >{rate(data.totals.win_rate)}</td
+              >
+              <td class="v2-r v2-num" data-l={m.crm_leads_median_time_to_win()}>
                 {span(data.totals.median_seconds_to_win)}
               </td>
-              <td class="v2-r v2-num" data-l="New leads">{data.totals.new_leads}</td>
+              <td class="v2-r v2-num" data-l={m.crm_leads_new_leads()}>{data.totals.new_leads}</td>
             </tr>
           {/if}
         </tbody>
@@ -102,10 +110,8 @@
 
   <div class="v2-pad notes">
     <p>
-      Wins and losses count for whoever the {singular.toLowerCase()} is assigned to now, and one with
-      two owners counts for both. Time to win runs from when the {singular.toLowerCase()} arrived to when
-      it was won. Win rate is wins out of wins and losses.
-      {data.isAdmin ? '' : 'You see your own row; an admin sees everyone’s.'}
+      {m.crm_leads_outcomes_method({ name: singular.toLowerCase() })}
+      {data.isAdmin ? '' : m.crm_leads_report_visibility()}
     </p>
   </div>
 </div>

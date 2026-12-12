@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -40,8 +41,6 @@
           ? 'var(--v2-clay)'
           : 'var(--v2-slate)';
 
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
   // The queue shows the most urgent 8. Everything past that is real work with
   // nowhere on this page to go, so name it and link each source to its own
   // list. "That's everything" is only true when nothing was left out.
@@ -54,10 +53,10 @@
   let terms = $derived(data.org?.terminology);
   let waitingTitle = $derived(
     waiting
-      ? `${waiting.count} ${(waiting.count === 1
-          ? t(terms, 'lead.singular', 'lead')
-          : t(terms, 'lead.plural', 'Leads')
-        ).toLowerCase()} waiting for a first reply`
+      ? m.dash_today_unanswered_count({
+          count: waiting.count,
+          lead: t(terms, 'lead.plural', m.nav_leads())
+        })
       : ''
   );
   let oldestWait = $derived(waiting ? spanText(secondsSince(waiting.oldest_since)) : '');
@@ -74,20 +73,22 @@
   // card only on the condition that renders it.
   let subText = $derived(
     layout.importCard
-      ? 'Your workspace is new. Start by bringing in your people.'
+      ? m.dash_today_workspace_new()
       : summary.count === 0
         ? waiting
-          ? 'Nothing else is due today.'
-          : 'Nothing needs you right now: you’re all clear for today.'
+          ? m.dash_today_nothing_else_due()
+          : m.dash_today_all_clear()
         : summary.quiet_deals === 0
-          ? `${plural(summary.count, 'thing wants', 'things want')} you today.`
-          : `${plural(summary.count, 'thing wants', 'things want')} you today. ` +
-            `${plural(summary.quiet_deals, 'deal', 'deals')} worth ${money(summary.quiet_value, data.org.currency)} ` +
-            `${summary.quiet_deals === 1 ? 'has' : 'have'} gone quiet.`
+          ? m.dash_today_queue_count({ count: summary.count })
+          : m.dash_today_queue_with_quiet_deals({
+              count: summary.count,
+              deals: summary.quiet_deals,
+              value: money(summary.quiet_value, data.org.currency)
+            })
   );
 </script>
 
-<PageHeader title="Today">
+<PageHeader title={m.nav_today()}>
   {#snippet sub()}{subText}{/snippet}
 </PageHeader>
 
@@ -96,12 +97,14 @@
     {#if layout.importCard}
       <div class="v2-card" style="margin-bottom:8px">
         <div class="v2-pad" style="padding:20px;text-align:center">
-          <div style="font-weight:640;letter-spacing:-0.012em">Bring in your contacts</div>
+          <div style="font-weight:640;letter-spacing:-0.012em">
+            {m.dash_today_import_contacts()}
+          </div>
           <div class="v2-sub" style="margin:3px 0 14px">
-            Upload a spreadsheet and your workspace fills up in a minute.
+            {m.dash_today_import_intro()}
           </div>
           <a class="v2-btn v2-btn-primary" href={resolve('welcome')} style="min-height:44px"
-            >Import a spreadsheet</a
+            >{m.dash_today_import_a_spreadsheet()}</a
           >
         </div>
       </div>
@@ -125,15 +128,17 @@
               <div style="font-weight:640;letter-spacing:-0.012em">{waitingTitle}</div>
             </a>
             <div class="v2-sub" style="margin-top:2px">
-              Longest wait first. A call or message logged on a lead answers it.
+              {m.dash_today_unanswered_hint()}
             </div>
           </div>
           <div class="v2-queue-actions">
-            {#if oldestWait}<Pill tone="rust">Waiting {oldestWait}</Pill>{/if}
+            {#if oldestWait}<Pill tone="rust"
+                >{m.dash_today_waiting_since({ duration: oldestWait })}</Pill
+              >{/if}
             <a
               class="v2-btn"
               class:v2-btn-primary={!layout.importCard}
-              href={resolve(asInternalPath('/leads?unanswered=true'))}>Answer</a
+              href={resolve(asInternalPath('/leads?unanswered=true'))}>{m.dash_today_answer()}</a
             >
           </div>
         </div>
@@ -165,11 +170,12 @@
     {/each}
 
     {#if layout.tail === 'everything'}
-      <p class="v2-sub" style="margin:15px 0 21px;font-size:12.5px">That’s everything due today.</p>
+      <p class="v2-sub" style="margin:15px 0 21px;font-size:12.5px">
+        {m.dash_today_everything_due()}
+      </p>
     {:else if layout.tail === 'more'}
       <p class="v2-sub" style="margin:15px 0 21px;font-size:12.5px">
-        <span class="v2-num">{layout.hidden}</span>
-        {layout.hidden === 1 ? 'more is' : 'more are'} waiting:
+        {m.dash_today_more_waiting()} <span class="v2-num">{layout.hidden}</span>.
         {#each summary.sources as source, i (source.href)}<a
             href={resolve(asInternalPath(source.href))}
             style="color:inherit">{source.count} {source.label}</a
@@ -178,9 +184,11 @@
     {:else if layout.tail === 'clear' && !waiting}
       <div class="v2-card" style="margin-bottom:8px">
         <div class="v2-pad" style="padding:20px;text-align:center">
-          <div style="font-weight:640;letter-spacing:-0.012em">Inbox zero for today</div>
+          <div style="font-weight:640;letter-spacing:-0.012em">
+            {m.dash_today_inbox_zero_for_today()}
+          </div>
           <div class="v2-sub" style="margin-top:3px">
-            {todayClearText(data.modules)}{later.length ? ' Anything coming up is below.' : ''}
+            {todayClearText(data.modules)}{later.length ? ` ${m.dash_today_later_hint()}` : ''}
           </div>
         </div>
       </div>
@@ -198,7 +206,7 @@
     {#if goals.length}
       <div class="v2-label" style="margin:6px 0 9px">
         <Target size={12} style="vertical-align:-1px;margin-right:4px" />
-        Where you stand
+        {m.dash_today_where_you_stand()}
       </div>
       <div class="goals">
         {#each goals as g (g.id)}
@@ -213,7 +221,10 @@
               <i style="width:{g.progress_percent}%;background:{goalColor(g)}"></i>
             </div>
             <div class="v2-sub" style="font-size:11.5px;margin-top:6px">
-              {goalValue(g, g.progress_value)} of {goalValue(g, g.target_value)}
+              {m.dash_today_goal_progress({
+                achieved: goalValue(g, g.progress_value),
+                target: goalValue(g, g.target_value)
+              })}
             </div>
           </a>
         {/each}
@@ -221,7 +232,7 @@
     {/if}
 
     {#if later.length}
-      <div class="v2-label" style="margin:6px 0 9px">Later this week</div>
+      <div class="v2-label" style="margin:6px 0 9px">{m.dash_today_later_this_week()}</div>
       {#each later as row (row.id)}
         <div
           style="display:flex;gap:13px;align-items:baseline;padding:9px 3px;border-bottom:1px solid var(--v2-line-soft)"
@@ -238,7 +249,8 @@
 
     {#if summary.cleared_yesterday > 0}
       <p class="v2-sub" style="margin-top:20px;font-size:12px">
-        Yesterday you cleared <span class="v2-num">{summary.cleared_yesterday}</span>.
+        {m.dash_today_cleared_yesterday_prefix()}
+        <span class="v2-num">{summary.cleared_yesterday}</span>.
       </p>
     {/if}
   </div>

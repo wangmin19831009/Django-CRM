@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import ProjectForm from '#lib/v2/components/ProjectForm.svelte';
@@ -16,11 +17,11 @@
   );
 </script>
 
-<PageHeader title="New project" record center width="62ch">
+<PageHeader title={m.work_projects_new_project()} record center width="62ch">
   {#snippet crumb()}
-    <a href={resolve('projects')}>Projects</a>
+    <a href={resolve('projects')}>{m.nav_projects()}</a>
     <ChevronRight size={12} />
-    <span>New</span>
+    <span>{m.work_projects_new()}</span>
   {/snippet}
 </PageHeader>
 
@@ -28,16 +29,16 @@
   <div class="v2-pad">
     {#if data.fromDeal}
       <p class="v2-sub note">
-        Filled from the deal {data.fromDeal.name}. Nothing is saved until you create the project.
+        {m.work_projects_deal_draft_hint({ name: data.fromDeal.name ?? '' })}
       </p>
     {:else if data.draftMissed}
       <p class="v2-sub note">
-        That deal could not be opened, so the form starts empty. Pick the account below.
+        {m.work_projects_deal_draft_failed()}
       </p>
     {/if}
     <ProjectForm
       action="?/create"
-      submitLabel="Create project"
+      submitLabel={m.work_projects_create_project()}
       values={data.values}
       typed={form?.values}
       error={form?.error}

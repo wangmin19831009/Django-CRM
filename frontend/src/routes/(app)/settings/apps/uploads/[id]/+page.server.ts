@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail } from '@sveltejs/kit';
 import { apiErrorBody, apiStatus } from '#lib/api-errors.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -21,17 +22,17 @@ const reason = (err: unknown, fallback: string) => {
 };
 
 export const load: PageServerLoad = async ({ cookies, params }) => {
-  if (!isUploadId(params.id)) error(404, 'Not found.');
+  if (!isUploadId(params.id)) error(404, m.settings_apps_not_found());
   let reply;
   try {
     reply = await readUpload({ cookies }, params.id);
   } catch (err) {
     const status = apiStatus(err);
     if (status === 409) {
-      return { stale: reason(err, 'This version can no longer be installed.') };
+      return { stale: reason(err, m.settings_apps_this_version_can_no_longer_be_installed()) };
     }
     if (status === 403) return { forbidden: true as const };
-    if (status === 404) error(404, 'That upload was not found.');
+    if (status === 404) error(404, m.settings_apps_that_upload_was_not_found());
     throw err;
   }
   const mine = await readPrivateApps({ cookies }).catch(() => null);
@@ -48,12 +49,13 @@ export const load: PageServerLoad = async ({ cookies, params }) => {
 export const actions: Actions = {
   /** The key in the reply is shown once by the page and kept nowhere else. */
   async apply({ cookies, params, request }) {
-    if (!isUploadId(params.id)) return fail(404, { error: 'That upload was not found.' });
+    if (!isUploadId(params.id))
+      return fail(404, { error: m.settings_apps_that_upload_was_not_found() });
     const form = await request.formData();
     // An unticked box submits nothing, so absent is an explicit no.
     const trust = form.get('trust') === 'on';
     if (form.get('asks_access') === '1' && !trust) {
-      return fail(400, { error: 'Tick the box to say you trust whoever wrote this app.' });
+      return fail(400, { error: m.settings_apps_tick_the_box_to_say_you_trust() });
     }
     try {
       const res = await applyUpload({ cookies }, params.id, trust);
@@ -72,8 +74,8 @@ export const actions: Actions = {
       return fail(status === 403 || status === 404 || status === 409 ? status : 400, {
         error:
           status === 403
-            ? 'Only an administrator can install apps.'
-            : reason(err, 'Could not install that app.')
+            ? m.settings_apps_only_an_administrator_can_install_apps()
+            : reason(err, m.settings_apps_could_not_install_that_app())
       });
     }
   }

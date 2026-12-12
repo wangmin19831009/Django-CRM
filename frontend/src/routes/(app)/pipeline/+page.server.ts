@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   listBoard,
@@ -133,13 +134,13 @@ export const actions = {
     const columnId = String(form.get('column_id') || '');
     const aboveId = String(form.get('above_id') || '');
     const belowId = String(form.get('below_id') || '');
-    if (!id || !columnId) return fail(400, { error: 'Missing card or column.' });
+    if (!id || !columnId) return fail(400, { error: m.crm_pipeline_missing_card_or_column() });
     try {
       await moveDeal({ cookies }, id, { columnId, aboveId, belowId });
       return { success: true };
     } catch (err) {
       const status = apiStatus(err) === 404 ? 404 : 400;
-      return fail(status, { error: readableError(err, 'Could not move the deal.') });
+      return fail(status, { error: readableError(err, m.crm_pipeline_move_failed()) });
     }
   }
 } satisfies Actions;

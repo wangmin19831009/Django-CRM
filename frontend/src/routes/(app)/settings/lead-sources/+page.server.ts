@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   createLeadSource,
@@ -21,8 +22,9 @@ export const load: PageServerLoad = async (event) => {
  */
 function refusal(err: unknown, fallback: string): { status: number; error: string } {
   if (apiStatus(err) === 403)
-    return { status: 403, error: 'Only an admin can change lead sources.' };
-  if (apiStatus(err) === 404) return { status: 404, error: 'That source no longer exists.' };
+    return { status: 403, error: m.settings_lead_sources_only_an_admin_can_change_lead_sources() };
+  if (apiStatus(err) === 404)
+    return { status: 404, error: m.settings_lead_sources_that_source_no_longer_exists() };
   return { status: 400, error: readableError(err, fallback) };
 }
 
@@ -36,11 +38,14 @@ export const actions: Actions = {
   async add(event) {
     const form = await event.request.formData();
     const label = form.get('label')?.toString().trim() ?? '';
-    if (!label) return fail(400, { add: { id: '', error: 'Give the source a name.', label } });
+    if (!label)
+      return fail(400, {
+        add: { id: '', error: m.settings_lead_sources_give_the_source_a_name(), label }
+      });
     try {
       await createLeadSource(event, label);
     } catch (err) {
-      const { status, error } = refusal(err, 'Could not add the source.');
+      const { status, error } = refusal(err, m.settings_lead_sources_could_not_add_the_source());
       return fail(status, { add: { id: '', error, label } });
     }
     return { added: label };
@@ -50,11 +55,12 @@ export const actions: Actions = {
     const form = await event.request.formData();
     const id = form.get('id')?.toString() ?? '';
     const label = form.get('label')?.toString().trim() ?? '';
-    if (!label) return fail(400, { rename: { id, error: 'A source needs a name.' } });
+    if (!label)
+      return fail(400, { rename: { id, error: m.settings_lead_sources_a_source_needs_a_name() } });
     try {
       await updateLeadSource(event, id, { label });
     } catch (err) {
-      return refused('rename', id, err, 'Could not rename the source.');
+      return refused('rename', id, err, m.settings_lead_sources_could_not_rename_the_source());
     }
     return { renamed: id };
   },
@@ -65,12 +71,14 @@ export const actions: Actions = {
     const id = form.get('id')?.toString() ?? '';
     const active = form.get('is_active')?.toString();
     if (active !== 'true' && active !== 'false') {
-      return fail(400, { retire: { id, error: 'That source could not be changed.' } });
+      return fail(400, {
+        retire: { id, error: m.settings_lead_sources_that_source_could_not_be_changed() }
+      });
     }
     try {
       await updateLeadSource(event, id, { is_active: active === 'true' });
     } catch (err) {
-      return refused('retire', id, err, 'Could not change the source.');
+      return refused('retire', id, err, m.settings_lead_sources_could_not_change_the_source());
     }
     return { retired: id };
   },
@@ -85,13 +93,16 @@ export const actions: Actions = {
       const { sources } = await listSourcesForSettings(event);
       keys = moveKeys(sources, key, direction);
     } catch (err) {
-      return refused('move', key, err, 'Could not read the sources.');
+      return refused('move', key, err, m.settings_lead_sources_could_not_read_the_sources());
     }
-    if (!keys) return fail(400, { move: { id: key, error: 'That source cannot move that way.' } });
+    if (!keys)
+      return fail(400, {
+        move: { id: key, error: m.settings_lead_sources_that_source_cannot_move_that_way() }
+      });
     try {
       await orderLeadSources(event, keys);
     } catch (err) {
-      return refused('move', key, err, 'Could not reorder the sources.');
+      return refused('move', key, err, m.settings_lead_sources_could_not_reorder_the_sources());
     }
     return { moved: key };
   }

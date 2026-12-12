@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Quota, read against the calendar.
@@ -74,7 +75,11 @@
    * finished period is reported as met or missed instead.
    */
   const statusLabel = (g: Goal) =>
-    isOver(g) ? (g.progress_percent >= 100 ? 'Target met' : 'Missed') : GOAL_STATUS_LABEL[g.status];
+    isOver(g)
+      ? g.progress_percent >= 100
+        ? m.work_goals_target_met()
+        : m.work_goals_missed()
+      : GOAL_STATUS_LABEL[g.status];
 
   const statusTone = (g: Goal) =>
     isOver(g) ? (g.progress_percent >= 100 ? 'moss' : 'slate') : GOAL_STATUS_TONE[g.status];
@@ -103,18 +108,20 @@
   const moneyTotal = (list: { currency: string; amount: number }[]) => moneyEach(list) || '—';
 </script>
 
-<PageHeader title="Goals">
+<PageHeader title={m.nav_goals()}>
   {#snippet sub()}
     {#if totals.revenue}
-      <span class="v2-num">{moneyTotal(totals.achieved)}</span> of
-      <span class="v2-num">{moneyTotal(totals.target)}</span> booked,
+      {m.work_goals_booked_prefix()} <span class="v2-num">{moneyTotal(totals.achieved)}</span>
+      / <span class="v2-num">{moneyTotal(totals.target)}</span> ·
     {/if}
-    <span class="v2-num">{count(totals.active)}</span> active goals
+    {m.work_goals_active_goals_prefix()} <span class="v2-num">{count(totals.active)}</span>
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('goals/history')}><History />History</a>
+    <a class="v2-btn" href={resolve('goals/history')}><History />{m.work_goals_history()}</a>
     {#if data.can_edit}
-      <a class="v2-btn v2-btn-primary" href={resolve('goals/new')}><Plus />New goal</a>
+      <a class="v2-btn v2-btn-primary" href={resolve('goals/new')}
+        ><Plus />{m.work_goals_new_goal()}</a
+      >
     {/if}
   {/snippet}
 </PageHeader>
@@ -124,24 +131,26 @@
     <!-- Money only, so revenue goals only, one figure per currency: a deals
          target is not an amount, and there are no exchange rates. -->
     <StatCard
-      label="Committed"
+      label={m.work_goals_committed()}
       value={moneyTotal(totals.target)}
       tone="ink"
-      detail="Active revenue goals"
+      detail={m.work_goals_active_revenue_goals()}
     />
     <StatCard
-      label="Booked"
+      label={m.work_goals_booked()}
       value={moneyTotal(totals.achieved)}
       tone="moss"
-      detail="Closed-won in period"
+      detail={m.work_goals_closed_won_in_period()}
     />
     <StatCard
-      label="Behind pace"
+      label={m.work_goals_behind_pace()}
       value={count(totals.behind)}
       tone={totals.behind ? 'rust' : 'slate'}
-      detail={totals.behind ? 'Slower than the calendar' : 'Everyone is on pace'}
+      detail={totals.behind
+        ? m.work_goals_slower_than_the_calendar()
+        : m.work_goals_everyone_is_on_pace()}
     />
-    <StatCard label="Active goals" value={count(totals.active)} tone="slate" />
+    <StatCard label={m.work_goals_active_goals()} value={count(totals.active)} tone="slate" />
   </div>
 
   <form class="filters" method="GET" data-sveltekit-reset="false" data-sveltekit-replacestate>
@@ -150,23 +159,27 @@
       type="search"
       name="q"
       value={filters.q}
-      placeholder="Search goals by name"
-      aria-label="Search goals by name"
+      placeholder={m.work_goals_search_goals_by_name()}
+      aria-label={m.work_goals_search_goals_by_name()}
     />
-    <select class="v2-input" name="period_type" aria-label="Filter by period">
-      <option value="">Any period</option>
+    <select class="v2-input" name="period_type" aria-label={m.work_goals_filter_by_period()}>
+      <option value="">{m.work_goals_any_period()}</option>
       {#each Object.entries(PERIOD_TYPE_LABEL) as [key, label] (key)}
         <option value={key} selected={filters.period_type === key}>{label}</option>
       {/each}
     </select>
-    <select class="v2-input" name="window" aria-label="Filter by window">
-      <option value="">All goals</option>
-      <option value="current" selected={filters.window === 'current'}>Running today</option>
-      <option value="active" selected={filters.window === 'active'}>Not paused</option>
+    <select class="v2-input" name="window" aria-label={m.work_goals_filter_by_window()}>
+      <option value="">{m.work_goals_all_goals()}</option>
+      <option value="current" selected={filters.window === 'current'}
+        >{m.work_goals_running_today()}</option
+      >
+      <option value="active" selected={filters.window === 'active'}
+        >{m.work_goals_not_paused()}</option
+      >
     </select>
-    <button class="v2-btn" type="submit">Filter</button>
+    <button class="v2-btn" type="submit">{m.work_goals_filter()}</button>
     {#if filtered}
-      <a class="v2-btn" href={resolve('goals')}>Clear</a>
+      <a class="v2-btn" href={resolve('goals')}>{m.common_clear()}</a>
     {/if}
   </form>
 </div>
@@ -183,25 +196,27 @@
            of one they already have. -->
       {#if filtered}
         <EmptyState
-          title="No goals match this filter"
-          body="Nothing here matches the search and period you picked. Clearing the filter shows everything you can see."
+          title={m.work_goals_no_goals_match_this_filter()}
+          body={m.work_goals_filter_empty_hint()}
         >
           {#snippet icon()}<Target size={21} />{/snippet}
           {#snippet actions()}
-            <a class="v2-btn" href={resolve('goals')}>Clear filter</a>
+            <a class="v2-btn" href={resolve('goals')}>{m.work_goals_clear_filter()}</a>
           {/snippet}
         </EmptyState>
       {:else}
         <EmptyState
-          title={data.can_edit ? 'No goals set' : 'Nothing assigned to you'}
-          body={data.can_edit
-            ? 'A goal is a target and a period. Once one exists, closed-won deals count towards it automatically. Nobody has to update a number.'
-            : 'Nothing is assigned to you or your teams. An administrator sets these, and closed-won deals count towards them automatically once one exists.'}
+          title={data.can_edit
+            ? m.work_goals_no_goals_set()
+            : m.work_goals_nothing_assigned_to_you()}
+          body={data.can_edit ? m.work_goals_admin_empty_hint() : m.work_goals_member_empty_hint()}
         >
           {#snippet icon()}<Target size={21} />{/snippet}
           {#snippet actions()}
             {#if data.can_edit}
-              <a class="v2-btn v2-btn-primary" href={resolve('goals/new')}>New goal</a>
+              <a class="v2-btn v2-btn-primary" href={resolve('goals/new')}
+                >{m.work_goals_new_goal()}</a
+              >
             {/if}
           {/snippet}
         </EmptyState>
@@ -209,7 +224,7 @@
     {:else}
       <div class="v2-split v2-split-wide">
         <div>
-          <div class="v2-label" style="margin-bottom:10px">This period</div>
+          <div class="v2-label" style="margin-bottom:10px">{m.work_goals_this_period()}</div>
           <div style="display:flex;flex-direction:column;gap:10px">
             {#each data.goals as g (g.id)}
               {@const elapsed = elapsedPercent(g)}
@@ -226,8 +241,8 @@
                            checking the arithmetic against the pipeline needs to
                            know that before they file a bug. -->
                       {#if weightedTypes(g)}
-                        · <span title="Some deal types count at an adjusted value"
-                          >weighted ({weightedTypes(g)})</span
+                        · <span title={m.work_goals_weighted_hint()}
+                          >{m.work_goals_weighted_deal_types({ types: weightedTypes(g) })}</span
                         >
                       {/if}
                     </div>
@@ -237,7 +252,8 @@
                     {#if data.can_edit}
                       <a
                         href={resolve(`goals/${g.id}/edit`)}
-                        style="font-size:11px;color:var(--v2-slate);text-decoration:none">Edit</a
+                        style="font-size:11px;color:var(--v2-slate);text-decoration:none"
+                        >{m.common_edit()}</a
                       >
                     {/if}
                   </div>
@@ -248,7 +264,7 @@
                     {value(g, g.progress_value)}
                   </span>
                   <span class="v2-sub" style="font-size:12px">
-                    of {value(g, g.target_value)}
+                    {m.work_goals_progress_target({ target: value(g, g.target_value) })}
                   </span>
                   <!-- The server's progress_percent, not a division done here.
                        SalesGoal floors it (int()) and caps it at 100, so
@@ -272,7 +288,7 @@
                     <span
                       class="v2-bar-pace"
                       style="left:calc({elapsed}% - 1px)"
-                      title="{elapsed}% through the period"
+                      title={m.work_goals_period_elapsed_percent({ percent: elapsed })}
                     ></span>
                   {/if}
                 </div>
@@ -281,16 +297,16 @@
                     {#if g.assigned_to}
                       {g.assigned_to.name}
                     {:else if g.team}
-                      {g.team.name} (team)
+                      {m.work_goals_team_name({ name: g.team.name })}
                     {:else}
-                      Whole org
+                      {m.work_goals_whole_org()}
                     {/if}
                   </span>
                   <span>
                     {#if over}
-                      Period ended {shortDate(g.period_end)}
+                      {m.work_goals_period_ended({ date: shortDate(g.period_end) })}
                     {:else}
-                      <span class="v2-num">{elapsed}%</span> through the period
+                      {m.work_goals_period_elapsed_prefix()} <span class="v2-num">{elapsed}%</span>
                     {/if}
                   </span>
                 </div>
@@ -302,7 +318,7 @@
         <div>
           <div class="v2-label" style="margin-bottom:10px">
             <Trophy size={12} style="vertical-align:-1px;margin-right:4px" />
-            Leaderboard
+            {m.work_goals_leaderboard()}
           </div>
           <div class="v2-card" style="overflow:hidden">
             {#each data.leaderboard as row (row.goal_id)}
@@ -317,7 +333,10 @@
                 <div style="flex:1;min-width:0">
                   <div style="font-size:12.5px;font-weight:550">{row.user}</div>
                   <div class="v2-sub v2-num" style="font-size:11px">
-                    {value(row, row.achieved)} of {value(row, row.target)}
+                    {m.work_goals_leaderboard_progress({
+                      achieved: value(row, row.achieved),
+                      target: value(row, row.target)
+                    })}
                   </div>
                 </div>
                 <!-- Uncapped on purpose: 104% is the interesting number, and
@@ -338,16 +357,14 @@
                    sees nothing here rather than the whole org. An empty card
                    under a heading reads as a failure, so it says why. -->
               <p class="v2-sub" style="padding:14px;margin:0;font-size:12px">
-                Nothing to rank yet. The board covers monthly goals running today, and shows the
-                ones you can see: your own, and your teams'.
+                {m.work_goals_leaderboard_empty()}
               </p>
             {/each}
           </div>
 
           {#if data.leaderboard.length}
             <p class="v2-sub" style="font-size:11.5px;margin-top:11px">
-              Ranked on attainment against each person's own target, not on raw revenue. Otherwise
-              the biggest patch wins every quarter regardless of who worked hardest.
+              {m.work_goals_leaderboard_hint()}
             </p>
           {/if}
         </div>

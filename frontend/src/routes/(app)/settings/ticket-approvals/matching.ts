@@ -25,6 +25,16 @@
  * `mobile/lib/data/models/approval_rule.dart` carries the same rules.
  */
 
+import { m } from '#lib/paraglide/messages.js';
+import { CASE_PRIORITY_LABEL } from '#lib/v2/enums.js';
+import { localizedLabels } from '#lib/v2/labels.js';
+
+const typeInSummary = localizedLabels({
+  Question: m.settings_ticket_approvals_question_in_summary,
+  Incident: m.settings_ticket_approvals_incident_in_summary,
+  Problem: m.settings_ticket_approvals_problem_in_summary
+});
+
 /**
  * The `approver_role` values that any profile can actually hold.
  *
@@ -60,9 +70,15 @@ function namedApprovers(rule: MatchingRule | null | undefined) {
 export function approverSentence(rule: MatchingRule | null | undefined) {
   const named = namedApprovers(rule);
   if (roleClears(rule)) {
-    return named.length ? `any admin, or ${named.join(' or ')}` : 'any admin';
+    return named.length
+      ? m.settings_ticket_approvals_admin_or_named({
+          names: named.join(m.settings_ticket_approvals_or_joiner())
+        })
+      : m.settings_ticket_approvals_any_admin();
   }
-  return named.length ? named.join(' or ') : 'nobody';
+  return named.length
+    ? named.join(m.settings_ticket_approvals_or_joiner())
+    : m.settings_ticket_approvals_nobody();
 }
 
 /**
@@ -78,11 +94,17 @@ export function clearableByNobody(rule: MatchingRule | null | undefined) {
 /** What the rule matches, as the sentence a person would say. */
 export function ruleMatchSentence(rule: MatchingRule | null | undefined) {
   const parts = [
-    rule?.match_priority ? `${rule.match_priority} priority` : null,
-    rule?.match_case_type ? rule.match_case_type.toLowerCase() : null,
-    rule?.match_team ? `${rule.match_team.name} team` : null
+    rule?.match_priority
+      ? m.settings_ticket_approvals_priority_match({
+          priority: CASE_PRIORITY_LABEL[rule.match_priority] ?? rule.match_priority
+        })
+      : null,
+    rule?.match_case_type
+      ? (typeInSummary[rule.match_case_type] ?? rule.match_case_type.toLowerCase())
+      : null,
+    rule?.match_team ? m.settings_ticket_approvals_team_match({ name: rule.match_team.name }) : null
   ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'Every ticket';
+  return parts.length ? parts.join(' · ') : m.settings_ticket_approvals_every_ticket();
 }
 
 /**

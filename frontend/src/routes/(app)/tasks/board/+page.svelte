@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * The kanban board.
@@ -140,23 +141,23 @@
       } else {
         moveError =
           result.type === 'failure'
-            ? failureMessage(result.data, 'Could not move the card; reverted.')
-            : 'Could not move the card; reverted.';
+            ? failureMessage(result.data, m.work_tasks_board_move_reverted())
+            : m.work_tasks_board_move_reverted();
         await refreshAll();
       }
     } catch {
-      moveError = 'Could not move the card, reverted.';
+      moveError = m.work_tasks_board_move_network_error();
       await refreshAll();
     }
   }
 </script>
 
-<PageHeader title="Tasks">
+<PageHeader title={m.nav_tasks()}>
   {#snippet sub()}
     {#if data.board}
       {data.board.name}{data.board.description ? ` · ${data.board.description}` : ''}
     {:else}
-      Boards
+      {m.work_tasks_boards()}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -195,10 +196,9 @@
   <div class="v2-pad" style="padding-top:32px">
     <div class="v2-empty">
       <Plus size={22} style="opacity:0.4" />
-      <p class="v2-empty-title">No boards yet</p>
+      <p class="v2-empty-title">{m.work_tasks_no_boards_yet()}</p>
       <p class="v2-sub" style="max-width:34ch;text-align:center">
-        A board organises work into columns you drag cards between. It starts with To Do, In
-        Progress and Done, and you can rename them later.
+        {m.work_tasks_board_intro()}
       </p>
       <form
         class="v2-lane-add-form"
@@ -213,9 +213,9 @@
               createBoardError = '';
               await refreshAll();
             } else if (result.type === 'failure') {
-              createBoardError = failureMessage(result.data, 'Could not create the board.');
+              createBoardError = failureMessage(result.data, m.work_tasks_board_create_failed());
             } else if (result.type === 'error') {
-              createBoardError = 'Could not create the board.';
+              createBoardError = m.work_tasks_board_create_failed();
             }
           };
         }}
@@ -224,13 +224,13 @@
         <input
           class="v2-input"
           name="name"
-          placeholder="Board name"
+          placeholder={m.work_tasks_board_name()}
           maxlength="255"
           required
           autofocus
         />
         <button class="v2-btn v2-btn-primary" type="submit" disabled={createBoardBusy}>
-          {createBoardBusy ? 'Creating…' : 'Create board'}
+          {createBoardBusy ? m.work_tasks_creating() : m.work_tasks_create_board()}
         </button>
       </form>
       {#if createBoardError}
@@ -250,23 +250,23 @@
 
   <div class="v2-pad" style="padding-top:16px;flex:none">
     <div class="v2-stats">
-      <StatCard label="Open cards" value={count(totals.open)} tone="ink" />
+      <StatCard label={m.work_tasks_open_cards()} value={count(totals.open)} tone="ink" />
       <StatCard
-        label="Overdue"
+        label={m.work_tasks_overdue()}
         value={count(totals.overdue)}
         tone={totals.overdue > 0 ? 'rust' : 'slate'}
-        detail="Past due and not marked done"
+        detail={m.work_tasks_board_overdue_hint()}
       />
       <StatCard
-        label="Unassigned"
+        label={m.work_tasks_unassigned()}
         value={count(totals.unassigned)}
         tone={totals.unassigned > 0 ? 'clay' : 'slate'}
       />
       <StatCard
-        label="Columns over limit"
+        label={m.work_tasks_columns_over_limit()}
         value={count(totals.over_limit)}
         tone={totals.over_limit > 0 ? 'clay' : 'slate'}
-        detail="More cards than the column allows"
+        detail={m.work_tasks_board_over_limit_hint()}
       />
     </div>
   </div>
@@ -287,7 +287,12 @@
         {#if over}
           <div class="v2-lane-over">
             <TriangleAlert size={12} style="flex:none" />
-            <span>{lane.cards.length - (lane.limit ?? 0)} over the limit of {lane.limit}</span>
+            <span
+              >{m.work_tasks_board_over_limit({
+                count: lane.cards.length - (lane.limit ?? 0),
+                limit: lane.limit ?? 0
+              })}</span
+            >
           </div>
         {/if}
 
@@ -317,7 +322,9 @@
                   >{BOARD_PRIORITY_LABEL[t.priority]}</Pill
                 >
                 {#if overdue}
-                  <Pill tone="rust">{daysSince(t.due_date)}d late</Pill>
+                  <Pill tone="rust"
+                    >{m.work_tasks_days_late_short({ count: daysSince(t.due_date) ?? '' })}</Pill
+                  >
                 {/if}
               </div>
 
@@ -328,11 +335,13 @@
                   {/each}
                 {:else}
                   <!-- Named, not an empty slot. A blank reads as a rendering gap. -->
-                  <span class="v2-sub" style="font-size:11.5px">Unassigned</span>
+                  <span class="v2-sub" style="font-size:11.5px">{m.work_tasks_unassigned()}</span>
                 {/if}
                 {#if t.due_date}
                   <span class="v2-sub" style="margin-left:auto;font-size:11.5px">
-                    {done ? 'done ' : ''}{shortDate(done ? t.completed_at : t.due_date)}
+                    {done ? m.work_tasks_board_completed_at_prefix() + ' ' : ''}{shortDate(
+                      done ? t.completed_at : t.due_date
+                    )}
                   </span>
                 {/if}
               </div>
@@ -342,14 +351,14 @@
                      work by every count on this page, and by the API's. -->
                 <div class="v2-card-flag">
                   <TriangleAlert size={12} style="flex:none" />
-                  <span>In Done, never marked complete, still counted as open</span>
+                  <span>{m.work_tasks_board_done_not_completed()}</span>
                 </div>
               {/if}
             </div>
           {/each}
         </div>
         {#if lane.cards.length === 0}
-          <p class="v2-sub v2-lane-empty">Drop a card here</p>
+          <p class="v2-sub v2-lane-empty">{m.work_tasks_drop_a_card_here()}</p>
         {/if}
 
         <!-- Add a card. Any board member can, so it sits on every lane. Kept
@@ -367,9 +376,9 @@
                   closeCardForm();
                   await refreshAll();
                 } else if (result.type === 'failure') {
-                  addCardError = failureMessage(result.data, 'Could not add the card.');
+                  addCardError = failureMessage(result.data, m.work_tasks_board_add_card_failed());
                 } else if (result.type === 'error') {
-                  addCardError = 'Could not add the card.';
+                  addCardError = m.work_tasks_board_add_card_failed();
                 }
               };
             }}
@@ -379,7 +388,7 @@
             <input
               class="v2-input v2-lane-add-input"
               name="title"
-              placeholder="Card title"
+              placeholder={m.work_tasks_card_title()}
               required
               autofocus
               disabled={addCardBusy}
@@ -387,7 +396,7 @@
             <textarea
               class="v2-input v2-lane-add-input"
               name="description"
-              placeholder="Description (optional)"
+              placeholder={m.work_tasks_description_optional()}
               rows="2"
               disabled={addCardBusy}></textarea>
             <select class="v2-input v2-lane-add-input" name="priority" disabled={addCardBusy}>
@@ -400,7 +409,7 @@
             {/if}
             <div class="v2-lane-add-actions">
               <button type="submit" class="v2-btn v2-btn-primary v2-btn-sm" disabled={addCardBusy}>
-                {addCardBusy ? 'Adding…' : 'Add card'}
+                {addCardBusy ? m.work_tasks_adding() : m.work_tasks_add_card()}
               </button>
               <button
                 type="button"
@@ -408,13 +417,14 @@
                 onclick={closeCardForm}
                 disabled={addCardBusy}
               >
-                Cancel
+                {m.common_cancel()}
               </button>
             </div>
           </form>
         {:else}
           <button class="v2-lane-add" onclick={() => openCardForm(lane.id)}>
-            <Plus size={13} /> Add card
+            <Plus size={13} />
+            {m.work_tasks_add_card()}
           </button>
         {/if}
       </section>
@@ -439,9 +449,12 @@
                   addColumnError = '';
                   await refreshAll();
                 } else if (result.type === 'failure') {
-                  addColumnError = failureMessage(result.data, 'Could not add the column.');
+                  addColumnError = failureMessage(
+                    result.data,
+                    m.work_tasks_board_add_column_failed()
+                  );
                 } else if (result.type === 'error') {
-                  addColumnError = 'Could not add the column.';
+                  addColumnError = m.work_tasks_board_add_column_failed();
                 }
               };
             }}
@@ -459,7 +472,7 @@
               <input
                 class="v2-input v2-lane-add-input"
                 name="name"
-                placeholder="Column name"
+                placeholder={m.work_tasks_column_name()}
                 required
                 autofocus
                 disabled={addColumnBusy}
@@ -469,7 +482,7 @@
                 type="color"
                 name="color"
                 value="#6b7280"
-                aria-label="Column colour"
+                aria-label={m.work_tasks_column_colour()}
                 disabled={addColumnBusy}
               />
             </div>
@@ -482,7 +495,7 @@
                 class="v2-btn v2-btn-primary v2-btn-sm"
                 disabled={addColumnBusy}
               >
-                {addColumnBusy ? 'Adding…' : 'Add column'}
+                {addColumnBusy ? m.work_tasks_adding() : m.work_tasks_add_column()}
               </button>
               <button
                 type="button"
@@ -493,13 +506,14 @@
                 }}
                 disabled={addColumnBusy}
               >
-                Cancel
+                {m.common_cancel()}
               </button>
             </div>
           </form>
         {:else}
           <button class="v2-lane-add v2-lane-add-lane" onclick={() => (showAddColumn = true)}>
-            <Plus size={14} /> Add column
+            <Plus size={14} />
+            {m.work_tasks_add_column()}
           </button>
         {/if}
       </section>
@@ -511,9 +525,9 @@
      word "task" suggests that, and everyone assumes a card here is also a task
      there, so it is said once, in the open. -->
 <p class="v2-sub v2-pad" style="font-size:11.5px;padding-bottom:14px;flex:none;margin:0">
-  Cards on a board are separate records from the
-  <a href={resolve('tasks')} style="color:inherit">task list</a>. A card here does not appear there,
-  and completing one does not complete the other.
+  {m.work_tasks_board_list_distinction_prefix()}
+  <a href={resolve('tasks')} style="color:inherit">{m.work_tasks_task_list()}</a
+  >{m.work_tasks_board_list_distinction_suffix()}
 </p>
 
 <style>

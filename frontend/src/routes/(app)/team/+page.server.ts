@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listTeam, inviteUser, setRole, setStatus, isRole } from '#lib/server/v2/team.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -26,8 +27,8 @@ export const actions: Actions = {
     const form = await request.formData();
     const email = form.get('email')?.toString().trim();
     const role = form.get('role')?.toString() || 'USER';
-    if (!email) return fail(400, { invite: { error: 'Enter an email address.' } });
-    if (!isRole(role)) return fail(400, { invite: { error: 'Pick a valid role.' } });
+    if (!email) return fail(400, { invite: { error: m.user_team_email_required() } });
+    if (!isRole(role)) return fail(400, { invite: { error: m.user_team_invalid_role() } });
 
     try {
       await inviteUser({ cookies }, { email, role });
@@ -36,8 +37,8 @@ export const actions: Actions = {
         invite: {
           error:
             apiStatus(err) === 403
-              ? 'Only an admin can invite people.'
-              : readableError(err, 'Could not send that invite.')
+              ? m.user_team_invite_forbidden()
+              : readableError(err, m.user_team_invite_failed())
         }
       });
     }
@@ -55,7 +56,7 @@ export const actions: Actions = {
     const userId = form.get('userId')?.toString();
     const role = form.get('role')?.toString();
     if (!userId || !role || !isRole(role)) {
-      return fail(400, { error: 'Which person, and to what role?' });
+      return fail(400, { error: m.user_team_role_fields_required() });
     }
     try {
       await setRole({ cookies }, userId, role);
@@ -63,8 +64,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'That is not yours to change.'
-            : readableError(err, 'Could not change that role.')
+            ? m.user_team_role_change_forbidden()
+            : readableError(err, m.user_team_role_change_failed())
       });
     }
     return { roleChanged: userId };
@@ -79,7 +80,7 @@ export const actions: Actions = {
     const userId = form.get('userId')?.toString();
     const status = form.get('status')?.toString();
     if (!userId || (status !== 'Active' && status !== 'Inactive')) {
-      return fail(400, { error: 'Which person, and active or not?' });
+      return fail(400, { error: m.user_team_status_fields_required() });
     }
     try {
       await setStatus({ cookies }, userId, status);
@@ -87,8 +88,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'Only an admin can change who is active.'
-            : readableError(err, 'Could not change that status.')
+            ? m.user_team_status_change_forbidden()
+            : readableError(err, m.user_team_status_change_failed())
       });
     }
     return { statusChanged: userId };

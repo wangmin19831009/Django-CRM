@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   deleteIntake,
@@ -59,10 +60,12 @@ function readMapping(form: FormData): unknown[] | undefined {
 /** Turn an API refusal into the sentence the page shows, under `key`. */
 function refused(key: string, err: unknown, fallback: string) {
   if (apiStatus(err) === 403) {
-    return fail(403, { [key]: { error: 'Only an admin can change webhooks.' } });
+    return fail(403, {
+      [key]: { error: m.settings_lead_capture_only_an_admin_can_change_webhooks() }
+    });
   }
   if (apiStatus(err) === 404)
-    return fail(404, { [key]: { error: 'That webhook no longer exists.' } });
+    return fail(404, { [key]: { error: m.settings_lead_capture_that_webhook_no_longer_exists() } });
   return fail(400, { [key]: { error: readableError(err, fallback) } });
 }
 
@@ -86,11 +89,12 @@ export const actions: Actions = {
     };
     const mapping = readMapping(form);
     if (mapping !== undefined) values.mapping = mapping;
-    if (!values.name.trim()) return fail(400, { save: { error: 'A webhook needs a name.' } });
+    if (!values.name.trim())
+      return fail(400, { save: { error: m.settings_lead_capture_a_webhook_needs_a_name() } });
     try {
       await updateIntake(event, event.params.id, values);
     } catch (err) {
-      return refused('save', err, 'Could not save the webhook.');
+      return refused('save', err, m.settings_lead_capture_could_not_save_the_webhook());
     }
     return { saved: true };
   },
@@ -101,7 +105,7 @@ export const actions: Actions = {
     try {
       await updateIntake(event, event.params.id, { is_active: form.get('is_active') === 'true' });
     } catch (err) {
-      return refused('toggle', err, 'Could not change the webhook.');
+      return refused('toggle', err, m.settings_lead_capture_could_not_change_the_webhook());
     }
     return { toggled: true };
   },
@@ -110,7 +114,7 @@ export const actions: Actions = {
     try {
       await testIntake(event, event.params.id);
     } catch (err) {
-      return refused('test', err, 'Could not send a test.');
+      return refused('test', err, m.settings_lead_capture_could_not_send_a_test());
     }
     return { tested: true };
   },
@@ -120,7 +124,7 @@ export const actions: Actions = {
       const { key } = await replaceIntakeKey(event, event.params.id);
       return { replaced: { key } };
     } catch (err) {
-      return refused('key', err, 'Could not replace the key.');
+      return refused('key', err, m.settings_lead_capture_could_not_replace_the_key());
     }
   },
 
@@ -128,7 +132,7 @@ export const actions: Actions = {
     try {
       await deleteIntake(event, event.params.id);
     } catch (err) {
-      return refused('remove', err, 'Could not delete the webhook.');
+      return refused('remove', err, m.settings_lead_capture_could_not_delete_the_webhook());
     }
     redirect(303, '/settings/lead-capture');
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * The public help center: one switch and one address.
    *
@@ -25,16 +26,22 @@
 
   // A refused save re-renders the form with what was typed, not what is stored.
   let draft = $derived(form?.update?.values ?? null);
+  const publicPath = '/help-center/';
+  const sitemapPath = '/sitemap.xml';
 </script>
 
-<PageHeader title="Help center">
+<PageHeader title={m.settings_help_center_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {live ? 'Public, and open to search engines' : 'Off. Nothing is published'}
+    {live
+      ? m.settings_help_center_public_and_open_to_search_engines()
+      : m.settings_help_center_off_nothing_is_published()}
   {/snippet}
   {#snippet actions()}
     {#if s.can_edit && !editing}
-      <button class="v2-btn v2-btn-primary" onclick={() => (editing = true)}>Edit</button>
+      <button class="v2-btn v2-btn-primary" onclick={() => (editing = true)}
+        >{m.common_edit()}</button
+      >
     {/if}
   {/snippet}
 </PageHeader>
@@ -43,16 +50,16 @@
   <div class="v2-pad" style="padding-top:16px;padding-bottom:32px">
     {#if editing}
       <SettingsFormPanel
-        title="Help center"
+        title={m.settings_help_center_title()}
         action="?/update"
         error={form?.update?.error}
-        submitLabel="Save"
+        submitLabel={m.common_save()}
         oncancel={() => (editing = false)}
         ondone={() => (editing = false)}
       >
         {#snippet fields()}
           <div class="v2-field v2-sfp-wide">
-            <label for="hc-enabled">Public help center</label>
+            <label for="hc-enabled">{m.settings_help_center_public_help_center()}</label>
             <label class="hc-check">
               <input
                 id="hc-enabled"
@@ -61,14 +68,14 @@
                 value="true"
                 checked={draft ? draft.enabled : s.help_center_enabled}
               />
-              Publish approved, published articles for anyone to read.
+              {m.settings_help_center_public_toggle_hint()}
             </label>
           </div>
 
           <div class="v2-field v2-sfp-wide">
-            <label for="hc-slug">Address</label>
+            <label for="hc-slug">{m.settings_help_center_address()}</label>
             <div class="hc-slug">
-              <span class="v2-sub">/help-center/</span>
+              <span class="v2-sub">{publicPath}</span>
               <input
                 id="hc-slug"
                 class="v2-input"
@@ -78,36 +85,37 @@
                 autocomplete="off"
                 autocapitalize="none"
                 spellcheck="false"
-                placeholder="your-company"
+                placeholder={m.settings_help_center_your_company()}
               />
             </div>
             <p class="v2-hint">
-              3 to 50 lowercase letters, numbers and single hyphens. Required before the help center
-              can be switched on.
+              {m.settings_help_center_public_slug_hint()}
             </p>
           </div>
         {/snippet}
       </SettingsFormPanel>
     {/if}
 
-    <div class="v2-label" style="margin-bottom:10px">Current setting</div>
+    <div class="v2-label" style="margin-bottom:10px">
+      {m.settings_help_center_current_setting()}
+    </div>
     <div class="v2-card" style="overflow:hidden;margin-bottom:22px">
       <div class="v2-setting">
         <div class="v2-setting-body">
-          <b>Public help center</b>
+          <b>{m.settings_help_center_public_help_center()}</b>
           <span class="v2-sub" style="font-size:11.5px">
-            Off means every public page answers "not found".
+            {m.settings_help_center_public_off_hint()}
           </span>
         </div>
         <Pill tone={s.help_center_enabled ? 'moss' : 'slate'}>
-          {s.help_center_enabled ? 'On' : 'Off'}
+          {s.help_center_enabled ? m.automation_status_on() : m.automation_status_off()}
         </Pill>
       </div>
       <div class="v2-setting">
         <div class="v2-setting-body">
-          <b>Address</b>
+          <b>{m.settings_help_center_address()}</b>
           <span class="v2-sub hc-wrap" style="font-size:11.5px">
-            {s.public_url ?? 'Not chosen yet'}
+            {s.public_url ?? m.settings_help_center_not_chosen_yet()}
           </span>
         </div>
       </div>
@@ -116,8 +124,10 @@
              the API builds from FRONTEND_URL, opened in a new tab -->
         <a class="v2-setting hc-open" href={s.public_url} target="_blank" rel="noopener noreferrer">
           <div class="v2-setting-body">
-            <b>Open the public page</b>
-            <span class="v2-sub" style="font-size:11.5px">See it as a customer does.</span>
+            <b>{m.settings_help_center_open_the_public_page()}</b>
+            <span class="v2-sub" style="font-size:11.5px"
+              >{m.settings_help_center_see_it_as_a_customer_does()}</span
+            >
           </div>
           <ExternalLink size={15} style="color:var(--v2-slate);flex:none" />
         </a>
@@ -125,15 +135,15 @@
       {/if}
     </div>
 
-    <div class="v2-label" style="margin-bottom:10px">What this publishes</div>
+    <div class="v2-label" style="margin-bottom:10px">
+      {m.settings_help_center_what_this_publishes()}
+    </div>
     <div class="v2-card" style="padding:15px 16px">
       <div style="display:flex;gap:10px;align-items:flex-start">
         <Globe size={16} style="color:var(--v2-slate);flex:none;margin-top:2px" />
         <p class="v2-sub" style="font-size:12.5px;margin:0;line-height:1.5">
-          Only articles that are both approved and published, the same ones customers see in the
-          portal. Drafts, reviewed articles, tags, linked tickets and who wrote an article are never
-          shown. Search engines can list these pages, and a sitemap is served at the address
-          followed by <span class="v2-num">/sitemap.xml</span>.
+          {m.settings_help_center_published_content_hint()}
+          <span class="v2-num">{sitemapPath}</span>.
         </p>
       </div>
     </div>

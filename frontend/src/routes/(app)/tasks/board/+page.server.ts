@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   createBoard,
@@ -30,12 +31,12 @@ export const actions: Actions = {
     const id = String(form.get('id') || '');
     const column = String(form.get('column') || '');
     const order = Number(form.get('order') || 0);
-    if (!id || !column) return fail(400, { error: 'Missing card or column.' });
+    if (!id || !column) return fail(400, { error: m.work_tasks_board_move_missing_fields() });
     try {
       await moveBoardTask({ cookies }, id, { column, order });
       return { success: true };
     } catch (err) {
-      return toFail(err, 'Could not move the card.');
+      return toFail(err, m.work_tasks_board_move_failed());
     }
   },
 
@@ -49,12 +50,12 @@ export const actions: Actions = {
   create: async ({ request, cookies }) => {
     const form = await request.formData();
     const name = String(form.get('name') || '').trim();
-    if (!name) return fail(400, { error: 'A board needs a name.' });
+    if (!name) return fail(400, { error: m.work_tasks_board_name_required() });
     try {
       await createBoard({ cookies }, { name });
       return { added: 'board' };
     } catch (err) {
-      return toFail(err, 'Could not create the board.');
+      return toFail(err, m.work_tasks_board_create_failed());
     }
   },
 
@@ -65,13 +66,13 @@ export const actions: Actions = {
     const title = String(form.get('title') || '').trim();
     const description = String(form.get('description') || '').trim();
     const priority = String(form.get('priority') || 'medium');
-    if (!columnId) return fail(400, { error: 'Which column?' });
-    if (!title) return fail(400, { error: 'A card needs a title.' });
+    if (!columnId) return fail(400, { error: m.work_tasks_board_column_required() });
+    if (!title) return fail(400, { error: m.work_tasks_board_card_title_required() });
     try {
       await createCard({ cookies }, columnId, { title, description, priority });
       return { added: 'card' };
     } catch (err) {
-      return toFail(err, 'Could not add the card.');
+      return toFail(err, m.work_tasks_board_add_card_failed());
     }
   },
 
@@ -84,8 +85,8 @@ export const actions: Actions = {
     const color = String(form.get('color') || '').trim();
     const rawOrder = form.get('order');
     const order = rawOrder != null && rawOrder !== '' ? Number(rawOrder) : undefined;
-    if (!boardId) return fail(400, { error: 'Which board?' });
-    if (!name) return fail(400, { error: 'A column needs a name.' });
+    if (!boardId) return fail(400, { error: m.work_tasks_board_id_required() });
+    if (!name) return fail(400, { error: m.work_tasks_board_column_name_required() });
     try {
       await createColumn({ cookies }, boardId, {
         name,
@@ -94,7 +95,7 @@ export const actions: Actions = {
       });
       return { added: 'column' };
     } catch (err) {
-      return toFail(err, 'Could not add the column.');
+      return toFail(err, m.work_tasks_board_add_column_failed());
     }
   }
 };

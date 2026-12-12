@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -38,12 +39,13 @@
   let warnings = $derived(groups.flatMap((g) => g.items).filter((i) => i.warn).length);
 </script>
 
-<PageHeader title="Settings">
+<PageHeader title={m.settings_hub_title()}>
   {#snippet sub()}
-    {org.name} · <span class="v2-num">{count(org.member_count)}</span> members · since
-    {shortDate(org.created_at)}
+    {org.name} · {m.settings_hub_member_count()}
+    <span class="v2-num">{count(org.member_count)}</span>
+    · {m.settings_hub_since({ date: shortDate(org.created_at) })}
     {#if warnings}
-      · <span class="v2-num">{count(warnings)}</span> need a look
+      · {m.settings_hub_attention_count()} <span class="v2-num">{count(warnings)}</span>
     {/if}
   {/snippet}
 </PageHeader>
@@ -79,10 +81,11 @@
       index anyone with the URL can load.
     -->
     <p class="v2-sub" style="font-size:11.5px;margin-top:18px;max-width:64ch">
-      The organisation API key is not shown here. Credentials are never rendered on a page you can
-      arrive at by browsing. See
-      <a href={resolve('settings/api-tokens')} style="color:inherit">API tokens</a> for how token values
-      are handled.
+      {m.settings_hub_api_key_notice()}
+      <a href={resolve('settings/api-tokens')} style="color:inherit"
+        >{m.settings_hub_api_tokens()}</a
+      >
+      {m.settings_hub_api_key_notice_link_suffix()}
     </p>
   </div>
 </div>

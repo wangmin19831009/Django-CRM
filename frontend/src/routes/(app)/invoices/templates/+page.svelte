@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * How an invoice looks when it reaches a customer.
@@ -42,15 +43,17 @@
   let current = $derived(templates.find((t) => t.is_default));
 </script>
 
-<PageHeader title="Invoices">
+<PageHeader title={m.nav_invoices()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.count)}</span> templates ·
-    {current ? `${current.name} is used for new invoices` : 'no default set'}
+    {m.billing_template_count()} <span class="v2-num">{count(totals.count)}</span> ·
+    {current
+      ? m.billing_template_default_used_for_new({ name: current.name })
+      : m.billing_template_no_default()}
   {/snippet}
   {#snippet actions()}
     {#if canManage}
       <a class="v2-btn v2-btn-primary" href={resolve('invoices/templates/new')}
-        ><Plus />New template</a
+        ><Plus />{m.billing_template_new()}</a
       >
     {/if}
   {/snippet}
@@ -68,7 +71,7 @@
   <div class="v2-pad" style="padding-top:18px;padding-bottom:32px">
     {#if !current}
       <p class="v2-sub" style="font-size:12.5px;margin:0 0 16px">
-        No template is the default, so new invoices print with the built-in layout.
+        {m.billing_template_builtin_default_hint()}
       </p>
     {/if}
 
@@ -86,25 +89,29 @@
           <div style="padding:14px 16px 15px">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <b style="font-size:13.5px">{t.name}</b>
-              {#if t.is_default}<Pill tone="moss" dot>Default</Pill>{/if}
-              {#if t.has_custom_html}<Pill tone="clay">Custom layout</Pill>{/if}
+              {#if t.is_default}<Pill tone="moss" dot>{m.billing_template_default()}</Pill>{/if}
+              {#if t.has_custom_html}<Pill tone="clay">{m.billing_template_custom_layout()}</Pill
+                >{/if}
             </div>
 
             <div class="v2-sub" style="font-size:11.5px;margin-top:5px">
               {#if t.used_on_invoices}
-                on <span class="v2-num">{count(t.used_on_invoices)}</span> invoices
+                {m.billing_product_invoice_usage()}
+                <span class="v2-num">{count(t.used_on_invoices)}</span>
               {:else}
-                never used
+                {m.billing_template_unused()}
               {/if}
-              · {t.has_logo ? 'logo set' : 'no logo'} · edited {relativeDays(t.updated_at)} by {t.updated_by}
+              · {t.has_logo ? m.billing_template_logo_present() : m.billing_template_no_logo()} · {m.billing_template_last_edit(
+                { when: relativeDays(t.updated_at), name: t.updated_by }
+              )}
             </div>
 
             <dl class="v2-kv" style="margin-top:12px">
-              <dt>Terms</dt>
+              <dt>{m.billing_form_terms()}</dt>
               <dd>{t.default_terms || '—'}</dd>
-              <dt>Notes</dt>
+              <dt>{m.billing_template_notes()}</dt>
               <dd>{t.default_notes || '—'}</dd>
-              <dt>Footer</dt>
+              <dt>{m.billing_template_footer()}</dt>
               <dd>{t.footer_text || '—'}</dd>
             </dl>
 
@@ -114,10 +121,9 @@
               <div class="v2-tpl-flag">
                 <FileCode size={13} style="flex:none;margin-top:1px" />
                 <span>
-                  Replaces the whole document with
-                  <span class="v2-num">{(t.custom_html_bytes / 1024).toFixed(1)}</span> kB of custom markup,
-                  including the line-item table and the totals. Nothing checks that it still prints an
-                  amount due.
+                  {m.billing_template_markup_size()}
+                  <span class="v2-num">{(t.custom_html_bytes / 1024).toFixed(1)}</span
+                  >{m.billing_template_markup_warning()}
                 </span>
               </div>
             {/if}
@@ -133,7 +139,7 @@
                      blanked it. The editor route serves those two fields on an
                      admin-only path, leaving this page's own fetch unchanged. -->
                 <a class="v2-btn v2-btn-sm" href={resolve(`invoices/templates/${t.id}/edit`)}
-                  >Edit</a
+                  >{m.common_edit()}</a
                 >
                 {#if !t.is_default}
                   <!-- Named as the swap it is: one default exists at a time.
@@ -142,7 +148,9 @@
                   <form method="POST" action="?/setDefault" use:enhance>
                     <input type="hidden" name="id" value={t.id} />
                     <button type="submit" class="v2-btn v2-btn-sm">
-                      Use instead of {current?.name ?? 'the built-in'}
+                      {current
+                        ? m.billing_template_use_instead_of({ name: current.name })
+                        : m.billing_template_use_instead_of_builtin()}
                     </button>
                   </form>
                 {/if}
@@ -155,10 +163,7 @@
 
     {#if totals.unused > 0}
       <p class="v2-sub" style="font-size:11.5px;margin-top:16px">
-        <span class="v2-num">{count(totals.unused)}</span>
-        {totals.unused === 1 ? 'template has' : 'templates have'} never been used and
-        {totals.unused === 1 ? 'is' : 'are'} not the default, deleting
-        {totals.unused === 1 ? 'it' : 'them'} changes no existing invoice.
+        {m.billing_template_unused_count()} <span class="v2-num">{count(totals.unused)}</span>. {m.billing_template_unused_safe_delete()}
       </p>
     {/if}
 
@@ -166,11 +171,11 @@
       <div style="display:flex;gap:10px;align-items:flex-start">
         <ShieldAlert size={16} style="color:var(--v2-slate);flex:none;margin-top:2px" />
         <div>
-          <div style="font-weight:600;font-size:13px">Custom markup is not previewed here</div>
+          <div style="font-weight:600;font-size:13px">
+            {m.billing_template_preview_unavailable()}
+          </div>
           <p class="v2-sub" style="font-size:12.5px;margin:5px 0 0;line-height:1.5">
-            A template's HTML and CSS are rendered into a PDF on the server, never into this page.
-            The only way to see a custom layout is to generate a document from it, which is also the
-            only way to see what a customer will actually receive.
+            {m.billing_template_preview_hint()}
           </p>
         </div>
       </div>

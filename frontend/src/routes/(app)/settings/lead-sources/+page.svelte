@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Settings › Lead sources: the list every source picker, filter, import and
    * webhook reads. Any member sees it; admins add, rename, retire and order.
@@ -33,10 +34,10 @@
   };
 </script>
 
-<PageHeader title="Lead sources">
+<PageHeader title={m.settings_lead_sources_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(active)}</span> in use of
+    {m.settings_lead_sources_active_count()} <span class="v2-num">{count(active)}</span> · {m.settings_lead_sources_total_count()}
     <span class="v2-num">{count(sources.length)}</span>
   {/snippet}
 </PageHeader>
@@ -51,18 +52,20 @@
         class="v2-card ls-add"
       >
         <div class="ls-add-field">
-          <label class="v2-label" for="ls-label">New source</label>
+          <label class="v2-label" for="ls-label">{m.settings_lead_sources_new_source()}</label>
           <input
             id="ls-label"
             name="label"
             class="v2-input"
             maxlength="64"
             required
-            placeholder="e.g. Spring fair"
+            placeholder={m.settings_lead_sources_e_g_spring_fair()}
             value={form?.add && 'label' in form.add ? form.add.label : ''}
           />
         </div>
-        <button class="v2-btn v2-btn-primary ls-tap" disabled={busy}><Plus />Add</button>
+        <button class="v2-btn v2-btn-primary ls-tap" disabled={busy}
+          ><Plus />{m.common_add()}</button
+        >
       </form>
       {#if form?.add?.error}
         <p class="v2-error" style="margin:-8px 0 14px">{form.add.error}</p>
@@ -70,8 +73,8 @@
     {:else}
       <div style="margin-bottom:16px">
         <NextAction
-          label="Admins change this list"
-          text="Every member picks from these sources. Ask an admin to add one, rename one or retire one."
+          label={m.settings_lead_sources_admins_change_this_list()}
+          text={m.settings_lead_sources_admins_only_hint()}
         />
       </div>
     {/if}
@@ -86,7 +89,7 @@
           {#if renaming === s.id}
             <form method="POST" action="?/rename" use:enhance={() => working()} class="ls-rename">
               <input type="hidden" name="id" value={s.id} />
-              <label class="v2-label" for="ls-rename-{s.id}">Name</label>
+              <label class="v2-label" for="ls-rename-{s.id}">{m.common_name()}</label>
               <input
                 id="ls-rename-{s.id}"
                 name="label"
@@ -96,14 +99,16 @@
                 value={s.label}
               />
               <div class="ls-actions">
-                <button class="v2-btn v2-btn-primary v2-btn-sm ls-tap" disabled={busy}>Save</button>
+                <button class="v2-btn v2-btn-primary v2-btn-sm ls-tap" disabled={busy}
+                  >{m.common_save()}</button
+                >
                 <button
                   type="button"
                   class="v2-btn v2-btn-sm ls-tap"
                   disabled={busy}
                   onclick={() => (renaming = null)}
                 >
-                  Cancel
+                  {m.common_cancel()}
                 </button>
               </div>
             </form>
@@ -111,7 +116,7 @@
             <div class="ls-body">
               <div class="ls-title">
                 <b>{s.label}</b>
-                {#if !s.is_active}<Pill tone="slate">Retired</Pill>{/if}
+                {#if !s.is_active}<Pill tone="slate">{m.settings_lead_sources_retired()}</Pill>{/if}
               </div>
               <span class="v2-sub ls-key">{s.key}</span>
             </div>
@@ -123,13 +128,15 @@
                   disabled={busy}
                   onclick={() => (renaming = s.id)}
                 >
-                  Rename
+                  {m.settings_lead_sources_rename()}
                 </button>
                 <form method="POST" action="?/retire" use:enhance={() => working()}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="is_active" value={s.is_active ? 'false' : 'true'} />
                   <button class="v2-btn v2-btn-sm ls-tap" disabled={busy}>
-                    {s.is_active ? 'Retire' : 'Bring back'}
+                    {s.is_active
+                      ? m.settings_lead_sources_retire()
+                      : m.settings_lead_sources_bring_back()}
                   </button>
                 </form>
                 <div class="ls-order">
@@ -139,7 +146,9 @@
                       <input type="hidden" name="direction" value={direction} />
                       <button
                         class="v2-btn v2-btn-sm ls-icon"
-                        aria-label="Move {s.label} {direction}"
+                        aria-label={direction === 'up'
+                          ? m.settings_order_move_up({ name: s.label })
+                          : m.settings_order_move_down({ name: s.label })}
                         disabled={busy || (direction === 'up' ? i === 0 : i === sources.length - 1)}
                       >
                         {#if direction === 'up'}<ArrowUp size={14} />{:else}<ArrowDown
@@ -157,14 +166,14 @@
           {/if}
         </div>
       {:else}
-        <p class="v2-sub" style="padding:14px 16px;margin:0">No sources yet.</p>
+        <p class="v2-sub" style="padding:14px 16px;margin:0">
+          {m.settings_lead_sources_no_sources_yet()}
+        </p>
       {/each}
     </div>
 
     <p class="v2-sub" style="font-size:12px;margin:16px 0 0;max-width:68ch;line-height:1.5">
-      A retired source stays on every lead, contact and deal that has it, and can no longer be
-      picked for new ones. Spreadsheet imports match a source by its name or by the key under it,
-      and lead webhooks and lead addresses record one of these.
+      {m.settings_lead_sources_retired_source_hint()}
     </p>
   </div>
 </div>

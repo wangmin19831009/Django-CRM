@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import MergeCompare from '#lib/v2/components/MergeCompare.svelte';
   import type { PageProps } from './$types';
 
@@ -6,7 +7,7 @@
 </script>
 
 <svelte:head>
-  <title>Merge {data.singular}s</title>
+  <title>{m.crm_leads_merge_page_title()}</title>
 </svelte:head>
 
 <MergeCompare {data} {form} />

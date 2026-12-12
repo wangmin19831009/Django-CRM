@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import ProjectForm from '#lib/v2/components/ProjectForm.svelte';
@@ -16,13 +17,13 @@
   );
 </script>
 
-<PageHeader title="Edit project" record center width="62ch">
+<PageHeader title={m.work_projects_edit_project()} record center width="62ch">
   {#snippet crumb()}
-    <a href={resolve('projects')}>Projects</a>
+    <a href={resolve('projects')}>{m.nav_projects()}</a>
     <ChevronRight size={12} />
     <a href={resolve(`projects/${data.project.id}`)}>{data.project.name}</a>
     <ChevronRight size={12} />
-    <span>Edit</span>
+    <span>{m.common_edit()}</span>
   {/snippet}
 </PageHeader>
 
@@ -30,7 +31,7 @@
   <div class="v2-pad">
     <ProjectForm
       action="?/save"
-      submitLabel="Save changes"
+      submitLabel={m.work_projects_save_changes()}
       values={data.values}
       typed={form?.values}
       error={form?.error}

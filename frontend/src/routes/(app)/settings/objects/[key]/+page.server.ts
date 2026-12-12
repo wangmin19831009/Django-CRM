@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   checkFieldKey,
@@ -63,8 +64,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'update',
-        'Only an admin can change custom objects.',
-        'Could not save the object.',
+        m.settings_objects_update_forbidden(),
+        m.settings_objects_update_failed(),
         () => updateObject(event, key, body),
         body
       )) ?? { updated: true }
@@ -77,8 +78,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'board',
-        'Only an admin can choose the board.',
-        'Could not save the board.',
+        m.settings_objects_board_forbidden(),
+        m.settings_objects_board_failed(),
         () => setBoardField(event, key, field)
       )) ?? { boardSaved: true }
     );
@@ -89,8 +90,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'archive',
-        'Only an admin can archive custom objects.',
-        'Could not archive the object.',
+        m.settings_objects_archive_forbidden(),
+        m.settings_objects_archive_failed(),
         () => deleteObject(event, key)
       )) ?? { archived: true }
     );
@@ -101,8 +102,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'restore',
-        'Only an admin can restore custom objects.',
-        'Could not restore the object.',
+        m.settings_objects_restore_forbidden(),
+        m.settings_objects_restore_failed(),
         () => updateObject(event, key, { is_active: true })
       )) ?? { restored: true }
     );
@@ -112,8 +113,8 @@ export const actions: Actions = {
     const key = checkKey(event.params.key);
     const failed = await attempt(
       'destroy',
-      'Only an admin can delete custom objects.',
-      'Could not delete the object.',
+      m.settings_objects_destroy_forbidden(),
+      m.settings_objects_destroy_failed(),
       () => deleteObject(event, key)
     );
     if (failed) return failed;
@@ -126,8 +127,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'createField',
-        'Only an admin can add fields.',
-        'Could not add the field.',
+        m.settings_objects_create_field_forbidden(),
+        m.settings_objects_create_field_failed(),
         () => createField(event, key, body),
         body
       )) ?? { fieldCreated: true }
@@ -142,8 +143,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'updateField',
-        'Only an admin can change fields.',
-        'Could not save the field.',
+        m.settings_objects_update_field_forbidden(),
+        m.settings_objects_update_field_failed(),
         () => updateField(event, key, fieldKey, body),
         body
       )) ?? { fieldUpdated: true }
@@ -156,8 +157,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'fieldOff',
-        'Only an admin can turn fields off.',
-        'Could not turn the field off.',
+        m.settings_objects_field_off_forbidden(),
+        m.settings_objects_field_off_failed(),
         () => turnOffField(event, key, fieldKey)
       )) ?? { fieldOff: true }
     );
@@ -169,8 +170,8 @@ export const actions: Actions = {
     return (
       (await attempt(
         'fieldOn',
-        'Only an admin can turn fields on.',
-        'Could not turn the field on.',
+        m.settings_objects_field_on_forbidden(),
+        m.settings_objects_field_on_failed(),
         () => updateField(event, key, fieldKey, { is_active: true })
       )) ?? { fieldOn: true }
     );

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createTask, getTaskFormOptions, type TaskValues } from '#lib/server/v2/tasks.js';
 import { listTickets } from '#lib/server/v2/tickets.js';
@@ -77,7 +78,7 @@ export const load: PageServerLoad = async (event) => {
               `${l.first_name} ${l.last_name}`.trim() ||
               l.company_name ||
               l.email ||
-              '(unnamed lead)'
+              m.work_tasks_unnamed_lead()
           }))
         : []
   };
@@ -110,7 +111,7 @@ function readParent(form: FormData): { parent?: Record<string, string>; error?: 
   const id = form.get(`parent_${kind}`)?.toString() ?? '';
   if (!id) {
     return {
-      error: 'Pick which record this is attached to, or set "Attached to" back to Nothing.'
+      error: m.work_tasks_parent_required()
     };
   }
   return { parent: { [kind]: id } };
@@ -164,7 +165,7 @@ export const actions: Actions = {
     } catch (err) {
       return refuse(400, {
         values: { ...values, parent_kind: kind },
-        ...saveRefusal(err, custom.definitions, 'Could not save this task.')
+        ...saveRefusal(err, custom.definitions, m.work_tasks_save_failed())
       });
     }
 

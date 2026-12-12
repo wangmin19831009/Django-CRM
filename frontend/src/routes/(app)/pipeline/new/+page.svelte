@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { untrack, tick } from 'svelte';
   import { enhance } from '$app/forms';
@@ -78,21 +79,21 @@
 
   let errors = $derived.by(() => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Give the deal a name you would recognise in a list.';
-    if (!form.account) e.account = 'Pick the account this deal belongs to.';
+    if (!form.name.trim()) e.name = m.crm_pipeline_name_required();
+    if (!form.account) e.account = m.crm_pipeline_account_required();
 
     const amount = Number(form.amount);
-    if (form.amount === '') e.amount = 'How much is it worth?';
+    if (form.amount === '') e.amount = m.crm_pipeline_amount_required();
     else if (!Number.isFinite(amount) || amount <= 0)
-      e.amount = 'Amount has to be a number greater than zero.';
+      e.amount = m.crm_pipeline_amount_positive_required();
 
-    if (!form.closed_on) e.closed_on = 'When do you expect this to close?';
+    if (!form.closed_on) e.closed_on = m.crm_pipeline_expected_close_required();
     else if (new Date(form.closed_on).getTime() < Date.now() - 86400000)
-      e.closed_on = 'That date has passed. Pick the date you now expect.';
+      e.closed_on = m.crm_pipeline_expected_close_past();
 
     const p = Number(form.probability);
     if (form.probability !== '' && (!Number.isFinite(p) || p < 0 || p > 100))
-      e.probability = 'Probability is a percentage between 0 and 100.';
+      e.probability = m.crm_pipeline_probability_invalid();
 
     return e;
   });
@@ -120,12 +121,12 @@
   };
 </script>
 
-<PageHeader title="New deal" center>
+<PageHeader title={m.nav_new_deal()} center>
   {#snippet crumb()}
-    <a href={resolve('pipeline')}>Pipeline</a> ›
+    <a href={resolve('pipeline')}>{m.common_pipeline()}</a> ›
   {/snippet}
   {#snippet sub()}
-    Five fields to start. Everything else can wait until you know it.
+    {m.crm_pipeline_new_intro()}
   {/snippet}
 </PageHeader>
 
@@ -139,7 +140,7 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this deal</div>
+          <div style="font-weight:600">{m.crm_pipeline_the_server_refused_this_deal()}</div>
           <div class="v2-sub" style="margin-top:2px">{result.error}</div>
         </div>
       </div>
@@ -154,21 +155,17 @@
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
           <div style="font-weight:600">
-            {Object.keys(errors).length} field{Object.keys(errors).length === 1 ? '' : 's'} still need{Object.keys(
-              errors
-            ).length === 1
-              ? 's'
-              : ''} you
+            {m.crm_pipeline_fields_needing_attention({ count: Object.keys(errors).length })}
           </div>
           <div class="v2-sub" style="margin-top:2px">
-            They are marked below. Nothing has been saved.
+            {m.crm_pipeline_invalid_fields_hint()}
           </div>
         </div>
       </div>
     {/if}
 
     <div class="v2-field">
-      <label for="f-name">Deal name</label>
+      <label for="f-name">{m.crm_pipeline_deal_name()}</label>
       <input
         id="f-name"
         name="name"
@@ -177,19 +174,19 @@
         onblur={() => (touched.name = true)}
         aria-invalid={show('name') ? 'true' : undefined}
         aria-describedby={show('name') ? 'e-name' : 'h-name'}
-        placeholder="Platform renewal"
+        placeholder={m.crm_pipeline_platform_renewal()}
       />
       {#if show('name')}
         <p class="v2-error" id="e-name">{errors.name}</p>
       {:else}
         <p class="v2-hint" id="h-name">
-          What you would say out loud, “40 seats plus onboarding”, not “Opportunity 118”.
+          {m.crm_pipeline_name_hint()}
         </p>
       {/if}
     </div>
 
     <div class="v2-field">
-      <label for="f-account">Account</label>
+      <label for="f-account">{m.common_account()}</label>
       <select
         id="f-account"
         name="account"
@@ -199,7 +196,7 @@
         aria-invalid={show('account') ? 'true' : undefined}
         aria-describedby={show('account') ? 'e-account' : undefined}
       >
-        <option value="">Choose an account…</option>
+        <option value="">{m.crm_pipeline_choose_an_account()}</option>
         {#each data.accounts as a (a.id)}
           <option value={a.id}>{a.name}</option>
         {/each}
@@ -209,7 +206,7 @@
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
       <div class="v2-field">
-        <label for="f-amount">Amount</label>
+        <label for="f-amount">{m.crm_pipeline_amount()}</label>
         <input
           id="f-amount"
           name="amount"
@@ -220,7 +217,7 @@
           onblur={() => (touched.amount = true)}
           aria-invalid={show('amount') ? 'true' : undefined}
           aria-describedby={show('amount') ? 'e-amount' : 'h-amount'}
-          placeholder="42000"
+          placeholder={m.crm_pipeline_amount_placeholder()}
         />
         {#if show('amount')}
           <p class="v2-error" id="e-amount">{errors.amount}</p>
@@ -234,7 +231,7 @@
       </div>
 
       <div class="v2-field">
-        <label for="f-close">Expected close</label>
+        <label for="f-close">{m.crm_pipeline_expected_close()}</label>
         <input
           id="f-close"
           name="closed_on"
@@ -251,7 +248,7 @@
 
     {#if pipelines.length > 1}
       <div class="v2-field">
-        <label for="f-pipeline">Pipeline</label>
+        <label for="f-pipeline">{m.common_pipeline()}</label>
         <select
           id="f-pipeline"
           name="pipeline"
@@ -267,15 +264,14 @@
     {/if}
 
     <div class="v2-field">
-      <label for="f-stage">Stage</label>
+      <label for="f-stage">{m.filters_stage()}</label>
       <select id="f-stage" name="stage" class="v2-input" bind:value={form.stage}>
         {#each openStages as s (s.code)}
           <option value={s.code}>{s.label}</option>
         {/each}
       </select>
       <p class="v2-hint">
-        A new deal cannot start closed. Won and lost are things you do to a deal that exists, so
-        they are not offered here.
+        {m.crm_pipeline_open_stage_required_hint()}
       </p>
     </div>
 
@@ -303,15 +299,15 @@
         aria-controls="more-fields"
       >
         {#if more}<ChevronDown />{:else}<ChevronRight />{/if}
-        More fields
-        <span class="v2-sub" style="font-size:12px">. Type, probability, source, owner, notes</span>
+        {m.crm_pipeline_more_fields()}
+        <span class="v2-sub" style="font-size:12px">{m.crm_pipeline_more_fields_summary()}</span>
       </button>
 
       {#if more}
         <div id="more-fields" style="margin-top:14px">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
             <div class="v2-field">
-              <label for="f-type">Type</label>
+              <label for="f-type">{m.filters_type()}</label>
               <select
                 id="f-type"
                 name="opportunity_type"
@@ -324,7 +320,7 @@
               </select>
             </div>
             <div class="v2-field">
-              <label for="f-prob">Probability</label>
+              <label for="f-prob">{m.crm_pipeline_probability()}</label>
               <input
                 id="f-prob"
                 name="probability"
@@ -334,26 +330,26 @@
                 bind:value={form.probability}
                 onblur={() => (touched.probability = true)}
                 aria-invalid={show('probability') ? 'true' : undefined}
-                placeholder="50"
+                placeholder={m.crm_pipeline_probability_placeholder()}
               />
               {#if show('probability')}<p class="v2-error">{errors.probability}</p>{/if}
             </div>
           </div>
 
           <div class="v2-field">
-            <label for="f-owner">Owner</label>
+            <label for="f-owner">{m.filters_owner()}</label>
             <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
               {#each data.owners as o (o.id)}
                 <option value={o.id}>{o.name}</option>
               {/each}
             </select>
             <p class="v2-hint">
-              Defaults to you. Who created the deal is recorded separately and is not editable.
+              {m.crm_pipeline_owner_default_hint()}
             </p>
           </div>
 
           <div class="v2-field">
-            <label for="f-source">Source</label>
+            <label for="f-source">{m.filters_source()}</label>
             {#if data.sourcesLive}
               <select
                 id="f-source"
@@ -361,7 +357,7 @@
                 class="v2-input"
                 bind:value={form.lead_source}
               >
-                <option value="">Not specified</option>
+                <option value="">{m.crm_pipeline_not_specified()}</option>
                 {#each sourceOptions(data.sources, form.lead_source) as s (s.key)}
                   <option value={s.key}>{s.label}</option>
                 {/each}
@@ -373,13 +369,13 @@
                 name="lead_source"
                 class="v2-input"
                 bind:value={form.lead_source}
-                placeholder="Existing customer"
+                placeholder={m.crm_pipeline_existing_customer()}
               />
             {/if}
           </div>
 
           <div class="v2-field">
-            <label for="f-notes">Notes</label>
+            <label for="f-notes">{m.crm_pipeline_notes()}</label>
             <textarea
               id="f-notes"
               name="description"
@@ -395,15 +391,16 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <div style="display:flex;gap:8px;align-items:center;margin-top:22px">
-      <button class="v2-btn v2-btn-primary" type="submit">Create deal</button>
-      <a class="v2-btn" href={resolve('pipeline')}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit">{m.crm_pipeline_create_deal()}</button>
+      <a class="v2-btn" href={resolve('pipeline')}>{m.common_cancel()}</a>
       <span class="v2-sub" style="margin-left:auto;font-size:12px">
         <span class="v2-num">{REQUIRED.filter((f) => !errors[f]).length}</span>
-        of <span class="v2-num">{REQUIRED.length}</span> required fields done
+        {m.crm_pipeline_of()} <span class="v2-num">{REQUIRED.length}</span>
+        {m.crm_pipeline_required_fields_done()}
       </span>
     </div>
   </form>

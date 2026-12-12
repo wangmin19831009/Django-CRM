@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   EDITABLE_FIELDS,
@@ -48,7 +49,7 @@ export const actions: Actions = {
       // distrust a create page.
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not create the deal.')
+        ...saveRefusal(err, custom.definitions, m.crm_pipeline_create_failed())
       });
     }
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { localizedLabels } from '#lib/v2/labels.js';
   import { resolve } from '$app/paths';
   /**
    * Where the money is.
@@ -53,35 +55,42 @@
 
   /** "2026-07" → "Jul". The year only appears where it changes. */
   const MONTH = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec'
+    m.billing_report_month_jan,
+    m.billing_report_month_feb,
+    m.billing_report_month_mar,
+    m.billing_report_month_apr,
+    m.billing_report_month_may,
+    m.billing_report_month_jun,
+    m.billing_report_month_jul,
+    m.billing_report_month_aug,
+    m.billing_report_month_sep,
+    m.billing_report_month_oct,
+    m.billing_report_month_nov,
+    m.billing_report_month_dec
   ];
   // `period` is null only for a row the API could not date, which has no month.
   const monthLabel = (period: string | null) =>
-    period ? MONTH[Number(period.slice(5, 7)) - 1] : '';
+    period ? MONTH[Number(period.slice(5, 7)) - 1]?.() : '';
+
+  const agingLabels = localizedLabels({
+    '1_30': m.billing_report_aging_1_30,
+    '31_60': m.billing_report_aging_31_60,
+    '61_90': m.billing_report_aging_61_90,
+    '90_plus': m.billing_report_aging_90_plus
+  });
 
   let collected = $derived(
     d.total_invoiced ? Math.round((d.total_paid / d.total_invoiced) * 100) : 0
   );
 </script>
 
-<PageHeader title="Invoices">
+<PageHeader title={m.nav_invoices()}>
   {#snippet sub()}
     {#if canView}
-      Last <span class="v2-num">{data.window_months}</span> months ·
-      <span class="v2-num">{count(data.invoice_count)}</span> invoices
+      {m.billing_report_window_months()} <span class="v2-num">{data.window_months}</span> ·
+      {m.billing_invoice_count()} <span class="v2-num">{count(data.invoice_count)}</span>
     {:else}
-      Financial reports
+      {m.billing_report_heading()}
     {/if}
   {/snippet}
 </PageHeader>
@@ -91,12 +100,12 @@
 {#if !canView}
   <div class="v2-pad" style="padding-top:40px">
     <div class="v2-card rep-locked">
-      <strong>These reports are for administrators.</strong>
+      <strong>{m.billing_report_admin_only()}</strong>
       <p>
-        Invoiced and collected totals, revenue by month and accounts-receivable aging cover the
-        whole organisation's money, so they are limited to admins. Your own invoices and estimates
-        are on the <a href={resolve('invoices')}>Invoices</a> and
-        <a href={resolve('invoices/estimates')}>Estimates</a> tabs.
+        {m.billing_report_restricted_body()} <a href={resolve('invoices')}>{m.nav_invoices()}</a>
+        {m.billing_report_tabs_and()}
+        <a href={resolve('invoices/estimates')}>{m.enum_target_model_estimate()}</a>
+        {m.billing_report_tabs_end()}
       </p>
     </div>
   </div>
@@ -104,24 +113,28 @@
   <div class="v2-pad" style="padding-top:16px;flex:none">
     <CurrencySwitch currencies={data.currencies} current={cur} onpick={(c) => (picked = c)} />
     <div class="v2-stats">
-      <StatCard label="Invoiced" value={money(d.total_invoiced, cur)} tone="ink" />
       <StatCard
-        label="Collected"
+        label={m.billing_report_invoiced()}
+        value={money(d.total_invoiced, cur)}
+        tone="ink"
+      />
+      <StatCard
+        label={m.billing_report_collected()}
         value={money(d.total_paid, cur)}
         tone="moss"
-        detail="{collected}% of invoiced"
+        detail={m.billing_report_collected_share({ percent: collected })}
       />
       <StatCard
-        label="Overdue"
+        label={m.enum_invoice_status_overdue()}
         value={money(d.overdue_amount, cur)}
         tone={d.overdue_amount > 0 ? 'rust' : 'slate'}
-        detail="{count(aging.overdue_count)} invoices past their due date"
+        detail={m.billing_report_past_due_count({ count: count(aging.overdue_count) })}
       />
       <StatCard
-        label="Average time to pay"
-        value={`${data.average_days_to_pay}d`}
+        label={m.billing_report_average_time_to_pay()}
+        value={m.billing_report_days_short({ days: data.average_days_to_pay })}
         tone="slate"
-        detail="From issue to payment"
+        detail={m.billing_report_issue_to_payment()}
       />
     </div>
   </div>
@@ -130,7 +143,7 @@
     <div class="v2-pad" style="padding-bottom:32px">
       <div class="v2-split-wide">
         <div>
-          <div class="v2-label" style="margin-bottom:12px">Invoiced and collected, by month</div>
+          <div class="v2-label" style="margin-bottom:12px">{m.billing_report_monthly_title()}</div>
           <div class="v2-card" style="padding:16px 18px 14px">
             <!-- Side by side, never stacked: a stacked column's height would
                read as invoiced + paid, which is not a quantity anyone has. -->
@@ -138,10 +151,11 @@
               {#each v.revenue as r (r.period)}
                 <div
                   class="v2-col"
-                  title="{monthLabel(r.period)}: {money(r.invoiced, cur)} invoiced, {money(
-                    r.paid,
-                    cur
-                  )} collected"
+                  title={m.billing_report_monthly_column_title({
+                    month: monthLabel(r.period),
+                    invoiced: money(r.invoiced, cur),
+                    collected: money(r.paid, cur)
+                  })}
                 >
                   <i class="in" style="height:{(r.invoiced / peak) * 100}%"></i>
                   <i class="out" style="height:{(r.paid / peak) * 100}%"></i>
@@ -155,29 +169,28 @@
             </div>
 
             <div class="v2-sub" style="font-size:11.5px;margin-top:12px">
-              <i class="v2-swatch v2-swatch-in"></i>invoiced
-              <i class="v2-swatch" style="margin-left:10px"></i>collected
+              <i class="v2-swatch v2-swatch-in"></i>{m.billing_report_invoiced_legend()}
+              <i class="v2-swatch" style="margin-left:10px"
+              ></i>{m.billing_report_collected_legend()}
             </div>
 
             <!-- Said once, here, rather than left to be misread every month. -->
             <p class="v2-sub" style="font-size:11.5px;margin:11px 0 0;line-height:1.5">
-              Each is counted in the month it happened, so they do not line up: the gap in the most
-              recent month is earlier invoices still being paid, not a drop in sales.
+              {m.billing_report_monthly_hint()}
             </p>
           </div>
         </div>
 
         <div>
-          <div class="v2-label" style="margin-bottom:12px">How late the overdue money is</div>
+          <div class="v2-label" style="margin-bottom:12px">{m.billing_report_aging_title()}</div>
           <div class="v2-card" style="padding:16px 18px">
             <div style="display:flex;flex-direction:column;gap:13px">
               {#each aging.buckets as b (b.key)}
                 <div>
                   <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:5px">
-                    <span style="font-size:12.5px">{b.label}</span>
+                    <span style="font-size:12.5px">{agingLabels[b.key] ?? b.label}</span>
                     <span class="v2-sub" style="font-size:11px">
-                      <span class="v2-num">{count(b.count)}</span>
-                      {b.count === 1 ? 'invoice' : 'invoices'}
+                      {m.billing_invoice_count()} <span class="v2-num">{count(b.count)}</span>
                     </span>
                     <span class="v2-num" style="margin-left:auto;font-size:13px;font-weight:600">
                       {money(b.amount, cur)}
@@ -200,12 +213,12 @@
             one it dwarfs the rest and makes late money look small.
           -->
             <div class="v2-aging-note">
-              <span class="v2-sub">Not yet due</span>
+              <span class="v2-sub">{m.billing_report_not_yet_due()}</span>
               <span class="v2-num" style="font-size:13px"
                 >{money(aging.not_yet_due.amount, cur)}</span
               >
               <span class="v2-sub" style="font-size:11px">
-                across {count(aging.not_yet_due.count)} invoices, not late, not shown above
+                {m.billing_report_not_yet_due_count({ count: count(aging.not_yet_due.count) })}
               </span>
             </div>
           </div>
@@ -216,15 +229,15 @@
          enough in height to sit side by side; adding the table to either
          column left the other one blank for a third of the page. -->
       <div>
-        <div class="v2-label" style="margin:22px 0 10px">Who owes it</div>
+        <div class="v2-label" style="margin:22px 0 10px">{m.billing_report_overdue_accounts()}</div>
         <div class="v2-table-wrap">
           <table class="v2-table">
             <thead>
               <tr>
-                <th>Account</th>
-                <th style="text-align:right">Invoices</th>
-                <th style="text-align:right">Oldest</th>
-                <th style="text-align:right">Overdue</th>
+                <th>{m.common_account()}</th>
+                <th style="text-align:right">{m.nav_invoices()}</th>
+                <th style="text-align:right">{m.billing_report_oldest()}</th>
+                <th style="text-align:right">{m.enum_invoice_status_overdue()}</th>
               </tr>
             </thead>
             <tbody>
@@ -243,7 +256,7 @@
                     class="v2-num"
                     style="text-align:right;{a.oldest_days > 90 ? 'color:var(--v2-rust)' : ''}"
                   >
-                    {a.oldest_days}d
+                    {m.billing_report_days_short({ days: a.oldest_days })}
                   </td>
                   <td class="v2-num" style="text-align:right;font-weight:600"
                     >{money(a.amount, cur)}</td
@@ -254,8 +267,7 @@
           </table>
         </div>
         <p class="v2-sub" style="font-size:11.5px;margin-top:10px">
-          These {v.overdueByAccount.length} accounts are the whole overdue balance, not the top few of
-          a longer list.
+          {m.billing_report_full_balance({ count: v.overdueByAccount.length })}
         </p>
       </div>
     </div>

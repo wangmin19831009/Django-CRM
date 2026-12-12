@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Your own account.
@@ -33,9 +34,9 @@
   // Only the modules that are on: each row opens its module's page.
   let workRows = $derived(
     [
-      { key: 'goals', path: '/goals', body: 'Your quota and how it is pacing' },
-      { key: 'timesheet', path: '/timesheet', body: 'Hours you have logged this week' },
-      { key: 'tasks', path: '/tasks', body: 'What is assigned to you' }
+      { key: 'goals', path: '/goals', body: m.user_profile_goals_link_hint() },
+      { key: 'timesheet', path: '/timesheet', body: m.user_profile_timesheet_link_hint() },
+      { key: 'tasks', path: '/tasks', body: m.user_profile_tasks_link_hint() }
     ].filter((row) => isOn(data.modules, row.key))
   );
   let name = $derived(`${p.user_details.first_name} ${p.user_details.last_name}`.trim());
@@ -82,11 +83,17 @@
 
 <PageHeader title={name} record>
   {#snippet sub()}
-    {ROLE_LABEL[p.role]} · {data.org.name} · joined {shortDate(p.joined_at)}
+    {m.user_profile_identity_summary({
+      role: ROLE_LABEL[p.role],
+      organisation: data.org.name,
+      date: shortDate(p.joined_at)
+    })}
   {/snippet}
   {#snippet actions()}
     {#if !editing}
-      <button class="v2-btn v2-btn-primary" onclick={openEdit}>Edit details</button>
+      <button class="v2-btn v2-btn-primary" onclick={openEdit}
+        >{m.user_profile_edit_details()}</button
+      >
     {/if}
   {/snippet}
 </PageHeader>
@@ -95,7 +102,7 @@
   <div class="v2-pad" style="padding-top:18px;padding-bottom:32px">
     <div class="v2-split">
       <div>
-        <div class="v2-label" style="margin-bottom:10px">You</div>
+        <div class="v2-label" style="margin-bottom:10px">{m.user_profile_you()}</div>
 
         {#if editing}
           <form
@@ -106,7 +113,7 @@
             style="padding:17px 18px;margin-bottom:20px"
           >
             <div class="v2-field">
-              <label for="f-name">Full name</label>
+              <label for="f-name">{m.user_profile_full_name()}</label>
               <input
                 id="f-name"
                 name="name"
@@ -116,7 +123,7 @@
               />
             </div>
             <div class="v2-field" style="margin-top:12px">
-              <label for="f-phone">Phone</label>
+              <label for="f-phone">{m.user_profile_phone()}</label>
               <input
                 id="f-phone"
                 name="phone"
@@ -124,14 +131,16 @@
                 bind:value={editPhone}
                 placeholder="+44 20 7946 0100"
               />
-              <p class="v2-hint">Digits and separators only. Leave blank to remove it.</p>
+              <p class="v2-hint">{m.user_profile_phone_hint()}</p>
             </div>
             {#if editError}
               <p class="v2-error" style="margin-top:10px">{editError}</p>
             {/if}
             <div style="display:flex;gap:8px;margin-top:16px">
-              <button class="v2-btn v2-btn-primary" type="submit">Save</button>
-              <button class="v2-btn" type="button" onclick={() => (editing = false)}>Cancel</button>
+              <button class="v2-btn v2-btn-primary" type="submit">{m.common_save()}</button>
+              <button class="v2-btn" type="button" onclick={() => (editing = false)}
+                >{m.common_cancel()}</button
+              >
             </div>
           </form>
         {:else}
@@ -144,37 +153,37 @@
               </div>
             </div>
             <dl class="v2-kv">
-              <dt>Phone</dt>
+              <dt>{m.user_profile_phone()}</dt>
               <dd class="v2-num" style="font-size:12px">{p.phone || '—'}</dd>
-              <dt>Teams</dt>
+              <dt>{m.user_profile_teams()}</dt>
               <dd>{p.teams.join(', ') || '—'}</dd>
-              <dt>Joined</dt>
+              <dt>{m.user_profile_joined()}</dt>
               <dd>{shortDate(p.joined_at)}</dd>
-              <dt>Last signed in</dt>
+              <dt>{m.user_profile_last_signed_in()}</dt>
               <dd>{relativeDays(p.last_login)}</dd>
             </dl>
           </div>
         {/if}
 
-        <div class="v2-label" style="margin-bottom:10px">Organisations</div>
+        <div class="v2-label" style="margin-bottom:10px">{m.user_profile_organisations()}</div>
         <div class="v2-card" style="overflow:hidden">
           {#each p.orgs as o (o.id)}
             <div class="v2-setting">
               <div class="v2-setting-body">
                 <b>{o.name}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  You are {ROLE_LABEL[o.role] === 'Admin' ? 'an admin' : 'a member'} here
+                  {o.role === 'ADMIN' ? m.user_profile_org_admin() : m.user_profile_org_member()}
                 </span>
               </div>
               {#if o.is_current}
-                <Pill tone="ink" dot>Current</Pill>
+                <Pill tone="ink" dot>{m.user_profile_current()}</Pill>
               {:else}
                 <!-- Switching org re-issues the token; it does not edit a field
                      on this page. The action swaps the cookies and reloads. -->
                 <form method="POST" action="?/switchOrg" use:enhance class="v2-inline-form">
                   <input type="hidden" name="org_id" value={o.id} />
                   <button class="v2-btn v2-btn-sm" type="submit">
-                    <ArrowLeftRight size={12} />Switch
+                    <ArrowLeftRight size={12} />{m.user_profile_switch()}
                   </button>
                 </form>
               {/if}
@@ -185,20 +194,19 @@
           <p class="v2-error" style="margin-top:9px">{switchError}</p>
         {/if}
         <p class="v2-sub" style="font-size:11.5px;margin-top:11px">
-          Switching organisation signs you in again with a new token. Which org you are in decides
-          which records exist for you at all, so it is not a filter you can toggle.
+          {m.user_profile_switch_org_hint()}
         </p>
       </div>
 
       <div>
-        <div class="v2-label" style="margin-bottom:10px">Access</div>
+        <div class="v2-label" style="margin-bottom:10px">{m.user_profile_access()}</div>
         <div class="v2-card" style="overflow:hidden;margin-bottom:20px">
           <div class="v2-setting">
             <div class="v2-setting-body">
-              <b>Role</b>
+              <b>{m.user_profile_role()}</b>
               <!-- Displayed, never editable from here. -->
               <span class="v2-sub" style="font-size:11.5px">
-                Set by an admin. You cannot change your own role.
+                {m.user_profile_role_hint()}
               </span>
             </div>
             <Lock size={14} style="color:var(--v2-slate);flex:none" />
@@ -209,9 +217,9 @@
                to lead most of the people who clicked it to "Admins only". -->
           <a class="v2-setting" href={resolve('profile/tokens')}>
             <div class="v2-setting-body">
-              <b>API tokens</b>
+              <b>{m.user_profile_api_tokens()}</b>
               <span class="v2-sub" style="font-size:11.5px">
-                Each one signs in as you, with your role.
+                {m.user_profile_tokens_hint()}
               </span>
             </div>
             <KeyRound size={14} style="color:var(--v2-slate);flex:none" />
@@ -222,9 +230,9 @@
           {#if isOn(data.modules, 'tasks')}
             <a class="v2-setting" href={resolve('profile/calendar-feed')}>
               <div class="v2-setting-body">
-                <b>Calendar feed</b>
+                <b>{m.user_profile_calendar_feed()}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  Your open tasks in Google Calendar, Outlook or Apple Calendar.
+                  {m.user_profile_calendar_hint()}
                 </span>
               </div>
               <CalendarDays size={14} style="color:var(--v2-slate);flex:none" />
@@ -232,21 +240,20 @@
           {/if}
           <div class="v2-setting">
             <div class="v2-setting-body">
-              <b>Sign-in method</b>
+              <b>{m.user_profile_sign_in_method()}</b>
               <!-- It used to say "Google, on <email>", which is false for
                    anyone who signed in with an emailed code. Nothing in the
                    payload says which was used, so this states what holds for
                    both rather than guessing. -->
               <span class="v2-sub" style="font-size:11.5px">
-                {p.user_details.email}, by Google or an emailed code. There is no password to
-                change.
+                {m.user_profile_sign_in_hint({ email: p.user_details.email })}
               </span>
             </div>
           </div>
         </div>
 
         {#if isOn(data.modules, 'leads')}
-          <div class="v2-label" style="margin-bottom:10px">Alerts</div>
+          <div class="v2-label" style="margin-bottom:10px">{m.user_profile_alerts()}</div>
           <form
             class="v2-card"
             method="POST"
@@ -258,33 +265,41 @@
           >
             <label class="v2-setting">
               <div class="v2-setting-body">
-                <b>Lead alerts by email</b>
+                <b>{m.user_profile_lead_alerts_by_email()}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  An email when a lead is assigned to you or enquires again.
+                  {m.user_profile_lead_email_hint()}
                 </span>
               </div>
               <input type="checkbox" name="lead_alerts_email" checked={p.lead_alerts_email} />
             </label>
             <label class="v2-setting">
               <div class="v2-setting-body">
-                <b>Lead alerts on the phone</b>
+                <b>{m.user_profile_lead_alerts_on_the_phone()}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  A push to the BottleCRM app. In-app notifications are always kept.
-                  <a href={DOCS_LEAD_ALERTS} target="_blank" rel="noopener noreferrer">Read more</a>
+                  {m.user_profile_lead_push_hint()}
+                  <a href={DOCS_LEAD_ALERTS} target="_blank" rel="noopener noreferrer"
+                    >{m.user_profile_read_more()}</a
+                  >
                 </span>
               </div>
               <input type="checkbox" name="lead_alerts_push" checked={p.lead_alerts_push} />
             </label>
             <div style="padding:12px 16px;display:flex;gap:10px;align-items:center">
-              <button class="v2-btn v2-btn-primary" type="submit">Save alerts</button>
-              {#if alertsSaved}<span class="v2-sub" style="font-size:12px">Saved.</span>{/if}
+              <button class="v2-btn v2-btn-primary" type="submit"
+                >{m.user_profile_save_alerts()}</button
+              >
+              {#if alertsSaved}<span class="v2-sub" style="font-size:12px"
+                  >{m.user_profile_saved()}</span
+                >{/if}
               {#if alertsError}<span class="v2-error">{alertsError}</span>{/if}
             </div>
           </form>
         {/if}
 
         {#if workRows.length}
-          <div class="v2-label" style="margin-bottom:10px">Where your work shows up</div>
+          <div class="v2-label" style="margin-bottom:10px">
+            {m.user_profile_where_your_work_shows_up()}
+          </div>
           <div class="v2-card" style="overflow:hidden">
             {#each workRows as row (row.key)}
               <a class="v2-setting" href={resolve(asInternalPath(row.path))}>

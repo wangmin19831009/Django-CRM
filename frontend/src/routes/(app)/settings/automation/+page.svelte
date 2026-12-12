@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Automation rules: what the organization does for itself when a record is
    * created or changes. Admins only; the server answers a member with a 403,
@@ -43,7 +44,7 @@
   }
 </script>
 
-<PageHeader title="Automation">
+<PageHeader title={m.automation_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
     {#if !data.forbidden && data.summary}{data.summary}{/if}
@@ -51,7 +52,7 @@
   {#snippet actions()}
     {#if !data.forbidden}
       <a class="v2-btn v2-btn-primary" href={resolve(asInternalPath('/settings/automation/new'))}
-        ><Plus />New rule</a
+        ><Plus />{m.automation_new_rule()}</a
       >
     {/if}
   {/snippet}
@@ -70,7 +71,7 @@
         <div style="margin-bottom:12px">
           {#if pausedByModule(r, data.modules)}
             <NextAction
-              label="Paused"
+              label={m.automation_status_paused()}
               tone="rust"
               text={modulePausedNote(r)}
               action="Open Modules"
@@ -78,9 +79,12 @@
             />
           {:else}
             <NextAction
-              label="Paused"
+              label={m.automation_status_paused()}
               tone="rust"
-              text={`"${r.name}": ${r.status_text} Switch it on again to take it over.`}
+              text={m.settings_automation_take_over_paused_rule({
+                name: r.name,
+                status: r.status_text
+              })}
               action="Open rule"
               href={`/settings/automation/${r.id}`}
             />
@@ -90,19 +94,19 @@
 
       {#if !rules.length}
         <EmptyState
-          title="No rules yet"
-          body="A rule does something when a record is created or changes: assign it, create a task, notify people, or set a field."
+          title={m.settings_automation_no_rules_yet()}
+          body={m.settings_automation_rules_empty_hint()}
         />
       {:else}
         <div class="v2-table-wrap" style="margin-left:0;margin-right:0;overflow-x:auto">
           <table class="v2-table au-table">
             <thead>
               <tr>
-                <th>Rule</th>
-                <th>When</th>
-                <th>Last 7 days</th>
-                <th>State</th>
-                <th><span class="au-sr">Order</span></th>
+                <th>{m.settings_automation_rule()}</th>
+                <th>{m.settings_automation_when()}</th>
+                <th>{m.settings_automation_last_7_days()}</th>
+                <th>{m.settings_automation_state()}</th>
+                <th><span class="au-sr">{m.settings_automation_order()}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -143,7 +147,9 @@
                           <button
                             class="v2-btn v2-btn-sm au-icon"
                             type="submit"
-                            aria-label="Move {r.name} {direction}"
+                            aria-label={direction === 'up'
+                              ? m.settings_order_move_up({ name: r.name })
+                              : m.settings_order_move_down({ name: r.name })}
                             disabled={direction === 'up' ? i === 0 : i === rules.length - 1}
                           >
                             {#if direction === 'up'}<ArrowUp size={14} />{:else}<ArrowDown

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createProject, getProjectDraft, getProjectFormOptions } from '#lib/server/v2/projects.js';
 import { getModules } from '#lib/server/v2/modules.js';
@@ -49,9 +50,14 @@ export const load: PageServerLoad = async (event) => {
     stored: draft
       ? {
           account: fromDraft.account
-            ? { id: fromDraft.account, name: accountName || 'The deal’s account' }
+            ? {
+                id: fromDraft.account,
+                name: accountName || m.work_projects_fallback_deal_account()
+              }
             : null,
-          deal: fromDraft.deal ? { id: fromDraft.deal, name: fromDraft.name || 'The deal' } : null
+          deal: fromDraft.deal
+            ? { id: fromDraft.deal, name: fromDraft.name || m.work_projects_fallback_deal_name() }
+            : null
         }
       : {}
   };
@@ -75,7 +81,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not create the project.')
+        ...saveRefusal(err, custom.definitions, m.work_projects_create_failed())
       });
     }
     redirect(303, created.id ? `/projects/${created.id}` : '/projects');

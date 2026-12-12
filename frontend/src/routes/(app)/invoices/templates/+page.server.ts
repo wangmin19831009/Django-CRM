@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listInvoiceTemplates, setDefaultTemplate } from '#lib/server/v2/templates.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -27,7 +28,7 @@ export const actions: Actions = {
   setDefault: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which template? None was given.' });
+    if (!id) return fail(400, { error: m.billing_template_missing_id() });
 
     try {
       await setDefaultTemplate({ cookies }, id);
@@ -35,8 +36,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'Only an administrator can change invoice templates.'
-            : readableError(err, 'Could not change the default template.')
+            ? m.billing_template_edit_denied()
+            : readableError(err, m.billing_template_default_failed())
       });
     }
     return { defaulted: true };

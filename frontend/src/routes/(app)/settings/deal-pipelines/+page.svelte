@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Deal pipelines: the stages a deal moves through, and how long it may sit
    * in each before it counts as rotting.
@@ -33,12 +34,12 @@
   type Stage = NonNullable<PageData['pipeline']>['stages'][number];
 
   /** `workflow.STAGE_KINDS`. */
-  const KINDS = [
-    ['open', 'Open'],
-    ['won', 'Won'],
-    ['lost', 'Lost']
-  ] as const;
-  const KIND_LABEL = Object.fromEntries(KINDS);
+  const KINDS = $derived([
+    ['open', m.settings_deal_pipelines_open()],
+    ['won', m.settings_deal_pipelines_won()],
+    ['lost', m.settings_deal_pipelines_lost()]
+  ] as const);
+  const KIND_LABEL = $derived(Object.fromEntries(KINDS));
   const KIND_TONE = {
     open: 'slate',
     won: 'moss',
@@ -71,23 +72,26 @@
   }
 
   function rotting(s: Stage) {
-    if (s.kind !== 'open') return 'Closed, does not age';
-    if (!s.expected_days) return 'Never';
-    const warn = s.warning_days ? `, warns at ${s.warning_days}d` : '';
-    return `After ${s.expected_days}d${warn}`;
+    if (s.kind !== 'open') return m.settings_deal_pipelines_closed_does_not_age();
+    if (!s.expected_days) return m.settings_deal_pipelines_never();
+    return s.warning_days
+      ? m.settings_deal_pipelines_rots_with_warning({
+          days: s.expected_days,
+          warning: s.warning_days
+        })
+      : m.settings_deal_pipelines_rots_after({ days: s.expected_days });
   }
 </script>
 
-<PageHeader title="Deal pipelines">
+<PageHeader title={m.settings_deal_pipelines_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(data.pipelines.length)}</span>
-    {data.pipelines.length === 1 ? 'pipeline' : 'pipelines'} of deal stages
+    {m.settings_deal_pipelines_count()} <span class="v2-num">{count(data.pipelines.length)}</span>
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !addingPipeline}
       <button class="v2-btn v2-btn-primary" onclick={() => (addingPipeline = true)}
-        ><Plus />New pipeline</button
+        ><Plus />{m.settings_deal_pipelines_new_pipeline()}</button
       >
     {/if}
   {/snippet}
@@ -97,21 +101,20 @@
   <div class="v2-pad" style="padding-top:18px;padding-bottom:32px">
     {#if addingPipeline}
       <SettingsFormPanel
-        title="New pipeline"
+        title={m.settings_deal_pipelines_new_pipeline()}
         action="?/createPipeline"
         error={form?.createPipeline?.error}
-        submitLabel="Create pipeline"
+        submitLabel={m.settings_deal_pipelines_create_pipeline()}
         oncancel={() => (addingPipeline = false)}
         ondone={() => (addingPipeline = false)}
       >
         {#snippet fields()}
           <div class="v2-field v2-sfp-wide">
-            <label for="p-name">Name</label>
+            <label for="p-name">{m.common_name()}</label>
             <!-- svelte-ignore a11y_autofocus -->
             <input id="p-name" class="v2-input" name="name" maxlength="100" required autofocus />
             <p class="v2-hint">
-              Starts with six stages (four open, then Closed Won and Closed Lost) that you can
-              rename, reorder or delete.
+              {m.settings_deal_pipelines_new_pipeline_hint()}
             </p>
           </div>
         {/snippet}
@@ -119,8 +122,8 @@
     {/if}
 
     {#if data.pipelines.length > 1}
-      <div class="v2-label" style="margin-bottom:10px">Pipelines</div>
-      <nav class="dp-pipelines" aria-label="Pipelines">
+      <div class="v2-label" style="margin-bottom:10px">{m.settings_deal_pipelines_pipelines()}</div>
+      <nav class="dp-pipelines" aria-label={m.settings_deal_pipelines_pipelines()}>
         {#each data.pipelines as p (p.id)}
           <a
             class="v2-btn dp-pipeline"
@@ -128,7 +131,7 @@
             aria-current={p.id === pipeline?.id ? 'page' : undefined}
           >
             {p.name}
-            {#if p.is_default}<span class="v2-sub">default</span>{/if}
+            {#if p.is_default}<span class="v2-sub">{m.settings_deal_pipelines_default()}</span>{/if}
           </a>
         {/each}
       </nav>
@@ -148,7 +151,9 @@
               }}
           >
             <input type="hidden" name="id" value={pipeline.id} />
-            <label class="v2-sr-only" for="p-rename">Pipeline name</label>
+            <label class="v2-sr-only" for="p-rename"
+              >{m.settings_deal_pipelines_pipeline_name()}</label
+            >
             <input
               id="p-rename"
               class="v2-input"
@@ -157,31 +162,37 @@
               required
               value={pipeline.name}
             />
-            <button class="v2-btn v2-btn-primary" type="submit">Save</button>
-            <button class="v2-btn" type="button" onclick={() => (renaming = false)}>Cancel</button>
+            <button class="v2-btn v2-btn-primary" type="submit">{m.common_save()}</button>
+            <button class="v2-btn" type="button" onclick={() => (renaming = false)}
+              >{m.common_cancel()}</button
+            >
           </form>
         {:else}
           <div style="flex:1;min-width:0">
             <b style="font-size:14px">{pipeline.name}</b>
-            {#if pipeline.is_default}<Pill tone="slate">Default</Pill>{/if}
+            {#if pipeline.is_default}<Pill tone="slate"
+                >{m.settings_deal_pipelines_default_badge()}</Pill
+              >{/if}
             <div class="v2-sub" style="font-size:11.5px;margin-top:3px">
-              <span class="v2-num">{count(pipeline.stages.length)}</span> stages ·
+              {m.settings_deal_pipelines_stage_count()}
+              <span class="v2-num">{count(pipeline.stages.length)}</span>
+              ·
               <a href={resolve(`pipeline?view=board&pipeline=${pipeline.id}`)} style="color:inherit"
-                >Open the board</a
+                >{m.settings_deal_pipelines_open_the_board()}</a
               >
             </div>
           </div>
           {#if data.can_edit}
             <div class="dp-actions">
               <button class="v2-btn v2-btn-sm" type="button" onclick={() => (renaming = true)}>
-                Rename
+                {m.settings_deal_pipelines_rename()}
               </button>
               {#if !pipeline.is_default}
                 <ConfirmAction
                   action="?/deletePipeline"
-                  label="Delete"
-                  confirmLabel="Delete pipeline"
-                  explain="It leaves the board and the deal forms. Refused while any deal is still in it."
+                  label={m.common_delete()}
+                  confirmLabel={m.settings_deal_pipelines_delete_pipeline()}
+                  explain={m.settings_deal_pipelines_delete_pipeline_confirm()}
                   hidden={{ id: pipeline.id }}
                 />
               {/if}
@@ -191,8 +202,7 @@
       </div>
       {#if pipeline.is_default}
         <p class="v2-sub" style="font-size:11.5px;margin:-6px 0 14px;max-width:64ch">
-          The default pipeline is where a deal lands when nothing names another one, so it cannot be
-          deleted.
+          {m.settings_deal_pipelines_default_pipeline_hint()}
         </p>
       {/if}
       {#if form?.renamePipeline?.error}
@@ -206,10 +216,14 @@
         <!-- The snippet below loses the `if` narrowing; a const keeps it. -->
         {@const current = editing}
         <SettingsFormPanel
-          title={editing === 'new' ? 'New stage' : `Edit ${editing.label}`}
+          title={editing === 'new'
+            ? m.settings_deal_pipelines_new_stage()
+            : m.settings_deal_pipelines_edit({ label: editing.label })}
           action={editing === 'new' ? '?/createStage' : '?/updateStage'}
           error={form?.stage?.error}
-          submitLabel={editing === 'new' ? 'Add stage' : 'Save stage'}
+          submitLabel={editing === 'new'
+            ? m.settings_deal_pipelines_add_stage()
+            : m.settings_deal_pipelines_save_stage()}
           oncancel={() => (editing = null)}
           ondone={() => (editing = null)}
         >
@@ -220,7 +234,7 @@
               <input type="hidden" name="id" value={current.id} />
             {/if}
             <div class="v2-field">
-              <label for="s-label">Name</label>
+              <label for="s-label">{m.common_name()}</label>
               <input
                 id="s-label"
                 class="v2-input"
@@ -231,19 +245,19 @@
               />
             </div>
             <div class="v2-field">
-              <label for="s-kind">Kind</label>
+              <label for="s-kind">{m.settings_deal_pipelines_kind()}</label>
               <select id="s-kind" class="v2-input" name="kind" bind:value={editingKind}>
                 {#each KINDS as [value, label] (value)}
                   <option {value}>{label}</option>
                 {/each}
               </select>
               <p class="v2-hint">
-                Won and lost close a deal. Reports and goals count by kind, not by name.
+                {m.settings_deal_pipelines_stage_kind_hint()}
               </p>
             </div>
             {#if editingKind === 'open'}
               <div class="v2-field">
-                <label for="s-expected">Rotting after (days)</label>
+                <label for="s-expected">{m.settings_deal_pipelines_rotting_after_days()}</label>
                 <input
                   id="s-expected"
                   class="v2-input"
@@ -256,12 +270,11 @@
                   value={current === 'new' ? '' : (current.expected_days ?? '')}
                 />
                 <p class="v2-hint">
-                  A deal past this many days in the stage reads Past expected, and Stalled at one
-                  and a half times it. Blank: it never rots here.
+                  {m.settings_deal_pipelines_rotting_hint()}
                 </p>
               </div>
               <div class="v2-field">
-                <label for="s-warning">Warn after (days)</label>
+                <label for="s-warning">{m.settings_deal_pipelines_warn_after_days()}</label>
                 <input
                   id="s-warning"
                   class="v2-input"
@@ -273,7 +286,7 @@
                   inputmode="numeric"
                   value={current === 'new' ? '' : (current.warning_days ?? '')}
                 />
-                <p class="v2-hint">Optional. An earlier Past expected, before the rotting day.</p>
+                <p class="v2-hint">{m.settings_deal_pipelines_warning_hint()}</p>
               </div>
             {/if}
           {/snippet}
@@ -285,10 +298,10 @@
       {/if}
 
       <div class="dp-stages-head">
-        <div class="v2-label">Stages, in board order</div>
+        <div class="v2-label">{m.settings_deal_pipelines_stages_in_board_order()}</div>
         {#if data.can_edit && !editing}
           <button class="v2-btn v2-btn-sm" type="button" onclick={() => edit('new')}
-            ><Plus size={13} />Add stage</button
+            ><Plus size={13} />{m.settings_deal_pipelines_add_stage()}</button
           >
         {/if}
       </div>
@@ -296,9 +309,9 @@
         <table class="v2-table">
           <thead>
             <tr>
-              <th>Stage</th>
-              <th>Kind</th>
-              <th>Rots</th>
+              <th>{m.settings_deal_pipelines_stage()}</th>
+              <th>{m.settings_deal_pipelines_kind()}</th>
+              <th>{m.settings_deal_pipelines_rots()}</th>
               {#if data.can_edit}<th></th>{/if}
             </tr>
           </thead>
@@ -321,7 +334,9 @@
                           <button
                             class="v2-btn v2-btn-sm dp-icon"
                             type="submit"
-                            aria-label="Move {s.label} {direction}"
+                            aria-label={direction === 'up'
+                              ? m.settings_order_move_up({ name: s.label })
+                              : m.settings_order_move_down({ name: s.label })}
                             disabled={direction === 'up'
                               ? i === 0
                               : i === pipeline.stages.length - 1}
@@ -333,13 +348,13 @@
                         </form>
                       {/each}
                       <button class="v2-btn v2-btn-sm" type="button" onclick={() => edit(s)}
-                        >Edit</button
+                        >{m.common_edit()}</button
                       >
                       <ConfirmAction
                         action="?/deleteStage"
-                        label="Delete"
-                        confirmLabel="Delete stage"
-                        explain="The column leaves the board. Refused while deals are in it, and for the pipeline's last open, won or lost stage."
+                        label={m.common_delete()}
+                        confirmLabel={m.settings_deal_pipelines_delete_stage()}
+                        explain={m.settings_deal_pipelines_delete_stage_confirm()}
                         hidden={{ id: s.id }}
                       />
                     </div>

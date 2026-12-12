@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import '../../../app.css';
   import '#lib/v2/styles/v2.css';
@@ -15,25 +16,25 @@
 </script>
 
 <svelte:head>
-  <title>Choose organisation · BottleCRM</title>
+  <title>{m.user_org_choose_title()}</title>
 </svelte:head>
 
 <div class="v2-root v2-auth">
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
       <img src={imgLogo} alt="" />
-      <b>BottleCRM</b>
+      <b>{m.common_brand()}</b>
     </a>
 
     <div class="v2-auth-card">
       <div class="v2-auth-head">
-        <h1>Choose an organisation</h1>
+        <h1>{m.user_org_choose_an_organisation()}</h1>
         <p>
           {orgs.length
-            ? "Pick the workspace you'd like to open."
+            ? m.user_org_choose_workspace_hint()
             : data.canCreateOrg
-              ? 'Create your first workspace to get started.'
-              : 'Ask your CRM administrator for access.'}
+              ? m.user_org_first_workspace_hint()
+              : m.user_org_no_access_hint()}
         </p>
       </div>
 
@@ -61,7 +62,11 @@
               <span class="v2-auth-org-body">
                 <b>{org.name}</b>
                 <span class="v2-sub" style="display:block;text-transform:capitalize">
-                  {org.role?.toLowerCase() || 'member'}
+                  {org.role === 'ADMIN'
+                    ? m.enum_role_admin()
+                    : org.role === 'USER'
+                      ? m.user_org_role_user()
+                      : m.user_org_role_member()}
                 </span>
               </span>
               {#if loading && selectedOrgId === org.id}
@@ -76,18 +81,18 @@
         {#if data.canCreateOrg}
           <a href={resolve('org/new')} class="v2-auth-add">
             <Plus />
-            Create new organisation
+            {m.user_org_create_new_organisation()}
           </a>
         {/if}
       {:else}
         <div class="v2-state" style="padding:22px 0 8px">
           <div class="v2-state-icon"><Building2 size={22} /></div>
-          <h3>No organisations yet</h3>
+          <h3>{m.user_org_no_organisations_yet()}</h3>
           {#if data.canCreateOrg}
-            <p>Create your first workspace to start using BottleCRM.</p>
+            <p>{m.user_org_empty_org_hint()}</p>
             <a href={resolve('org/new')} class="v2-btn v2-btn-primary">
               <Plus size={15} />
-              Create organisation
+              {m.user_org_create_organisation()}
             </a>
           {/if}
         </div>
@@ -96,7 +101,8 @@
 
     <div class="v2-auth-foot">
       <a href={resolve('logout')} style="display:inline-flex;align-items:center;gap:5px">
-        <LogOut size={13} /> Sign out
+        <LogOut size={13} />
+        {m.nav_sign_out()}
       </a>
     </div>
   </div>

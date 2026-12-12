@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   getOrgSettings,
@@ -58,12 +59,12 @@ export const actions: Actions = {
       if (apiStatus(err) === 403) {
         return fail(403, {
           values: body,
-          error: 'Only an admin can change organization settings.'
+          error: m.settings_organization_save_forbidden()
         });
       }
       return fail(400, {
         values: body,
-        error: readableError(err, 'Could not save these settings.')
+        error: readableError(err, m.settings_organization_save_failed())
       });
     }
 

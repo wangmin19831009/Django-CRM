@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Where the time went: totals by agent, ticket, project or account over a
    * window, with each agent's billable share.
@@ -27,19 +28,19 @@
   let filters = $derived(data.filters);
 
   const GROUPS = [
-    { value: 'agent', label: 'Agent' },
-    { value: 'ticket', label: 'Ticket' },
-    { value: 'project', label: 'Project' },
-    { value: 'account', label: 'Account' }
+    { value: 'agent', label: m.work_timesheet_agent() },
+    { value: 'ticket', label: m.work_timesheet_ticket() },
+    { value: 'project', label: m.work_timesheet_project() },
+    { value: 'account', label: m.common_account() }
   ];
   let groups = $derived(GROUPS.filter((g) => g.value !== 'project' || data.projectsOn));
 
   /** What each row's name means, said once above the table rather than per row. */
   const GROUP_NOUN = {
-    agent: 'Agent',
-    ticket: 'Ticket',
-    project: 'Project',
-    account: 'Account'
+    agent: m.work_timesheet_agent(),
+    ticket: m.work_timesheet_ticket(),
+    project: m.work_timesheet_project(),
+    account: m.common_account()
   } as Record<string, string>;
 
   /** Where a row's name links, or null for a bucket with no record (`key` null). */
@@ -82,14 +83,22 @@
   );
 </script>
 
-<PageHeader title="Time report">
+<PageHeader title={m.work_timesheet_time_report()}>
   {#snippet crumb()}
-    <a href={resolve('timesheet')}>Timesheet</a>
+    <a href={resolve('timesheet')}>{m.nav_timesheet()}</a>
   {/snippet}
   {#snippet sub()}
-    {shortDate(report.start)} to {shortDate(report.end)} · by {(
-      GROUP_NOUN[report.group_by] ?? report.group_by
-    ).toLowerCase()}{filters.project ? ' · one project' : ''}
+    {filters.project
+      ? m.work_timesheet_report_one_project_summary({
+          start: shortDate(report.start),
+          end: shortDate(report.end),
+          group: (GROUP_NOUN[report.group_by] ?? report.group_by).toLowerCase()
+        })
+      : m.work_timesheet_report_summary({
+          start: shortDate(report.start),
+          end: shortDate(report.end),
+          group: (GROUP_NOUN[report.group_by] ?? report.group_by).toLowerCase()
+        })}
   {/snippet}
   {#snippet actions()}
     <!-- An anchor, not a fetch: the browser's own download, and the proxy
@@ -99,7 +108,7 @@
       href="/api/time-entries/report/export/?{exportQuery}"
       data-sveltekit-reload
     >
-      <Download size={12} />Export CSV
+      <Download size={12} />{m.work_timesheet_export_csv()}
     </a>
   {/snippet}
 </PageHeader>
@@ -110,15 +119,15 @@
       <input type="hidden" name="project" value={filters.project} />
     {/if}
     <div class="v2-field">
-      <label for="r-start">From</label>
+      <label for="r-start">{m.work_timesheet_from()}</label>
       <input id="r-start" class="v2-input" type="date" name="start" value={report.start} />
     </div>
     <div class="v2-field">
-      <label for="r-end">To</label>
+      <label for="r-end">{m.work_timesheet_to()}</label>
       <input id="r-end" class="v2-input" type="date" name="end" value={report.end} />
     </div>
     <div class="v2-field">
-      <label for="r-group">Group by</label>
+      <label for="r-group">{m.work_timesheet_group_by()}</label>
       <select id="r-group" class="v2-input" name="group_by" value={report.group_by}>
         {#each groups as group (group.value)}
           <option value={group.value}>{group.label}</option>
@@ -126,40 +135,48 @@
       </select>
     </div>
     <div class="v2-field">
-      <label for="r-billable">Show</label>
+      <label for="r-billable">{m.common_show()}</label>
       <select id="r-billable" class="v2-input" name="billable" value={filters.billable ?? ''}>
-        <option value="">All time</option>
-        <option value="true">Billable only</option>
-        <option value="false">Non-billable only</option>
+        <option value="">{m.work_timesheet_all_time()}</option>
+        <option value="true">{m.work_timesheet_billable_only()}</option>
+        <option value="false">{m.work_timesheet_non_billable_only()}</option>
       </select>
     </div>
-    <button class="v2-btn v2-btn-primary filters-go">Apply</button>
+    <button class="v2-btn v2-btn-primary filters-go">{m.common_apply()}</button>
   </form>
   {#if filters.project}
     <p class="v2-sub" style="font-size:12px;margin:8px 0 0">
-      One project's time only.
-      <a href={resolve(`projects/${filters.project}`)}>Open the project</a> ·
-      <a href={resolve('timesheet/report')}>Show all time</a>
+      {m.work_timesheet_report_one_project()}
+      <a href={resolve(`projects/${filters.project}`)}>{m.work_timesheet_open_the_project()}</a> ·
+      <a href={resolve('timesheet/report')}>{m.work_timesheet_show_all_time()}</a>
     </p>
   {/if}
 
   <div class="v2-stats" style="margin-top:14px">
-    <StatCard label="Logged" value={hm(report.totals.total_minutes)} tone="ink" />
     <StatCard
-      label="Billable"
-      value={hm(report.totals.billable_minutes)}
-      tone="moss"
-      detail="{billableShare}% of logged time"
+      label={m.work_timesheet_logged()}
+      value={hm(report.totals.total_minutes)}
+      tone="ink"
     />
     <StatCard
-      label="Billable value"
+      label={m.work_timesheet_billable()}
+      value={hm(report.totals.billable_minutes)}
+      tone="moss"
+      detail={m.work_timesheet_billable_percent({ percent: billableShare })}
+    />
+    <StatCard
+      label={m.work_timesheet_billable_value()}
       value={money(report.totals.billable_value, currency)}
       tone="slate"
       detail={report.currencies?.length > 1
-        ? `Mixed currencies: ${report.currencies.join(', ')}`
-        : 'At the rate saved on each entry'}
+        ? m.work_timesheet_mixed_currencies({ currencies: report.currencies.join(', ') })
+        : m.work_timesheet_rate_hint()}
     />
-    <StatCard label="Entries" value={count(report.totals.entry_count)} tone="slate" />
+    <StatCard
+      label={m.work_timesheet_entries()}
+      value={count(report.totals.entry_count)}
+      tone="slate"
+    />
   </div>
 </div>
 
@@ -167,7 +184,7 @@
   <div class="v2-pad" style="padding-bottom:32px">
     {#if report.rows.length === 0}
       <p class="v2-sub" style="font-size:12.5px">
-        No time logged in this window. Widen the dates, or clear the billable filter.
+        {m.work_timesheet_report_empty()}
       </p>
     {:else}
       <div class="v2-table-wrap">
@@ -175,11 +192,11 @@
           <thead>
             <tr>
               <th>{GROUP_NOUN[report.group_by] ?? ''}</th>
-              <th class="v2-r">Entries</th>
-              <th class="v2-r">Billable</th>
-              {#if byAgent}<th class="v2-r">Billable share</th>{/if}
-              <th class="v2-r">Value</th>
-              <th class="v2-r">Logged</th>
+              <th class="v2-r">{m.work_timesheet_entries()}</th>
+              <th class="v2-r">{m.work_timesheet_billable()}</th>
+              {#if byAgent}<th class="v2-r">{m.work_timesheet_billable_share()}</th>{/if}
+              <th class="v2-r">{m.common_value()}</th>
+              <th class="v2-r">{m.work_timesheet_logged()}</th>
             </tr>
           </thead>
           <tbody>
@@ -202,7 +219,7 @@
                 {#if byAgent}
                   {@const share = billableSharePercent(row)}
                   <td class="v2-num v2-r" data-m="meta" data-l="share">
-                    {share === null ? 'No time' : `${share}%`}
+                    {share === null ? m.work_timesheet_no_time() : `${share}%`}
                   </td>
                 {/if}
                 <td class="v2-num v2-r" data-m="meta" data-l="worth">

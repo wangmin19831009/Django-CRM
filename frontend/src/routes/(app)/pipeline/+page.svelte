@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { SvelteURLSearchParams } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -134,9 +135,9 @@
         return;
       }
       const refusal = result.type === 'failure' ? result.data?.error : undefined;
-      moveError = (typeof refusal === 'string' && refusal) || 'Could not move the deal; reverted.';
+      moveError = (typeof refusal === 'string' && refusal) || m.crm_pipeline_move_action_reverted();
     } catch {
-      moveError = 'Could not move the deal, reverted.';
+      moveError = m.crm_pipeline_move_reverted();
     }
     await refreshAll();
   }
@@ -183,25 +184,32 @@
   });
 </script>
 
-<PageHeader title="Pipeline">
+<PageHeader title={m.common_pipeline()}>
   {#snippet sub()}
     <!-- Totals come from the API aggregate, never from the rows on screen.
          Not "open deals": the default view is now the pipeline's own "All
          deals" preset (empty params), which includes closed stages, so a word
          that was only ever true under the old hardcoded ?open=true would lie
          here as soon as somebody switched presets. -->
-    <span class="v2-num">{count(totals.count)}</span> deals ·
+    <span class="v2-num">{count(totals.count)}</span>
+    {m.crm_pipeline_deals()}
     <span class="v2-num">{perCurrency(totals.amount_by_currency)}</span> ·
-    <span class="v2-num">{perCurrency(totals.weighted_by_currency)}</span> weighted ·
-    <span class="v2-num" style="color:var(--v2-rust)">{totals.stalled_count}</span> stalled
+    <span class="v2-num">{perCurrency(totals.weighted_by_currency)}</span>
+    {m.crm_pipeline_weighted()}
+    <span class="v2-num" style="color:var(--v2-rust)">{totals.stalled_count}</span>
+    {m.crm_pipeline_stalled()}
   {/snippet}
   {#snippet actions()}
     {#if view === 'board'}
-      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(listHref))}><List />List</a>
-      <span class="v2-btn" aria-current="true"><Columns3 />Board</span>
+      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(listHref))}
+        ><List />{m.crm_pipeline_list()}</a
+      >
+      <span class="v2-btn" aria-current="true"><Columns3 />{m.crm_pipeline_board()}</span>
     {:else}
-      <span class="v2-btn" aria-current="true"><List />List</span>
-      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(boardHref))}><Columns3 />Board</a>
+      <span class="v2-btn" aria-current="true"><List />{m.crm_pipeline_list()}</span>
+      <a class="v2-btn v2-btn-quiet" href={resolve(asInternalPath(boardHref))}
+        ><Columns3 />{m.crm_pipeline_board()}</a
+      >
     {/if}
     <!-- The page's own query string: the export rebuilds the same API query
          from it, so the file holds every row this list would page through. -->
@@ -210,15 +218,15 @@
       href="{resolve('api/deals/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.crm_pipeline_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('pipeline/new')}><Plus />New deal</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('pipeline/new')}><Plus />{m.nav_new_deal()}</a>
   {/snippet}
 </PageHeader>
 
 {#if isFiltered}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered pipeline.
+    {m.crm_pipeline_filtered_totals_hint()}
   </p>
 {/if}
 
@@ -227,7 +235,7 @@
     url={page.url}
     pipelines={data.pipelines}
     current={data.pipelineId}
-    allLabel={view === 'board' ? null : 'All pipelines'}
+    allLabel={view === 'board' ? null : m.crm_pipeline_all_pipelines()}
   />
 </div>
 
@@ -242,7 +250,7 @@
   saved={data.savedViews}
   onlyFields={data.onlyFields}
   onlyPresets={data.onlyPresets}
-  meta={view === 'board' ? 'Open stages only. Drag a card to change its stage' : 'Sorted by value'}
+  meta={view === 'board' ? m.crm_pipeline_board_filter_meta() : m.crm_pipeline_sorted_by_value()}
 />
 
 {#if moveError}
@@ -270,8 +278,8 @@
                silently stops. Outside the dndzone below, so it never becomes a
                drop target of its own. -->
           <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-            Showing the first <span class="v2-num">{lane.rows.length}</span>. Filter to see the
-            rest.
+            {m.crm_pipeline_board_truncated_prefix()}
+            <span class="v2-num">{lane.rows.length}</span>{m.crm_pipeline_board_truncated_hint()}
           </p>
         {/if}
         <div
@@ -309,8 +317,12 @@
               {/if}
               <div style="margin-top:9px">
                 <Pill tone={AGING_TONE[d.aging_status]} dot>
-                  {AGING_LABEL[d.aging_status] +
-                    (d.aging_status === 'green' ? '' : ` · ${d.days_in_current_stage}d`)}
+                  {d.aging_status === 'green'
+                    ? AGING_LABEL[d.aging_status]
+                    : m.crm_pipeline_aging_compact({
+                        status: AGING_LABEL[d.aging_status],
+                        count: d.days_in_current_stage
+                      })}
                 </Pill>
               </div>
               <div class="v2-deal-card-foot">
@@ -322,7 +334,9 @@
               </div>
             </div>
           {:else}
-            <p class="v2-sub" style="padding:10px 2px;font-size:12px">Nothing in this stage.</p>
+            <p class="v2-sub" style="padding:10px 2px;font-size:12px">
+              {m.crm_pipeline_nothing_in_this_stage()}
+            </p>
           {/each}
         </div>
       </section>
@@ -331,16 +345,16 @@
 {:else if deals.length === 0}
   <div class="v2-scroll">
     <EmptyState
-      title="No deals here"
+      title={m.crm_pipeline_no_deals_here()}
       body={isOn(data.modules, 'leads')
-        ? 'Nothing matches this view. Start a deal from an account you are already talking to, convert a lead that is ready, or clear a filter to see more.'
-        : 'Nothing matches this view. Start a deal from an account you are already talking to, or clear a filter to see more.'}
+        ? m.crm_pipeline_empty_body_with_leads()
+        : m.crm_pipeline_empty_body()}
     >
       {#snippet icon()}<Columns3 size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('pipeline/new')}>New deal</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('pipeline/new')}>{m.nav_new_deal()}</a>
         {#if isOn(data.modules, 'leads')}
-          <a class="v2-btn" href={resolve('leads')}>Go to leads</a>
+          <a class="v2-btn" href={resolve('leads')}>{m.crm_pipeline_go_to_leads()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -351,14 +365,14 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Deal</th>
-            <th>Stage</th>
-            <th>Health</th>
-            {#if tasksOn}<th>Next step</th>{/if}
-            <th class="v2-r">Value</th>
-            <th>Closing</th>
-            <th class="v2-r">In stage</th>
-            <th>Owner</th>
+            <th>{m.crm_pipeline_deal()}</th>
+            <th>{m.filters_stage()}</th>
+            <th>{m.crm_pipeline_health()}</th>
+            {#if tasksOn}<th>{m.crm_pipeline_next_step()}</th>{/if}
+            <th class="v2-r">{m.common_value()}</th>
+            <th>{m.crm_pipeline_closing()}</th>
+            <th class="v2-r">{m.crm_pipeline_in_stage()}</th>
+            <th>{m.filters_owner()}</th>
           </tr>
         </thead>
         <tbody>
@@ -404,7 +418,7 @@
                   ? 'color:var(--v2-rust);font-weight:600'
                   : 'color:var(--v2-slate)'}
               >
-                {d.days_in_current_stage}d
+                {m.crm_pipeline_days_compact({ count: d.days_in_current_stage })}
               </td>
               <td data-m="hide"><Avatar name={d.assigned_to} size={22} /></td>
             </tr>
@@ -413,7 +427,8 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{deals.length}</span> of
+      {m.crm_pipeline_showing()} <span class="v2-num">{deals.length}</span>
+      {m.crm_pipeline_of()}
       <span class="v2-num">{count(totals.count)}</span>
     </p>
   </div>
