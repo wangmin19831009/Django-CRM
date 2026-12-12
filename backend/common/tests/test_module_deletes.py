@@ -584,7 +584,7 @@ def _delete_url(target, org, admin_user, admin_profile, regular_user, user_profi
 
 @pytest.mark.parametrize(
     ("target", "sqlite", "postgresql"),
-    [("account", 66, 66), ("ticket", 23, 23), ("person", 65, 71)],
+    [("account", 64, 66), ("ticket", 21, 23), ("person", 63, 71)],
 )
 def test_with_every_module_on_the_guard_adds_no_query(
     admin_client,
@@ -600,7 +600,7 @@ def test_with_every_module_on_the_guard_adds_no_query(
     postgresql,
 ):
     """Each count is the delete's own, measured with `delete_refusal` patched
-    to return None. A person's delete runs more queries on PostgreSQL."""
+    to return None. PostgreSQL also sets and resets the request's RLS context."""
     url = _delete_url(
         target, org_a, admin_user, admin_profile, regular_user, user_profile
     )

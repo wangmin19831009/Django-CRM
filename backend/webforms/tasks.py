@@ -13,6 +13,7 @@ from django.template.loader import render_to_string
 
 from common.links import frontend_url
 from common.tasks import set_rls_context
+from eduplus.access import subscription_blocked
 from leads.intake import converted_contact
 from leads.tasks import send_email
 from webforms.models import WebFormSubmission
@@ -41,6 +42,8 @@ def send_webform_submission_email(submission_id, org_id):
     already inside a task, so enqueuing a second one buys nothing and would
     only add a hop where the message can be lost.
     """
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
 
     submission = (

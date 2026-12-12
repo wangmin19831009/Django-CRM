@@ -38,7 +38,9 @@ PUSH_MODULES: tuple[str, ...] = (
 
 # A lead webhook post is treated the same way: its body is a stranger's
 # personal data and, for some senders, carries the webhook's key.
-_IMPORT_PATH = re.compile(r"/api/(contacts|leads)/import/|/api/public/leads/")
+_IMPORT_PATH = re.compile(
+    r"/api/(contacts|leads)/import/|/api/public/leads/|/api/(?:auth/)?eduplus/"
+)
 
 
 def _frames(event):

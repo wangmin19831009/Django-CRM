@@ -295,6 +295,7 @@ class TaskListView(APIView, CappedLimitOffsetPagination):
         return Response(
             {"error": False, "message": "Task Created Successfully"},
             status=status.HTTP_200_OK,
+            headers={"Location": f"{request.path}{task.pk}/"},
         )
 
 

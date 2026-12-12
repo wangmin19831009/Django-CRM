@@ -16,6 +16,7 @@ from automation.validation import active_people
 from common.links import frontend_url
 from common.models import Org
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscription_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,8 @@ def send_member_email(profile_ids, subject, text, path, org_id, run_id=None, ste
     `text` is a member's own words: the HTML part escapes it and the plain part
     carries it as written. A failed send marks the run's step failed.
     """
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     try:
         context = {"text": text, "url": frontend_url(path)}

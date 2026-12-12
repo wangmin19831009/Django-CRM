@@ -162,6 +162,21 @@ Pooling uses psycopg 3's `psycopg_pool` through Django's PostgreSQL backend. It 
 | `INBOUND_EMAIL_S3_BUCKET` | *(empty, stored emails are never read)* | No. Only for emails over 150 KB at generated addresses | The S3 bucket the receipt rule for `INBOUND_EMAIL_DOMAIN` stores emails in when it uses an S3 action instead of the SNS action, which carries at most 150 KB. New in django-crm 1.30.0. The catch-all reads a stored email from this bucket only, in the region of `INBOUND_EMAIL_TOPIC_ARN`, and refuses a notification naming any other bucket. The server's AWS credentials need `s3:GetObject` on it. See [Emails over 150 KB](../integrations/inbound-email.md#emails-over-150-kb). |
 | `INBOUND_EMAIL_DAILY_LIMIT` | `300` | No | The most emails one inbound address, ticket or lead, accepts in 24 hours. New in django-crm 1.31.0; before it, lead addresses took 500 and ticket addresses had no limit. Dropped mail does not count, and is itself recorded only up to this many a day. Past the limit, mail is refused and not recorded. See [Limits and filtering](../integrations/inbound-email.md#limits-and-filtering). |
 
+### EduPlus2
+
+See [EduPlus2 setup](../integrations/eduplus2.md) for key generation, webhook events and sign-in.
+
+| Variable | Default | Required | Purpose |
+| --- | --- | --- | --- |
+| `EDUPLUS_ENABLED` | `False` | No | Set to `true` to require EduPlus sign-in and an active subscription instead of native signup and login. |
+| `EDUPLUS_ISSUER` | *(empty)* | When enabled | Exact Keycloak realm issuer for token verification and OIDC endpoints. |
+| `EDUPLUS_MCP_AUDIENCE` | *(empty)* | When enabled | Dedicated audience required in the EduPlus access token's `aud`. |
+| `EDUPLUS_MCP_RESOURCE` | *(empty)* | When enabled | Public MCP URL, e.g. `https://crm.example.org/mcp`. Include its host in `ALLOWED_HOSTS`. |
+| `EDUPLUS_APP_ID` | `0` | When enabled | Numeric application ID expected on webhook deliveries. |
+| `EDUPLUS_WEBHOOK_SECRET` | *(empty)* | When enabled | Shared secret for checking the webhook signature. |
+| `EDUPLUS_CREDENTIAL_KEY` | *(empty)* | When enabled | Fernet key for stored OAuth credentials and login tickets. |
+| `EDUPLUS_OIDC_REDIRECT_URI` | *(empty)* | When enabled | Exact frontend callback URL registered with EduPlus. |
+
 ### Google OAuth
 
 | Variable | Default | Required | Purpose |

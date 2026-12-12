@@ -33,9 +33,9 @@ from automation.tasks import prune_org_runs
 from automation.validation import active_people, validate_rule
 from common import notifications
 from common.actor import acting_for
-from common.models import Org
 from common.permissions import is_org_admin
 from common.tasks import set_rls_context
+from eduplus.access import subscribed_orgs
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def _as_org(org_id):
 
 
 def _start(change):
-    org = Org.objects.filter(pk=change.org_id).first()
+    org = subscribed_orgs().filter(pk=change.org_id).first()
     if org is None:
         return
     chain = Chain()

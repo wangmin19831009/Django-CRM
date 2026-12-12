@@ -95,6 +95,7 @@ CONTACT_LIST = SavedList(
     query=lambda profile, params: contact_list_queryset(profile, params)[1],
     params=frozenset(
         {
+            "account",
             "name",
             "city",
             "phone",

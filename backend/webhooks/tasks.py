@@ -33,6 +33,7 @@ from django.utils import timezone
 
 from common.models import Org
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscribed_orgs, subscription_blocked
 from webhooks import events, ownership, ssrf
 from webhooks.models import FAILED, PENDING, SLACK, SUCCEEDED, TEAMS, WebhookDelivery
 
@@ -164,6 +165,8 @@ def attempt_delivery(delivery_id, org_id):
 
 @shared_task
 def deliver_webhook(delivery_id, org_id):
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     try:
         attempt_delivery(delivery_id, org_id)
@@ -185,7 +188,7 @@ def dispatch_due_deliveries():
     now = timezone.now()
     queued = 0
     try:
-        for org_id in Org.objects.values_list("id", flat=True).iterator():
+        for org_id in subscribed_orgs().values_list("id", flat=True).iterator():
             set_rls_context(org_id)
             due = WebhookDelivery.objects.filter(
                 org_id=org_id, status=PENDING, next_attempt_at__lte=now

@@ -32,6 +32,7 @@ urlpatterns = [
         TemplateView.as_view(template_name="healthz.html"),
         name="healthz",
     ),
+    path("api/", include("eduplus.urls")),
     path("api/", include("common.app_urls", namespace="common_urls")),
     path(
         "api/interactions/",

@@ -5,6 +5,7 @@ from django.template.loader import render_to_string
 from common.links import frontend_url
 from common.models import Profile
 from common.tasks import set_rls_context
+from eduplus.access import subscription_blocked
 from tasks.models import BoardTask, Task
 
 
@@ -37,6 +38,8 @@ def _send_assignment_emails(recipients, org_id, title, created_by, url):
 @shared_task
 def send_email_to_assigned_user(recipients, task_id, org_id):
     """Send Mail To Users When they are assigned to a task"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     task = Task.objects.filter(id=task_id, org_id=org_id).first()
     if task is None:
@@ -53,6 +56,8 @@ def send_email_to_assigned_user(recipients, task_id, org_id):
 @shared_task
 def send_board_card_email_to_assigned_user(recipients, card_id, org_id):
     """Send Mail To Users When they are assigned to a board card"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     card = (
         BoardTask.objects.filter(id=card_id, org_id=org_id)

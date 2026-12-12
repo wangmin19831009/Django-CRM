@@ -21,10 +21,11 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from common.links import frontend_url
-from common.models import Org, Profile
+from common.models import Profile
 from common.modules import module_is_available, module_on_since
 from common.org_time import activate_org_timezone, org_timezone
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscribed_orgs, subscription_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,8 @@ def send_email(invoice_id, recipients, org_id, domain="localhost", protocol="htt
     """
     from invoices.models import Invoice
 
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     invoice = Invoice.objects.select_related("org").filter(id=invoice_id).first()
     if not invoice:
@@ -124,6 +127,8 @@ def send_invoice_to_client(
     from invoices.models import Invoice
     from invoices.pdf import generate_invoice_filename, generate_invoice_pdf
 
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     invoice = Invoice.objects.filter(id=invoice_id).first()
     if not invoice:
@@ -270,7 +275,7 @@ def generate_recurring_invoices():
     logger.info("Starting recurring invoice generation")
 
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             # Switching Invoices back on moves every schedule past that day
             # (`invoices.schedules.start_fresh`), so nothing here looks back.
             if not module_is_available(org, "invoices"):
@@ -410,7 +415,7 @@ def check_overdue_invoices():
 
     count = 0
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             if not module_is_available(org, "invoices"):
                 continue
             # Set before any org-scoped query: `invoice` is org-scoped and a
@@ -462,6 +467,8 @@ def send_payment_reminder(invoice_id, org_id, domain="localhost", protocol="http
     """
     from invoices.models import Invoice
 
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     invoice = Invoice.objects.filter(id=invoice_id).first()
     if not invoice:
@@ -540,7 +547,7 @@ def process_payment_reminders():
     logger.info("Processing payment reminders")
 
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             if not module_is_available(org, "invoices"):
                 continue
             # Set before any org-scoped query: `invoice` is org-scoped and a
@@ -652,7 +659,7 @@ def check_expired_estimates():
 
     count = 0
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             if not module_is_available(org, "invoices"):
                 continue
             # Set before any org-scoped query, same as `check_overdue_invoices`.
@@ -702,6 +709,8 @@ def send_estimate_to_client(
     from invoices.models import Estimate
     from invoices.pdf import generate_estimate_filename, generate_estimate_pdf
 
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     estimate = Estimate.objects.filter(id=estimate_id).first()
     if not estimate:

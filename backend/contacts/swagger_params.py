@@ -10,6 +10,7 @@ from drf_spectacular.utils import OpenApiParameter
 organization_params = []
 
 contact_list_get_params = [
+    OpenApiParameter("account", OpenApiTypes.UUID, OpenApiParameter.QUERY),
     OpenApiParameter("name", OpenApiTypes.STR, OpenApiParameter.QUERY),
     OpenApiParameter("city", OpenApiTypes.STR, OpenApiParameter.QUERY),
     OpenApiParameter("assigned_to", OpenApiTypes.STR, OpenApiParameter.QUERY),

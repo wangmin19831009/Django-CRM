@@ -76,6 +76,7 @@ API_RESOURCES = frozenset(
         # scope reaches it, the whole root is in CREDENTIAL_PATHS below.
         "devices",
         "documents",
+        "eduplus",  # The inbound webhook authenticates by signature, never by scope.
         # Calls, meetings and messages logged on a record, and enquiries.
         "interactions",
         "invoices",

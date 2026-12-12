@@ -10,13 +10,10 @@ or [Docker](docker.md) and a PostgreSQL role configured per
 
 ## Before you start
 
-There is no bundled production `docker-compose` file, systemd unit, or process manager
-configuration in this repository, the `Dockerfile` builds an image (`backend/Dockerfile` puts
-`uv`-managed dependencies and the venv's `bin/` on `PATH`, so `gunicorn`, `celery`, and `python`
-all resolve inside it), but what command that image *runs* is up to you: `docker-compose.yml`'s
-`backend` service overrides it with `/entrypoint.sh`, which calls `manage.py runserver`, the
-Django development server. For a production container or host process you supply your own start
-command (see [Application server](#application-server) below) instead of that entrypoint script.
+The root `Dockerfile` puts the virtual environment on `PATH`. The Compose entrypoint
+runs migrations, creates a default admin if needed, collects static files and starts
+Uvicorn. In production, separate the setup steps from the server command so they run
+once per release rather than once per replica.
 
 Whatever you run it as, apply migrations and collect static files before serving traffic:
 
@@ -28,42 +25,26 @@ uv run python manage.py collectstatic --noinput
 
 ## Application server
 
-`backend/pyproject.toml` lists `gunicorn>=26.0.0` under its dependencies, commented "Production
-WSGI server". Gunicorn is the WSGI server this project ships as a dependency for serving the
-Django app itself. `backend/crm/wsgi.py` exposes the standard `application` callable, so from
-`backend/`:
+To serve the [EduPlus2 MCP server](../integrations/eduplus2.md#mcp-server) and the
+Django API on one port, run this from `backend/`:
 
 ```bash
-cd backend
-uv run gunicorn crm.wsgi:application --bind 0.0.0.0:8000
+DB_POOL_ENABLED=true uv run uvicorn crm.asgi:application --host 0.0.0.0 --port 8000 --workers 3 --lifespan on
 ```
 
-**WSGI is the recommended path, and there is no longer a reason to prefer ASGI.** Earlier
-releases required an ASGI server (`uvicorn crm.asgi:application`) because the in-app notifications
-endpoint was a Server-Sent Events stream, and a long-lived async view holds a worker hostage under
-WSGI. That stream was removed on 2026-08-03 in favour of polling, and it was the only async code
-in the project, so nothing needs ASGI now. `backend/crm/asgi.py` still exists and still works if
-you prefer it, but it buys you nothing.
+Keep lifespan enabled: each worker starts the MCP session manager there. The transport is
+stateless, so the load balancer need not pin a client to one worker. Forward `/mcp` and
+`/.well-known/oauth-protected-resource/mcp` to this process, preserving the public
+`Host` and `Authorization` headers. Size the database pool before going live.
 
-Prefer WSGI for a concrete reason beyond simplicity: **it bounds your database connections by
-construction.** Under ASGI, Django runs each request in its own thread-sensitive executor with its
-own thread-local connection and no ceiling, so concurrent requests translate one-to-one into
-PostgreSQL backends. That is what caused two connection-exhaustion incidents in this project's
-history. Under Gunicorn, peak connections are `workers × threads`, a number you set on the command
-line:
+For a REST-only deployment, you can still use Gunicorn with WSGI:
 
 ```bash
-cd backend
 uv run gunicorn crm.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 4
 ```
 
-That example tops out at 12 database connections per host, plus whatever Celery uses. See
-[Database connections](#database-connections) below for pooling, which you may still want if you
-run many Gunicorn workers or a large thread count.
-
-`uvicorn[standard]>=0.51.0` remains a dependency so the ASGI path keeps working for anyone already
-deployed that way. If you serve under ASGI, read the next section before going live: bounding
-connections there is not optional.
+This bounds the API's database connections to 12 per host (workers × threads), plus
+whatever Celery uses. WSGI and Django's development server do not expose MCP.
 
 ## Database connections
 

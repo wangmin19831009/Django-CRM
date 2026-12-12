@@ -25,6 +25,8 @@ from django.db import connection
 from django.http import JsonResponse
 
 from common.modules import route_refusal
+from common.rls import get_set_context_sql
+from common.rls.pool import CLEAR_CONTEXT_SQL
 
 logger = logging.getLogger(__name__)
 
@@ -211,14 +213,9 @@ class RequireOrgContext:
             if refusal is not None:
                 return refusal
 
-        # Set org context
-        self._set_org_context(request)
-
-        # The reset is in a finally because
-        # `app.current_org` is SESSION-scoped and survives an exception. On a
-        # pooled or otherwise reused connection, skipping it leaks this
-        # tenant's context to whoever borrows the connection next.
+        # Session state can survive a failure in either setup or the view.
         try:
+            self._set_org_context(request)
             return self.get_response(request)
         finally:
             self._reset_org_context()
@@ -231,26 +228,32 @@ class RequireOrgContext:
 
     def _set_org_context(self, request):
         """Set PostgreSQL session variable (session scope for autocommit mode)."""
-        if not hasattr(request, "org") or request.org is None:
+        if connection.vendor != "postgresql" or getattr(request, "org", None) is None:
             return
 
         org_id = str(request.org.id)
 
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT set_config('app.current_org', %s, false)", [org_id]
-                )
-        except Exception as e:
-            logger.warning("Failed to set RLS context: %s", e)
+                cursor.execute(get_set_context_sql(), [org_id])
+        except Exception:
+            logger.exception("Failed to set RLS context for org %s", org_id)
+            raise
 
     def _reset_org_context(self):
         """Reset PostgreSQL session variable after request."""
+        if connection.vendor != "postgresql":
+            return
         try:
             with connection.cursor() as cursor:
-                cursor.execute("SELECT set_config('app.current_org', '', false)")
+                cursor.execute(CLEAR_CONTEXT_SQL)
         except Exception:
-            pass
+            logger.exception("Failed to reset RLS context, closing connection")
+            # Django's close() returns pooled sessions. Close the raw session
+            # first so psycopg discards it even if a second reset would succeed.
+            if connection.connection is not None and connection.pool is not None:
+                connection.connection.close()
+            connection.close()
 
 
 # SQL to enable RLS on all org-scoped tables

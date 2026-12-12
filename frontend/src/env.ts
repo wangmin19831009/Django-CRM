@@ -28,5 +28,9 @@ export const variables = defineEnvVars({
   },
   GOOGLE_CLIENT_ID: { schema: optional },
   GOOGLE_LOGIN_DOMAIN: { schema: optional },
+  EDUPLUS_ENABLED: {
+    schema: optional,
+    description: 'Use EduPlus sign-in instead of Google or email when set to true.'
+  },
   NODE_ENV: { schema: optional }
 });

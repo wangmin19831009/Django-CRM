@@ -84,6 +84,8 @@ class SecurityAuditLog(BaseModel):
     EVENT_TYPES = (
         ("LOGIN_SUCCESS", "Login Success"),
         ("LOGIN_FAILURE", "Login Failure"),
+        ("EDUPLUS_IDENTITY_BOUND", "EduPlus Identity Bound"),
+        ("MCP_TOOL_CALL", "MCP Tool Call"),
         ("LOGOUT", "Logout"),
         ("ORG_SWITCH", "Organization Switch"),
         ("TOKEN_REFRESH", "Token Refresh"),
@@ -230,6 +232,28 @@ class AuditLogger:
             org=org,
             description=f"User logged in to {org.name if org else 'platform'}",
             request=request,
+        )
+
+    def eduplus_identity_bound(self, user, org, request=None):
+        self._log(
+            "EDUPLUS_IDENTITY_BOUND",
+            user=user,
+            org=org,
+            description="Linked EduPlus identity to CRM member",
+            request=request,
+        )
+
+    def mcp_tool_call(self, profile, tool, target_id, success):
+        self._log(
+            "MCP_TOOL_CALL",
+            user=profile.user,
+            org=profile.org,
+            metadata={
+                "tool": tool,
+                "profile_id": str(profile.pk),
+                "target_id": target_id,
+            },
+            success=success,
         )
 
     def login_failure(self, email, reason, request=None):

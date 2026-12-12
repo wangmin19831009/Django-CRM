@@ -6,6 +6,8 @@
 import * as env from '$app/env/private';
 import * as publicEnv from '$app/env/public';
 import axios from 'axios';
+import { redirect } from '@sveltejs/kit';
+import { eduplusEnabled } from '#lib/server/eduplus.js';
 import { describeError } from '#lib/server/log-safe.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import { listPacks, applyPack } from '#lib/server/packs.js';
@@ -18,6 +20,8 @@ import type { Actions, PageServerLoad } from './$types';
 type Schemas = components['schemas'];
 
 export const load: PageServerLoad = async ({ cookies }) => {
+  if (eduplusEnabled()) redirect(303, '/org');
+
   // GET /api/packs/ needs IsAuthenticated only, no org context, but a
   // brand-new user creating their very first org must never have this call
   // break the page. Fall back to an empty list, which renders as just the
@@ -61,6 +65,8 @@ async function installAtSignup(
 
 export const actions: Actions = {
   default: async ({ request, cookies, locals, getClientAddress }) => {
+    if (eduplusEnabled()) redirect(303, '/org');
+
     // Get the user from locals
     const user = locals.user;
 

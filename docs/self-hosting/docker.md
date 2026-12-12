@@ -7,11 +7,10 @@ file service by service. For the fastest path to a running instance with demo da
 configure, how data is persisted, and how to upgrade an instance you intend to keep running.
 
 **This compose file is a development setup, not a hardened production one.** Its `backend`
-service bind-mounts the repository (`./backend:/app`) and its entrypoint
-(`docker/backend/entrypoint.sh`) ends by running `python manage.py runserver 0.0.0.0:8000`, the
-Django development server, not Gunicorn. `.env.docker` also ships `DEBUG=True`. Running it as-is
-gets every service talking to each other correctly; it does not by itself satisfy the
-requirements in [Production deployment](production-deploy.md).
+service bind-mounts the repository (`./backend:/app`), and `.env.docker` ships `DEBUG=True`.
+The entrypoint runs migrations, creates a default admin if needed, collects static files
+and starts Uvicorn. Before exposing the service, see
+[Production deployment](production-deploy.md).
 
 ## The services
 
@@ -21,7 +20,7 @@ requirements in [Production deployment](production-deploy.md).
 |---|---|---|---|
 | `db` | `postgres:16-alpine` | `5432` | The PostgreSQL database, `crm_db`. Row-Level Security policies applied by Django migrations rely on this being real PostgreSQL. See [PostgreSQL and RLS](postgresql-and-rls.md). |
 | `redis` | `redis:7-alpine` | `6379` | Celery broker and result backend (`CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` both point here). |
-| `backend` | built from the repo-root `Dockerfile` | `8000` | The Django API, served via `manage.py runserver` in this compose file (see the warning above). |
+| `backend` | built from the repo-root `Dockerfile` | `8000` | Uvicorn serves `crm.asgi:application` for the Django API and, with EduPlus enabled, MCP. |
 | `celery-worker` | same image as `backend` |, (no published port) | Runs `celery -A crm worker --loglevel=info`; executes background tasks such as outbound email and RLS-context-aware jobs in `backend/common/tasks.py`. |
 | `celery-beat` | same image as `backend` |, (no published port) | Runs `celery -A crm beat --loglevel=info`; fires the periodic tasks registered in `backend/crm/celery.py` (recurring invoices, overdue/expiry checks, SLA scanning, cleanup jobs) on their schedules. |
 | `frontend` | built from `frontend/Dockerfile` | `5181` | The SvelteKit app, served via `pnpm dev --host 0.0.0.0`, also a dev server, not a production build. |

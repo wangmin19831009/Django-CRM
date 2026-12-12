@@ -11,6 +11,7 @@ from accounts.models import Account, AccountEmail, AccountEmailLog
 from common.links import frontend_url
 from common.models import Profile
 from common.tasks import set_rls_context
+from eduplus.access import subscription_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +28,8 @@ def _fill_placeholders(body, values):
 
 @shared_task
 def send_email(email_obj_id, org_id):
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     try:
         email_obj = AccountEmail.objects.get(id=email_obj_id)
@@ -86,6 +89,8 @@ def send_email(email_obj_id, org_id):
 @shared_task
 def send_email_to_assigned_user(recipients, account_id, org_id):
     """Send Mail To Users When they are assigned to an account"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     account = Account.objects.filter(id=account_id).first()
     if not account:

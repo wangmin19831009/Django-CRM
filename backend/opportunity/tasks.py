@@ -10,9 +10,10 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from common.links import frontend_url
-from common.models import Activity, Org, Profile
+from common.models import Activity, Profile
 from common.modules import module_is_available, module_on_since
 from common.org_time import activate_org_timezone, org_timezone
+from eduplus.access import subscribed_orgs, subscription_blocked
 from opportunity.models import Opportunity, SalesGoal
 
 logger = logging.getLogger(__name__)
@@ -29,6 +30,8 @@ def _set_rls_context_safe(org_id):
 @shared_task
 def send_email_to_assigned_user(recipients, opportunity_id, org_id):
     """Send Mail To Users When they are assigned to an opportunity"""
+    if subscription_blocked(org_id):
+        return
     _set_rls_context_safe(org_id)
     opportunity = Opportunity.objects.get(id=opportunity_id)
     created_by = opportunity.created_by
@@ -86,7 +89,7 @@ def check_stale_opportunities():
     from opportunity.stages import aging_q, stage_index
 
     start, end = _alert_window()
-    orgs = Org.objects.filter(is_active=True)
+    orgs = subscribed_orgs().filter(is_active=True)
 
     for org in orgs:
         if not module_is_available(org, "deals"):
@@ -245,7 +248,7 @@ def settle_goal_milestones(org) -> None:
 @shared_task
 def check_goal_milestones():
     """Daily: check goal progress milestones and send notifications."""
-    orgs = Org.objects.filter(is_active=True)
+    orgs = subscribed_orgs().filter(is_active=True)
 
     try:
         for org in orgs:

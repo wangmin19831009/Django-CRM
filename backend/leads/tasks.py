@@ -9,10 +9,11 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from common.links import frontend_url
-from common.models import Org, Profile
+from common.models import Profile
 from common.modules import module_is_available
 from common.push import push_configured
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscribed_orgs, subscription_blocked
 from leads.alerts import notify_waiting
 from leads.models import Lead
 from leads.response import unanswered
@@ -61,6 +62,8 @@ def send_email(
 @shared_task
 def send_email_to_assigned_user(recipients, lead_id, org_id, source=""):
     """Send Mail To Users When they are assigned to a lead"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     lead = Lead.objects.get(id=lead_id)
     created_by = lead.created_by
@@ -103,6 +106,8 @@ def send_enquired_again_email(org_id, lead_id=None, contact_id=None, channel_lab
     """
     from contacts.models import Contact
 
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     if lead_id:
         record = Lead.objects.filter(id=lead_id, org_id=org_id).first()
@@ -154,7 +159,9 @@ def remind_waiting_leads():
     reminded = 0
     pushing = push_configured()
     try:
-        orgs = Org.objects.filter(is_active=True, lead_reminder_minutes__isnull=False)
+        orgs = subscribed_orgs().filter(
+            is_active=True, lead_reminder_minutes__isnull=False
+        )
         for org in orgs:
             set_rls_context(org.id)
             try:

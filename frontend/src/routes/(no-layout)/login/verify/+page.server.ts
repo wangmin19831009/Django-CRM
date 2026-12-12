@@ -17,6 +17,7 @@ import axios from 'axios';
 import { fail, redirect } from '@sveltejs/kit';
 import * as env from '$app/env/private';
 import * as publicEnv from '$app/env/public';
+import { eduplusEnabled } from '#lib/server/eduplus.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import type { components } from '#lib/api-schema.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -26,6 +27,8 @@ type Schemas = components['schemas'];
 const MISSING = 'Missing verification token.';
 
 export const load: PageServerLoad = async ({ url }) => {
+  if (eduplusEnabled()) redirect(303, '/login');
+
   if (!url.searchParams.get('token')) {
     return { error: MISSING };
   }
@@ -36,6 +39,8 @@ export const actions: Actions = {
   // The form has no `action` attribute, so it posts back to the link itself,
   // query string included, and the token is read from the same place the GET saw it.
   default: async ({ url, cookies, getClientAddress, request }) => {
+    if (eduplusEnabled()) redirect(303, '/login');
+
     const token = url.searchParams.get('token');
     if (!token) {
       return fail(400, { error: MISSING });

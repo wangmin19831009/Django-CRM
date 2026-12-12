@@ -7,11 +7,12 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from common import notifications
-from common.models import Org, Profile
+from common.models import Profile
 from common.modules import module_is_available, module_on_since
 from common.org_time import activate_org_timezone
 from common.permissions import is_org_admin
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscribed_orgs
 from projects.models import Project
 from projects.retainers import RETAINER, bill_month, month_key, month_of
 
@@ -87,7 +88,7 @@ def draft_retainer_invoices():
     Projects and Invoices on. Hourly, so each org's month closes within an
     hour of its own midnight."""
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             if not all(module_is_available(org, key) for key in MODULES):
                 continue
             set_rls_context(org.id)

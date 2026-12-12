@@ -11,10 +11,11 @@
  */
 
 import axios from 'axios';
-import { redirect, type Actions, type Cookies } from '@sveltejs/kit';
+import { fail, redirect, type Actions, type Cookies } from '@sveltejs/kit';
 import * as env from '$app/env/private';
 import * as publicEnv from '$app/env/public';
 import { generateCodeVerifier, generateCodeChallenge, generateState } from '#lib/utils/pkce.js';
+import { eduplusEnabled, startEduPlus } from '#lib/server/eduplus.js';
 import { describeError } from '#lib/server/log-safe.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import { rememberSignupSource } from '#lib/server/signup-source.js';
@@ -47,6 +48,8 @@ function getCookieOptions(maxAge: number): object {
 }
 
 export const load: PageServerLoad = async ({ url, cookies, getClientAddress, request }) => {
+  if (eduplusEnabled()) return { eduplusEnabled: true };
+
   const code = url.searchParams.get('code');
   const returnedState = url.searchParams.get('state');
   const error = url.searchParams.get('error');
@@ -56,6 +59,7 @@ export const load: PageServerLoad = async ({ url, cookies, getClientAddress, req
   if (error) {
     console.error('Google OAuth error:', error, errorDescription);
     return {
+      eduplusEnabled: false,
       google_url: null,
       error: errorDescription || `OAuth error: ${error}`
     };
@@ -77,7 +81,7 @@ export const load: PageServerLoad = async ({ url, cookies, getClientAddress, req
   }
 
   // Generate OAuth parameters and return login URL
-  return await generateOAuthUrl(cookies);
+  return { eduplusEnabled: false, ...(await generateOAuthUrl(cookies)) };
 };
 
 /**
@@ -210,9 +214,17 @@ async function generateOAuthUrl(cookies: Cookies): Promise<{ google_url: string 
   return { google_url: google_login_url };
 }
 
-export const actions: Actions = {
-  default: async ({ request, getClientAddress }) => {
+export const actions = {
+  default: async (event) => {
+    const { request, getClientAddress } = event;
     const formData = await request.formData();
+    if (eduplusEnabled()) {
+      const code = formData.get('tenant_code');
+      const tenantCode = typeof code === 'string' ? code.trim() : '';
+      const { status, error } = await startEduPlus(tenantCode, event);
+      return fail(status, { error, tenantCode });
+    }
+
     const email = String(formData.get('email') ?? '').trim();
 
     if (!email) {
@@ -239,4 +251,4 @@ export const actions: Actions = {
       return { success: true };
     }
   }
-};
+} satisfies Actions;

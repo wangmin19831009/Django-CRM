@@ -48,6 +48,7 @@ _ambient_org = {"id": None}
 
 
 TABLES_WITHOUT_RLS = {
+    "eduplus_eduplustenant": "the platform resolves the org by tenant before setting org context",
     "security_audit_log": (
         "platform ledger; its rows have no org or straddle two, "
         "which the insert policy refuses (common/0036)"

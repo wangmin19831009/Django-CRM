@@ -16,6 +16,8 @@ connection carries no context lives in ``test_pool_rls_isolation.py`` and needs
 a real PostgreSQL with a non-superuser role.
 """
 
+from unittest.mock import Mock, patch
+
 import pytest
 
 from common.middleware.rls_context import RequireOrgContext
@@ -49,6 +51,35 @@ def test_reset_runs_on_the_happy_path():
 
     assert mw(_FakeRequest()) == "response"
     assert calls == ["set", "reset"]
+
+
+@patch("common.middleware.rls_context.connection", vendor="postgresql")
+def test_set_failure_blocks_the_view(connection, caplog):
+    view = Mock()
+    cursor = connection.cursor.return_value.__enter__.return_value
+    cursor.execute.side_effect = [_Boom("set failed"), None]
+
+    with pytest.raises(_Boom, match="set failed"):
+        RequireOrgContext(view)(_FakeRequest())
+
+    view.assert_not_called()
+    assert _FakeOrg.id in caplog.text
+    assert cursor.execute.call_count == 2
+
+
+@pytest.mark.parametrize("pooled", [False, True])
+@patch("common.middleware.rls_context.connection", vendor="postgresql")
+def test_reset_failure_discards_the_connection(connection, pooled):
+    connection.pool = Mock() if pooled else None
+    cursor = connection.cursor.return_value.__enter__.return_value
+    cursor.execute.side_effect = [None, _Boom("reset failed")]
+    middleware = RequireOrgContext(lambda request: "response")
+
+    assert middleware(_FakeRequest()) == "response"
+
+    if pooled:
+        connection.connection.close.assert_called_once_with()
+    connection.close.assert_called_once_with()
 
 
 def test_reset_runs_when_the_view_raises():

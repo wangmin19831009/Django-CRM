@@ -27,7 +27,7 @@ vi.mock('axios', () => ({ default: { post: vi.fn(), get: vi.fn() } }));
 const axios = (await import('axios')).default;
 // The stub that vitest.config.js aliases `$app/env/private` to, so this is the module the code
 // under test reads. Imported by path because only the stub has a setter.
-const { setRelaySecret } = await import('../test/stubs/app-env-private.js');
+const { setEduPlusConfig, setRelaySecret } = await import('../test/stubs/app-env-private.js');
 const { handle, handleError } = await import('./hooks.server.js');
 
 const SECRET = 'r'.repeat(48);
@@ -72,6 +72,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setRelaySecret(undefined);
+  setEduPlusConfig();
 });
 
 describe('hooks.server.ts relays the visitor', () => {
@@ -171,5 +172,91 @@ describe('hooks.server.ts handleError', () => {
     expect(log).toHaveBeenCalledWith(error.stack);
     expect(handleError({ kind: 'app', error: { status: 404 } } as any)).toBeUndefined();
     expect(log).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('EduPlus login in the server hook', () => {
+  it.each(['/login/north', '/login/eduplus/callback'])(
+    'treats %s as public with the feature off',
+    async (path) => {
+      const incoming = event({});
+      incoming.url = new URL(path, 'http://app.test');
+      await expect(handle({ event: incoming, resolve })).resolves.toMatchObject({ status: 200 });
+      expect(axios.post).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['/login', '/login/north', '/login/eduplus/callback'])(
+    'exposes the current session at %s without switching org or tracing query parameters',
+    async (path) => {
+      setEduPlusConfig('true');
+      const incoming = event({ jwt_access: jwt({ user_id: 'u', exp: hourFromNow() }), org: ORG });
+      incoming.url = new URL(
+        `${path}?eduplus_handoff_code=unused&eduplus_state=ignored`,
+        'http://app.test'
+      );
+      const setAttribute = vi.fn();
+      incoming.tracing = { root: { setAttribute } };
+      await handle({ event: incoming, resolve });
+      expect(incoming.locals.user).toMatchObject({ id: 'u' });
+      expect(axios.post).not.toHaveBeenCalled();
+      expect(setAttribute).toHaveBeenCalledExactlyOnceWith('http.url', 'http://app.test' + path);
+    }
+  );
+
+  it('refreshes an expired access token before workbench entry', async () => {
+    setEduPlusConfig('true');
+    const incoming = event({ jwt_access: jwt({ user_id: 'u', exp: 1 }), jwt_refresh: 'r-1' });
+    incoming.url = new URL('http://app.test/login/north');
+    vi.mocked(axios.post).mockResolvedValue({
+      data: { access: jwt({ user_id: 'u', exp: hourFromNow() }) }
+    });
+    await handle({ event: incoming, resolve });
+    expect(incoming.locals.user).toMatchObject({ id: 'u' });
+    expect(callTo('/auth/refresh-token/')).toBeDefined();
+  });
+
+  it('lets the callback replace a stale session and keeps the code out of the trace', async () => {
+    setEduPlusConfig('true');
+    const incoming = event({
+      jwt_access: jwt({ user_id: 'u', exp: 1 }),
+      jwt_refresh: 'expired-refresh',
+      org: ORG
+    });
+    incoming.url = new URL('http://app.test/login/eduplus/callback?code=idp-code');
+    const setAttribute = vi.fn();
+    incoming.tracing = { root: { setAttribute } };
+    await expect(handle({ event: incoming, resolve })).resolves.toMatchObject({ status: 200 });
+    expect(axios.post).not.toHaveBeenCalled();
+    expect(setAttribute).toHaveBeenCalledExactlyOnceWith(
+      'http.url',
+      'http://app.test/login/eduplus/callback'
+    );
+  });
+
+  it('opens the home page on a cross-site sign-in redirect without the Strict org cookie', async () => {
+    setEduPlusConfig('true', 'production');
+    const incoming = event({ jwt_access: jwt({ user_id: 'u', org_id: ORG, exp: hourFromNow() }) });
+    incoming.url = new URL('http://app.test/');
+    await expect(handle({ event: incoming, resolve })).resolves.toMatchObject({ status: 200 });
+    expect(incoming.locals.org).toMatchObject({ id: ORG });
+    expect(incoming.cookies.set).toHaveBeenCalledExactlyOnceWith('org', ORG, {
+      path: '/',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      maxAge: 365 * 86400
+    });
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  it('continues to require an org selection with the feature off', async () => {
+    const incoming = event({ jwt_access: jwt({ user_id: 'u', org_id: ORG, exp: hourFromNow() }) });
+    incoming.url = new URL('http://app.test/');
+    await expect(handle({ event: incoming, resolve })).rejects.toMatchObject({
+      status: 307,
+      location: '/org'
+    });
+    expect(incoming.cookies.set).not.toHaveBeenCalled();
   });
 });

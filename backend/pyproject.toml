@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-crm"
-version = "1.44.0"
+version = "1.45.0"
 # The one-line summary PyPI shows under the project title and in search results,
 # so it carries the terms people actually search for ("open source CRM",
 # "self-hosted CRM", "Django CRM") and names the modules rather than the
@@ -106,6 +106,7 @@ dependencies = [
     "tzdata>=2026.5",
     # Parses phone numbers to E.164 for matching, in common.phones.
     "phonenumbers>=9.0.41",
+    "mcp>=2.3.0,<3",
 ]
 
 [project.urls]
@@ -146,6 +147,8 @@ packages = [
     "common",
     "contacts",
     "crm",
+    "crm_mcp",
+    "eduplus",
     "interactions",
     "invoices",
     "leads",
@@ -167,6 +170,8 @@ include = [
     "common/",
     "contacts/",
     "crm/",
+    "crm_mcp/",
+    "eduplus/",
     "interactions/",
     "invoices/",
     "leads/",

@@ -8,6 +8,8 @@ from django.utils import timezone
 from common import ratelimit, scopes
 from common.models import Org, Profile
 from common.org_time import activate_org_timezone
+from eduplus.access import access_denial
+from eduplus.apps import PUBLIC_PATHS
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +69,10 @@ class GetProfileAndOrg:
         if denial is not None:
             return denial
 
+        org = getattr(request, "org", None)
+        if org and (reason := access_denial(org)):
+            return _denied(reason)
+
         # The org's day, for the rest of this request. Everything downstream
         # asks the framework what "today" is (`timezone.localdate()`), so
         # activating here is what makes one org's midnight different from
@@ -85,6 +91,7 @@ class GetProfileAndOrg:
     def process_request(self, request):
         # Skip JWT validation for authentication endpoints that don't need org context
         auth_skip_paths = [
+            *PUBLIC_PATHS,
             "/api/auth/google/",
             "/api/auth/refresh-token/",
             "/api/auth/me/",

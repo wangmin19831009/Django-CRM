@@ -23,6 +23,7 @@ from common.models import (
     User,
 )
 from contacts.models import Contact
+from eduplus.access import subscription_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -168,6 +169,8 @@ def send_portal_login_email(token_id, raw_code):
     if not token_obj:
         return None
 
+    if subscription_blocked(token_obj.org_id):
+        return
     set_rls_context(str(token_obj.org_id))
 
     contact = Contact.objects.filter(id=token_obj.contact_id).first()

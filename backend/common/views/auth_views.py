@@ -26,6 +26,7 @@ from common.throttles import (
     MagicLinkIPThrottle,
 )
 from common.utils import CURRENCY_SYMBOLS, ROLES
+from eduplus.access import NativeSignupAllowed, access_denial
 
 logger = logging.getLogger(__name__)
 
@@ -124,7 +125,7 @@ class GoogleOAuthCallbackView(APIView):
     Handle Google OAuth authorization code exchange with PKCE.
     """
 
-    permission_classes = []
+    permission_classes = [NativeSignupAllowed]
     authentication_classes = []
 
     @extend_schema(
@@ -294,7 +295,7 @@ class GoogleIdTokenView(APIView):
     Mobile app sends Google ID token, backend verifies and returns JWT.
     """
 
-    permission_classes = []
+    permission_classes = [NativeSignupAllowed]
     authentication_classes = []
 
     @extend_schema(
@@ -509,6 +510,8 @@ class OrgAwareTokenRefreshView(APIView):
                         user=user, org_id=org_id, is_active=True
                     )
                     org = profile.org
+                    if reason := access_denial(org):
+                        return Response({"error": reason}, status=403)
                 except Profile.DoesNotExist:
                     # Membership revoked - user must login again
                     audit_log.token_revoked(
@@ -749,6 +752,9 @@ class OrgSwitchView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        if reason := access_denial(profile.org):
+            return Response({"error": reason}, status=403)
+
         # Retire the outgoing refresh token and issue its replacement together,
         # so a failure cannot leave the caller without a usable token while the
         # old one is already dead.
@@ -783,7 +789,7 @@ class MagicLinkRequestView(FirstRefusalThrottleMixin, APIView):
     gets 429 before the email is read, so that says nothing about it either.
     """
 
-    permission_classes = []
+    permission_classes = [NativeSignupAllowed]
     authentication_classes = []
     throttle_classes = [MagicLinkIPThrottle, MagicLinkGlobalThrottle]
 
@@ -858,7 +864,7 @@ class MagicLinkVerifyView(APIView):
     Creates a new user if the email doesn't exist.
     """
 
-    permission_classes = []
+    permission_classes = [NativeSignupAllowed]
     authentication_classes = []
 
     @extend_schema(
@@ -978,7 +984,7 @@ class MagicLinkVerifyCodeView(APIView):
     Creates a new user if the email doesn't exist.
     """
 
-    permission_classes = []
+    permission_classes = [NativeSignupAllowed]
     authentication_classes = []
 
     MAX_ATTEMPTS = 5

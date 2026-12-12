@@ -22,9 +22,10 @@ from cases.models import EmailMessage as EmailMessageRecord
 from cases.notifications import case_link
 from cases.workflow import TERMINAL_STATUSES
 from common.links import frontend_url
-from common.models import Activity, Comment, Org, Profile
+from common.models import Activity, Comment, Profile
 from common.modules import module_is_available, module_on_since
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscribed_orgs, subscription_blocked
 from projects.burn import check_budget_alerts
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,8 @@ ESCALATION_COOLDOWN_MINUTES = 60
 @shared_task
 def send_email_to_assigned_user(recipients, case_id, org_id):
     """Send Mail To Users When they are assigned to a case"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     case = Case.objects.get(id=case_id, org_id=org_id)
     created_by = case.created_by
@@ -240,7 +243,7 @@ def scan_for_breached_cases():
     """
     total = 0
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             set_rls_context(org.id)
             try:
                 total += _scan_org(org)
@@ -292,6 +295,8 @@ def send_csat_survey(case_id, org_id):
         Closed): the spec's reopen-protection clause.
       - A survey row already exists for this case (don't double-send).
     """
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     case = Case.objects.filter(id=case_id, org_id=org_id).first()
     if case is None:
@@ -573,6 +578,8 @@ def notify_portal_contacts(
     email does not forward access. That is the difference between this and the
     invoice and estimate mails, where the token in the URL is the credential.
     """
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     case = Case.objects.filter(id=case_id, org_id=org_id).select_related("org").first()
     if case is None:
@@ -738,7 +745,7 @@ def auto_stop_stale_timers(threshold_hours=TIME_ENTRY_AUTO_STOP_HOURS):
 
     stopped = 0
     try:
-        for org in Org.objects.all():
+        for org in subscribed_orgs():
             if not module_is_available(org, "timesheet"):
                 continue
             set_rls_context(org.id)

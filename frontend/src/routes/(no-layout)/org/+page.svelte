@@ -7,8 +7,8 @@
   import { enhance } from '$app/forms';
   import type { PageProps } from './$types';
 
-  let { data = { orgs: [] } }: PageProps = $props();
-  let orgs = $derived(data?.orgs ?? []);
+  let { data }: PageProps = $props();
+  let orgs = $derived(data.orgs);
 
   let loading = $state(false);
   let selectedOrgId = $state<string | null>(null);
@@ -31,7 +31,9 @@
         <p>
           {orgs.length
             ? "Pick the workspace you'd like to open."
-            : 'Create your first workspace to get started.'}
+            : data.canCreateOrg
+              ? 'Create your first workspace to get started.'
+              : 'Ask your CRM administrator for access.'}
         </p>
       </div>
 
@@ -71,19 +73,23 @@
           </form>
         {/each}
 
-        <a href={resolve('org/new')} class="v2-auth-add">
-          <Plus />
-          Create new organisation
-        </a>
+        {#if data.canCreateOrg}
+          <a href={resolve('org/new')} class="v2-auth-add">
+            <Plus />
+            Create new organisation
+          </a>
+        {/if}
       {:else}
         <div class="v2-state" style="padding:22px 0 8px">
           <div class="v2-state-icon"><Building2 size={22} /></div>
           <h3>No organisations yet</h3>
-          <p>Create your first workspace to start using BottleCRM.</p>
-          <a href={resolve('org/new')} class="v2-btn v2-btn-primary">
-            <Plus size={15} />
-            Create organisation
-          </a>
+          {#if data.canCreateOrg}
+            <p>Create your first workspace to start using BottleCRM.</p>
+            <a href={resolve('org/new')} class="v2-btn v2-btn-primary">
+              <Plus size={15} />
+              Create organisation
+            </a>
+          {/if}
         </div>
       {/if}
     </div>

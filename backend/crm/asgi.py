@@ -1,35 +1,41 @@
-"""ASGI entrypoint for Django-CRM.
-
-Mirror of `wsgi.py` for ASGI servers (uvicorn, hypercorn, daphne). Kept so
-existing ASGI deployments keep working, but **nothing in this project requires
-it any more**. It existed for the in-app notifications SSE stream, which was
-the only async view here; that was replaced by polling on 2026-08-03.
-
-Prefer WSGI in production:
-
-    gunicorn crm.wsgi:application --bind 0.0.0.0:8000 --workers 3 --threads 4
-
-Not merely for simplicity. Under ASGI each in-flight request gets its own
-thread-sensitive executor and its own thread-local database connection, with
-no ceiling, which is what exhausted PostgreSQL twice in this project's
-history. Under WSGI the ceiling is `workers x threads`, a number you choose.
-If you do serve this module, enable pooling (`DB_POOL_ENABLED=true`, see
-crm/settings.py) so the connection count is bounded some other way.
-
-Agents and scripts reach the CRM through the REST API under `/api/`,
-authenticated with a personal access token (`Authorization: Bearer
-bcrm_pat_...`). See docs/integrations/ai-agents.md.
-"""
+"""One ASGI entry point for Django and the EduPlus MCP resource server."""
 
 import os
-import sys
 
+from asgiref.sync import ThreadSensitiveContext, sync_to_async
+from django.conf import settings
 from django.core.asgi import get_asgi_application
-
-PROJECT_DIR = os.path.abspath(__file__)
-sys.path.append(PROJECT_DIR)
-
+from django.db import close_old_connections
+from starlette.routing import Router
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "crm.settings")
 
-application = get_asgi_application()
+
+def build_application():
+    django = get_asgi_application()
+    if not settings.EDUPLUS_ENABLED:
+        return Router(default=django, redirect_slashes=False)
+
+    from crm_mcp.server import build_server
+
+    mcp = build_server()
+    paths = {route.path for route in mcp.routes}
+
+    async def dispatch(scope, receive, send):
+        if scope["type"] == "lifespan":
+            # The SDK app's own lifespan runs the session manager.
+            await mcp(scope, receive, send)
+        elif scope["type"] == "http" and scope["path"] in paths:
+            async with ThreadSensitiveContext():
+                try:
+                    await mcp(scope, receive, send)
+                finally:
+                    # Verification and audit also use the ORM outside Django requests.
+                    await sync_to_async(close_old_connections)()
+        else:
+            await django(scope, receive, send)
+
+    return dispatch
+
+
+application = build_application()

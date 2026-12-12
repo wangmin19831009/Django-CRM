@@ -362,6 +362,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/eduplus/callback/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_eduplus_callback_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/eduplus/start/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_eduplus_start_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/google/": {
         parameters: {
             query?: never;
@@ -2338,6 +2370,22 @@ export interface paths {
         get: operations["documents_download"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/eduplus/webhook/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["eduplus_webhook_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6304,6 +6352,11 @@ export interface components {
             readonly name: string;
             profile_pic: string | null;
         };
+        ActorRequest: {
+            type?: string | null;
+            user_id?: (string) | null;
+            eduplus_user_id?: string | null;
+        };
         AgingAccount: {
             /** Format: uuid */
             id: string | null;
@@ -6617,6 +6670,10 @@ export interface components {
             action: string;
             items: components["schemas"]["AppPreviewItem"][];
             sample_data: components["schemas"]["AppSampleData"];
+        };
+        AppRequest: {
+            /** Format: int64 */
+            id: number;
         };
         AppSampleData: {
             offered: boolean;
@@ -9056,6 +9113,14 @@ export interface components {
          * @enum {string}
          */
         CreatesEnum: "tickets" | "leads";
+        CredentialRequest: {
+            /** Format: int64 */
+            id?: number | null;
+            client_id: string;
+            new_secret?: string | null;
+            /** Format: date-time */
+            previous_secret_expires_at?: string | null;
+        };
         CsatAggregateResponse: {
             /** Format: double */
             average: number | null;
@@ -9711,6 +9776,35 @@ export interface components {
         DuplicatesResponse: {
             duplicates: components["schemas"]["DuplicateHit"][];
         };
+        EduplusAuthorization: {
+            /** Format: uri */
+            authorize_url: string;
+            login_ticket: string;
+        };
+        EduplusCallbackRequest: {
+            code: string;
+            state: string;
+            login_ticket: string;
+        };
+        EduplusLogin: {
+            access_token: string;
+            refresh_token: string;
+            user: components["schemas"]["EduplusUser"];
+            org: components["schemas"]["AuthOrg"];
+        };
+        EduplusReceipt: {
+            mock?: boolean;
+            outcome?: string;
+        };
+        EduplusStartRequest: {
+            tenant_code: string;
+        };
+        EduplusUser: {
+            /** Format: uuid */
+            id: string;
+            /** Format: email */
+            email: string;
+        };
         /** @description Read-only view of an EmailMessage row, used by the case-detail feed. */
         EmailMessage: {
             /** Format: uuid */
@@ -10145,6 +10239,22 @@ export interface components {
             error: boolean;
             message: string;
         };
+        /**
+         * @description * `subscription.created` - subscription.created
+         *     * `subscription.expiring` - subscription.expiring
+         *     * `subscription.plan_changed` - subscription.plan_changed
+         *     * `subscription.suspended` - subscription.suspended
+         *     * `subscription.reactivated` - subscription.reactivated
+         *     * `subscription.terminated` - subscription.terminated
+         *     * `subscription.expired` - subscription.expired
+         *     * `subscription.renewed` - subscription.renewed
+         *     * `credential.created` - credential.created
+         *     * `credential.rotated` - credential.rotated
+         *     * `credential.revoked` - credential.revoked
+         *     * `credential.repaired` - credential.repaired
+         * @enum {string}
+         */
+        EventEnum: "subscription.created" | "subscription.expiring" | "subscription.plan_changed" | "subscription.suspended" | "subscription.reactivated" | "subscription.terminated" | "subscription.expired" | "subscription.renewed" | "credential.created" | "credential.rotated" | "credential.revoked" | "credential.repaired";
         /**
          * @description * `text` - Text
          *     * `textarea` - Textarea
@@ -12147,6 +12257,12 @@ export interface components {
          * @enum {string}
          */
         NumberDatePartEnum: "NONE" | "YEAR" | "MONTH" | "DAY";
+        OAuthClientRequest: {
+            client_id: string;
+            client_secret: string;
+            token_endpoint: string;
+            jwks_uri: string;
+        };
         /** @description Serializer for reading Opportunity data */
         Opportunity: {
             /** Format: uuid */
@@ -16069,6 +16185,24 @@ export interface components {
          * @enum {string}
          */
         StrategyEnum: "round_robin" | "least_busy" | "direct" | "by_team";
+        SubscriptionRequest: {
+            /** Format: int64 */
+            id: number | null;
+            status?: components["schemas"]["SubscriptionStatusEnum"];
+            status_reason?: string | null;
+            /** Format: date-time */
+            subscribed_at?: string | null;
+            /** Format: date-time */
+            expires_at?: string | null;
+        };
+        /**
+         * @description * `active` - active
+         *     * `suspended` - suspended
+         *     * `expired` - expired
+         *     * `terminated` - terminated
+         * @enum {string}
+         */
+        SubscriptionStatusEnum: "active" | "suspended" | "expired" | "terminated";
         /**
          * @description * `message` - Show a message
          *     * `redirect` - Redirect to a URL
@@ -16560,6 +16694,13 @@ export interface components {
             name: string;
             description?: string;
             users?: string[];
+        };
+        TenantRequest: {
+            /** Format: int64 */
+            id: number;
+            code?: string | null;
+            name?: string | null;
+            tenant_type?: string | null;
         };
         /**
          * @description * `email` - Email
@@ -17252,6 +17393,18 @@ export interface components {
             endpoints: components["schemas"]["WebhookEndpoint"][];
             event_catalogue: components["schemas"]["WebhookEventGroup"][];
             limit: number;
+        };
+        WebhookPayloadRequest: {
+            event_id: string;
+            event: components["schemas"]["EventEnum"];
+            /** Format: int64 */
+            timestamp: number;
+            tenant: components["schemas"]["TenantRequest"];
+            app: components["schemas"]["AppRequest"];
+            subscription: components["schemas"]["SubscriptionRequest"];
+            oauth_client?: components["schemas"]["OAuthClientRequest"];
+            credential?: components["schemas"]["CredentialRequest"];
+            actor?: components["schemas"]["ActorRequest"] | null;
         };
         WebhookRotateSecretResponse: {
             secret: string;
@@ -18001,6 +18154,56 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    auth_eduplus_callback_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EduplusCallbackRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EduplusCallbackRequest"];
+                "multipart/form-data": components["schemas"]["EduplusCallbackRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EduplusLogin"];
+                };
+            };
+        };
+    };
+    auth_eduplus_start_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EduplusStartRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EduplusStartRequest"];
+                "multipart/form-data": components["schemas"]["EduplusStartRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EduplusAuthorization"];
                 };
             };
         };
@@ -21210,6 +21413,7 @@ export interface operations {
     contacts_list: {
         parameters: {
             query?: {
+                account?: string;
                 assigned_to?: string;
                 city?: string;
                 name?: string;
@@ -22001,6 +22205,31 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    eduplus_webhook_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebhookPayloadRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WebhookPayloadRequest"];
+                "multipart/form-data": components["schemas"]["WebhookPayloadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EduplusReceipt"];
                 };
             };
         };

@@ -6,11 +6,14 @@ from common.links import frontend_url
 from common.models import Profile
 from common.tasks import set_rls_context
 from contacts.models import Contact
+from eduplus.access import subscription_blocked
 
 
 @shared_task
 def send_email_to_assigned_user(recipients, contact_id, org_id):
     """Send Mail To Users When they are assigned to a contact"""
+    if subscription_blocked(org_id):
+        return
     set_rls_context(org_id)
     contact = Contact.objects.get(id=contact_id)
     created_by = contact.created_by

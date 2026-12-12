@@ -17,6 +17,7 @@ type RequestOptions = {
   headers?: Record<string, string>;
   quietErrors?: boolean;
   expectedStatuses?: number[];
+  logErrors?: boolean;
 };
 
 /**
@@ -41,6 +42,7 @@ export type FormBody<T> = { [K in keyof T]?: unknown };
  *   `expectedStatuses` lists statuses that are an answer rather than a failure
  *   (a 404 from a route this install does not have): they are thrown as usual,
  *   with `status` and `body`, but never logged.
+ *   `logErrors: false` suppresses logging for endpoints that handle credentials.
  * @param locals SvelteKit locals object or cookies directly
  * @template T The reply's type, taken from the variable or return type it is
  *   assigned to. Annotate with the generated schema type (`#lib/api-schema.js`).
@@ -56,7 +58,8 @@ export async function apiRequest<T = unknown>(
     body,
     headers = {},
     quietErrors = false,
-    expectedStatuses = []
+    expectedStatuses = [],
+    logErrors = true
   } = options;
 
   // Get access token from cookies (server-side)
@@ -141,7 +144,11 @@ export async function apiRequest<T = unknown>(
 
       // A switched-off module's refusal is an answer: the page that asked
       // becomes the module page, so it is not logged as a failure.
-      if (expectedStatuses.includes(response.status) || errorData?.code === 'module_off') {
+      if (
+        !logErrors ||
+        expectedStatuses.includes(response.status) ||
+        errorData?.code === 'module_off'
+      ) {
         // Thrown below, not logged.
       } else if (quietErrors) {
         console.error(
@@ -178,6 +185,7 @@ export async function apiRequest<T = unknown>(
     const status = apiStatus(error);
     const failedBody = apiErrorBody(error);
     if (
+      !logErrors ||
       (status !== undefined && expectedStatuses.includes(status)) ||
       failedBody?.code === 'module_off'
     ) {

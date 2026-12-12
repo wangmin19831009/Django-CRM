@@ -25,6 +25,7 @@ from google.oauth2 import service_account
 
 from common.models import DeviceToken, Profile
 from common.tasks import clear_rls_context, set_rls_context
+from eduplus.access import subscription_blocked
 
 logger = logging.getLogger(__name__)
 
@@ -138,6 +139,8 @@ def send_push(self, profile_id, title, body, link, verb="", devices=None):
         .first()
     )
     if profile is None or not profile.lead_alerts_push:
+        return
+    if subscription_blocked(profile.org_id):
         return
     set_rls_context(profile.org_id)
     try:

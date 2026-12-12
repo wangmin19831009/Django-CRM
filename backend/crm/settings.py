@@ -70,6 +70,8 @@ INSTALLED_APPS = [
     "django_ses",
     "drf_spectacular",
     "common",
+    "eduplus",
+    "crm_mcp",
     "accounts",
     "cases",
     "contacts",
@@ -737,6 +739,15 @@ if not IS_DEV_ENV:
             "the CSAT survey) and carries the magic-link sign-in URL. Set it to "
             "the web app's public base URL, for example https://app.example.com."
         )
+
+EDUPLUS_ENABLED = os.environ.get("EDUPLUS_ENABLED", "false").lower() == "true"
+EDUPLUS_ISSUER = os.environ.get("EDUPLUS_ISSUER", "")
+EDUPLUS_MCP_AUDIENCE = os.environ.get("EDUPLUS_MCP_AUDIENCE", "").strip()
+EDUPLUS_MCP_RESOURCE = os.environ.get("EDUPLUS_MCP_RESOURCE", "").strip()
+EDUPLUS_APP_ID = int(os.environ.get("EDUPLUS_APP_ID") or 0)
+EDUPLUS_WEBHOOK_SECRET = os.environ.get("EDUPLUS_WEBHOOK_SECRET", "")
+EDUPLUS_CREDENTIAL_KEY = os.environ.get("EDUPLUS_CREDENTIAL_KEY", "")
+EDUPLUS_OIDC_REDIRECT_URI = os.environ.get("EDUPLUS_OIDC_REDIRECT_URI", "")
 
 # Google OAuth Configuration
 #

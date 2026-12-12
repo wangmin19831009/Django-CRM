@@ -3,7 +3,14 @@
 // test that needs a value calls `setRelaySecret` and clears it with `setRelaySecret(undefined)`.
 
 export let RELAY_SECRET: string | undefined;
+export let EDUPLUS_ENABLED: string | undefined;
+export let NODE_ENV: string | undefined;
 
 export function setRelaySecret(value: string | undefined) {
   RELAY_SECRET = value;
+}
+
+export function setEduPlusConfig(enabled?: string, nodeEnv?: string) {
+  EDUPLUS_ENABLED = enabled;
+  NODE_ENV = nodeEnv;
 }

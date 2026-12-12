@@ -14,6 +14,9 @@ Sentry.init({
     userInfo: false,
     cookies: false,
     httpBodies: [],
+    urlQueryParams: {
+      deny: ['code', 'state', 'eduplus_handoff_code', 'eduplus_state', 'error_description']
+    },
     stackFrameVariables: false
   }
 });

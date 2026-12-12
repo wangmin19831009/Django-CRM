@@ -17,6 +17,7 @@ import { isOrgAdmin } from '#lib/admin.js';
 import { describeError } from '#lib/server/log-safe.js';
 import { moduleOffError } from '#lib/server/v2/modules.js';
 import { relayHeaders } from '#lib/server/relay.js';
+import { eduplusEnabled, setEduPlusOrgCookie } from '#lib/server/eduplus.js';
 import type { components } from '#lib/api-schema.js';
 
 type Schemas = components['schemas'];
@@ -239,12 +240,21 @@ export const handleError = (input: Parameters<typeof reportError>[0]) =>
 export const handle = sequence(
   Sentry.sentryHandle() as Handle,
   async function _handle({ event, resolve }) {
+    const pathname = event.url.pathname;
+    const eduplus = eduplusEnabled();
+
+    const loginRoute = pathname === '/login' || pathname.startsWith('/login/');
+    if (loginRoute) {
+      // SvelteKit starts its own trace before this hook, with the full URL.
+      event.tracing?.root.setAttribute('http.url', event.url.origin + pathname);
+    }
+
     // Get tokens from cookies
     let accessToken: string | undefined = event.cookies.get('jwt_access');
     // Reassigned if we rotate below, so later calls hand on the live token rather
     // than the one we just spent.
     let refreshToken = event.cookies.get('jwt_refresh');
-    const orgId = event.cookies.get('org');
+    let orgId = event.cookies.get('org');
 
     let jwtPayload: JWTPayload | null = null;
 
@@ -253,7 +263,8 @@ export const handle = sequence(
       jwtPayload = verifyTokenLocally(accessToken);
 
       // If access token expired, try to refresh
-      if (!jwtPayload && refreshToken) {
+      const callback = eduplus && pathname === '/login/eduplus/callback';
+      if (!jwtPayload && refreshToken && !callback) {
         const refreshed = await refreshAccessToken(refreshToken, event);
         if (refreshed) {
           // Update cookie with new access token
@@ -290,6 +301,19 @@ export const handle = sequence(
 
     // Set user in locals from JWT payload (no API call needed!)
     if (jwtPayload) {
+      // A cross-site sign-in redirect can send the Lax session but withhold the
+      // Strict org cookie. The new session already has the selected org.
+      if (
+        eduplus &&
+        pathname === '/' &&
+        !orgId &&
+        jwtPayload.org_id &&
+        UUID_RE.test(jwtPayload.org_id)
+      ) {
+        orgId = jwtPayload.org_id;
+        setEduPlusOrgCookie(event.cookies, orgId);
+      }
+
       // Build user object from JWT claims
       event.locals.user = {
         id: jwtPayload.user_id,
@@ -297,6 +321,8 @@ export const handle = sequence(
         email: jwtPayload.user_email || '',
         profilePhoto: jwtPayload.user_profile_pic || ''
       };
+
+      if (eduplus && loginRoute) return resolve(event);
 
       // Check if org cookie is set and token has org context
       if (orgId && !UUID_RE.test(orgId)) {
@@ -373,8 +399,6 @@ export const handle = sequence(
     }
 
     // Route protection
-    const pathname = event.url.pathname;
-
     // Define public routes (no auth required).
     //
     // `/portal` and `/csat` are the customer-facing pages reached from an emailed

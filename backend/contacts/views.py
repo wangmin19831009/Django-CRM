@@ -34,7 +34,7 @@ from common.serializer import (
     CustomFieldDefinitionSerializer,
 )
 from common.utils import COUNTRIES, create_attachment, validate_attachment
-from common.validators import date_param, payload_id_list, uuid_list_param
+from common.validators import date_param, payload_id_list, uuid_list_param, uuid_param
 from contacts import access, swagger_params
 from contacts.models import Contact
 from contacts.serializer import (
@@ -73,6 +73,9 @@ def contact_list_queryset(profile, params):
     # that says "most recent first" was shuffling people. The model's own
     # Meta.ordering is `-created_at`; this now agrees.
     queryset = access.visible_contacts_qs(profile).order_by("-created_at")
+    account = uuid_param(params, "account")
+    if account:
+        queryset = queryset.filter(Q(account_id=account) | Q(account_contacts=account))
     if params.get("name"):
         name = params.get("name")
         queryset = queryset.filter(

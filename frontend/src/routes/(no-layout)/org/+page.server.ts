@@ -12,6 +12,7 @@
 import * as publicEnv from '$app/env/public';
 import { redirect, fail } from '@sveltejs/kit';
 import axios from 'axios';
+import { eduplusEnabled } from '#lib/server/eduplus.js';
 import { describeError } from '#lib/server/log-safe.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import type { components } from '#lib/api-schema.js';
@@ -23,15 +24,16 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const load: PageServerLoad = async ({ cookies, locals }) => {
   const user = locals.user;
+  const canCreateOrg = !eduplusEnabled();
 
   if (!user) {
-    return { orgs: [] };
+    return { orgs: [], canCreateOrg };
   }
 
   try {
     const jwtAccess = cookies.get('jwt_access');
     if (!jwtAccess) {
-      return { orgs: [] };
+      return { orgs: [], canCreateOrg };
     }
 
     const apiUrl = publicEnv.PUBLIC_DJANGO_API_URL;
@@ -50,12 +52,11 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
       role: org.role
     }));
 
-    return { orgs };
+    return { orgs, canCreateOrg };
   } catch (error) {
     // Never log the raw error: its axios `config.headers` carries the JWT.
     console.error('Error fetching organizations:', describeError(error));
-    // Return empty array so user can create a new organization
-    return { orgs: [] };
+    return { orgs: [], canCreateOrg };
   }
 };
 
