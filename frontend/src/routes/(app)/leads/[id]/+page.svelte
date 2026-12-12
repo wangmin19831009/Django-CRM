@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -58,8 +59,10 @@
 
   let { lead, activity, duplicates, customFields } = $derived(data);
   let isConverted = $derived(lead.status === 'converted');
-  let firstName = $derived(lead.first_name || 'this lead');
-  let fullName = $derived(`${lead.first_name ?? ''} ${lead.last_name ?? ''}`.trim() || 'Lead');
+  let firstName = $derived(lead.first_name || m.crm_leads_this_lead());
+  let fullName = $derived(
+    `${lead.first_name ?? ''} ${lead.last_name ?? ''}`.trim() || m.crm_leads_lead()
+  );
 
   let note = $state('');
   let saving = $state(false);
@@ -111,7 +114,7 @@
    */
   function metaFor(e: { type: string; by: string | null; at: string | null }) {
     const parts = [];
-    if (e.type === 'file') parts.push('Attached');
+    if (e.type === 'file') parts.push(m.crm_leads_attached());
     if (e.by) parts.push(e.by);
     parts.push(relativeTime(e.at));
     return parts.join(' · ');
@@ -119,8 +122,8 @@
 
   function dayGroup(iso: string | null) {
     const n = daysSince(iso);
-    if (n === 0) return 'Today';
-    if (n === 1) return 'Yesterday';
+    if (n === 0) return m.crm_leads_today();
+    if (n === 1) return m.crm_leads_yesterday();
     return shortDate(iso);
   }
 
@@ -159,34 +162,36 @@
     if (!lead.email && !lead.phone) {
       return {
         tone: 'rust',
-        label: 'Cannot reach',
-        text: `No email and no phone on this lead, so there is no way to contact ${firstName}. Add one before you can work it.`,
-        action: 'Add contact details'
+        label: m.crm_leads_cannot_reach(),
+        text: m.crm_leads_attention_no_contact_details({ name: firstName }),
+        action: m.crm_leads_add_contact_details()
       };
     }
     if (!lead.assigned_to) {
       return {
         tone: 'ember',
-        label: 'Needs an owner',
+        label: m.crm_leads_needs_an_owner(),
         text: lead.opportunity_amount
-          ? `Worth ${money(lead.opportunity_amount, lead.currency)} and nobody owns it. Assign an owner before it goes cold.`
-          : 'Nobody owns this lead. Assign an owner so it does not sit unworked.',
-        action: 'Assign owner'
+          ? m.crm_leads_attention_unassigned_with_value({
+              amount: money(lead.opportunity_amount, lead.currency)
+            })
+          : m.crm_leads_attention_unassigned(),
+        action: m.crm_leads_assign_owner()
       };
     }
     if (waited) {
       return {
         tone: 'ember',
-        label: 'Waiting for a reply',
-        text: `Waiting ${waited} for a first reply. Call or message ${firstName}, then log it here.`,
+        label: m.crm_leads_waiting_for_a_reply(),
+        text: m.crm_leads_attention_waiting_for_reply({ duration: waited, name: firstName }),
         action: null
       };
     }
     if (!lead.last_contacted && (daysSince(lead.created_at) ?? 0) > 7) {
       return {
         tone: 'ember',
-        label: 'Never contacted',
-        text: `Created ${relativeDays(lead.created_at)} and still never contacted. Reach out, or recycle it.`,
+        label: m.crm_leads_never_contacted(),
+        text: m.crm_leads_attention_never_contacted({ date: relativeDays(lead.created_at) }),
         action: null
       };
     }
@@ -211,22 +216,24 @@
     <Avatar name={fullName} size={42} />
   {/snippet}
   {#snippet crumb()}
-    <a href={resolve('leads')}>{t(data.org?.terminology, 'lead.plural', 'Leads')}</a>
+    <a href={resolve('leads')}>{t(data.org?.terminology, 'lead.plural', m.nav_leads())}</a>
     <ChevronRight size={12} />
-    <span>{lead.company_name || 'No company'}</span>
+    <span>{lead.company_name || m.crm_leads_no_company()}</span>
   {/snippet}
   {#snippet sub()}
-    {lead.job_title || 'No title recorded'} ·
+    {lead.job_title || m.crm_leads_no_title_recorded()} ·
     {lead.last_contacted
-      ? `last contacted ${relativeDays(lead.last_contacted)}`
-      : 'never contacted'}
+      ? m.crm_leads_last_contacted_when({ when: relativeDays(lead.last_contacted) })
+      : m.crm_leads_last_contact_never()}
   {/snippet}
   {#snippet actions()}
     {#if lead.email}
-      <a class="v2-btn" href="mailto:{lead.email}"><Mail />Email</a>
+      <a class="v2-btn" href="mailto:{lead.email}"><Mail />{m.activity_kind_email()}</a>
     {/if}
     {#if lead.phone}
-      <a class="v2-btn" href="tel:{lead.phone}" onclick={() => startLog('call')}><Phone />Call</a>
+      <a class="v2-btn" href="tel:{lead.phone}" onclick={() => startLog('call')}
+        ><Phone />{m.activity_kind_call()}</a
+      >
     {/if}
     {#if whatsapp}
       <a
@@ -234,18 +241,18 @@
         href={whatsapp}
         target="_blank"
         rel="external noreferrer noopener"
-        onclick={() => startLog('whatsapp')}><MessageCircle />WhatsApp</a
+        onclick={() => startLog('whatsapp')}><MessageCircle />{m.activity_kind_whatsapp()}</a
       >
     {/if}
-    <a class="v2-btn" href={resolve(`leads/${lead.id}/edit`)}><Pencil />Edit</a>
+    <a class="v2-btn" href={resolve(`leads/${lead.id}/edit`)}><Pencil />{m.common_edit()}</a>
     {#if data.canDelete}
       <!-- Offered only when the API's delete rule admits this caller; the
            DELETE asks the same rule again. -->
       <ConfirmAction
         action="?/delete"
-        label="Delete"
-        confirmLabel="Delete for good"
-        explain="Deletes {fullName} permanently. This cannot be undone."
+        label={m.common_delete()}
+        confirmLabel={m.common_delete_for_good()}
+        explain={m.crm_leads_delete_confirm({ name: fullName })}
       />
     {/if}
   {/snippet}
@@ -279,31 +286,31 @@
 
         <div class="v2-card" style="padding:15px 16px">
           {#if isConverted}
-            <div class="v2-label" style="margin-bottom:8px">Already converted</div>
+            <div class="v2-label" style="margin-bottom:8px">{m.crm_leads_already_converted()}</div>
             <p class="v2-sub" style="margin:0;font-size:12.5px;line-height:1.55">
               {#if dealsOn}
-                The account, contact and deal this lead became carry the work now. Converting again
-                would build a second deal against the same account, and the API refuses it.
+                {m.crm_leads_already_converted_with_deal()}
               {:else}
-                The account and contact this lead became carry the work now.
+                {m.crm_leads_already_converted_without_deal()}
               {/if}
             </p>
           {:else}
             <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
               <div style="flex:1;min-width:210px">
-                <div class="v2-label" style="margin-bottom:6px">Convert</div>
+                <div class="v2-label" style="margin-bottom:6px">{m.crm_leads_convert()}</div>
                 <p class="v2-sub" style="margin:0;font-size:12.5px;line-height:1.55">
                   {#if dealsOn}
-                    Creates an <b style="color:var(--v2-ink)">account</b>, a
-                    <b style="color:var(--v2-ink)">contact</b> and one
-                    <b style="color:var(--v2-ink)">deal</b>{lead.opportunity_amount
-                      ? ` worth ${money(lead.opportunity_amount, lead.currency)}`
-                      : ''}. The lead stays linked, and there is no endpoint that undoes it.
+                    <b style="color:var(--v2-ink)">
+                      {lead.opportunity_amount
+                        ? m.crm_leads_conversion_with_valued_deal({
+                            amount: money(lead.opportunity_amount, lead.currency)
+                          })
+                        : m.crm_leads_conversion_with_deal()}
+                    </b>
                   {:else}
-                    Creates an <b style="color:var(--v2-ink)">account</b> and a
-                    <b style="color:var(--v2-ink)">contact</b>. The lead stays linked, and there is
-                    no endpoint that undoes it.
+                    <b style="color:var(--v2-ink)">{m.crm_leads_conversion_without_deal()}</b>
                   {/if}
+                  {m.crm_leads_conversion_irreversible()}
                 </p>
               </div>
               <form method="POST" action="?/convert" use:enhance>
@@ -320,15 +327,15 @@
                   disabled={!lead.email}
                   title={lead.email
                     ? dealsOn
-                      ? 'Creates an account, a contact and an opportunity from this lead'
-                      : 'Creates an account and a contact from this lead'
-                    : 'Add an email address to this lead first. The contact record is created from it.'}
+                      ? m.crm_leads_convert_title_with_deal()
+                      : m.crm_leads_convert_title_without_deal()
+                    : m.crm_leads_convert_email_required_title()}
                 >
-                  Convert lead
+                  {m.crm_leads_convert_lead()}
                 </button>
                 {#if !lead.email}
                   <p class="v2-sub" style="margin:4px 0 0;font-size:11.5px">
-                    Add an email address first. The contact record is created from it.
+                    {m.crm_leads_convert_email_required_hint()}
                   </p>
                 {/if}
               </form>
@@ -338,19 +345,25 @@
 
         {#if form?.converted}
           <div class="v2-card" role="status" style="margin-top:12px;padding:15px 16px">
-            <div class="v2-label" style="margin-bottom:6px">Converted</div>
+            <div class="v2-label" style="margin-bottom:6px">{m.enum_lead_status_converted()}</div>
             <p class="v2-sub" style="margin:0 0 8px;font-size:12.5px;line-height:1.55">
               {dealsOn
-                ? 'The account, contact and deal are ready.'
-                : 'The account and contact are ready.'}
+                ? m.crm_leads_conversion_ready_with_deal()
+                : m.crm_leads_conversion_ready_without_deal()}
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a class="v2-btn" href={resolve(`accounts/${form.account_id}`)}>View account</a>
+              <a class="v2-btn" href={resolve(`accounts/${form.account_id}`)}
+                >{m.crm_leads_view_account()}</a
+              >
               {#if form.contact_id}
-                <a class="v2-btn" href={resolve(`contacts/${form.contact_id}`)}>View contact</a>
+                <a class="v2-btn" href={resolve(`contacts/${form.contact_id}`)}
+                  >{m.crm_leads_view_contact()}</a
+                >
               {/if}
               {#if form.opportunity_id}
-                <a class="v2-btn" href={resolve(`pipeline/${form.opportunity_id}`)}>View deal</a>
+                <a class="v2-btn" href={resolve(`pipeline/${form.opportunity_id}`)}
+                  >{m.crm_leads_view_deal()}</a
+                >
               {/if}
             </div>
           </div>
@@ -359,7 +372,7 @@
         {/if}
 
         {#if lead.description}
-          <div class="v2-label" style="margin:22px 0 10px">About</div>
+          <div class="v2-label" style="margin:22px 0 10px">{m.crm_leads_about()}</div>
           <div class="v2-card about">{lead.description}</div>
         {/if}
 
@@ -368,24 +381,26 @@
         <RelatedRecords {related} error={form?.related?.error} />
 
         <div class="act-head">
-          <div class="v2-label">Activity</div>
+          <div class="v2-label">{m.activity_title()}</div>
           {#if kinds.length > 1}
-            <div class="seg" role="group" aria-label="Filter activity">
-              <button aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}>All</button>
+            <div class="seg" role="group" aria-label={m.crm_leads_filter_activity()}>
+              <button aria-pressed={filter === 'all'} onclick={() => (filter = 'all')}
+                >{m.common_all()}</button
+              >
               {#if kinds.includes('interaction')}
                 <button
                   aria-pressed={filter === 'interaction'}
-                  onclick={() => (filter = 'interaction')}>Conversations</button
+                  onclick={() => (filter = 'interaction')}>{m.crm_leads_conversations()}</button
                 >
               {/if}
               {#if kinds.includes('note')}
                 <button aria-pressed={filter === 'note'} onclick={() => (filter = 'note')}
-                  >Notes</button
+                  >{m.crm_leads_notes()}</button
                 >
               {/if}
               {#if kinds.includes('file')}
                 <button aria-pressed={filter === 'file'} onclick={() => (filter = 'file')}
-                  >Files</button
+                  >{m.crm_leads_files()}</button
                 >
               {/if}
             </div>
@@ -394,12 +409,16 @@
 
         <div class="composer" bind:this={composerEl}>
           {#if logLive}
-            <div class="seg composer-switch" role="group" aria-label="Add to the timeline">
+            <div
+              class="seg composer-switch"
+              role="group"
+              aria-label={m.crm_leads_add_to_the_timeline()}
+            >
               <button aria-pressed={composer === 'note'} onclick={() => (composer = 'note')}
-                >Note</button
+                >{m.activity_note()}</button
               >
               <button aria-pressed={composer === 'log'} onclick={() => (composer = 'log')}
-                >Log activity</button
+                >{m.crm_leads_log_activity()}</button
               >
             </div>
           {/if}
@@ -438,19 +457,20 @@
                 rows="2"
                 bind:value={note}
                 class="note-input"
-                placeholder={logLive ? 'Write a note…' : 'Log a call, a reply, what they said…'}
-              ></textarea>
+                placeholder={logLive
+                  ? m.crm_leads_note_placeholder()
+                  : m.crm_leads_composer_note_placeholder()}></textarea>
               <div class="note-actions">
                 <button
                   class="v2-btn v2-btn-primary"
                   type="submit"
                   disabled={saving || !note.trim()}
                 >
-                  {saving ? 'Saving…' : 'Add note'}
+                  {saving ? m.common_saving() : m.crm_leads_add_note()}
                 </button>
                 <label class="v2-btn" class:has-file={fileName}>
                   <Paperclip size={14} />
-                  <span class="attach-label">{fileName || 'Attach file'}</span>
+                  <span class="attach-label">{fileName || m.crm_leads_attach_file()}</span>
                   <input
                     bind:this={fileInput}
                     type="file"
@@ -464,7 +484,7 @@
                     type="button"
                     class="v2-btn-quiet clear-file"
                     onclick={clearFile}
-                    title="Remove file"
+                    title={m.common_remove_file()}
                   >
                     <X size={13} />
                   </button>
@@ -479,7 +499,7 @@
 
         {#if data.interactions.failed}
           <p class="note-err" style="margin:0 0 12px">
-            Calls and messages could not be loaded, so they are missing below.
+            {m.crm_leads_activity_load_failed()}
           </p>
         {/if}
         {#if form?.activity?.deleteError}
@@ -524,9 +544,9 @@
                       <ConfirmAction
                         action="?/deleteActivity"
                         hidden={{ interaction: e.interaction }}
-                        label="Delete"
-                        confirmLabel="Delete for good"
-                        explain="Removes it from every timeline it is on."
+                        label={m.common_delete()}
+                        confirmLabel={m.common_delete_for_good()}
+                        explain={m.timeline_delete_activity()}
                       />
                     </div>
                   {/if}
@@ -536,7 +556,7 @@
           {/each}
           {#if data.interactions.more}
             <p class="v2-sub" style="font-size:12px">
-              Showing the latest calls and messages; {data.interactions.more} older ones are not shown.
+              {m.crm_leads_activity_not_shown({ count: data.interactions.more })}
             </p>
           {/if}
         </div>
@@ -547,19 +567,19 @@
   <aside class="v2-rail">
     <!-- An em dash where a field is empty. A blank list reads as a page that
          failed to load; "—" reads as a fact nobody has filled in. -->
-    <div class="v2-label v2-rail-head">Reach</div>
+    <div class="v2-label v2-rail-head">{m.crm_leads_reach()}</div>
     <dl class="v2-kv">
-      <dt>Email</dt>
+      <dt>{m.activity_kind_email()}</dt>
       <dd style="font-size:12px">
         {#if lead.email}<a href="mailto:{lead.email}" style="color:inherit">{lead.email}</a>{:else},
         {/if}
       </dd>
-      <dt>Phone</dt>
+      <dt>{m.merge_field_phone()}</dt>
       <dd class="v2-num" style="font-size:12px">
         {#if lead.phone}<a href="tel:{lead.phone}" style="color:inherit">{lead.phone}</a>{:else},
         {/if}
       </dd>
-      <dt>Website</dt>
+      <dt>{m.merge_field_website()}</dt>
       <dd style="font-size:12px">
         {#if lead.website && webHref(lead.website)}<a
             href={webHref(lead.website)}
@@ -570,11 +590,11 @@
       </dd>
     </dl>
 
-    <div class="v2-label v2-rail-head">Lead</div>
+    <div class="v2-label v2-rail-head">{m.crm_leads_lead()}</div>
     <dl class="v2-kv">
-      <dt>Status</dt>
+      <dt>{m.common_status()}</dt>
       <dd><Pill tone={LEAD_STATUS_TONE[lead.status]}>{LEAD_STATUS_LABEL[lead.status]}</Pill></dd>
-      <dt>Stage</dt>
+      <dt>{m.filters_stage()}</dt>
       <dd>
         {#if data.stage}
           <a
@@ -583,48 +603,55 @@
             )}
             style="color:inherit">{data.stage.name}</a
           >
-          <span class="v2-sub">in {data.stage.pipeline.name}</span>
+          <span class="v2-sub"
+            >{m.crm_leads_in_pipeline({ pipeline: data.stage.pipeline.name })}</span
+          >
         {:else}—{/if}
       </dd>
-      <dt>Owner</dt>
-      <dd>{lead.assigned_to || 'Nobody'}</dd>
-      <dt>Source</dt>
-      <dd>{sourceLabel(data.sources, lead.source) || 'Not recorded'}</dd>
+      <dt>{m.filters_owner()}</dt>
+      <dd>{lead.assigned_to || m.crm_leads_nobody()}</dd>
+      <dt>{m.filters_source()}</dt>
+      <dd>{sourceLabel(data.sources, lead.source) || m.crm_leads_not_recorded()}</dd>
       {#if lead.source_detail}
-        <dt>Sub-source</dt>
+        <dt>{m.crm_leads_sub_source()}</dt>
         <dd>{lead.source_detail}</dd>
       {/if}
       {#if lead.source_ref}
-        <dt>Reference</dt>
+        <dt>{m.crm_leads_reference()}</dt>
         <dd class="v2-num" style="font-size:12px;overflow-wrap:anywhere">{lead.source_ref}</dd>
       {/if}
-      <dt>Industry</dt>
+      <dt>{m.filters_industry()}</dt>
       <dd>{industryLabel(lead.industry) || '—'}</dd>
-      <dt>Est. value</dt>
+      <dt>{m.crm_leads_est_value()}</dt>
       <dd class="v2-num">
         {lead.opportunity_amount ? money(lead.opportunity_amount, lead.currency) : '—'}
       </dd>
     </dl>
 
-    <div class="v2-label v2-rail-head">Timeline</div>
+    <div class="v2-label v2-rail-head">{m.crm_leads_timeline()}</div>
     <dl class="v2-kv">
-      <dt>Last contacted</dt>
-      <dd>{lead.last_contacted ? relativeDays(lead.last_contacted) : 'Never'}</dd>
+      <dt>{m.crm_leads_last_contacted()}</dt>
+      <dd>{lead.last_contacted ? relativeDays(lead.last_contacted) : m.crm_leads_never()}</dd>
       {#if waited}
-        <dt>Waiting</dt>
+        <dt>{m.crm_leads_waiting()}</dt>
         <dd class="waiting">{waited}</dd>
       {/if}
       {#if lead.first_response_at}
-        <dt>First reply</dt>
+        <dt>{m.crm_leads_first_reply()}</dt>
         <dd>
-          {responseTimeText(lead)}{lead.first_response_by ? ` by ${lead.first_response_by}` : ''}
+          {lead.first_response_by
+            ? m.crm_leads_first_reply_by({
+                duration: responseTimeText(lead),
+                name: lead.first_response_by
+              })
+            : responseTimeText(lead)}
         </dd>
       {/if}
       {#if lead.last_enquiry_at}
-        <dt>Last enquiry</dt>
+        <dt>{m.crm_leads_last_enquiry()}</dt>
         <dd>{relativeDays(lead.last_enquiry_at)}</dd>
       {/if}
-      <dt>Created</dt>
+      <dt>{m.crm_leads_created()}</dt>
       <dd>{relativeDays(lead.created_at)}</dd>
     </dl>
   </aside>

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Login Page - Secure OAuth Implementation
  *
@@ -61,7 +62,7 @@ export const load: PageServerLoad = async ({ url, cookies, getClientAddress, req
     return {
       eduplusEnabled: false,
       google_url: null,
-      error: errorDescription || `OAuth error: ${error}`
+      error: errorDescription || m.auth_oauth_error({ error })
     };
   }
 
@@ -228,7 +229,7 @@ export const actions = {
     const email = String(formData.get('email') ?? '').trim();
 
     if (!email) {
-      return { success: false, error: 'Email is required' };
+      return { success: false, error: m.auth_email_required() };
     }
 
     try {

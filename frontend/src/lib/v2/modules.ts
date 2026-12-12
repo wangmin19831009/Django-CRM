@@ -1,3 +1,6 @@
+import { m } from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Which modules an org has switched off, and what that means for a route.
  *
@@ -36,18 +39,18 @@ export const MODULE_KEYS = [
   'timesheet'
 ];
 
-export const DEFAULT_LABELS: Record<string, string> = {
-  deals: 'Pipeline',
-  leads: 'Leads',
-  goals: 'Goals',
-  tasks: 'Tasks',
-  projects: 'Projects',
-  tickets: 'Tickets',
-  knowledge_base: 'Knowledge base',
-  documents: 'Documents',
-  invoices: 'Invoices',
-  timesheet: 'Timesheet'
-};
+export const DEFAULT_LABELS = localizedLabels({
+  deals: m.nav_pipeline,
+  leads: m.nav_leads,
+  goals: m.nav_goals,
+  tasks: m.nav_tasks,
+  projects: m.nav_projects,
+  tickets: m.nav_tickets,
+  knowledge_base: m.nav_knowledge_base,
+  documents: m.nav_documents,
+  invoices: m.nav_invoices,
+  timesheet: m.nav_timesheet
+});
 
 /** Record kinds a page can show, by the module that serves them. */
 export const OBJECT_MODULES = {
@@ -156,28 +159,24 @@ export function refusalFor(
 /** What Today says it is clear of, naming only the modules that are on. */
 export function todayClearText(modules: ModuleRow[] | null | undefined): string {
   const parts = [
-    ['tickets', 'tickets'],
-    ['invoices', 'invoices'],
-    ['deals', 'quiet deals'],
-    ['tasks', 'tasks']
-  ]
-    .filter(([key]) => isOn(modules, key))
-    .map(([, noun]) => noun);
-  if (!parts.length) return 'Nothing is waiting on you.';
-  const first = parts.findIndex((p) => p !== 'quiet deals');
-  if (first >= 0) parts[first] = `overdue ${parts[first]}`;
-  const list =
-    parts.length === 1
-      ? parts[0]
-      : `${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}`;
-  return `No ${list}.`;
+    ['tickets', m.today_tickets_noun()],
+    ['invoices', m.today_invoices_noun()],
+    ['deals', m.today_deals_noun()],
+    ['tasks', m.today_tasks_noun()]
+  ].filter(([key]) => isOn(modules, key));
+  if (!parts.length) return m.today_nothing_is_waiting_on_you();
+  const first = parts.findIndex(([key]) => key !== 'deals');
+  const labels = parts.map(([, label], index) =>
+    index === first ? m.today_overdue_records({ records: label }) : label
+  );
+  return m.today_clear_summary({ items: formatList(labels, 'or') });
 }
 
 /** The empty notifications line; ticket activity is named only while Tickets is on. */
 export function notificationsEmptyText(modules: ModuleRow[] | null | undefined): string {
   return isOn(modules, 'tickets')
-    ? 'Notifications arrive for CRM ticket activity, automation rules, and updates from BottleCRM Support.'
-    : 'Notifications arrive for automation rules and updates from BottleCRM Support.';
+    ? m.user_notifications_empty_hint_tickets()
+    : m.user_notifications_empty_hint();
 }
 
 /**
@@ -194,6 +193,16 @@ export function wordsOn(
   last: string = 'and'
 ): string {
   const kept = words.filter(([key]) => key === null || isOn(modules, key)).map(([, word]) => word);
-  if (kept.length < 2) return kept[0] ?? '';
-  return `${kept.slice(0, -1).join(', ')} ${last} ${kept[kept.length - 1]}`;
+  return formatList(kept, last);
+}
+
+function formatList(words: string[], last: string): string {
+  const locale = getLocale();
+  if (last === 'and' || last === 'or') {
+    return new Intl.ListFormat(locale === 'en' ? 'en-GB' : locale, {
+      type: last === 'or' ? 'disjunction' : 'conjunction'
+    }).format(words);
+  }
+  if (words.length < 2) return words[0] ?? '';
+  return `${words.slice(0, -1).join(', ')} ${last} ${words[words.length - 1]}`;
 }

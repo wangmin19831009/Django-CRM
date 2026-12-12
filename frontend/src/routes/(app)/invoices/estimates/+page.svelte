@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Estimates, sorted so the one thing worth doing is at the top.
@@ -18,7 +20,11 @@
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
   import { enhance } from '$app/forms';
   import { money, moneyEach, count, daysSince } from '#lib/v2/format.js';
-  import { ESTIMATE_STATUS_TONE, invoiceStatusLabel } from '#lib/v2/enums.js';
+  import {
+    ESTIMATE_STATUS_LABEL,
+    ESTIMATE_STATUS_TONE,
+    invoiceStatusLabel
+  } from '#lib/v2/enums.js';
   import { Plus, FileText } from '@lucide/svelte';
   import { isOn } from '#lib/v2/modules.js';
   import { convertNote } from '#lib/v2/estimates.js';
@@ -41,9 +47,12 @@
     if (!LIVE.includes(e.status)) return null;
     const n = daysSince(e.valid_until);
     if (n === null) return null;
-    if (n > 0) return { text: `expired ${n}d ago`, urgent: true };
-    if (n === 0) return { text: 'expires today', urgent: true };
-    return { text: `${Math.abs(n)}d left`, urgent: Math.abs(n) <= 7 };
+    if (n > 0) return { text: m.billing_estimate_expired_age({ days: n }), urgent: true };
+    if (n === 0) return { text: m.billing_estimate_expires_today(), urgent: true };
+    return {
+      text: m.billing_invoice_age_remaining({ days: Math.abs(n) }),
+      urgent: Math.abs(n) <= 7
+    };
   }
 
   const needsBilling = (e: { status: string; converted_invoice: unknown }) =>
@@ -58,21 +67,29 @@
     moneyEach(list) || money(0, data.org.currency);
 </script>
 
-<PageHeader title="Estimates">
+<PageHeader title={m.enum_target_model_estimate()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.count)}</span> estimates ·
-    <span class="v2-num">{perCurrency(totals.awaiting_reply)}</span> awaiting a reply
+    {#each messageParts(({ count }) => m.billing_estimate_total_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ amount }) => m.billing_estimate_awaiting_reply_total( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{perCurrency(totals.awaiting_reply)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('invoices/estimates/new')}
-      ><Plus />New estimate</a
+      ><Plus />{m.billing_estimate_new()}</a
     >
   {/snippet}
 </PageHeader>
 
 {#if page.url.search}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered list.
+    {m.billing_list_filtered_summary()}
   </p>
 {/if}
 
@@ -84,25 +101,29 @@
   </div>
 {:else if form?.sent}
   <div class="v2-pad" style="padding-top:12px;flex:none">
-    <p class="v2-sub" role="status" style="margin:0">Estimate sent.</p>
+    <p class="v2-sub" role="status" style="margin:0">{m.billing_estimate_sent()}</p>
   </div>
 {/if}
 
 <div class="v2-pad" style="padding-top:16px;flex:none">
   <div class="v2-stats">
     <StatCard
-      label="Accepted, not billed"
+      label={m.billing_estimate_accepted_unbilled()}
       value={perCurrency(totals.accepted_unconverted)}
       tone="clay"
-      detail="Agreed and waiting on an invoice"
+      detail={m.billing_estimate_accepted_detail()}
     />
-    <StatCard label="Awaiting a reply" value={perCurrency(totals.awaiting_reply)} tone="ink" />
     <StatCard
-      label="Expiring within 7 days"
+      label={m.billing_estimate_awaiting_reply()}
+      value={perCurrency(totals.awaiting_reply)}
+      tone="ink"
+    />
+    <StatCard
+      label={m.billing_estimate_expiring_soon()}
       value={count(totals.expiring_within_7d)}
       tone={totals.expiring_within_7d ? 'clay' : 'slate'}
     />
-    <StatCard label="Estimates" value={count(totals.count)} tone="slate" />
+    <StatCard label={m.enum_target_model_estimate()} value={count(totals.count)} tone="slate" />
   </div>
 </div>
 
@@ -110,22 +131,24 @@
   page="estimates"
   url={page.url}
   accounts={data.accounts}
-  meta="Accepted but unbilled first, then most recently sent"
+  meta={m.billing_estimate_sort()}
 />
 
 <div class="v2-scroll">
   {#if data.estimates.length === 0}
     <EmptyState
-      title="No estimates yet"
+      title={m.billing_estimate_empty_title()}
       body={isOn(data.modules, 'deals')
-        ? 'An estimate is a priced proposal you can turn into an invoice once the customer accepts it. Most start from a deal that already has the amount and the account.'
-        : 'An estimate is a priced proposal you can turn into an invoice once the customer accepts it.'}
+        ? m.billing_estimate_empty_deals()
+        : m.billing_estimate_empty_body()}
     >
       {#snippet icon()}<FileText size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('invoices/estimates/new')}>New estimate</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('invoices/estimates/new')}
+          >{m.billing_estimate_new()}</a
+        >
         {#if isOn(data.modules, 'deals')}
-          <a class="v2-btn" href={resolve('pipeline')}>Start from a deal</a>
+          <a class="v2-btn" href={resolve('pipeline')}>{m.billing_estimate_start_from_deal()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -134,12 +157,12 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Estimate</th>
-            <th>Account</th>
-            <th>Status</th>
-            <th>Billed</th>
-            <th class="v2-r">Amount</th>
-            <th class="v2-r">Valid</th>
+            <th>{m.billing_estimate_singular()}</th>
+            <th>{m.common_account()}</th>
+            <th>{m.common_status()}</th>
+            <th>{m.billing_estimate_billed()}</th>
+            <th class="v2-r">{m.items_amount()}</th>
+            <th class="v2-r">{m.billing_estimate_valid()}</th>
           </tr>
         </thead>
         <tbody>
@@ -161,14 +184,21 @@
                 {/if}
                 {#if e.project}
                   <span class="v2-table-secondary" style="display:block">
-                    Project
-                    <a href={resolve(`projects/${e.project.id}`)} style="color:inherit"
-                      >{e.project.name}</a
-                    >
+                    {#each messageParts(({ name }) => m.billing_estimate_project_name( { name } ), 'name') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<a href={resolve(`projects/${e.project.id}`)} style="color:inherit"
+                          >{e.project.name}</a
+                        >
+                      {/if}
+                    {/each}
                   </span>
                 {/if}
               </td>
-              <td><Pill tone={ESTIMATE_STATUS_TONE[e.status]}>{e.status}</Pill></td>
+              <td
+                ><Pill tone={ESTIMATE_STATUS_TONE[e.status]}
+                  >{ESTIMATE_STATUS_LABEL[e.status] ?? e.status}</Pill
+                ></td
+              >
               <td>
                 {#if e.converted_invoice}
                   <a
@@ -189,7 +219,7 @@
                       type="button"
                       onclick={() => (confirmConvert = e.id)}
                     >
-                      Raise invoice
+                      {m.billing_estimate_raise_invoice()}
                     </button>
                   {:else}
                     <form
@@ -211,7 +241,7 @@
                         type="submit"
                         {@attach note ? focusConfirm : null}
                       >
-                        Raise invoice
+                        {m.billing_estimate_raise_invoice()}
                       </button>
                       {#if note}
                         <button
@@ -219,7 +249,7 @@
                           type="button"
                           onclick={() => (confirmConvert = '')}
                         >
-                          Cancel
+                          {m.common_cancel()}
                         </button>
                       {/if}
                     </form>
@@ -228,7 +258,9 @@
                   <form method="POST" action="?/send" use:enhance>
                     <input type="hidden" name="id" value={e.id} />
                     <button class="v2-btn v2-btn-sm" type="submit">
-                      {e.status === 'Draft' ? 'Send' : 'Send again'}
+                      {e.status === 'Draft'
+                        ? m.billing_invoice_send()
+                        : m.billing_estimate_resend()}
                     </button>
                   </form>
                 {:else}
@@ -239,12 +271,15 @@
                     class="v2-table-secondary deposit"
                     class:cancelled={e.deposit_invoice.status === 'Cancelled'}
                   >
-                    Deposit
-                    <a
-                      href={resolve(`invoices/${e.deposit_invoice.id}`)}
-                      class="v2-num"
-                      style="color:inherit">{e.deposit_invoice.invoice_number}</a
-                    >
+                    {#each messageParts(({ number }) => m.billing_estimate_deposit_number( { number } ), 'number') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<a
+                          href={resolve(`invoices/${e.deposit_invoice.id}`)}
+                          class="v2-num"
+                          style="color:inherit">{e.deposit_invoice.invoice_number}</a
+                        >
+                      {/if}
+                    {/each}
                     · {invoiceStatusLabel(e.deposit_invoice.status)}
                   </span>
                 {/if}
@@ -265,8 +300,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{data.estimates.length}</span> of
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.billing_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{data.estimates.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

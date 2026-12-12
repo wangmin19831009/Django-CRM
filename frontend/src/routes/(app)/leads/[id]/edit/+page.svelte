@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a lead.
@@ -86,7 +88,8 @@
   /** The API's own refusal, when it disagrees with the checks below. */
   let serverMessage = $derived(result?.message ?? '');
 
-  const displayName = `${lead.first_name ?? ''} ${lead.last_name ?? ''}`.trim() || 'Lead';
+  const displayName =
+    `${lead.first_name ?? ''} ${lead.last_name ?? ''}`.trim() || m.crm_leads_lead();
 
   /* Mirrors `LeadCreateSerializer.validate_status`: converted is the one
      status you can neither re-enter nor leave. Everything else can change. */
@@ -101,15 +104,13 @@
   let errors = $derived.by(() => {
     const e: Record<string, string> = {};
     if (!form.first_name.trim() && !form.last_name.trim())
-      e.last_name = 'A lead needs a name to be findable. First or last will do.';
+      e.last_name = m.crm_leads_name_required();
 
     const email = form.email.trim().toLowerCase();
-    if (emailRequired && !email)
-      e.email = 'Converting creates a Contact, and a contact without an email cannot be reached.';
+    if (emailRequired && !email) e.email = m.crm_leads_conversion_email_required();
     else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      e.email = 'That does not look like an email address.';
-    else if (email && server.taken_emails.includes(email))
-      e.email = 'Another lead in this org already uses that address.';
+      e.email = m.crm_leads_email_invalid();
+    else if (email && server.taken_emails.includes(email)) e.email = m.crm_leads_email_duplicate();
 
     /* Mirrors `flexible_phone_validator` in common/validators.py exactly.
        The check here used to be a length test, which passes plenty of values
@@ -119,15 +120,16 @@
     if (form.phone && !/^[\d\s\-()+.]{7,25}$/.test(form.phone)) {
       e.phone =
         form.phone.length > 25
-          ? `Phone is stored in 25 characters; this is ${form.phone.length}.`
-          : 'Digits and separators only. The API rejects letters, so "x123" extensions have to go in the notes.';
+          ? m.crm_leads_phone_length({ count: form.phone.length })
+          : m.crm_leads_phone_extensions_hint();
     }
 
     const amount = form.opportunity_amount;
     if (amount !== '' && amount !== null) {
       const n = Number(amount);
-      if (!Number.isFinite(n)) e.opportunity_amount = 'Estimated value has to be a number.';
-      else if (n < 0) e.opportunity_amount = 'Estimated value cannot be negative.';
+      if (!Number.isFinite(n))
+        e.opportunity_amount = m.crm_leads_estimated_value_has_to_be_a_number();
+      else if (n < 0) e.opportunity_amount = m.crm_leads_estimated_value_cannot_be_negative();
     }
 
     return e;
@@ -158,17 +160,20 @@
   };
 </script>
 
-<PageHeader title="Edit {displayName}" center>
+<PageHeader title={m.crm_leads_edit_title({ name: displayName })} center>
   {#snippet crumb()}
-    <a href={resolve('leads')}>Leads</a>
+    <a href={resolve('leads')}>{m.nav_leads()}</a>
     <ChevronRight size={12} />
     <a href={resolve(`leads/${lead.id}`)}>{displayName}</a>
   {/snippet}
   {#snippet sub()}
-    Currently <Pill tone={LEAD_STATUS_TONE[originalStatus]}
-      >{LEAD_STATUS_LABEL[originalStatus]}</Pill
-    >
-    · created {longDate(lead.created_at)}
+    {#each messageParts(({ status }) => m.crm_leads_current_status( { status } ), 'status') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<Pill tone={LEAD_STATUS_TONE[originalStatus]}>{LEAD_STATUS_LABEL[originalStatus]}</Pill
+        >
+      {/if}
+    {/each}
+    {m.crm_leads_created_when({ when: longDate(lead.created_at) })}
   {/snippet}
 </PageHeader>
 
@@ -178,30 +183,35 @@
       <div class="v2-next" style="margin-bottom:18px" role="status">
         <div class="v2-next-body">
           {#if result?.account_id}
-            <div class="v2-next-text">Converted.</div>
+            <div class="v2-next-text">{m.crm_leads_converted()}</div>
             <div class="v2-sub" style="margin-top:3px">
-              Every edit on this form was saved to the lead first, and the lead was then converted
-              from it. Open what the conversion made below.
+              {m.crm_leads_conversion_changes_saved()}
             </div>
           {:else}
-            <div class="v2-next-text">Saved.</div>
+            <div class="v2-next-text">{m.crm_leads_saved()}</div>
             <div class="v2-sub" style="margin-top:3px">
-              Changes to “{displayName}” are on the record.
+              {m.crm_leads_edits_saved({ name: displayName })}
             </div>
           {/if}
           {#if result?.account_id}
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-              <a class="v2-btn" href={resolve(`accounts/${result.account_id}`)}>View account</a>
+              <a class="v2-btn" href={resolve(`accounts/${result.account_id}`)}
+                >{m.crm_leads_view_account()}</a
+              >
               {#if result.contact_id}
-                <a class="v2-btn" href={resolve(`contacts/${result.contact_id}`)}>View contact</a>
+                <a class="v2-btn" href={resolve(`contacts/${result.contact_id}`)}
+                  >{m.crm_leads_view_contact()}</a
+                >
               {/if}
               {#if result.opportunity_id}
-                <a class="v2-btn" href={resolve(`pipeline/${result.opportunity_id}`)}>View deal</a>
+                <a class="v2-btn" href={resolve(`pipeline/${result.opportunity_id}`)}
+                  >{m.crm_leads_view_deal()}</a
+                >
               {/if}
             </div>
           {/if}
         </div>
-        <a class="v2-btn" href={resolve(`leads/${lead.id}`)}>Back to the lead</a>
+        <a class="v2-btn" href={resolve(`leads/${lead.id}`)}>{m.crm_leads_back_to_the_lead()}</a>
       </div>
     {/if}
 
@@ -213,7 +223,7 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this change</div>
+          <div style="font-weight:600">{m.crm_leads_the_server_refused_this_change()}</div>
           <div class="v2-sub" style="margin-top:2px">{serverMessage}</div>
         </div>
       </div>
@@ -228,26 +238,22 @@
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
           <div style="font-weight:600">
-            {Object.keys(errors).length} field{Object.keys(errors).length === 1 ? '' : 's'} still need{Object.keys(
-              errors
-            ).length === 1
-              ? 's'
-              : ''} you
+            {m.crm_leads_fields_needing_attention({ count: Object.keys(errors).length })}
           </div>
-          <div class="v2-sub" style="margin-top:2px">Nothing has been saved.</div>
+          <div class="v2-sub" style="margin-top:2px">{m.crm_leads_nothing_has_been_saved()}</div>
         </div>
       </div>
     {/if}
 
-    <div class="v2-section-label v2-label">Person</div>
+    <div class="v2-section-label v2-label">{m.common_person()}</div>
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-first">First name</label>
+        <label for="f-first">{m.crm_leads_first_name()}</label>
         <input id="f-first" name="first_name" class="v2-input" bind:value={form.first_name} />
       </div>
       <div class="v2-field">
-        <label for="f-last">Last name</label>
+        <label for="f-last">{m.crm_leads_last_name()}</label>
         <input
           id="f-last"
           name="last_name"
@@ -262,8 +268,8 @@
 
     <div class="v2-field">
       <label for="f-email">
-        Email
-        {#if emailRequired}<span class="req">required to convert</span>{/if}
+        {m.activity_kind_email()}
+        {#if emailRequired}<span class="req">{m.crm_leads_required_to_convert()}</span>{/if}
       </label>
       <input
         id="f-email"
@@ -279,15 +285,14 @@
         <p class="v2-error" id="e-email">{errors.email}</p>
       {:else}
         <p class="v2-hint" id="h-email">
-          One lead per address per org, ignoring case. The database enforces it, so a duplicate
-          comes back as a rejected save rather than a second record.
+          {m.crm_leads_email_unique_hint()}
         </p>
       {/if}
     </div>
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-phone">Phone</label>
+        <label for="f-phone">{m.merge_field_phone()}</label>
         <input
           id="f-phone"
           name="phone"
@@ -299,22 +304,22 @@
         {#if show('phone')}<p class="v2-error">{errors.phone}</p>{/if}
       </div>
       <div class="v2-field">
-        <label for="f-jobtitle">Job title</label>
+        <label for="f-jobtitle">{m.merge_field_job_title()}</label>
         <input id="f-jobtitle" name="job_title" class="v2-input" bind:value={form.job_title} />
       </div>
     </div>
 
-    <div class="v2-section-label v2-label">Company</div>
+    <div class="v2-section-label v2-label">{m.crm_leads_company()}</div>
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-company">Company</label>
+        <label for="f-company">{m.crm_leads_company()}</label>
         <input id="f-company" name="company_name" class="v2-input" bind:value={form.company_name} />
       </div>
       <div class="v2-field">
-        <label for="f-industry">Industry</label>
+        <label for="f-industry">{m.filters_industry()}</label>
         <select id="f-industry" name="industry" class="v2-input" bind:value={form.industry}>
-          <option value="">Not specified</option>
+          <option value="">{m.crm_leads_not_specified()}</option>
           {#each INDUSTRIES as ind (ind)}
             <option value={ind}>{industryLabel(ind)}</option>
           {/each}
@@ -323,17 +328,18 @@
     </div>
 
     <div class="v2-field">
-      <label for="f-website">Website</label>
+      <label for="f-website">{m.merge_field_website()}</label>
       <input id="f-website" name="website" class="v2-input" bind:value={form.website} />
     </div>
 
-    <div class="v2-section-label v2-label">Pipeline</div>
+    <div class="v2-section-label v2-label">{m.common_pipeline()}</div>
 
     <div class="pair">
       <div class="v2-field">
         <label for="f-status">
-          Status
-          {#if isConverted}<span class="locked"><Lock size={10} />Settled</span>{/if}
+          {m.common_status()}
+          {#if isConverted}<span class="locked"><Lock size={10} />{m.crm_leads_settled()}</span
+            >{/if}
         </label>
         <!--
           Disabled rather than absent once the lead is converted. Removing the
@@ -367,11 +373,11 @@
         -->
       </div>
       <div class="v2-field">
-        <label for="f-source">Source</label>
+        <label for="f-source">{m.filters_source()}</label>
         <!-- Offered against the value the lead opened with, so a retired
              source stays selectable for the record that still carries it. -->
         <select id="f-source" name="source" class="v2-input" bind:value={form.source}>
-          <option value="">Not specified</option>
+          <option value="">{m.crm_leads_not_specified()}</option>
           {#each sourceOptions(data.sources, data.form.source) as s (s.key)}
             <option value={s.key}>{s.label}</option>
           {/each}
@@ -381,24 +387,24 @@
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-source-detail">Sub-source</label>
+        <label for="f-source-detail">{m.crm_leads_sub_source()}</label>
         <input
           id="f-source-detail"
           name="source_detail"
           class="v2-input"
           maxlength="100"
-          placeholder="e.g. Zillow, Spring open day"
+          placeholder={m.crm_leads_sub_source_placeholder()}
           bind:value={form.source_detail}
         />
       </div>
       <div class="v2-field">
-        <label for="f-source-ref">Reference</label>
+        <label for="f-source-ref">{m.crm_leads_reference()}</label>
         <input
           id="f-source-ref"
           name="source_ref"
           class="v2-input"
           maxlength="255"
-          placeholder="An ad, listing or campaign id"
+          placeholder={m.crm_leads_reference_placeholder()}
           bind:value={form.source_ref}
         />
       </div>
@@ -410,42 +416,36 @@
     -->
     {#if isConverted}
       <div class="consequence" style="--edge:var(--v2-moss)" id="status-locked">
-        <div style="font-weight:600">This lead has already been converted</div>
+        <div style="font-weight:600">{m.crm_leads_edit_converted_title()}</div>
         <p>
-          Its account, contact and opportunity exist and carry the work now. The status stays where
-          it is: reopening the lead would not remove any of them, and converting it again would
-          build a second opportunity against the same account. The API refuses both.
+          {m.crm_leads_edit_converted_status_locked()}
         </p>
         <p style="margin-top:6px">
-          Everything else on this form is still editable. A converted lead is a record, not a
-          read-only one.
+          {m.crm_leads_edit_converted_fields_available()}
         </p>
       </div>
     {:else if enteringConverted}
       <div class="consequence" style="--edge:var(--v2-clay)">
-        <div style="font-weight:600">Converting creates three records</div>
+        <div style="font-weight:600">{m.crm_leads_converting_creates_three_records()}</div>
         <p>
-          An Account, a Contact and an Opportunity, with this lead's comments and attachments moved
-          across. The lead stays as a converted record, and this is the last time you can change its
-          status. There is no endpoint that undoes any of it.
+          {m.crm_leads_edit_convert_effects()}
         </p>
         <p style="margin-top:6px">
-          Any other change on this form, aside from custom fields, is dropped when it saves
-          alongside a conversion. Reopen the lead afterwards to redo it.
+          {m.crm_leads_edit_convert_drops_other_edits()}
         </p>
       </div>
     {:else if statusChanged}
       <p class="v2-hint" style="margin:-6px 0 4px">
         {LEAD_STATUS_LABEL[originalStatus]} → {LEAD_STATUS_LABEL[form.status]}
         {#if form.status === 'closed'}
-          · reversible, nothing is created
+          {m.crm_leads_status_change_reversible()}
         {/if}
       </p>
     {/if}
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-amount">Estimated value</label>
+        <label for="f-amount">{m.crm_leads_estimated_value()}</label>
         <input
           id="f-amount"
           name="opportunity_amount"
@@ -462,12 +462,12 @@
           <p class="v2-hint">
             {Number(form.opportunity_amount) > 0
               ? money(Number(form.opportunity_amount), lead.currency)
-              : 'What the deal would be worth if it lands.'}
+              : m.crm_leads_estimated_value_hint()}
           </p>
         {/if}
       </div>
       <div class="v2-field">
-        <label for="f-owner">Owner</label>
+        <label for="f-owner">{m.filters_owner()}</label>
         <!-- Bound to the Profile id. The mock bound this to a display name,
              which reads identically on screen and cannot be saved. -->
         <!-- What the select was rendered with. The action compares against it
@@ -476,7 +476,7 @@
              cut a two-person lead down to one on every save. -->
         <input type="hidden" name="assigned_to_original" value={data.form.assigned_to} />
         <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
-          <option value="">Nobody</option>
+          <option value="">{m.crm_leads_nobody()}</option>
           {#each data.owners as o (o.id)}
             <option value={o.id}>{o.name}</option>
           {/each}
@@ -485,7 +485,7 @@
     </div>
 
     <div class="v2-field">
-      <label for="f-notes">Notes</label>
+      <label for="f-notes">{m.crm_leads_notes()}</label>
       <textarea
         id="f-notes"
         name="description"
@@ -498,14 +498,14 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <div class="actions">
       <button class="v2-btn v2-btn-primary" type="submit" disabled={saving}>
-        {saving ? 'Saving…' : 'Save changes'}
+        {saving ? m.common_saving() : m.crm_leads_save_changes()}
       </button>
-      <a class="v2-btn" href={resolve(`leads/${lead.id}`)}>Cancel</a>
+      <a class="v2-btn" href={resolve(`leads/${lead.id}`)}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

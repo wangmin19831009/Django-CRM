@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import { getProject, getProjectFormOptions, updateProject } from '#lib/server/v2/projects.js';
 import { getModules } from '#lib/server/v2/modules.js';
@@ -87,7 +88,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not save the project.')
+        ...saveRefusal(err, custom.definitions, m.work_projects_save_failed())
       });
     }
     redirect(303, `/projects/${event.params.id}`);

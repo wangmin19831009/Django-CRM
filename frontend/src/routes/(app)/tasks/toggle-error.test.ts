@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { describe, it, expect, vi } from 'vitest';
 
 const refusal = vi.hoisted(() => ({ value: null as any }));
@@ -49,6 +50,6 @@ describe('task list tick refused', () => {
     const result = await toggle(event());
 
     expect(result.status).toBe(403);
-    expect(result.data.error).toBe('That task is not yours to change.');
+    expect(result.data.error).toBe(m.work_tasks_task_change_forbidden());
   });
 });

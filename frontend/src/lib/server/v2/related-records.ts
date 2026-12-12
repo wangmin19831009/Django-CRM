@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The Related section on a built-in record's page: the load and the two form
  * actions every detail page shares.
@@ -16,7 +17,7 @@ import {
 import { readableError } from '#lib/server/v2/form-errors.js';
 import { apiStatus } from '#lib/api-errors.js';
 
-const REFUSED = 'No such record, or you cannot open it.';
+const refused = () => m.related_no_such_record_or_you_cannot_open_it();
 
 /**
  * @param to A built-in registry key, or `obj:<object key>`.
@@ -56,16 +57,16 @@ function readLink(form: FormData): { record: string; field: string } | null {
 function writer(
   to: RelatedTarget,
   call: (event: RequestEvent, link: Parameters<typeof addRelated>[1]) => Promise<unknown>,
-  fallback: string,
+  fallback: () => string,
   needsRecord = false
 ) {
   return async (event: RequestEvent) => {
     const form = await event.request.formData();
     if (needsRecord && !form.get('record')?.toString()) {
-      return fail(400, { related: { error: 'Choose a record to add.' } });
+      return fail(400, { related: { error: m.related_choose_a_record_to_add() } });
     }
     const link = readLink(form);
-    if (!link) return fail(400, { related: { error: REFUSED } });
+    if (!link) return fail(400, { related: { error: refused() } });
     try {
       await call(event, {
         to: typeof to === 'function' ? to(event) : to,
@@ -75,7 +76,7 @@ function writer(
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && [400, 403, 404].includes(status) ? status : 400;
-      return fail(code, { related: { error: readableError(err, fallback) } });
+      return fail(code, { related: { error: readableError(err, fallback()) } });
     }
     return { related: { done: true } };
   };
@@ -89,7 +90,7 @@ type RelatedTarget = string | ((event: RequestEvent) => string);
  */
 export function relatedActions(to: RelatedTarget): { relatedAdd: Action; relatedRemove: Action } {
   return {
-    relatedAdd: writer(to, addRelated, 'Could not add this record.', true),
-    relatedRemove: writer(to, removeRelated, 'Could not remove this record.')
+    relatedAdd: writer(to, addRelated, m.error_add_this_record, true),
+    relatedRemove: writer(to, removeRelated, m.error_remove_this_record)
   };
 }

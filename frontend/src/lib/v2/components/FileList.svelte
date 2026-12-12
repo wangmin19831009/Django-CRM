@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import { relativeTime } from '#lib/v2/format.js';
@@ -11,7 +12,7 @@
    */
   let {
     files = [],
-    empty = 'No files yet.'
+    empty = m.files_empty()
   }: {
     files: { id: string; name: string; at: string | null; href: string | null }[];
     empty?: string;

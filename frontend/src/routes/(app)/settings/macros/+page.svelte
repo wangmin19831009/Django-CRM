@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Canned replies.
    *
@@ -34,7 +36,12 @@
   import SettingsFormPanel from '#lib/v2/components/SettingsFormPanel.svelte';
   import ConfirmAction from '#lib/v2/components/ConfirmAction.svelte';
   import { count, relativeDays } from '#lib/v2/format.js';
-  import { MACRO_SCOPE_LABEL, CASE_PRIORITIES } from '#lib/v2/enums.js';
+  import {
+    MACRO_SCOPE_LABEL,
+    CASE_PRIORITIES,
+    CASE_PRIORITY_LABEL,
+    CASE_STATUS_LABEL
+  } from '#lib/v2/enums.js';
   import { Plus, TriangleAlert } from '@lucide/svelte';
   import type { PageProps } from './$types';
   import type { MacroRow } from '#lib/server/v2/macros.js';
@@ -107,30 +114,44 @@
   }
 </script>
 
-<PageHeader title="Macros">
+<PageHeader title={m.settings_macros_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.org)}</span> shared ·
-    <span class="v2-num">{count(totals.personal)}</span> yours
+    {#each messageParts(({ count }) => m.settings_macros_shared_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.org)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.settings_macros_own_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.personal)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if !editing}
-      <button class="v2-btn v2-btn-primary" onclick={openCreate}><Plus />New macro</button>
+      <button class="v2-btn v2-btn-primary" onclick={openCreate}
+        ><Plus />{m.settings_macros_new()}</button
+      >
     {/if}
   {/snippet}
 </PageHeader>
 
 <div class="v2-pad" style="padding-top:16px;flex:none">
   <div class="v2-stats">
-    <StatCard label="Shared with everyone" value={count(totals.org)} tone="ink" />
-    <StatCard label="Only yours" value={count(totals.personal)} tone="slate" />
+    <StatCard label={m.settings_macros_shared()} value={count(totals.org)} tone="ink" />
+    <StatCard label={m.settings_macros_personal()} value={count(totals.personal)} tone="slate" />
     <StatCard
-      label="Broken placeholders"
+      label={m.settings_macros_broken_placeholders()}
       value={count(totals.with_unknown_placeholders)}
       tone={totals.with_unknown_placeholders > 0 ? 'rust' : 'slate'}
-      detail="Sent to customers as typed"
+      detail={m.settings_macros_broken_placeholders_detail()}
     />
-    <StatCard label="Turned off" value={count(totals.inactive)} tone="slate" />
+    <StatCard
+      label={m.settings_macros_inactive_count()}
+      value={count(totals.inactive)}
+      tone="slate"
+    />
   </div>
 </div>
 
@@ -139,10 +160,12 @@
     {#if editing}
       {@const current = editing}
       <SettingsFormPanel
-        title={current === 'new' ? 'New macro' : `Edit ${current.title}`}
+        title={current === 'new'
+          ? m.settings_macros_new()
+          : m.settings_macros_edit_title({ title: current.title })}
         action={current === 'new' ? '?/create' : '?/update'}
         error={current === 'new' ? form?.create?.error : form?.update?.error}
-        submitLabel={current === 'new' ? 'Add macro' : 'Save macro'}
+        submitLabel={current === 'new' ? m.settings_macros_add() : m.settings_macros_save()}
         oncancel={() => (editing = null)}
         ondone={() => (editing = null)}
       >
@@ -152,7 +175,7 @@
           {/if}
 
           <div class="v2-field">
-            <label for="m-title">Title</label>
+            <label for="m-title">{m.settings_macros_field_title()}</label>
             <input
               id="m-title"
               class="v2-input"
@@ -164,58 +187,56 @@
           </div>
 
           <div class="v2-field">
-            <label for="m-scope">Who sees it</label>
+            <label for="m-scope">{m.settings_macros_scope()}</label>
             <select id="m-scope" class="v2-input" name="scope" bind:value={scope}>
-              <option value="personal">Just me</option>
+              <option value="personal">{m.settings_macros_scope_personal()}</option>
               {#if data.can_create_org}
-                <option value="org">Everyone in the org</option>
+                <option value="org">{m.settings_macros_scope_org()}</option>
               {/if}
             </select>
             {#if !data.can_create_org}
-              <p class="v2-hint">Only an admin can share a macro with everyone.</p>
+              <p class="v2-hint">{m.settings_macros_share_forbidden()}</p>
             {/if}
           </div>
 
           <div class="v2-field v2-sfp-wide">
-            <label for="m-body">Body</label>
+            <label for="m-body">{m.settings_macros_body()}</label>
             <textarea id="m-body" class="v2-input" name="body" rows="5"
               >{current === 'new' ? '' : current.body}</textarea
             >
             <p class="v2-hint">
-              Placeholders like %customer_name% are substituted when the macro is sent. The seven
-              supported tokens are listed to the right; anything else goes to the customer exactly
-              as typed. Leave it empty for a macro that only changes the ticket.
+              {m.settings_macros_body_hint({ token: '%customer_name%' })}
             </p>
           </div>
 
           <!-- The actions, applied to the ticket right after the reply is
                sent. Blank or nothing selected means "leave it alone". -->
           <div class="v2-field">
-            <label for="m-status">Set status</label>
+            <label for="m-status">{m.settings_macros_set_status()}</label>
             <select id="m-status" class="v2-input" name="set_status">
-              <option value="">No change</option>
+              <option value="">{m.settings_macros_no_change()}</option>
               {#each data.statuses as s (s)}
                 <option value={s} selected={current !== 'new' && current.set_status === s}
-                  >{s}</option
+                  >{CASE_STATUS_LABEL[s] ?? s}</option
                 >
               {/each}
             </select>
           </div>
 
           <div class="v2-field">
-            <label for="m-priority">Set priority</label>
+            <label for="m-priority">{m.settings_macros_set_priority()}</label>
             <select id="m-priority" class="v2-input" name="set_priority">
-              <option value="">No change</option>
+              <option value="">{m.settings_macros_no_change()}</option>
               {#each CASE_PRIORITIES as p (p)}
                 <option value={p} selected={current !== 'new' && current.set_priority === p}
-                  >{p}</option
+                  >{CASE_PRIORITY_LABEL[p] ?? p}</option
                 >
               {/each}
             </select>
           </div>
 
           <div class="v2-field">
-            <label for="m-assignees">Assign to</label>
+            <label for="m-assignees">{m.settings_macros_assign_to()}</label>
             <select
               id="m-assignees"
               class="v2-input m-multi"
@@ -231,11 +252,11 @@
                 >
               {/each}
             </select>
-            <p class="v2-hint">Replaces whoever the ticket is assigned to.</p>
+            <p class="v2-hint">{m.settings_macros_assign_hint()}</p>
           </div>
 
           <div class="v2-field">
-            <label for="m-tags">Add tags</label>
+            <label for="m-tags">{m.settings_macros_add_tags()}</label>
             <select id="m-tags" class="v2-input m-multi" name="add_tags" multiple size="4">
               {#each current === 'new' ? data.tags : current.tag_options as t (t.id)}
                 <option value={t.id} selected={current !== 'new' && current.add_tags.includes(t.id)}
@@ -243,7 +264,7 @@
                 >
               {/each}
             </select>
-            <p class="v2-hint">Added to the ticket's own tags.</p>
+            <p class="v2-hint">{m.settings_macros_tags_hint()}</p>
           </div>
         {/snippet}
       </SettingsFormPanel>
@@ -258,27 +279,28 @@
 
     <div class="v2-split-wide">
       <div>
-        <div class="v2-label" style="margin-bottom:10px">Shared with everyone</div>
+        <div class="v2-label" style="margin-bottom:10px">{m.settings_macros_shared()}</div>
         <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:24px">
           {#each orgMacros as m (m.id)}
             {@render macro(m)}
           {/each}
         </div>
 
-        <div class="v2-label" style="margin-bottom:10px">Only yours</div>
+        <div class="v2-label" style="margin-bottom:10px">{m.settings_macros_personal()}</div>
         <div style="display:flex;flex-direction:column;gap:9px">
           {#each personalMacros as m (m.id)}
             {@render macro(m)}
           {/each}
         </div>
         <p class="v2-sub" style="font-size:11.5px;margin-top:11px">
-          Personal macros are visible only to you. Nobody else in the organisation, admins included,
-          sees this list.
+          {m.settings_macros_personal_visibility()}
         </p>
       </div>
 
       <div>
-        <div class="v2-label" style="margin-bottom:10px">Placeholders that work</div>
+        <div class="v2-label" style="margin-bottom:10px">
+          {m.settings_macros_supported_placeholders()}
+        </div>
         <div class="v2-card" style="overflow:hidden">
           {#each data.placeholders as p (p.token)}
             <div class="v2-setting" style="padding:10px 15px">
@@ -290,23 +312,28 @@
           {/each}
         </div>
         <p class="v2-sub" style="font-size:11.5px;margin-top:11px;line-height:1.5">
-          These seven are the whole set. Anything else between percent signs is left exactly as
-          written and goes out that way. The server does not guess, on purpose, so a typo is visible
-          in the composer rather than a blank in the customer's inbox.
+          {m.settings_macros_supported_placeholders_hint()}
         </p>
       </div>
     </div>
   </div>
 </div>
 
-{#snippet macro(m: MacroRow)}
-  <div class="v2-card" style="padding:14px 16px;opacity:{m.is_active ? 1 : 0.62}">
+{#snippet macro(macroRow: MacroRow)}
+  <div class="v2-card" style="padding:14px 16px;opacity:{macroRow.is_active ? 1 : 0.62}">
     <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
-      <b style="font-size:13.5px">{m.title}</b>
-      {#if !m.is_active}<Pill tone="slate">Off</Pill>{/if}
-      {#if m.unknown_placeholders.length}<Pill tone="rust">Broken placeholder</Pill>{/if}
+      <b style="font-size:13.5px">{macroRow.title}</b>
+      {#if !macroRow.is_active}<Pill tone="slate">{m.settings_macros_off()}</Pill>{/if}
+      {#if macroRow.unknown_placeholders.length}<Pill tone="rust"
+          >{m.settings_macros_broken_placeholder()}</Pill
+        >{/if}
       <span class="v2-sub" style="font-size:11.5px;margin-left:auto">
-        used <span class="v2-num">{count(m.usage_count)}</span> times · {relativeDays(m.updated_at)}
+        {#each messageParts(({ count }) => m.settings_macros_usage_total( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{count(macroRow.usage_count)}</span>
+          {/if}
+        {/each}
+        · {relativeDays(macroRow.updated_at)}
       </span>
     </div>
 
@@ -320,42 +347,47 @@
       show exactly what the customer receives.
     -->
     <!-- prettier-ignore -->
-    <p class="v2-macro-body">{#each segments(m) as seg, i (i)}{#if seg.token}<span class="v2-token" class:v2-token-bad={!seg.known}>{seg.text}</span>{:else}{seg.text}{/if}{/each}</p>
+    <p class="v2-macro-body">{#each segments(macroRow) as seg, i (i)}{#if seg.token}<span class="v2-token" class:v2-token-bad={!seg.known}>{seg.text}</span>{:else}{seg.text}{/if}{/each}</p>
 
-    {#if m.unknown_placeholders.length}
+    {#if macroRow.unknown_placeholders.length}
       <div class="v2-macro-flag">
         <TriangleAlert size={14} style="color:var(--v2-rust);flex:none" />
         <span>
-          {m.unknown_placeholders.join(' and ')}
-          {m.unknown_placeholders.length === 1 ? 'is not a placeholder' : 'are not placeholders'},
-          {m.unknown_placeholders.length === 1 ? 'it goes' : 'they go'} to the customer exactly as written.
-          {#if m.usage_count > 0}
-            This macro has been sent
-            <span class="v2-num">{count(m.usage_count)}</span> times.
+          {m.settings_macros_unknown_tokens({
+            tokens: macroRow.unknown_placeholders.join(m.settings_macros_placeholder_joiner())
+          })}
+          {#if macroRow.usage_count > 0}
+            {#each messageParts(({ count }) => m.settings_macros_sent_total( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{count(macroRow.usage_count)}</span>
+              {/if}
+            {/each}
           {/if}
         </span>
       </div>
     {/if}
 
-    {#if m.chips.length}
+    {#if macroRow.chips.length}
       <div class="v2-macro-acts">
-        <span class="v2-sub">On send:</span>
-        {#each m.chips as chip (chip.key)}
+        <span class="v2-sub">{m.settings_macros_on_send()}</span>
+        {#each macroRow.chips as chip (chip.key)}
           <Pill tone="slate">{chip.label}</Pill>
         {/each}
       </div>
     {/if}
 
-    {#if m.owner}
+    {#if macroRow.owner}
       <div class="v2-sub" style="font-size:11px;margin-top:8px">
-        {MACRO_SCOPE_LABEL[m.scope]} · {m.owner.name}
+        {MACRO_SCOPE_LABEL[macroRow.scope]} · {macroRow.owner.name}
       </div>
     {/if}
 
-    {#if canWrite(m)}
+    {#if canWrite(macroRow)}
       <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:10px">
-        <button class="v2-btn v2-btn-sm" type="button" onclick={() => openEdit(m)}>Edit</button>
-        {#if !m.is_active}
+        <button class="v2-btn v2-btn-sm" type="button" onclick={() => openEdit(macroRow)}
+          >{m.common_edit()}</button
+        >
+        {#if !macroRow.is_active}
           <!-- Turning a macro back on restores nothing that was destroyed, so
                unlike "Turn off"/"Delete" this doesn't need the two-click
                confirm. A plain enhanced form posting just the id keeps the
@@ -368,19 +400,19 @@
                admin-only for org / owner-only for personal server-side, so
                this can never write a row `canWrite` above disagrees with. -->
           <form method="POST" action="?/activate" use:enhance>
-            <input type="hidden" name="id" value={m.id} />
-            <button class="v2-btn v2-btn-sm" type="submit">Turn on</button>
+            <input type="hidden" name="id" value={macroRow.id} />
+            <button class="v2-btn v2-btn-sm" type="submit">{m.settings_macros_activate()}</button>
           </form>
-        {:else if m.scope === 'org'}
+        {:else if macroRow.scope === 'org'}
           <!-- `MacroDetailView.delete` soft-deletes an org macro: it flips
                `is_active` and leaves the row (and its usage count) in place.
                "Turn off", not "Delete", says what actually happens. -->
           <ConfirmAction
             action="?/delete"
-            label="Turn off"
-            confirmLabel="Turn off"
-            explain="Turns it off for everyone. It stops appearing in the picker."
-            hidden={{ id: m.id }}
+            label={m.settings_macros_deactivate()}
+            confirmLabel={m.settings_macros_deactivate()}
+            explain={m.settings_macros_deactivate_explanation()}
+            hidden={{ id: macroRow.id }}
           />
         {:else}
           <!-- A personal macro is hard-deleted, not soft-deactivated: this
@@ -388,10 +420,10 @@
                nothing left to turn back on. -->
           <ConfirmAction
             action="?/delete"
-            label="Delete"
-            confirmLabel="Delete"
-            explain="Deletes it permanently."
-            hidden={{ id: m.id }}
+            label={m.common_delete()}
+            confirmLabel={m.common_delete()}
+            explain={m.settings_macros_delete_explanation()}
+            hidden={{ id: macroRow.id }}
           />
         {/if}
       </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * A new account.
@@ -19,6 +20,7 @@
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import DuplicateNotice from '#lib/v2/components/DuplicateNotice.svelte';
   import { ChevronRight, TriangleAlert } from '@lucide/svelte';
+  import { INDUSTRY_LABEL } from '#lib/v2/enums.js';
   import type { PageProps, SubmitFunction } from './$types';
 
   let { data, form: result }: PageProps = $props();
@@ -47,23 +49,25 @@
 
   let errors = $derived.by(() => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Give the account the name you would search for.';
+    if (!form.name.trim()) e.name = m.crm_accounts_name_required();
 
     if (form.annual_revenue !== '') {
       const n = Number(form.annual_revenue);
-      if (!Number.isFinite(n)) e.annual_revenue = 'Annual revenue has to be a number.';
-      else if (n < 0) e.annual_revenue = 'Annual revenue cannot be negative.';
+      if (!Number.isFinite(n))
+        e.annual_revenue = m.crm_accounts_annual_revenue_has_to_be_a_number();
+      else if (n < 0) e.annual_revenue = m.crm_accounts_annual_revenue_cannot_be_negative();
     }
     if (form.number_of_employees !== '') {
       const n = Number(form.number_of_employees);
-      if (!Number.isInteger(n)) e.number_of_employees = 'Headcount is a whole number.';
-      else if (n < 0) e.number_of_employees = 'Headcount cannot be negative.';
+      if (!Number.isInteger(n))
+        e.number_of_employees = m.crm_accounts_headcount_is_a_whole_number();
+      else if (n < 0) e.number_of_employees = m.crm_accounts_headcount_cannot_be_negative();
     }
     if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email))
-      e.email = 'That does not look like an email address.';
+      e.email = m.crm_accounts_email_invalid();
     // The exact regex from `flexible_phone_validator`.
     if (form.phone && !/^[\d\s\-()+.]{7,25}$/.test(form.phone))
-      e.phone = '7 to 25 characters: digits, spaces, brackets, dots, dashes. No extensions.';
+      e.phone = m.crm_accounts_phone_format();
 
     return e;
   });
@@ -91,14 +95,14 @@
   };
 </script>
 
-<PageHeader title="New account" center>
+<PageHeader title={m.crm_accounts_new_account()} center>
   {#snippet crumb()}
-    <a href={resolve('accounts')}>Accounts</a>
+    <a href={resolve('accounts')}>{m.nav_accounts()}</a>
     <ChevronRight size={12} />
-    <span>New</span>
+    <span>{m.crm_accounts_new()}</span>
   {/snippet}
   {#snippet sub()}
-    A company you sell to. Everything else attaches to it later.
+    {m.crm_accounts_new_intro()}
   {/snippet}
 </PageHeader>
 
@@ -112,14 +116,14 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this</div>
+          <div style="font-weight:600">{m.crm_accounts_the_server_refused_this()}</div>
           <div class="v2-sub" style="margin-top:2px">{result.error}</div>
         </div>
       </div>
     {/if}
 
     <div class="v2-field">
-      <label for="f-name">Account name</label>
+      <label for="f-name">{m.crm_accounts_account_name()}</label>
       <input
         id="f-name"
         name="name"
@@ -131,24 +135,24 @@
       {#if show('name')}
         <p class="v2-error">{errors.name}</p>
       {:else}
-        <p class="v2-hint">Has to be unique in this organisation, ignoring capitals.</p>
+        <p class="v2-hint">{m.crm_accounts_unique_ignoring_case_hint()}</p>
       {/if}
     </div>
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-industry">Industry</label>
+        <label for="f-industry">{m.filters_industry()}</label>
         <select id="f-industry" name="industry" class="v2-input" bind:value={form.industry}>
-          <option value="">Not recorded</option>
+          <option value="">{m.crm_accounts_not_recorded()}</option>
           {#each data.industries as i (i.value)}
-            <option value={i.value}>{i.label}</option>
+            <option value={i.value}>{INDUSTRY_LABEL[i.value]?.toUpperCase() ?? i.label}</option>
           {/each}
         </select>
       </div>
       <div class="v2-field">
-        <label for="f-owner">Owner</label>
+        <label for="f-owner">{m.filters_owner()}</label>
         <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
-          <option value="">Nobody</option>
+          <option value="">{m.crm_accounts_nobody()}</option>
           {#each data.owners as o (o.id)}
             <!-- The value is the Profile id, not the display name. -->
             <option value={o.id}>{o.name}</option>
@@ -159,7 +163,7 @@
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-email">Email</label>
+        <label for="f-email">{m.activity_kind_email()}</label>
         <input
           id="f-email"
           name="email"
@@ -172,7 +176,7 @@
         {#if show('email')}<p class="v2-error">{errors.email}</p>{/if}
       </div>
       <div class="v2-field">
-        <label for="f-phone">Phone</label>
+        <label for="f-phone">{m.merge_field_phone()}</label>
         <input
           id="f-phone"
           name="phone"
@@ -186,13 +190,13 @@
     </div>
 
     <div class="v2-field">
-      <label for="f-website">Website</label>
+      <label for="f-website">{m.merge_field_website()}</label>
       <input id="f-website" name="website" class="v2-input" type="url" bind:value={form.website} />
     </div>
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-staff">Headcount</label>
+        <label for="f-staff">{m.crm_accounts_headcount()}</label>
         <input
           id="f-staff"
           name="number_of_employees"
@@ -206,7 +210,7 @@
         {#if show('number_of_employees')}<p class="v2-error">{errors.number_of_employees}</p>{/if}
       </div>
       <div class="v2-field">
-        <label for="f-revenue">Annual revenue</label>
+        <label for="f-revenue">{m.crm_accounts_annual_revenue()}</label>
         <input
           id="f-revenue"
           name="annual_revenue"
@@ -223,13 +227,13 @@
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-city">City</label>
+        <label for="f-city">{m.merge_field_city()}</label>
         <input id="f-city" name="city" class="v2-input" bind:value={form.city} />
       </div>
       <div class="v2-field">
-        <label for="f-country">Country</label>
+        <label for="f-country">{m.crm_accounts_country()}</label>
         <select id="f-country" name="country" class="v2-input" bind:value={form.country}>
-          <option value="">Not recorded</option>
+          <option value="">{m.crm_accounts_not_recorded()}</option>
           {#each data.countries as c (c.value)}
             <option value={c.value}>{c.label}</option>
           {/each}
@@ -238,7 +242,7 @@
     </div>
 
     <div class="v2-field">
-      <label for="f-notes">Notes</label>
+      <label for="f-notes">{m.crm_accounts_notes()}</label>
       <textarea
         id="f-notes"
         name="description"
@@ -251,7 +255,7 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <DuplicateNotice
@@ -260,8 +264,8 @@
     />
 
     <div class="actions">
-      <button class="v2-btn v2-btn-primary" type="submit">Create account</button>
-      <a class="v2-btn" href={resolve('accounts')}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit">{m.crm_accounts_create_account()}</button>
+      <a class="v2-btn" href={resolve('accounts')}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

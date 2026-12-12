@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { deleteAccount, getAccount } from '#lib/server/v2/accounts.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -28,7 +29,7 @@ export const actions: Actions = {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { deleteError: readableError(err, 'Could not delete this account.') });
+      return fail(code, { deleteError: readableError(err, m.crm_accounts_delete_failed()) });
     }
     redirect(303, '/accounts');
   }

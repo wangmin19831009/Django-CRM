@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * "Possible duplicates" beside a create form, while it is being typed.
    *
@@ -69,18 +70,18 @@
     <TriangleAlert size={17} style="color:var(--v2-clay);flex:none" />
     <div class="v2-next-body">
       <div style="font-weight:600">
-        Possible duplicate{hits.length === 1 ? '' : 's'}
+        {hits.length === 1 ? m.duplicates_possible() : m.duplicates_possible_many()}
       </div>
       <ul>
         {#each hits as hit (hit.id)}
           <li>
             <a href={resolve(`${module}/${hit.id}`)} target="_blank" rel="noopener">{hit.name}</a>
-            <span class="v2-sub">· same {hit.matched_on}</span>
+            <span class="v2-sub">{m.duplicates_same_field({ field: hit.matched_on })}</span>
           </li>
         {/each}
       </ul>
       <div class="v2-sub" style="margin-top:2px">
-        You can still save. If it is the same one, open it instead, or merge the two afterwards.
+        {m.duplicates_save_hint()}
       </div>
     </div>
   </div>

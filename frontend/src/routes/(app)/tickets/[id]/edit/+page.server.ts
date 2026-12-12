@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   getTicketForEdit,
@@ -67,7 +68,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not save this ticket.')
+        ...saveRefusal(err, custom.definitions, m.support_tickets_could_not_save_this_ticket())
       });
     }
 

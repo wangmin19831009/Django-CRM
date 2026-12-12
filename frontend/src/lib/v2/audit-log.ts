@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * How an entry from `GET /api/org/audit-log/` reads on the page.
  *
@@ -12,8 +13,8 @@
  */
 export function auditActor(entry: { actor?: { name?: string; email?: string } | null }) {
   const a = entry?.actor;
-  if (!a) return 'No user';
-  return a.name || a.email || 'No user';
+  if (!a) return m.audit_log_no_user();
+  return a.name || a.email || m.audit_log_no_user();
 }
 
 /** One line on what happened, or '' when the event label says it all. */
@@ -29,7 +30,15 @@ export function auditDetail(entry: {
     // names each carry the start of their id.
     const same = d.merged_name === d.kept_name;
     const tag = (id: unknown) => (same && id ? ` (${String(id).slice(0, 8)})` : '');
-    return `Merged ${d.entity || 'record'} "${d.merged_name}"${tag(d.merged_id)} into "${d.kept_name}"${tag(d.kept_id)}.`;
+    const inputs = {
+      merged: String(d.merged_name),
+      mergedId: tag(d.merged_id),
+      kept: String(d.kept_name),
+      keptId: tag(d.kept_id)
+    };
+    return d.entity
+      ? m.audit_log_record_merged({ ...inputs, entity: String(d.entity) })
+      : m.audit_log_generic_record_merged(inputs);
   }
   if (
     (entry?.event_type === 'API_TOKEN_CREATED' || entry?.event_type === 'API_TOKEN_REVOKED') &&
@@ -38,19 +47,33 @@ export function auditDetail(entry: {
     // An empty scope list is a token with the owner's full access. The owner
     // is named only when someone else acted: an admin revoking their token.
     const scopes =
-      Array.isArray(d.scopes) && d.scopes.length ? `scopes ${d.scopes.join(', ')}` : 'full access';
-    const owner = d.owner_id && d.owner_id !== entry?.actor?.id ? `, owned by ${d.owner_name}` : '';
-    return `Token "${d.token_name}" (${d.token_prefix}), ${scopes}${owner}.`;
+      Array.isArray(d.scopes) && d.scopes.length
+        ? m.audit_log_token_scopes({ scopes: d.scopes.join(', ') })
+        : m.audit_log_full_access();
+    const owner =
+      d.owner_id && d.owner_id !== entry?.actor?.id
+        ? m.audit_log_token_owner({ owner: String(d.owner_name) })
+        : '';
+    return m.audit_log_token_detail({
+      name: String(d.token_name),
+      prefix: String(d.token_prefix),
+      scopes,
+      owner
+    });
   }
   if (entry?.event_type === 'WEBHOOK_REENABLED') {
-    return 'Turned back on, and now answers for the webhook.';
+    return m.audit_log_turned_back_on_and_now_answers_for_the_webhook();
   }
   if (entry?.event_type === 'WEBHOOK_CHANGED' && Array.isArray(d.changed)) {
-    return `Changed ${d.changed.join(', ')}, and now answers for the webhook.`;
+    return m.audit_log_webhook_changed({ fields: d.changed.join(', ') });
   }
-  if (d.action && d.resource) return `${d.action} on ${d.resource}`;
+  if (d.action && d.resource)
+    return m.audit_log_action_on_resource({
+      action: String(d.action),
+      resource: String(d.resource)
+    });
   if (d.deleted_count !== undefined && d.deleted_count !== null) {
-    return `${d.deleted_count} sample leads removed`;
+    return m.audit_log_sample_leads_removed({ count: String(d.deleted_count) });
   }
   return '';
 }

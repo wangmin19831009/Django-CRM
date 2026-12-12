@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   addRecordNote,
@@ -68,12 +69,12 @@ export const actions: Actions = {
     const note = checkId(String(form.get('note') ?? ''));
     const comment = form.get('comment')?.toString().trim() ?? '';
     if (!comment)
-      return fail(400, { noteFailure: { id: note, message: 'A note cannot be empty.' } });
+      return fail(400, { noteFailure: { id: note, message: m.objects_record_note_empty() } });
     try {
       await editRecordNote({ cookies }, key, note, comment);
     } catch (err) {
       return fail(refusalCode(err), {
-        noteFailure: { id: note, message: readableError(err, 'Could not save that note.') }
+        noteFailure: { id: note, message: readableError(err, m.objects_record_note_save_failed()) }
       });
     }
     return { noteEdited: true };
@@ -86,7 +87,10 @@ export const actions: Actions = {
       await deleteRecordNote({ cookies }, key, note);
     } catch (err) {
       return fail(refusalCode(err), {
-        noteFailure: { id: note, message: readableError(err, 'Could not delete that note.') }
+        noteFailure: {
+          id: note,
+          message: readableError(err, m.objects_record_note_delete_failed())
+        }
       });
     }
     return { noteDeleted: true };
@@ -99,7 +103,7 @@ export const actions: Actions = {
       await deleteRecord({ cookies }, key, id);
     } catch (err) {
       return fail(refusalCode(err), {
-        deleteError: readableError(err, 'Could not delete this record.')
+        deleteError: readableError(err, m.objects_record_delete_failed())
       });
     }
     redirect(303, `/objects/${key}`);
@@ -110,7 +114,7 @@ export const actions: Actions = {
     const id = checkId(params.id);
     const picked = (await request.formData()).get('file');
     if (!picked || typeof picked !== 'object' || !('size' in picked) || picked.size === 0) {
-      return fail(400, { uploadError: 'Choose a file to upload.' });
+      return fail(400, { uploadError: m.objects_record_file_required() });
     }
     const tooLarge = uploadTooLarge(picked);
     if (tooLarge) return fail(400, { uploadError: tooLarge });
@@ -118,7 +122,7 @@ export const actions: Actions = {
       await uploadAttachment({ cookies }, key, id, picked);
     } catch (err) {
       return fail(refusalCode(err), {
-        uploadError: readableError(err, 'Could not upload that file.')
+        uploadError: readableError(err, m.objects_record_upload_failed())
       });
     }
     return { uploaded: true };
@@ -132,7 +136,7 @@ export const actions: Actions = {
       await deleteAttachment({ cookies }, key, id, attachment);
     } catch (err) {
       return fail(refusalCode(err), {
-        fileError: readableError(err, 'Could not delete that file.')
+        fileError: readableError(err, m.objects_record_file_delete_failed())
       });
     }
     return { fileDeleted: true };

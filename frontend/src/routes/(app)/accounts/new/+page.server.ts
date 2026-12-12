@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { EDITABLE_FIELDS, createAccount, getAccountFormOptions } from '#lib/server/v2/accounts.js';
 import {
@@ -38,7 +39,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values: submitted,
-        ...saveRefusal(err, custom.definitions, 'Could not create this account.')
+        ...saveRefusal(err, custom.definitions, m.crm_accounts_create_failed())
       });
     }
 

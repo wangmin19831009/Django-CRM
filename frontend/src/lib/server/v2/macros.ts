@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Macros: the wiring behind `/settings/macros`.
  *
@@ -45,7 +46,7 @@
  * dropped by a select with no matching option.
  */
 import { apiRequest, type FormBody } from '#lib/api-helpers.js';
-import { CASE_STATUSES } from '#lib/v2/enums.js';
+import { CASE_PRIORITY_LABEL, CASE_STATUSES, CASE_STATUS_LABEL } from '#lib/v2/enums.js';
 import { viewerIsAdmin } from './organization.js';
 import { myProfileId } from './leads.js';
 import { getOrgPeopleAndTeams } from './org-people.js';
@@ -62,13 +63,13 @@ export const MACRO_STATUSES = CASE_STATUSES.filter((s) => s !== 'Duplicate');
 export const MACRO_ACTION_KEYS = ['status', 'priority', 'assignees', 'tags'];
 
 function personLabel(p: { id?: string; name?: string; email?: string; is_active?: boolean }) {
-  const name = p.name || p.email || 'Unknown';
-  return p.is_active === false ? `${name} (deactivated)` : name;
+  const name = p.name || p.email || m.objects_record_unknown_person();
+  return p.is_active === false ? m.macros_deactivated({ name }) : name;
 }
 
 function tagLabel(t: { id?: string; name?: string; is_active?: boolean }) {
-  const name = t.name || 'Unnamed';
-  return t.is_active === false ? `${name} (archived)` : name;
+  const name = t.name || m.picker_unnamed();
+  return t.is_active === false ? m.macros_archived({ name }) : name;
 }
 
 /**
@@ -77,7 +78,7 @@ function tagLabel(t: { id?: string; name?: string; is_active?: boolean }) {
  * @param m a macro row from the API
  */
 export function macroActionChips(
-  m:
+  macro:
     | {
         set_status?: string | null;
         set_priority?: string | null;
@@ -93,14 +94,28 @@ export function macroActionChips(
     | undefined
 ): { key: string; label: string }[] {
   const chips: { key: string; label: string }[] = [];
-  if (m?.set_status) chips.push({ key: 'status', label: `Status: ${m.set_status}` });
-  if (m?.set_priority) chips.push({ key: 'priority', label: `Priority: ${m.set_priority}` });
-  const people = m?.set_assignees_details ?? [];
+  if (macro?.set_status)
+    chips.push({
+      key: 'status',
+      label: m.macros_status({ status: CASE_STATUS_LABEL[macro.set_status] ?? macro.set_status })
+    });
+  if (macro?.set_priority)
+    chips.push({
+      key: 'priority',
+      label: m.macros_priority({
+        priority: CASE_PRIORITY_LABEL[macro.set_priority] ?? macro.set_priority
+      })
+    });
+  const people = macro?.set_assignees_details ?? [];
   if (people.length) {
-    chips.push({ key: 'assignees', label: `Assign: ${people.map(personLabel).join(', ')}` });
+    chips.push({
+      key: 'assignees',
+      label: m.macros_assign({ people: people.map(personLabel).join(', ') })
+    });
   }
-  const tags = m?.add_tags_details ?? [];
-  if (tags.length) chips.push({ key: 'tags', label: `Tag: ${tags.map(tagLabel).join(', ')}` });
+  const tags = macro?.add_tags_details ?? [];
+  if (tags.length)
+    chips.push({ key: 'tags', label: m.macros_tag({ tags: tags.map(tagLabel).join(', ') }) });
   return chips;
 }
 
@@ -141,8 +156,8 @@ export function applySummary(resp: {
   const applied = resp?.applied ?? [];
   const skipped = resp?.skipped ?? [];
   const head = applied.length
-    ? `Macro applied: ${applied.join(', ')}.`
-    : 'The macro changed nothing on this ticket.';
+    ? m.macros_macro_applied({ actions: applied.join(', ') })
+    : m.macros_the_macro_changed_nothing_on_this_ticket();
   return [head, ...skipped.map((s) => s.reason)].join(' ');
 }
 
@@ -243,10 +258,10 @@ function buildBody(values: MacroValues) {
   const acts = Boolean(
     body.set_status || body.set_priority || listed(body.set_assignees) || listed(body.add_tags)
   );
-  if (!body.title) throw new Error('A macro needs a title.');
-  if (!body.body && !acts) throw new Error('A macro needs a body, an action, or both.');
+  if (!body.title) throw new Error(m.macros_a_macro_needs_a_title());
+  if (!body.body && !acts) throw new Error(m.macros_a_macro_needs_a_body_an_action_or_both());
   if (body.scope !== 'org' && body.scope !== 'personal') {
-    throw new Error("scope must be 'org' or 'personal'.");
+    throw new Error(m.macros_scope_must_be_org_or_personal());
   }
   if (body.is_active !== undefined) body.is_active = Boolean(body.is_active);
 
@@ -272,7 +287,7 @@ export async function updateMacro(
   id: string,
   values: MacroValues
 ): Promise<Schemas['Macro']> {
-  if (!id) throw new Error('Which macro? No macro id was given.');
+  if (!id) throw new Error(m.macros_which_macro_no_macro_id_was_given());
   const body = buildBody(values);
   return await apiRequest(`/macros/${id}/`, { method: 'PATCH', body }, { cookies });
 }
@@ -284,7 +299,7 @@ export async function updateMacro(
  * own scope server-side, not by anything sent here.
  */
 export async function deleteMacro({ cookies }: { cookies: Cookies }, id: string): Promise<null> {
-  if (!id) throw new Error('Which macro? No macro id was given.');
+  if (!id) throw new Error(m.macros_which_macro_no_macro_id_was_given());
   return await apiRequest(`/macros/${id}/`, { method: 'DELETE' }, { cookies });
 }
 
@@ -304,7 +319,7 @@ export async function activateMacro(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['Macro']> {
-  if (!id) throw new Error('Which macro? No macro id was given.');
+  if (!id) throw new Error(m.macros_which_macro_no_macro_id_was_given());
   return await apiRequest(
     `/macros/${id}/`,
     { method: 'PATCH', body: { is_active: true } },

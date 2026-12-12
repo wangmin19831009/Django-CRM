@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import {
   billingRefusal,
@@ -11,10 +12,6 @@ import {
 import { BILLING_HREF } from '#lib/v2/billing.js';
 import { apiStatus } from '#lib/api-errors.js';
 import type { Actions, PageServerLoad } from './$types';
-
-const NO_PAYMENT_PAGE = 'The payment page could not be opened. Try again.';
-const NO_PORTAL = 'The billing portal could not be opened. Try again.';
-const NO_CHANGE = 'The plan could not be changed. Try again.';
 
 /**
  * Settings › Billing, rendered from the server's answer. The way back from the
@@ -70,13 +67,17 @@ async function change(event: RequestEvent) {
   try {
     return { message: (await changePlan(event, plan)) || null, plan: shown };
   } catch (err) {
-    return fail(statusOf(err), { error: billingRefusal(err, NO_CHANGE), plan: shown });
+    return fail(statusOf(err), {
+      error: billingRefusal(err, m.settings_billing_change_plan_error()),
+      plan: shown
+    });
   }
 }
 
 export const actions: Actions = {
-  choose: (event) => leaveFor(event, (plan) => openCheckout(event, plan), NO_PAYMENT_PAGE),
-  manage: (event) => leaveFor(event, () => openPortal(event), NO_PORTAL),
+  choose: (event) =>
+    leaveFor(event, (plan) => openCheckout(event, plan), m.settings_billing_checkout_error()),
+  manage: (event) => leaveFor(event, () => openPortal(event), m.settings_billing_portal_error()),
   switch: change,
   keep: change
 };

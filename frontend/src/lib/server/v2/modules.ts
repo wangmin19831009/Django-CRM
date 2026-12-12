@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Server-side calls to the modules API (`/api/org/modules/`), the guard of
  * module pages, and the page an API `module_off` refusal becomes.
@@ -127,7 +128,7 @@ export function moduleErrors(err: unknown): string[] {
     const text = body?.errors ?? body?.detail;
     if (typeof text === 'string' && text.trim()) return [text];
   }
-  return [readableError(err, 'Could not save the modules.')];
+  return [readableError(err, m.error_save_the_modules())];
 }
 
 /**
@@ -142,7 +143,7 @@ export async function moduleGuard(event: { route: { id: string | null }; cookies
   const answer = await getModules(event);
   const refusal = refusalFor(event.route.id, answer?.modules ?? null);
   if (refusal) {
-    error(404, `${refusal.label} is switched off for this organization.`, {
+    error(404, m.error_disabled_module({ module: refusal.label }), {
       code: 'module_off',
       module: refusal.key,
       label: refusal.label

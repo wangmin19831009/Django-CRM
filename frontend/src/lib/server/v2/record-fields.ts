@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Field rendering and form collection shared by every record page that shows
  * or edits per-org custom fields. Imports only browser-safe helpers, so it is
@@ -38,7 +39,7 @@ export function displayValue(definition: FieldDefinition, value: unknown): strin
 
   switch (definition.field_type) {
     case 'checkbox':
-      return value ? 'Yes' : 'No';
+      return value ? m.common_yes() : m.common_no();
     case 'date': {
       const text = longDate(value as string);
       return text === '—' ? String(value) : text;
@@ -105,7 +106,7 @@ export function pairForEdit(
     ) {
       // A dropdown's stored value is the option's string `value`.
       const value = raw as string;
-      options = [...options, { value, label: `${value} (no longer an option)` }];
+      options = [...options, { value, label: m.objects_no_longer_an_option({ value }) }];
     }
     return {
       key: d.key,

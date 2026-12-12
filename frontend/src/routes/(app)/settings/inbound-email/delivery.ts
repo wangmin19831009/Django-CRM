@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What an inbound address actually does with mail, as opposed to what its
  * on/off switch says.
@@ -63,17 +64,17 @@ export function deliveryState(
   return 'live';
 }
 
-const LABEL: Record<string, string> = {
-  off: 'Creating nothing',
-  unsupported: 'Provider not wired up',
-  unconfirmed: 'Not connected yet',
-  live: 'Creating tickets'
+const LABEL: Record<string, () => string> = {
+  off: m.settings_inbound_email_creating_nothing,
+  unsupported: m.settings_inbound_email_provider_not_wired_up,
+  unconfirmed: m.settings_inbound_email_not_connected_yet,
+  live: m.settings_inbound_email_creating_tickets
 };
 
 /** @param creates the mailbox's `creates`: `tickets` or `leads` */
 export function deliveryLabel(state: string, creates: string = 'tickets') {
-  if (state === 'live' && creates === 'leads') return 'Creating leads';
-  return LABEL[state] ?? LABEL.off;
+  if (state === 'live' && creates === 'leads') return m.settings_inbound_email_creating_leads();
+  return (LABEL[state] ?? LABEL.off)();
 }
 
 const TONE: Record<string, Tone> = {
@@ -104,17 +105,19 @@ export function deliveryExplanation(
 ) {
   if (state === 'off') {
     return creates === 'leads'
-      ? 'Mail still arrives here and no lead is made. Nothing bounces, so a portal or a person writing here gets no error and the enquiry is lost.'
-      : 'Mail still arrives here and no ticket is opened. Nothing bounces, so whoever wrote gets silence rather than an error.';
+      ? m.settings_inbound_email_leads_disabled_hint()
+      : m.settings_inbound_email_tickets_disabled_hint();
   }
   if (state === 'unsupported') {
-    return `${providerLabel} deliveries are not implemented. The webhook refuses them, so mail to this address becomes nothing whatever else is set here.`;
+    return m.settings_inbound_email_unsupported_provider_hint({ provider: providerLabel });
   }
   if (state === 'unconfirmed') {
     if (SECRET_PROVIDERS.includes(provider)) {
-      return `Waiting for its ${provider === 'postmark' ? 'basic-auth password' : 'signing key'}. Every post is refused until an admin stores the webhook secret on this address.`;
+      return provider === 'postmark'
+        ? m.settings_inbound_email_postmark_unconfirmed_hint()
+        : m.settings_inbound_email_mailgun_unconfirmed_hint();
     }
-    return 'Waiting for its SNS topic. Every message is refused until this address has a Topic ARN: an admin can enter it here, or it is set when AWS confirms a subscription from an AWS account this server allows.';
+    return m.settings_inbound_email_ses_unconfirmed_hint();
   }
   return null;
 }
@@ -151,7 +154,9 @@ export function silentMailboxes<M extends DeliveryMailbox>(mailboxes: M[] | unde
  * rewrite a mailbox already set to it. It says so instead.
  */
 export function providerChoiceLabel(value: string, label: string) {
-  return SUPPORTED_PROVIDERS.includes(value) ? label : `${label} (not wired up yet)`;
+  return SUPPORTED_PROVIDERS.includes(value)
+    ? label
+    : m.settings_inbound_email_not_wired_up_yet({ label });
 }
 
 /**

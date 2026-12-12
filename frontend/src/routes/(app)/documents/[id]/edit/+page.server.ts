@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
   getDocumentForEdit,
@@ -25,7 +26,7 @@ export const load: PageServerLoad = async (event) => {
     return await getDocumentForEdit(event, event.params.id);
   } catch (err) {
     if (apiStatus(err) === 404) {
-      error(404, 'That document does not exist, or it belongs to another org.');
+      error(404, m.docs_manage_not_found());
     }
     throw err;
   }
@@ -60,7 +61,7 @@ export const actions: Actions = {
     const file = picked instanceof File && picked.size > 0 ? picked : null;
 
     if (!title) {
-      return fail(400, { values, error: 'Give the document a title.' });
+      return fail(400, { values, error: m.docs_form_title_required() });
     }
 
     try {
@@ -71,11 +72,11 @@ export const actions: Actions = {
       );
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { values, error: 'Only the owner or an admin can change this document.' });
+        return fail(403, { values, error: m.docs_manage_edit_denied() });
       }
       return fail(400, {
         values,
-        error: readableError(err, 'Could not save this document.')
+        error: readableError(err, m.docs_manage_save_failed())
       });
     }
 
@@ -87,11 +88,11 @@ export const actions: Actions = {
       await deleteDocument(event, event.params.id);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { error: 'Only the owner or an admin can delete this document.' });
+        return fail(403, { error: m.docs_manage_delete_denied() });
       }
       // Already gone is the outcome the caller wanted; treat 404 as done.
       if (apiStatus(err) === 404) redirect(303, '/documents');
-      return fail(400, { error: readableError(err, 'Could not delete this document.') });
+      return fail(400, { error: readableError(err, m.docs_manage_delete_failed()) });
     }
 
     redirect(303, '/documents');

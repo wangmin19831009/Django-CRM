@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * An account's statement (#810): per currency, the opening balance, the
    * period's invoices, payments and cancellations with a running balance, and
@@ -27,17 +29,19 @@
     `?start_date=${period.start_date}&end_date=${period.end_date}`;
 </script>
 
-<PageHeader title="Statement" record>
+<PageHeader title={m.crm_accounts_statement()} record>
   {#snippet crumb()}
-    <a href={resolve('accounts')}>Accounts</a>
+    <a href={resolve('accounts')}>{m.nav_accounts()}</a>
     <ChevronRight size={12} />
-    <a href={resolve(`accounts/${data.accountId}`)}>{statement?.account.name || 'Account'}</a>
+    <a href={resolve(`accounts/${data.accountId}`)}
+      >{statement?.account.name || m.common_account()}</a
+    >
   {/snippet}
   {#snippet sub()}
     {#if statement}
-      {longDate(statement.start_date)} to {longDate(statement.end_date)}
+      {m.filters_range({ from: longDate(statement.start_date), to: longDate(statement.end_date) })}
     {:else}
-      What the account was billed, paid and owes
+      {m.crm_accounts_statement_intro()}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -48,7 +52,8 @@
         target="_blank"
         rel="noopener"
       >
-        <Download size={14} /> Download PDF
+        <Download size={14} />
+        {m.crm_accounts_download_pdf()}
       </a>
     {/if}
   {/snippet}
@@ -58,17 +63,21 @@
   <div class="v2-pad" style="padding-bottom:32px">
     {#if !data.can_view}
       <div class="v2-card stmt-note">
-        <strong>Statements are for administrators.</strong>
+        <strong>{m.crm_accounts_statements_are_for_administrators()}</strong>
         <p>
-          A statement adds up every invoice on the account, including ones you may not open, so it
-          is limited to admins. The invoices you can open are on
-          <a href={resolve(`accounts/${data.accountId}`)}>the account's page</a>.
+          {#each messageParts(({ link }) => m.crm_accounts_statement_restricted( { link } ), 'link') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<a href={resolve(`accounts/${data.accountId}`)}
+                >{m.crm_accounts_the_accounts_page()}</a
+              >
+            {/if}
+          {/each}
         </p>
       </div>
     {:else}
       <form method="GET" class="stmt-period">
         <div class="v2-field">
-          <label for="s-start">From</label>
+          <label for="s-start">{m.crm_accounts_from()}</label>
           <input
             id="s-start"
             name="start_date"
@@ -79,7 +88,7 @@
           />
         </div>
         <div class="v2-field">
-          <label for="s-end">To</label>
+          <label for="s-end">{m.crm_accounts_to()}</label>
           <input
             id="s-end"
             name="end_date"
@@ -89,15 +98,15 @@
             required
           />
         </div>
-        <button class="v2-btn v2-btn-primary">Show</button>
+        <button class="v2-btn v2-btn-primary">{m.common_show()}</button>
       </form>
       <div class="stmt-presets">
         {#if data.previous}
           <a href={resolve(`accounts/${data.accountId}/statement${query(data.previous)}`)}
-            >Previous month</a
+            >{m.crm_accounts_previous_month()}</a
           >
         {/if}
-        <a href={resolve(`accounts/${data.accountId}/statement`)}>This month</a>
+        <a href={resolve(`accounts/${data.accountId}/statement`)}>{m.crm_accounts_this_month()}</a>
       </div>
 
       {#if data.error}
@@ -109,25 +118,32 @@
           {@const inCredit = section.closing_balance < 0}
           <section class="stmt-section">
             {#if statement.currencies.length > 1}
-              <h2 class="v2-label">In {section.currency}</h2>
+              <h2 class="v2-label">
+                {m.crm_accounts_statement_currency({ currency: section.currency })}
+              </h2>
             {/if}
             <div class="v2-stats" style="margin-bottom:12px">
               <StatCard
-                label="Opening balance"
+                label={m.crm_accounts_opening_balance()}
                 value={money(section.opening_balance, section.currency)}
                 tone="slate"
               />
-              <StatCard label="Invoiced" value={money(section.invoiced, section.currency)} />
               <StatCard
-                label="Paid"
+                label={m.crm_accounts_invoiced()}
+                value={money(section.invoiced, section.currency)}
+              />
+              <StatCard
+                label={m.crm_accounts_paid()}
                 value={money(section.paid, section.currency)}
                 tone="moss"
                 detail={section.cancelled
-                  ? `${money(section.cancelled, section.currency)} cancelled`
+                  ? m.crm_accounts_statement_cancelled_amount({
+                      amount: money(section.cancelled, section.currency)
+                    })
                   : undefined}
               />
               <StatCard
-                label={inCredit ? 'In credit' : 'Balance due'}
+                label={inCredit ? m.crm_accounts_in_credit() : m.crm_accounts_balance_due()}
                 value={money(Math.abs(section.closing_balance), section.currency)}
                 tone={section.closing_balance > 0 ? 'rust' : 'moss'}
               />
@@ -136,18 +152,18 @@
               <table class="v2-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Invoice</th>
-                    <th>Details</th>
-                    <th class="v2-r">Amount</th>
-                    <th class="v2-r">Balance</th>
+                    <th>{m.crm_accounts_date()}</th>
+                    <th>{m.crm_accounts_invoice()}</th>
+                    <th>{m.common_details()}</th>
+                    <th class="v2-r">{m.crm_accounts_amount()}</th>
+                    <th class="v2-r">{m.crm_accounts_balance()}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>{shortDate(statement.start_date)}</td>
                     <td data-m="hide"></td>
-                    <td data-m="meta" class="v2-muted">Opening balance</td>
+                    <td data-m="meta" class="v2-muted">{m.crm_accounts_opening_balance()}</td>
                     <td data-m="hide"></td>
                     <td class="v2-r v2-num" data-m="tag"
                       >{money(section.opening_balance, section.currency)}</td
@@ -170,7 +186,7 @@
                       >
                         {money(entry.amount, section.currency)}
                       </td>
-                      <td class="v2-r v2-num" data-m="meta" data-l="Balance"
+                      <td class="v2-r v2-num" data-m="meta" data-l={m.crm_accounts_balance()}
                         >{money(entry.balance, section.currency)}</td
                       >
                     </tr>
@@ -181,7 +197,7 @@
           </section>
         {:else}
           <p class="v2-sub stmt-empty">
-            Nothing was billed or paid in this period, and nothing is owed.
+            {m.crm_accounts_statement_no_entries()}
           </p>
         {/each}
       {/if}

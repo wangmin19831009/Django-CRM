@@ -260,3 +260,14 @@ describe('EduPlus login in the server hook', () => {
     expect(incoming.cookies.set).not.toHaveBeenCalled();
   });
 });
+
+it('skips session rotation only for the language POST', async () => {
+  const e = event({ jwt_access: jwt({ exp: 1 }), jwt_refresh: 'expired', org: ORG });
+  e.url = new URL('http://app.test/login/preferences/language');
+  e.route.id = '/(no-layout)/login/preferences/language';
+  e.request = new Request(e.url, { method: 'POST' });
+  await handle({ event: e, resolve });
+  expect(axios.post).not.toHaveBeenCalled();
+  expect(e.cookies.set).not.toHaveBeenCalled();
+  expect(e.cookies.delete).not.toHaveBeenCalled();
+});

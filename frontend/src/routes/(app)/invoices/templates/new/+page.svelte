@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * A new invoice template: name, the two brand colours, an optional logo, and
@@ -46,11 +47,11 @@
   let saving = $state(false);
 </script>
 
-<PageHeader title="New template" record center width="62ch">
+<PageHeader title={m.billing_template_new()} record center width="62ch">
   {#snippet crumb()}
-    <a href={resolve('invoices/templates')}>Templates</a>
+    <a href={resolve('invoices/templates')}>{m.billing_template_heading()}</a>
     <ChevronRight size={12} />
-    <span>New</span>
+    <span>{m.billing_form_new()}</span>
   {/snippet}
 </PageHeader>
 
@@ -60,16 +61,14 @@
       <div class="v2-next" role="note">
         <Lock size={17} style="flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">Admins only</div>
+          <div style="font-weight:600">{m.billing_form_admins_only()}</div>
           <div class="v2-sub" style="margin-top:2px">
-            Invoice templates are shared config for the whole org, every invoice's look, so only an
-            administrator can create one. You can still see how existing templates look on the
-            templates page.
+            {m.billing_template_create_restricted()}
           </div>
         </div>
       </div>
       <a class="v2-btn" href={resolve('invoices/templates')} style="margin-top:16px"
-        >Back to templates</a
+        >{m.billing_template_back()}</a
       >
     </div>
   {:else}
@@ -95,20 +94,20 @@
       {/if}
 
       <label class="v2-field">
-        <span class="v2-label">Name</span>
+        <span class="v2-label">{m.common_name()}</span>
         <input
           class="v2-input"
           name="name"
           required
           maxlength="100"
           value={values.name ?? ''}
-          placeholder="Standard invoice"
+          placeholder={m.billing_template_name_placeholder()}
         />
       </label>
 
       <div class="color-row">
         <label class="color-field">
-          <span class="v2-label">Primary colour</span>
+          <span class="v2-label">{m.billing_template_primary_colour()}</span>
           <input
             class="color-swatch"
             type="color"
@@ -117,7 +116,7 @@
           />
         </label>
         <label class="color-field">
-          <span class="v2-label">Secondary colour</span>
+          <span class="v2-label">{m.billing_template_secondary_colour()}</span>
           <input
             class="color-swatch"
             type="color"
@@ -127,55 +126,68 @@
         </label>
       </div>
       <p class="v2-sub" style="font-size:11.5px;margin:-6px 0 16px">
-        Picked, not typed, so the value sent is always a valid six digit hex.
+        {m.billing_template_colour_hint()}
       </p>
 
       <label class="v2-field">
-        <span class="v2-label">Logo <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_logo()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <input class="v2-input" type="file" name="logo" accept="image/*" />
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Default notes <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_default_notes()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea
           class="v2-input"
           name="default_notes"
           rows="3"
-          placeholder="Thanks for your business.">{values.default_notes ?? ''}</textarea
+          placeholder={m.billing_template_notes_placeholder()}
+          >{values.default_notes ?? ''}</textarea
         >
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Default terms <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_default_terms()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea
           class="v2-input"
           name="default_terms"
           rows="3"
-          placeholder="Payment due within 30 days.">{values.default_terms ?? ''}</textarea
+          placeholder={m.billing_template_terms_placeholder()}
+          >{values.default_terms ?? ''}</textarea
         >
       </label>
 
       <label class="v2-field">
-        <span class="v2-label">Footer text <span class="opt">(optional)</span></span>
+        <span class="v2-label"
+          >{m.billing_template_footer_text()}
+          <span class="opt">{m.billing_form_optional_hint()}</span></span
+        >
         <textarea class="v2-input" name="footer_text" rows="2">{values.footer_text ?? ''}</textarea>
       </label>
 
       <label class="flag">
         <input type="checkbox" name="is_default" checked={values.is_default === true} />
         <span>
-          <strong>Make this the default template</strong>
+          <strong>{m.billing_template_set_default()}</strong>
           <span class="v2-sub">
-            Only one template can be the default at a time. Turning this on replaces whichever
-            template holds it now, new invoices will print with this one instead.
+            {m.billing_template_set_default_hint()}
           </span>
         </span>
       </label>
 
       <div style="display:flex;gap:9px;margin-top:6px">
         <button class="v2-btn v2-btn-primary" type="submit" disabled={saving}>
-          {saving ? 'Creating…' : 'Create template'}
+          {saving ? m.billing_template_creating() : m.billing_template_create()}
         </button>
-        <a class="v2-btn" href={resolve('invoices/templates')}>Cancel</a>
+        <a class="v2-btn" href={resolve('invoices/templates')}>{m.common_cancel()}</a>
       </div>
     </form>
   {/if}

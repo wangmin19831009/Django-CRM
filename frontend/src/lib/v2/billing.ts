@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Billing on screen, browser-safe. `data.billing` is the shell's probe of
  * `GET /api/billing/` (`#lib/server/v2/billing.js`), null wherever billing is
@@ -44,10 +45,12 @@ export function planButton(
   plan: PlanOffer
 ): { action: 'choose' | 'switch' | 'keep'; label: string; confirm: string } | null {
   if (plan.action === 'keep') {
-    return plan.current ? { action: 'keep', label: `Keep ${plan.name}`, confirm: '' } : null;
+    return plan.current
+      ? { action: 'keep', label: m.billing_keep({ name: plan.name }), confirm: '' }
+      : null;
   }
   if (plan.current || !plan.action) return null;
   return plan.action === 'choose'
-    ? { action: 'choose', label: `Choose ${plan.name}`, confirm: '' }
-    : { action: 'switch', label: `Switch to ${plan.name}`, confirm: plan.confirm };
+    ? { action: 'choose', label: m.billing_choose({ name: plan.name }), confirm: '' }
+    : { action: 'switch', label: m.billing_switch_to({ name: plan.name }), confirm: plan.confirm };
 }

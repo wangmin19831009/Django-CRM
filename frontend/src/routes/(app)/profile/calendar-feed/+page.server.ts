@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   getCalendarFeed,
@@ -21,7 +22,7 @@ export const actions: Actions = {
     try {
       return { url: await issueCalendarFeed({ cookies }) };
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not create the calendar feed.') });
+      return fail(400, { error: readableError(err, m.user_profile_calendar_create_failed()) });
     }
   },
 
@@ -30,7 +31,7 @@ export const actions: Actions = {
     try {
       await disableCalendarFeed({ cookies });
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not turn the calendar feed off.') });
+      return fail(400, { error: readableError(err, m.user_profile_calendar_disable_failed()) });
     }
     return { disabled: true };
   }

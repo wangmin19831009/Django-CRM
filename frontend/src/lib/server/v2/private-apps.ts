@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Private apps (`/api/private-apps/`): apps an admin uploads as a file, previews
  * on a consent screen and installs. Admins only, and only where the server
@@ -35,7 +36,7 @@ export const isUploadId = (id: unknown): id is string => typeof id === 'string' 
 export const isPrivateAppId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
 
 function checked(id: string, ok: (id: unknown) => boolean): string {
-  if (!ok(id)) error(404, 'Not found.');
+  if (!ok(id)) error(404, m.settings_apps_not_found());
   return encodeURIComponent(id);
 }
 

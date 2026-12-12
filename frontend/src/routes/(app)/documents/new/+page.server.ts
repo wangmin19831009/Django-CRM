@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { getUploadOptions, uploadDocument, STATUS_CHOICES } from '#lib/server/v2/documents.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -37,10 +38,10 @@ export const actions: Actions = {
     // Mirror the server's required-field checks so an obvious miss does not cost
     // a round trip. The serializer enforces both regardless.
     if (!title) {
-      return fail(400, { values, error: 'Give the document a title.' });
+      return fail(400, { values, error: m.docs_form_title_required() });
     }
     if (!(file instanceof File) || file.size === 0) {
-      return fail(400, { values, error: 'Choose a file to upload.' });
+      return fail(400, { values, error: m.docs_upload_file_required() });
     }
 
     try {
@@ -48,11 +49,11 @@ export const actions: Actions = {
     } catch (err) {
       const code = apiStatus(err);
       if (code === 401 || code === 403) {
-        return fail(code, { values, error: 'You do not have permission to upload here.' });
+        return fail(code, { values, error: m.docs_upload_permission_denied() });
       }
       return fail(400, {
         values,
-        error: readableError(err, 'Could not upload this document.')
+        error: readableError(err, m.docs_upload_failed())
       });
     }
 

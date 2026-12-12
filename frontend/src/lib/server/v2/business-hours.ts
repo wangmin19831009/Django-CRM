@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Business hours: the wiring behind `/settings/business-hours`.
  *
@@ -40,13 +41,13 @@ type Schemas = components['schemas'];
 
 /** Monday-first weekday label ↔ the model's field prefix. */
 const WEEKDAYS = [
-  ['Monday', 'monday'],
-  ['Tuesday', 'tuesday'],
-  ['Wednesday', 'wednesday'],
-  ['Thursday', 'thursday'],
-  ['Friday', 'friday'],
-  ['Saturday', 'saturday'],
-  ['Sunday', 'sunday']
+  ['Monday', 'monday', m.settings_business_hours_monday],
+  ['Tuesday', 'tuesday', m.settings_business_hours_tuesday],
+  ['Wednesday', 'wednesday', m.settings_business_hours_wednesday],
+  ['Thursday', 'thursday', m.settings_business_hours_thursday],
+  ['Friday', 'friday', m.settings_business_hours_friday],
+  ['Saturday', 'saturday', m.settings_business_hours_saturday],
+  ['Sunday', 'sunday', m.settings_business_hours_sunday]
 ] as const;
 
 /** "09:00:00" → "09:00"; null/"" stays null (a closed day). */
@@ -99,12 +100,12 @@ export async function getBusinessHours({ cookies }: { cookies: Cookies }) {
  */
 function unfoldDays(days: { day: string; open: string | null; close: string | null }[]) {
   const flat: Record<string, string | null> = {};
-  for (const [label, key] of WEEKDAYS) {
+  for (const [label, key, weekday] of WEEKDAYS) {
     const entry = days.find((d) => d.day === label);
     const open = entry?.open || null;
     const close = entry?.close || null;
     if (Boolean(open) !== Boolean(close)) {
-      throw new Error(`${label} needs both an opening and a closing time, or neither.`);
+      throw new Error(m.business_hours_incomplete_day({ day: weekday() }));
     }
     flat[`${key}_open`] = open;
     flat[`${key}_close`] = close;
@@ -130,7 +131,7 @@ export async function updateBusinessHours(
   days: { day: string; open: string | null; close: string | null }[],
   meta: { name: string; timezone: string; [key: string]: unknown }
 ): Promise<Schemas['BusinessCalendar']> {
-  if (!calendarId) throw new Error('Which calendar? No calendar id was given.');
+  if (!calendarId) throw new Error(m.business_hours_which_calendar_no_calendar_id_was_given());
   const body = { ...unfoldDays(days), name: meta.name, timezone: meta.timezone };
   return await apiRequest(
     `/business-hours/calendar/${calendarId}/`,
@@ -153,7 +154,7 @@ export async function addHoliday(
   calendarId: string,
   values: { date: string; name: string }
 ): Promise<Schemas['BusinessHoliday']> {
-  if (!values?.date) throw new Error('A holiday needs a date.');
+  if (!values?.date) throw new Error(m.business_hours_a_holiday_needs_a_date());
   const body = { date: values.date, name: values.name };
   return await apiRequest(
     `/business-hours/calendar/${calendarId}/holidays/`,
@@ -174,7 +175,7 @@ export async function removeHoliday(
   calendarId: string,
   holidayId: string
 ): Promise<null> {
-  if (!holidayId) throw new Error('Which holiday? No holiday id was given.');
+  if (!holidayId) throw new Error(m.business_hours_which_holiday_no_holiday_id_was_given());
   return await apiRequest(
     `/business-hours/calendar/${calendarId}/holidays/${holidayId}/`,
     { method: 'DELETE' },

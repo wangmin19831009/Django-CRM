@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { addContactNote, deleteContact, getContact } from '#lib/server/v2/contacts.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -57,14 +58,14 @@ export const actions: Actions = {
       picked && typeof picked === 'object' && 'size' in picked && picked.size > 0 ? picked : null;
 
     if (!comment && !file) {
-      return fail(400, { message: 'Write a note or attach a file before you save.' });
+      return fail(400, { message: m.crm_contacts_note_or_file_required() });
     }
 
     try {
       await addContactNote({ cookies }, params.id, comment, file);
     } catch (err) {
       const message = (err as { message?: unknown } | null | undefined)?.message;
-      return fail(400, { message: String(message ?? 'Could not save that note.') });
+      return fail(400, { message: String(message ?? m.crm_contacts_note_save_failed()) });
     }
 
     return { noted: true };
@@ -80,7 +81,7 @@ export const actions: Actions = {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { deleteError: readableError(err, 'Could not delete this contact.') });
+      return fail(code, { deleteError: readableError(err, m.crm_contacts_delete_failed()) });
     }
     redirect(303, '/contacts');
   }

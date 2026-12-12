@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
+  import { CASE_STATUS_LABEL, CASE_PRIORITY_LABEL, CASE_TYPE_LABEL } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a ticket.
@@ -38,9 +41,8 @@
   let errors = $derived.by(() => {
     const e: Record<string, string> = {};
     const name = (form.name ?? '').trim();
-    if (!name) e.name = 'A ticket needs a subject.';
-    else if (name.length > 64)
-      e.name = `Subjects are capped at 64 characters (this is ${name.length}).`;
+    if (!name) e.name = m.support_tickets_a_ticket_needs_a_subject();
+    else if (name.length > 64) e.name = m.support_tickets_subject_limit({ length: name.length });
 
     return e;
   });
@@ -59,9 +61,9 @@
   };
 </script>
 
-<PageHeader title="Edit ticket" center>
+<PageHeader title={m.support_tickets_edit_ticket()} center>
   {#snippet crumb()}
-    <a href={resolve('tickets')}>Tickets</a>
+    <a href={resolve('tickets')}>{m.nav_tickets()}</a>
     <ChevronRight size={12} />
     <a href={resolve(`tickets/${ticket.id}`)}>{ticket.name}</a>
   {/snippet}
@@ -77,14 +79,14 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this change</div>
+          <div style="font-weight:600">{m.support_tickets_the_server_refused_this_change()}</div>
           <div class="v2-sub" style="margin-top:2px">{result.error}</div>
         </div>
       </div>
     {/if}
 
     <div class="v2-field">
-      <label for="f-name">Subject</label>
+      <label for="f-name">{m.support_tickets_subject()}</label>
       <input
         id="f-name"
         name="name"
@@ -98,27 +100,27 @@
 
     <div class="triple">
       <div class="v2-field">
-        <label for="f-status">Status</label>
+        <label for="f-status">{m.common_status()}</label>
         <select id="f-status" name="status" class="v2-input" bind:value={form.status}>
           {#each data.statuses as s (s.value)}
-            <option value={s.value}>{s.label}</option>
+            <option value={s.value}>{CASE_STATUS_LABEL[s.value] ?? s.label}</option>
           {/each}
         </select>
       </div>
       <div class="v2-field">
-        <label for="f-priority">Priority</label>
+        <label for="f-priority">{m.common_priority()}</label>
         <select id="f-priority" name="priority" class="v2-input" bind:value={form.priority}>
           {#each data.priorities as p (p.value)}
-            <option value={p.value}>{p.label}</option>
+            <option value={p.value}>{CASE_PRIORITY_LABEL[p.value] ?? p.label}</option>
           {/each}
         </select>
       </div>
       <div class="v2-field">
-        <label for="f-type">Type</label>
+        <label for="f-type">{m.support_tickets_type()}</label>
         <select id="f-type" name="case_type" class="v2-input" bind:value={form.case_type}>
-          <option value="">Not set</option>
+          <option value="">{m.common_not_set()}</option>
           {#each data.caseTypes as t (t.value)}
-            <option value={t.value}>{t.label}</option>
+            <option value={t.value}>{CASE_TYPE_LABEL[t.value] ?? t.label}</option>
           {/each}
         </select>
       </div>
@@ -126,7 +128,7 @@
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-closed">Closed on</label>
+        <label for="f-closed">{m.support_tickets_closed_on()}</label>
         <input
           id="f-closed"
           name="closed_on"
@@ -139,16 +141,16 @@
              close itself, and a date already saved is left alone. -->
         <p class="v2-hint" id="f-closed-hint">
           {#if data.form.closed_on}
-            Left empty, the saved date is kept.
+            {m.support_tickets_left_empty_the_saved_date_is_kept()}
           {:else}
-            Optional. Left empty, a close is dated today in your organization's timezone.
+            {m.support_tickets_optional_left_empty_a_close_is_dated()}
           {/if}
         </p>
       </div>
       <div class="v2-field">
-        <label for="f-owner">Assignee</label>
+        <label for="f-owner">{m.support_tickets_assignee()}</label>
         <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
-          <option value="">Nobody</option>
+          <option value="">{m.support_tickets_nobody()}</option>
           {#each data.owners as o (o.id)}
             <option value={o.id}>{o.name}</option>
           {/each}
@@ -161,15 +163,19 @@
         <input type="hidden" name="assigned_to_original" value={data.form.assigned_to} />
         {#if data.server.assignee_count > 1}
           <p class="v2-hint">
-            <span class="v2-num">{data.server.assignee_count}</span> people are on this ticket. Changing
-            this replaces all of them.
+            {#each messageParts(({ count }) => m.support_tickets_edit_assignee_total( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{data.server.assignee_count}</span>
+              {/if}
+            {/each}
+            {m.support_tickets_edit_replace_assignees()}
           </p>
         {/if}
       </div>
     </div>
 
     <div class="v2-field">
-      <label for="f-contacts">People affected</label>
+      <label for="f-contacts">{m.support_tickets_people_affected()}</label>
       <select
         id="f-contacts"
         name="contacts"
@@ -188,11 +194,11 @@
         what makes "remove the last person" expressible.
       -->
       <input type="hidden" name="contacts_present" value="1" />
-      <p class="v2-hint">Hold ctrl or cmd to pick more than one.</p>
+      <p class="v2-hint">{m.support_tickets_hold_ctrl_or_cmd_to_pick_more()}</p>
     </div>
 
     <div class="v2-field">
-      <label for="f-desc">What happened</label>
+      <label for="f-desc">{m.support_tickets_what_happened()}</label>
       <textarea
         id="f-desc"
         name="description"
@@ -203,19 +209,23 @@
 
     <p class="v2-sub" style="font-size:12px;margin:6px 0 0">
       {#if data.server.account}
-        Linked to <a href={resolve(`accounts/${data.server.account.id}`)}
-          >{data.server.account.name}</a
-        >, which cannot be changed after the ticket is raised.
+        {#each messageParts(({ account }) => m.support_tickets_edit_account_locked( { account } ), 'account') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<a href={resolve(`accounts/${data.server.account.id}`)}
+              >{data.server.account.name}</a
+            >
+          {/if}
+        {/each}
       {:else}
-        Not linked to an account, and that cannot be changed after the ticket is raised.
+        {m.support_tickets_not_linked_to_an_account_and_that()}
       {/if}
       {#if data.server.team_count || data.server.tag_count}
-        <span class="v2-num">{data.server.team_count}</span> team{data.server.team_count === 1
-          ? ''
-          : 's'} and <span class="v2-num">{data.server.tag_count}</span> tag{data.server
-          .tag_count === 1
-          ? ''
-          : 's'} are kept as they are.
+        {#each messageParts(({ teams, tags }) => m.support_tickets_edit_teams_tags_locked( { teams, tags } ), 'teams', 'tags') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'teams'}<span class="v2-num">{data.server.team_count}</span>
+          {:else}<span class="v2-num">{data.server.tag_count}</span>
+          {/if}
+        {/each}
       {/if}
     </p>
 
@@ -223,12 +233,12 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <div class="actions">
-      <button class="v2-btn v2-btn-primary" type="submit">Save ticket</button>
-      <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit">{m.support_tickets_save_ticket()}</button>
+      <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

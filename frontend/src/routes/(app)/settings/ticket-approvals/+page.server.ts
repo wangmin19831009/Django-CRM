@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   getApprovalRules,
@@ -57,9 +58,11 @@ export const actions: Actions = {
       await createApprovalRule(event, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { create: { error: 'Only an admin can change approval rules.' } });
+        return fail(403, { create: { error: m.settings_ticket_approvals_write_forbidden() } });
       }
-      return fail(400, { create: { error: readableError(err, 'Could not add the rule.') } });
+      return fail(400, {
+        create: { error: readableError(err, m.settings_ticket_approvals_create_failed()) }
+      });
     }
     return { created: true };
   },
@@ -72,9 +75,11 @@ export const actions: Actions = {
       await updateApprovalRule(event, id, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { update: { error: 'Only an admin can change approval rules.' } });
+        return fail(403, { update: { error: m.settings_ticket_approvals_write_forbidden() } });
       }
-      return fail(400, { update: { error: readableError(err, 'Could not save the rule.') } });
+      return fail(400, {
+        update: { error: readableError(err, m.settings_ticket_approvals_update_failed()) }
+      });
     }
     return { updated: true };
   },
@@ -86,10 +91,10 @@ export const actions: Actions = {
       await updateApprovalRule(event, id, { is_active: false });
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { deactivate: { error: 'Only an admin can change approval rules.' } });
+        return fail(403, { deactivate: { error: m.settings_ticket_approvals_write_forbidden() } });
       }
       return fail(400, {
-        deactivate: { error: readableError(err, 'Could not turn the rule off.') }
+        deactivate: { error: readableError(err, m.settings_ticket_approvals_deactivate_failed()) }
       });
     }
     return { deactivated: true };
@@ -110,10 +115,10 @@ export const actions: Actions = {
       await updateApprovalRule(event, id, { is_active: true });
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { activate: { error: 'Only an admin can change approval rules.' } });
+        return fail(403, { activate: { error: m.settings_ticket_approvals_write_forbidden() } });
       }
       return fail(400, {
-        activate: { error: readableError(err, 'Could not turn the rule on.') }
+        activate: { error: readableError(err, m.settings_ticket_approvals_activate_failed()) }
       });
     }
     return { activated: true };
@@ -135,9 +140,11 @@ export const actions: Actions = {
       outcome = await deleteApprovalRule(event, id);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { remove: { error: 'Only an admin can change approval rules.' } });
+        return fail(403, { remove: { error: m.settings_ticket_approvals_write_forbidden() } });
       }
-      return fail(400, { remove: { error: readableError(err, 'Could not delete the rule.') } });
+      return fail(400, {
+        remove: { error: readableError(err, m.settings_ticket_approvals_delete_failed()) }
+      });
     }
     return { removed: !outcome.turned_off, remove: { turned_off: outcome.turned_off } };
   }

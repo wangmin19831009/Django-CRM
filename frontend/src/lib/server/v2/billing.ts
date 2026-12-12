@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Billing (`/api/billing/`): the org's plan for every member and, for admins,
  * its state, a notice while a payment is failing, and the plans on offer with
@@ -20,7 +21,7 @@ const PLAN_KEY = /^[a-z][a-z0-9_]{0,31}$/;
 const SESSION_ID = /^[A-Za-z0-9_]{1,255}$/;
 const ACTIONS = ['choose', 'switch', 'keep'];
 const PLAN_CODES = ['plan_limit', 'plan_required'];
-const NOT_OFFERED = 'Billing is not available here.';
+const notOffered = () => m.billing_billing_is_not_available_here();
 
 type Event = { cookies: Cookies };
 
@@ -128,20 +129,20 @@ export async function getBilling({ cookies }: Event): Promise<Billing | null> {
  * other failure left to the error page rather than shown as "no billing".
  */
 export async function readBilling({ cookies }: Event): Promise<Billing> {
-  if (absent()) error(404, NOT_OFFERED);
+  if (absent()) error(404, notOffered());
   let body: Enterprise['Billing'];
   try {
     body = await apiRequest('/billing/', { expectedStatuses: [404] }, { cookies });
   } catch (err) {
     if (apiStatus(err) === 404) {
       absentUntil = Date.now() + ABSENT_FOR_MS;
-      error(404, NOT_OFFERED);
+      error(404, notOffered());
     }
     throw err;
   }
   absentUntil = 0;
   const answer = toBilling(body);
-  if (!answer) error(502, 'Billing could not be read. Try again.');
+  if (!answer) error(502, m.billing_billing_could_not_be_read_try_again());
   return answer;
 }
 
@@ -187,9 +188,9 @@ const planBody = (plan: string): FormBody<Enterprise['BillingPlanChoiceRequest']
 /** A plan that is not a key is refused here, as the API would refuse it. */
 function requirePlanKey(plan: unknown): asserts plan is string {
   if (!isPlanKey(plan)) {
-    throw Object.assign(new Error('That plan is not available.'), {
+    throw Object.assign(new Error(m.billing_that_plan_is_not_available()), {
       status: 400,
-      body: { detail: 'That plan is not available.' }
+      body: { detail: m.billing_that_plan_is_not_available() }
     });
   }
 }
@@ -243,8 +244,8 @@ export async function changePlan({ cookies }: Event, plan: unknown): Promise<str
  */
 export function billingRefusal(err: unknown, fallback: string): string {
   const status = apiStatus(err);
-  if (status === 403) return 'Only an organization admin can change the plan.';
-  if (status === 404) return NOT_OFFERED;
+  if (status === 403) return m.billing_only_an_organization_admin_can_change_the_plan();
+  if (status === 404) return notOffered();
   if (status === undefined || !Number.isInteger(status) || status < 400 || status >= 500)
     return fallback;
   const detail = text(apiErrorBody(err)?.detail);

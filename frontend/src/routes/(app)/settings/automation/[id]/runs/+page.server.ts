@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { getRule, listRuns, RULE_GONE } from '#lib/server/v2/automation.js';
+import { m } from '#lib/paraglide/messages.js';
+import { getRule, listRuns } from '#lib/server/v2/automation.js';
 import { UUID } from '#lib/v2/custom-objects.js';
 import { apiStatus } from '#lib/api-errors.js';
 import type { PageServerLoad } from './$types';
@@ -10,7 +11,7 @@ import type { PageServerLoad } from './$types';
  */
 export const load: PageServerLoad = async (event) => {
   const { id } = event.params;
-  if (!UUID.test(id)) error(404, RULE_GONE);
+  if (!UUID.test(id)) error(404, m.settings_automation_rule_gone());
   const offset = Math.max(0, Number.parseInt(event.url.searchParams.get('offset') ?? '0', 10) || 0);
   try {
     const rule = await getRule(event, id);

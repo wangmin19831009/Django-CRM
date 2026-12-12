@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   deleteArticle,
@@ -30,12 +31,14 @@ export const actions: Actions = {
   setStatus: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const status = form.get('status')?.toString() ?? '';
-    if (!status) return fail(400, { error: 'No status to set.' });
+    if (!status) return fail(400, { error: m.support_solutions_no_status_to_set() });
 
     try {
       await updateArticle({ cookies }, params.id, { status });
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not change the status.') });
+      return fail(400, {
+        error: readableError(err, m.support_solutions_could_not_change_the_status())
+      });
     }
     return { status };
   },
@@ -57,7 +60,9 @@ export const actions: Actions = {
       return fail(400, {
         error: readableError(
           err,
-          published ? 'Could not publish this article.' : 'Could not unpublish this article.'
+          published
+            ? m.support_solutions_could_not_publish_this_article()
+            : m.support_solutions_could_not_unpublish_this_article()
         )
       });
     }
@@ -74,7 +79,9 @@ export const actions: Actions = {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { error: readableError(err, 'Could not delete this article.') });
+      return fail(code, {
+        error: readableError(err, m.support_solutions_could_not_delete_this_article())
+      });
     }
     redirect(303, '/solutions');
   }

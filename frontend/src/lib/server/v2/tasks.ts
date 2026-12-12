@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Tasks: the seventh v2 module wired to the real API.
  *
@@ -95,7 +96,8 @@ function toRelated(row: TaskRecord) {
       return {
         kind: parent.kind,
         id: value.id,
-        name: value.name || (parent.kind === 'project' ? 'A project' : '(unnamed)'),
+        name:
+          value.name || (parent.kind === 'project' ? m.work_tasks_a_project() : m.tasks_unnamed()),
         href: parent.href(value.id)
       };
     }
@@ -231,7 +233,7 @@ export async function getTask({ cookies }: { cookies: Cookies }, id: string) {
   } catch (err) {
     rethrowModuleOff(err);
     if (apiStatus(err) === 404) {
-      error(404, 'That task does not exist, or it belongs to another team.');
+      error(404, m.tasks_detail_not_found());
     }
     if (apiStatus(err) === 403) error(403);
     throw err;
@@ -293,7 +295,7 @@ function buildTaskActivity(response: Schemas['TaskDetailResponse']) {
       type: 'file',
       at: a.created_at,
       by: null,
-      body: a.file_name || 'Attachment',
+      body: a.file_name || m.contacts_attachment(),
       href: attachmentHref(a.id)
     });
   }
@@ -305,7 +307,7 @@ function buildTaskActivity(response: Schemas['TaskDetailResponse']) {
       type: 'status',
       at: task.created_at,
       by: null,
-      body: 'Task created'
+      body: m.tasks_task_created()
     });
   }
 

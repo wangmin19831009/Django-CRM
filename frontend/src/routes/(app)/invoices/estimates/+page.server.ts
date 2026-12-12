@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   listEstimates,
@@ -44,14 +45,14 @@ export const actions: Actions = {
   convert: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which estimate? None was given.' });
+    if (!id) return fail(400, { error: m.billing_estimate_missing_id() });
 
     let created;
     try {
       created = await convertEstimate({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not raise an invoice from this estimate.')
+        error: readableError(err, m.billing_estimate_convert_failed())
       });
     }
 
@@ -67,13 +68,13 @@ export const actions: Actions = {
   send: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which estimate? None was given.' });
+    if (!id) return fail(400, { error: m.billing_estimate_missing_id() });
 
     try {
       await sendEstimate({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not send this estimate.')
+        error: readableError(err, m.billing_estimate_send_failed())
       });
     }
     return { sent: true };

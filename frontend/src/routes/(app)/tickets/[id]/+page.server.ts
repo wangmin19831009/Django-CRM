@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect, type Cookies } from '@sveltejs/kit';
 import {
   getTicket,
@@ -122,7 +123,7 @@ export const load: PageServerLoad = async ({ cookies, params, locals, url }) => 
     try {
       merge.targets = await getMergeTargets({ cookies }, params.id, merge.q);
     } catch (err) {
-      merge.error = readableError(err, 'Could not load the tickets to merge into.');
+      merge.error = readableError(err, m.support_tickets_could_not_load_the_tickets_to_merge());
     }
   }
 
@@ -181,7 +182,7 @@ export const load: PageServerLoad = async ({ cookies, params, locals, url }) => 
         parentId: data.ticket.parent?.id ?? null
       });
     } catch (err) {
-      link.error = readableError(err, 'Could not load the tickets to link under.');
+      link.error = readableError(err, m.support_tickets_could_not_load_the_tickets_to_link());
     }
   }
 
@@ -231,7 +232,9 @@ async function applyNow(cookies: Cookies, macroId: string, caseId: string) {
     const applied = await applyMacro({ cookies }, macroId, caseId, undefined);
     return { macroApplied: applySummary(applied) };
   } catch (err) {
-    return fail(400, { macroError: readableError(err, 'Could not apply this macro.') });
+    return fail(400, {
+      macroError: readableError(err, m.support_tickets_could_not_apply_this_macro())
+    });
   }
 }
 
@@ -271,25 +274,30 @@ export const actions: Actions = {
       return fail(400, {
         body,
         internal,
-        error: 'Write something or attach a file before sending.'
+        error: m.support_tickets_write_something_or_attach_a_file_before()
       });
     }
 
     try {
       await replyToTicket({ cookies }, params.id, { body, internal, file });
     } catch (err) {
-      return fail(400, { body, internal, error: readableError(err, 'Could not post this reply.') });
+      return fail(400, {
+        body,
+        internal,
+        error: readableError(err, m.support_tickets_could_not_post_this_reply())
+      });
     }
 
     // The status change and the macro are independent follow-ups: a refused
     // status does not stop the macro from being tried, and every part that
     // failed is named in the one message.
-    const failed: string[] = [];
+    let statusError: string | undefined;
+    let macroError: string | undefined;
     if (status) {
       try {
         await updateTicket({ cookies }, params.id, { status });
       } catch (err) {
-        failed.push(`the status stayed put: ${readableError(err, 'the server gave no reason.')}`);
+        statusError = readableError(err, m.support_tickets_reply_no_reason());
       }
     }
 
@@ -298,17 +306,24 @@ export const actions: Actions = {
       try {
         macroNote = applySummary(await applyMacro({ cookies }, macroId, params.id, macroActions));
       } catch (err) {
-        failed.push(
-          `the macro's actions were not applied: ${readableError(err, 'the server gave no reason.')}`
-        );
+        macroError = readableError(err, m.support_tickets_reply_no_reason());
       }
     }
 
-    if (failed.length) {
+    if (statusError !== undefined || macroError !== undefined) {
+      const error =
+        macroError === undefined
+          ? m.support_tickets_reply_posted_status_failed({ status: statusError ?? '' })
+          : statusError === undefined
+            ? m.support_tickets_reply_posted_macro_failed({ macro: macroError })
+            : m.support_tickets_reply_posted_actions_failed({
+                status: statusError,
+                macro: macroError
+              });
       return fail(400, {
         sent: true,
         macroNote,
-        error: `Reply posted, but ${failed.join(' Also, ')}`
+        error
       });
     }
     return macroNote ? { sent: true, internal, macroNote } : { sent: true, internal };
@@ -324,12 +339,14 @@ export const actions: Actions = {
   setStatus: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const status = form.get('status')?.toString().trim() ?? '';
-    if (!status) return fail(400, { error: 'No status was chosen.' });
+    if (!status) return fail(400, { error: m.support_tickets_no_status_was_chosen() });
 
     try {
       await updateTicket({ cookies }, params.id, { status });
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not change the status.') });
+      return fail(400, {
+        error: readableError(err, m.support_tickets_could_not_change_the_status())
+      });
     }
 
     return { moved: status };
@@ -370,7 +387,9 @@ export const actions: Actions = {
         resolution_comment: comment
       });
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not close this ticket.') });
+      return fail(400, {
+        error: readableError(err, m.support_tickets_could_not_close_this_ticket())
+      });
     }
 
     return {
@@ -388,14 +407,14 @@ export const actions: Actions = {
   merge: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const into = form.get('into')?.toString() ?? '';
-    if (!into) return fail(400, { error: 'Pick a ticket to merge into.' });
+    if (!into) return fail(400, { error: m.support_tickets_pick_a_ticket_to_merge_into() });
 
     let result;
     try {
       result = await mergeTicket({ cookies }, params.id, into);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: readableError(err, 'Could not merge this ticket.')
+        error: readableError(err, m.support_tickets_could_not_merge_this_ticket())
       });
     }
 
@@ -411,19 +430,21 @@ export const actions: Actions = {
   unmerge: async ({ cookies, request }) => {
     const form = await request.formData();
     const sourceId = form.get('source_id')?.toString() ?? '';
-    if (!sourceId) return fail(400, { error: 'No merged ticket was chosen.' });
+    if (!sourceId) return fail(400, { error: m.support_tickets_no_merged_ticket_was_chosen() });
 
     let result;
     try {
       result = await unmergeTicket({ cookies }, sourceId);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: readableError(err, 'Could not unmerge this ticket.')
+        error: readableError(err, m.support_tickets_could_not_unmerge_this_ticket())
       });
     }
 
     const name = result?.source_case?.name;
-    return { unmerged: name ? `Unmerged "${name}".` : 'Unmerged.' };
+    return {
+      unmerged: name ? m.support_tickets_unmerged_name({ name }) : m.support_tickets_unmerged()
+    };
   },
 
   /**
@@ -435,13 +456,13 @@ export const actions: Actions = {
   linkParent: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const parentId = form.get('parent_id')?.toString() ?? '';
-    if (!parentId) return fail(400, { error: 'Pick a ticket to link this one under.' });
+    if (!parentId) return fail(400, { error: m.support_tickets_pick_a_ticket_to_link_this_one() });
 
     try {
       await linkTicketParent({ cookies }, params.id, parentId);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: linkRefusal(err, 'Could not link this ticket.')
+        error: linkRefusal(err, m.support_tickets_could_not_link_this_ticket())
       });
     }
 
@@ -455,11 +476,11 @@ export const actions: Actions = {
       await linkTicketParent({ cookies }, params.id, null);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: linkRefusal(err, 'Could not detach this ticket.')
+        error: linkRefusal(err, m.support_tickets_could_not_detach_this_ticket())
       });
     }
 
-    return { detached: 'Detached from its parent ticket.' };
+    return { detached: m.support_tickets_detached_from_its_parent_ticket() };
   },
 
   /*
@@ -484,7 +505,7 @@ export const actions: Actions = {
     } catch (err) {
       const body = apiErrorBody(err);
       return fail(apiStatus(err) === 409 ? 409 : 400, {
-        timeError: readableError(err, 'Could not start the timer.'),
+        timeError: readableError(err, m.support_tickets_could_not_start_the_timer()),
         runningTicketId: typeof body?.running_case_id === 'string' ? body.running_case_id : null,
         runningProjectId:
           typeof body?.running_project_id === 'string' ? body.running_project_id : null
@@ -504,7 +525,9 @@ export const actions: Actions = {
     try {
       await stopTimer({ cookies }, entryId);
     } catch (err) {
-      return fail(400, { timeError: readableError(err, 'Could not stop the timer.') });
+      return fail(400, {
+        timeError: readableError(err, m.support_tickets_could_not_stop_the_timer())
+      });
     }
 
     return { timeStopped: true };
@@ -533,7 +556,9 @@ export const actions: Actions = {
         currency: locals.org_settings?.default_currency ?? null
       });
     } catch (err) {
-      return fail(400, { timeError: readableError(err, 'Could not log this time.') });
+      return fail(400, {
+        timeError: readableError(err, m.support_tickets_could_not_log_this_time())
+      });
     }
 
     return { timeLogged: true };
@@ -550,7 +575,9 @@ export const actions: Actions = {
     try {
       await setEntryBillable({ cookies }, entryId, billable);
     } catch (err) {
-      return fail(400, { timeError: readableError(err, 'Could not change this entry.') });
+      return fail(400, {
+        timeError: readableError(err, m.support_tickets_could_not_change_this_entry())
+      });
     }
 
     return { timeUpdated: true };
@@ -565,7 +592,9 @@ export const actions: Actions = {
     try {
       await deleteEntry({ cookies }, entryId);
     } catch (err) {
-      return fail(400, { timeError: readableError(err, 'Could not delete this entry.') });
+      return fail(400, {
+        timeError: readableError(err, m.support_tickets_could_not_delete_this_entry())
+      });
     }
 
     return { timeDeleted: true };
@@ -582,7 +611,7 @@ export const actions: Actions = {
     try {
       const { ids } = unbilledEntries(await listTicketTime({ cookies }, params.id));
       if (!ids.length) {
-        return fail(400, { timeError: 'Nothing on this ticket is ready to bill.' });
+        return fail(400, { timeError: m.support_tickets_nothing_on_this_ticket_is_ready_to() });
       }
       made = await invoiceFromTimeEntries(
         { cookies },
@@ -595,7 +624,9 @@ export const actions: Actions = {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { timeError: readableError(err, 'Could not bill this time.') });
+      return fail(code, {
+        timeError: readableError(err, m.support_tickets_could_not_bill_this_time())
+      });
     }
     redirect(303, made?.invoice_id ? `/invoices/${made.invoice_id}` : '/invoices');
   },
@@ -605,7 +636,9 @@ export const actions: Actions = {
     try {
       await setWatching({ cookies }, params.id, true);
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not watch this ticket.') });
+      return fail(400, {
+        error: readableError(err, m.support_tickets_could_not_watch_this_ticket())
+      });
     }
     return { watching: true };
   },
@@ -615,7 +648,9 @@ export const actions: Actions = {
     try {
       await setWatching({ cookies }, params.id, false);
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not stop watching this ticket.') });
+      return fail(400, {
+        error: readableError(err, m.support_tickets_could_not_stop_watching_this_ticket())
+      });
     }
     return { watching: false };
   },
@@ -624,11 +659,14 @@ export const actions: Actions = {
   linkArticle: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const articleId = form.get('article_id')?.toString() ?? '';
-    if (!articleId) return fail(400, { articleError: 'Which article? None was given.' });
+    if (!articleId)
+      return fail(400, { articleError: m.support_tickets_which_article_none_was_given() });
     try {
       await setTicketArticle({ cookies }, params.id, articleId, true);
     } catch (err) {
-      return fail(400, { articleError: readableError(err, 'Could not link this article.') });
+      return fail(400, {
+        articleError: readableError(err, m.support_tickets_could_not_link_this_article())
+      });
     }
     return { articleLinked: true };
   },
@@ -637,11 +675,14 @@ export const actions: Actions = {
   unlinkArticle: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const articleId = form.get('article_id')?.toString() ?? '';
-    if (!articleId) return fail(400, { articleError: 'Which article? None was given.' });
+    if (!articleId)
+      return fail(400, { articleError: m.support_tickets_which_article_none_was_given() });
     try {
       await setTicketArticle({ cookies }, params.id, articleId, false);
     } catch (err) {
-      return fail(400, { articleError: readableError(err, 'Could not unlink this article.') });
+      return fail(400, {
+        articleError: readableError(err, m.support_tickets_could_not_unlink_this_article())
+      });
     }
     return { articleUnlinked: true };
   },
@@ -660,7 +701,7 @@ export const actions: Actions = {
   renderMacro: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const macroId = form.get('macro_id')?.toString() ?? '';
-    if (!macroId) return fail(400, { macroError: 'Pick a saved reply first.' });
+    if (!macroId) return fail(400, { macroError: m.support_tickets_pick_a_saved_reply_first() });
     const usable = await listUsableMacros({ cookies }).catch(() => null);
     if (
       usable?.find((m: { id: string; has_body: boolean }) => m.id === macroId)?.has_body === false
@@ -670,7 +711,9 @@ export const actions: Actions = {
     try {
       return { macroText: await renderMacro({ cookies }, macroId, params.id), macroId };
     } catch (err) {
-      return fail(400, { macroError: readableError(err, 'Could not insert this saved reply.') });
+      return fail(400, {
+        macroError: readableError(err, m.support_tickets_could_not_insert_this_saved_reply())
+      });
     }
   },
 
@@ -682,7 +725,7 @@ export const actions: Actions = {
   applyMacro: async ({ cookies, params, request }) => {
     const form = await request.formData();
     const macroId = form.get('macro_id')?.toString() ?? '';
-    if (!macroId) return fail(400, { macroError: 'Pick a saved reply first.' });
+    if (!macroId) return fail(400, { macroError: m.support_tickets_pick_a_saved_reply_first() });
     return applyNow(cookies, macroId, params.id);
   },
 
@@ -699,7 +742,9 @@ export const actions: Actions = {
     try {
       await requestApproval({ cookies }, params.id, note);
     } catch (err) {
-      return fail(400, { approvalError: readableError(err, 'Could not request approval.') });
+      return fail(400, {
+        approvalError: readableError(err, m.support_tickets_could_not_request_approval())
+      });
     }
     return { approvalRequested: true };
   },
@@ -709,11 +754,13 @@ export const actions: Actions = {
   approveApproval: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('approval_id')?.toString() ?? '';
-    if (!id) return fail(400, { approvalError: 'Which approval? None was given.' });
+    if (!id) return fail(400, { approvalError: m.support_tickets_which_approval_none_was_given() });
     try {
       await approveApproval({ cookies }, id, '');
     } catch (err) {
-      return fail(400, { approvalError: readableError(err, 'Could not approve this request.') });
+      return fail(400, {
+        approvalError: readableError(err, m.support_tickets_could_not_approve_this_request())
+      });
     }
     return { approvalDecided: 'approved' };
   },
@@ -723,12 +770,15 @@ export const actions: Actions = {
     const form = await request.formData();
     const id = form.get('approval_id')?.toString() ?? '';
     const reason = form.get('reason')?.toString().trim() ?? '';
-    if (!id) return fail(400, { approvalError: 'Which approval? None was given.' });
-    if (!reason) return fail(400, { approvalError: 'A rejection needs a reason.' });
+    if (!id) return fail(400, { approvalError: m.support_tickets_which_approval_none_was_given() });
+    if (!reason)
+      return fail(400, { approvalError: m.support_tickets_a_rejection_needs_a_reason() });
     try {
       await rejectApproval({ cookies }, id, reason);
     } catch (err) {
-      return fail(400, { approvalError: readableError(err, 'Could not reject this request.') });
+      return fail(400, {
+        approvalError: readableError(err, m.support_tickets_could_not_reject_this_request())
+      });
     }
     return { approvalDecided: 'rejected' };
   },
@@ -737,11 +787,13 @@ export const actions: Actions = {
   withdrawApproval: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('approval_id')?.toString() ?? '';
-    if (!id) return fail(400, { approvalError: 'Which approval? None was given.' });
+    if (!id) return fail(400, { approvalError: m.support_tickets_which_approval_none_was_given() });
     try {
       await cancelApproval({ cookies }, id);
     } catch (err) {
-      return fail(400, { approvalError: readableError(err, 'Could not withdraw this request.') });
+      return fail(400, {
+        approvalError: readableError(err, m.support_tickets_could_not_withdraw_this_request())
+      });
     }
     return { approvalDecided: 'cancelled' };
   }

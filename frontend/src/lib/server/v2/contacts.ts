@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Contacts: the fourth v2 module wired to the real API.
  *
@@ -60,7 +61,7 @@ function num(value: unknown) {
 }
 
 function profileName(profile: Schemas['Profile']) {
-  return profile?.user_details?.email || 'Unknown';
+  return profile?.user_details?.email || m.objects_record_unknown_person();
 }
 
 /**
@@ -257,7 +258,7 @@ function buildContactActivity(response: Schemas['ContactDetailResponse']) {
       type: 'file',
       at: a.created_at,
       by: null,
-      body: a.file_name || 'Attachment',
+      body: a.file_name || m.contacts_attachment(),
       href: attachmentHref(a.id)
     });
   }
@@ -269,7 +270,7 @@ function buildContactActivity(response: Schemas['ContactDetailResponse']) {
       type: 'status',
       at: contact.created_at,
       by: null,
-      body: 'Contact added'
+      body: m.contacts_contact_added()
     });
   }
 
@@ -546,7 +547,7 @@ async function fetchDetail(
     // On the status, not on the wording. Django answers a missing record with
     // "No Contact matches the given query.", no "404" in it anywhere.
     if (apiStatus(err) === 404) {
-      error(404, 'That contact does not exist, or you do not have access to them.');
+      error(404, m.contacts_detail_not_found());
     }
     throw err;
   }

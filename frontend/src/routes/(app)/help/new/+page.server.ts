@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createSupportTicket, SUPPORT_CATEGORIES } from '#lib/server/v2/support.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -23,7 +24,7 @@ export const actions: Actions = {
         subject,
         category,
         body,
-        error: 'Add a subject, choose a category, and describe what you need help with.'
+        error: m.support_help_add_a_subject_choose_a_category_and()
       });
     }
 
@@ -40,8 +41,8 @@ export const actions: Actions = {
         body,
         error:
           apiStatus(error) === 404
-            ? 'This deployment has no BottleCRM support queue. The help page lists the ways to reach us.'
-            : readableError(error, 'Could not open this support ticket.')
+            ? m.support_help_this_deployment_has_no_bottlecrm_support_queue()
+            : readableError(error, m.support_help_could_not_open_this_support_ticket())
       });
     }
     redirect(303, `/help/${ticket.id}`);

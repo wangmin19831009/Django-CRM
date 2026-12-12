@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Documents: the thirteenth v2 module wired to the real API.
  *
@@ -99,7 +100,7 @@ function viewerClaims(cookies: Cookies): { isAdmin: boolean; userId: string | nu
 /** A person's display name from a nested ProfileSerializer row. */
 function personName(profile: Schemas['Profile']) {
   const d = profile.user_details;
-  return d?.name || d?.email || 'Unnamed';
+  return d?.name || d?.email || m.picker_unnamed();
 }
 
 /**
@@ -145,7 +146,7 @@ function toDoc(d: Schemas['Document'], viewer: { isAdmin: boolean; userId: strin
     })),
     created_by: {
       id: createdById,
-      name: d.created_by?.name || d.created_by?.email || 'Unknown'
+      name: d.created_by?.name || d.created_by?.email || m.objects_record_unknown_person()
     },
     created_at: d.created_at,
     can_write: viewer.isAdmin || (createdById != null && createdById === viewer.userId)

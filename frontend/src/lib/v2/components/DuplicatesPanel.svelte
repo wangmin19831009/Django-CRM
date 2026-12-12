@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * "Possible duplicates" on a lead, contact or account page, shown only when
    * there are some. A warning that is always on is one people learn to scroll
@@ -32,24 +33,24 @@
 {#if duplicates.length}
   <section class="dup" aria-labelledby="dup-title">
     <div id="dup-title" class="v2-label" style="color:var(--v2-clay);margin-bottom:4px">
-      Possible duplicate{duplicates.length === 1 ? '' : 's'}
+      {duplicates.length === 1 ? m.duplicates_possible() : m.duplicates_possible_many()}
     </div>
     {#each duplicates as d (d.id)}
       <div class="row">
         <div style="flex:1;min-width:0">
           <a href={resolve(`${module}/${d.id}`)}>{d.name}</a>
-          <span class="v2-sub"> · same {d.matched_on}</span>
+          <span class="v2-sub"> {m.duplicates_same_field({ field: d.matched_on })}</span>
         </div>
         {#if canDelete || d.can_delete}
           <a class="v2-btn v2-btn-sm merge" href={resolve(`${module}/${id}/merge?with=${d.id}`)}>
-            Compare
+            {m.duplicates_compare()}
           </a>
         {/if}
       </div>
     {/each}
     {#if noneMergeable}
       <p class="v2-sub" style="font-size:11.5px;margin:4px 0 0">
-        Only an admin or whoever created one of them can merge these.
+        {m.duplicates_merge_permission()}
       </p>
     {/if}
   </section>

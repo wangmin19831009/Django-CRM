@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { CATEGORY_LABEL, STATUS_LABEL } from './labels.js';
   /**
    * Help.
    *
@@ -45,26 +47,26 @@
     closed: 'slate'
   };
 
-  const SELF_SERVE = [
+  let self_serve = $derived([
     {
       href: '/solutions',
       icon: BookOpen,
-      title: 'Knowledge base',
-      body: 'The answers your team has already written down, including the ones customers can read.'
+      title: m.nav_knowledge_base(),
+      body: m.support_help_the_answers_your_team_has_already_written()
     },
     {
       href: '/tickets',
       icon: LifeBuoy,
-      title: 'Your tickets',
-      body: 'Everything open, and who it is waiting on. Most "no one replied" turns out to be a ticket assigned to nobody.'
+      title: m.support_help_your_tickets(),
+      body: m.support_help_everything_open_and_who_it_is_waiting()
     },
     {
       href: '/settings',
       icon: ClipboardList,
-      title: 'Settings',
-      body: 'Routing, escalation, business hours and inbound email. Each page reports what its rules are actually doing, not just what they are set to.'
+      title: m.nav_settings(),
+      body: m.support_help_routing_escalation_business_hours_and_inbound_email()
     }
-  ];
+  ]);
 
   /**
    * These hrefs leave the app, so they are rendered as-is.
@@ -76,22 +78,22 @@
    * render. Every other external link in this codebase is written straight
    * onto the anchor for the same reason.
    */
-  const CONTACT = [
+  let contact = $derived([
     {
       href: 'https://github.com/django-crm/Django-CRM/issues',
       icon: Bug,
-      title: 'Report a bug',
-      body: 'Public issue tracker. Fastest route for anything reproducible.',
+      title: m.support_help_report_a_bug(),
+      body: m.support_help_public_issue_tracker_fastest_route_for_anything(),
       newTab: true
     },
     {
       href: 'mailto:support@bottlecrm.io',
       icon: Mail,
-      title: 'Email support',
-      body: 'For anything involving your data, billing or an account you cannot get into.',
+      title: m.support_help_email_support(),
+      body: m.support_help_for_anything_involving_your_data_billing_or(),
       newTab: false
     }
-  ];
+  ]);
 
   /**
    * The four facts a first reply always asks for. Browser and window come from
@@ -103,19 +105,21 @@
   $effect(() => {
     if (data.available) return;
     const ua = navigator.userAgent;
-    const m = ua.match(/(Firefox|Edg|Chrome|Safari)\/([\d.]+)/);
-    browser = m ? `${m[1] === 'Edg' ? 'Edge' : m[1]} ${m[2].split('.')[0]}` : 'Unknown browser';
+    const uaMatch = ua.match(/(Firefox|Edg|Chrome|Safari)\/([\d.]+)/);
+    browser = uaMatch
+      ? `${uaMatch[1] === 'Edg' ? 'Edge' : uaMatch[1]} ${uaMatch[2].split('.')[0]}`
+      : m.support_help_unknown_browser();
     windowSize = `${window.innerWidth}×${window.innerHeight}`;
   });
 </script>
 
-<PageHeader title="Help" center width="920px">
+<PageHeader title={m.nav_help()} center width="920px">
   {#snippet sub()}
-    Fix it yourself, or reach someone who can
+    {m.support_help_fix_it_yourself_or_reach_someone_who()}
   {/snippet}
   {#snippet actions()}
     {#if data.available}
-      <a class="v2-btn v2-btn-primary" href={resolve('help/new')}><Plus />New ticket</a>
+      <a class="v2-btn v2-btn-primary" href={resolve('help/new')}><Plus />{m.nav_new_ticket()}</a>
     {/if}
   {/snippet}
 </PageHeader>
@@ -125,9 +129,9 @@
     class="v2-pad"
     style="padding-top:18px;padding-bottom:32px;max-width:920px;margin-inline:auto"
   >
-    <div class="v2-label" style="margin-bottom:10px">Start here</div>
+    <div class="v2-label" style="margin-bottom:10px">{m.support_help_start_here()}</div>
     <div class="cards">
-      {#each SELF_SERVE as card (card.href)}
+      {#each self_serve as card (card.href)}
         <a class="v2-card card" href={resolve(asInternalPath(card.href))}>
           <card.icon size={17} />
           <div>
@@ -139,15 +143,17 @@
     </div>
 
     {#if data.available}
-      <div class="v2-label" style="margin:26px 0 10px">Your support tickets</div>
+      <div class="v2-label" style="margin:26px 0 10px">{m.support_help_your_support_tickets()}</div>
       {#if data.tickets.length === 0}
         <EmptyState
-          title="No support tickets"
-          body="When you need help with BottleCRM, open a ticket here. Replies and status changes stay attached to it."
+          title={m.support_help_no_support_tickets()}
+          body={m.support_help_when_you_need_help_with_bottlecrm_open()}
         >
           {#snippet icon()}<LifeBuoy size={21} />{/snippet}
           {#snippet actions()}
-            <a class="v2-btn v2-btn-primary" href={resolve('help/new')}>Open a ticket</a>
+            <a class="v2-btn v2-btn-primary" href={resolve('help/new')}
+              >{m.support_help_open_a_ticket()}</a
+            >
           {/snippet}
         </EmptyState>
       {:else}
@@ -155,11 +161,11 @@
           <table class="v2-table">
             <thead>
               <tr>
-                <th>Ticket</th>
-                <th>Category</th>
-                <th>Status</th>
-                <th>Messages</th>
-                <th class="v2-r">Updated</th>
+                <th>{m.support_help_ticket()}</th>
+                <th>{m.support_help_category()}</th>
+                <th>{m.common_status()}</th>
+                <th>{m.support_help_messages()}</th>
+                <th class="v2-r">{m.support_help_updated()}</th>
               </tr>
             </thead>
             <tbody>
@@ -173,9 +179,12 @@
                       >
                     </a>
                   </td>
-                  <td class="v2-muted">{ticket.categoryLabel}</td>
+                  <td class="v2-muted">{CATEGORY_LABEL[ticket.category] ?? ticket.categoryLabel}</td
+                  >
                   <td data-m="tag"
-                    ><Pill tone={STATUS_TONE[ticket.status]}>{ticket.statusLabel}</Pill></td
+                    ><Pill tone={STATUS_TONE[ticket.status]}
+                      >{STATUS_LABEL[ticket.status] ?? ticket.statusLabel}</Pill
+                    ></td
                   >
                   <td class="v2-num v2-muted" data-m="hide">{ticket.messageCount}</td>
                   <td class="v2-r v2-muted" data-m="meta">{relativeTime(ticket.lastActivityAt)}</td>
@@ -186,9 +195,11 @@
         </div>
       {/if}
     {:else}
-      <div class="v2-label" style="margin:26px 0 10px">If that did not do it</div>
+      <div class="v2-label" style="margin:26px 0 10px">
+        {m.support_help_if_that_did_not_do_it()}
+      </div>
       <div class="cards">
-        {#each CONTACT as card (card.href)}
+        {#each contact as card (card.href)}
           <a
             class="v2-card card"
             href={card.href}
@@ -206,27 +217,27 @@
         {/each}
       </div>
 
-      <div class="v2-label" style="margin:26px 0 10px">What to include when you write</div>
+      <div class="v2-label" style="margin:26px 0 10px">
+        {m.support_help_what_to_include_when_you_write()}
+      </div>
       <div class="v2-card" style="padding:16px 18px">
         <p class="lead">
-          Four things turn a two-day exchange into one message. The first two are already known.
+          {m.support_help_four_things_turn_a_two_day_exchange()}
         </p>
         <dl class="facts">
-          <dt>Browser</dt>
+          <dt>{m.support_help_browser()}</dt>
           <dd class="v2-num">{browser}</dd>
-          <dt>Window size</dt>
+          <dt>{m.support_help_window_size()}</dt>
           <dd class="v2-num">{windowSize}</dd>
-          <dt>What you expected</dt>
-          <dd>The thing you were trying to do, in one sentence.</dd>
-          <dt>What happened instead</dt>
+          <dt>{m.support_help_what_you_expected()}</dt>
+          <dd>{m.support_help_the_thing_you_were_trying_to_do()}</dd>
+          <dt>{m.support_help_what_happened_instead()}</dt>
           <dd>
-            The exact wording of any error. "It didn't work" and "Something went wrong" are the same
-            message to us.
+            {m.support_help_the_exact_wording_of_any_error_it()}
           </dd>
         </dl>
         <p class="fine">
-          Please do not paste screenshots containing an invoice link, an API token or a survey URL.
-          Each of those is a working credential for whoever ends up holding it.
+          {m.support_help_please_do_not_paste_screenshots_containing_an()}
         </p>
       </div>
     {/if}

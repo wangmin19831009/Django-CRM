@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Custom fields: the wiring behind `/settings/custom-fields`.
  *
@@ -116,12 +117,14 @@ function buildBody(allowed: typeof CREATE_FIELDS, values: FieldValues) {
       }))
       .filter((o) => o.label && o.value);
     if (!rows.length) {
-      throw new Error('A dropdown needs at least one option.');
+      throw new Error(m.custom_fields_a_dropdown_needs_at_least_one_option());
     }
     const seen = new Set();
     for (const row of rows) {
       if (seen.has(row.value)) {
-        throw new Error(`Two options would both be stored as "${row.value}". Rename one.`);
+        throw new Error(
+          m.custom_fields_two_options_would_both_be_stored_as_rename_one({ value: row.value })
+        );
       }
       seen.add(row.value);
     }
@@ -144,7 +147,7 @@ export async function updateCustomField(
   id: string,
   values: FieldValues
 ): Promise<Schemas['CustomFieldDefinition']> {
-  if (!id) throw new Error('Which field? No field id was given.');
+  if (!id) throw new Error(m.custom_fields_which_field_no_field_id_was_given());
   const body = buildBody(UPDATE_FIELDS, values);
   return await apiRequest(`/custom-fields/${id}/`, { method: 'PUT', body }, { cookies });
 }
@@ -161,6 +164,6 @@ export async function deactivateCustomField(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['CustomFieldDeleteResponse']> {
-  if (!id) throw new Error('Which field? No field id was given.');
+  if (!id) throw new Error(m.custom_fields_which_field_no_field_id_was_given());
   return await apiRequest(`/custom-fields/${id}/`, { method: 'DELETE' }, { cookies });
 }

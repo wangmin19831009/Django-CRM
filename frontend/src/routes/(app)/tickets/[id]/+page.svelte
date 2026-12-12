@@ -1,4 +1,15 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
+  import {
+    CASE_STATUS_LABEL,
+    CASE_PRIORITY_LABEL,
+    CASE_TYPE_LABEL,
+    PRIORITY_TONE,
+    CASE_STATUS_TONE,
+    APPROVAL_STATE_LABEL,
+    APPROVAL_STATE_TONE
+  } from '#lib/v2/enums.js';
   import { onMount, untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import { enhance, type SubmitFunction } from '$app/forms';
@@ -16,12 +27,6 @@
     money,
     hoursMinutes as hm
   } from '#lib/v2/format.js';
-  import {
-    PRIORITY_TONE,
-    CASE_STATUS_TONE,
-    APPROVAL_STATE_LABEL,
-    APPROVAL_STATE_TONE
-  } from '#lib/v2/enums.js';
   import { cascadeSummary } from './close.js';
   import { approvalView } from './approval.js';
   import { insertAtCaret } from './composer.js';
@@ -50,14 +55,43 @@
   import { relatedView } from '#lib/v2/custom-objects.js';
   import { isOn } from '#lib/v2/modules.js';
   import { isBilled, unbilledEntries } from '#lib/v2/time-entry.js';
+  import { localizedLabels } from '#lib/v2/labels.js';
   import { BILL_GROUPINGS } from '#lib/v2/projects.js';
   import { isOrgAdmin } from '#lib/admin.js';
   import type { components } from '#lib/api-schema.js';
   import type { PageData, PageProps } from './$types';
 
+  const BILL_GROUPING_LABEL = localizedLabels({
+    single: m.support_tickets_bill_group_single,
+    person: m.support_tickets_bill_group_person,
+    task: m.support_tickets_bill_group_task,
+    entry: m.support_tickets_bill_group_entry
+  });
+
   type TimeEntry = components['schemas']['TimeEntry'];
 
   let { data, form }: PageProps = $props();
+
+  function approvalDecision(decision: string, approver: string | null, age: string) {
+    switch (decision) {
+      case 'approved':
+        return approver
+          ? m.support_tickets_approval_approved_by_when({ name: approver, age })
+          : m.support_tickets_approval_approved_when({ age });
+      case 'rejected':
+        return approver
+          ? m.support_tickets_approval_rejected_by_when({ name: approver, age })
+          : m.support_tickets_approval_rejected_when({ age });
+      case 'cancelled':
+        return approver
+          ? m.support_tickets_approval_cancelled_by_when({ name: approver, age })
+          : m.support_tickets_approval_cancelled_when({ age });
+      default:
+        return approver
+          ? m.support_tickets_approval_other_by_when({ decision, name: approver, age })
+          : m.support_tickets_approval_other_when({ decision, age });
+    }
+  }
   let related = $derived(relatedView(data.related));
 
   let { ticket, conversation, articles, alsoOpen, contacts, attachments, activity, canReply } =
@@ -206,7 +240,7 @@
     return async ({ result, update }) => {
       macroBusy = false;
       if (result.type === 'failure') {
-        macroError = result.data?.macroError ?? 'Could not use this saved reply.';
+        macroError = result.data?.macroError ?? m.support_tickets_could_not_use_this_saved_reply();
         return;
       }
       if (result.type !== 'success') return;
@@ -358,13 +392,13 @@
       return ticket.first_response_breached
         ? {
             tone: 'rust',
-            label: 'First reply overdue',
-            text: 'Past its first-reply target and still unanswered. A reply below is the first response. It stops the clock.'
+            label: m.support_tickets_first_reply_overdue(),
+            text: m.support_tickets_past_its_first_reply_target_and_still()
           }
         : {
             tone: 'ember',
-            label: 'Needs a first reply',
-            text: 'Nobody has replied yet. A reply below is the first response. It is what stops the first-reply clock.'
+            label: m.support_tickets_needs_a_first_reply(),
+            text: m.support_tickets_nobody_has_replied_yet_a_reply_below()
           };
     }
     // Waiting on the customer is not something we can act on, so it is not a
@@ -373,8 +407,8 @@
     if (!ticket.assignee) {
       return {
         tone: 'ember',
-        label: 'No owner',
-        text: 'Answered, but nobody owns it. Assign someone so it does not stall between people.'
+        label: m.support_tickets_no_owner(),
+        text: m.support_tickets_answered_but_nobody_owns_it_assign_someone()
       };
     }
     return null;
@@ -408,7 +442,7 @@
     {/if}
   {/snippet}
   {#snippet crumb()}
-    <a href={resolve('tickets')}>Tickets</a>
+    <a href={resolve('tickets')}>{m.nav_tickets()}</a>
     {#if ticket.account}
       <ChevronRight size={12} />
       <a href={resolve(`accounts/${ticket.account.id}`)}>{ticket.account.name}</a>
@@ -425,21 +459,25 @@
         style="display:contents"
       >
         <button class="v2-btn" aria-pressed={data.watchers.watching}>
-          {#if data.watchers.watching}<EyeOff size={12} />Unwatch{:else}<Eye size={12} />Watch{/if}
+          {#if data.watchers.watching}<EyeOff size={12} />{m.support_tickets_unwatch()}{:else}<Eye
+              size={12}
+            />{m.support_tickets_watch()}{/if}
         </button>
       </form>
     {/if}
     {#if canReply}
-      <a class="v2-btn" href={resolve(`tickets/${ticket.id}/edit`)}><Pencil size={12} />Edit</a>
+      <a class="v2-btn" href={resolve(`tickets/${ticket.id}/edit`)}
+        ><Pencil size={12} />{m.common_edit()}</a
+      >
     {/if}
     {#if data.canMerge && !data.merge.open}
       <a class="v2-btn" href={resolve(`tickets/${ticket.id}?merge=1`)}
-        ><GitMerge size={12} />Merge into…</a
+        ><GitMerge size={12} />{m.support_tickets_merge_into()}</a
       >
     {/if}
     {#if canReply && !inTree && !data.link.open}
       <a class="v2-btn" href={resolve(`tickets/${ticket.id}?link=1`)}
-        ><GitBranch size={12} />Link parent…</a
+        ><GitBranch size={12} />{m.support_tickets_link_parent()}</a
       >
     {/if}
     <!-- Status changes and the close-with-children cascade take the ticket's
@@ -448,21 +486,27 @@
     {#if canReply && ticket.is_open}
       <form method="POST" action="?/setStatus" use:enhance style="display:contents">
         {#if ticket.status !== 'Pending'}
-          <button class="v2-btn" name="status" value="Pending">Set to pending</button>
+          <button class="v2-btn" name="status" value="Pending"
+            >{m.support_tickets_set_to_pending()}</button
+          >
         {/if}
         {#if !data.close}
-          <button class="v2-btn v2-btn-primary" name="status" value="Closed">Close</button>
+          <button class="v2-btn v2-btn-primary" name="status" value="Closed"
+            >{m.support_tickets_close()}</button
+          >
         {/if}
       </form>
       <!-- A parent ticket closes through a confirm step, since the same click
            can close tickets belonging to other people. Outside the form above
            so this button never submits it. -->
       {#if data.close && !closePanel}
-        <button class="v2-btn v2-btn-primary" type="button" onclick={openClosePanel}>Close</button>
+        <button class="v2-btn v2-btn-primary" type="button" onclick={openClosePanel}
+          >{m.support_tickets_close()}</button
+        >
       {/if}
     {:else if canReply}
       <form method="POST" action="?/setStatus" use:enhance style="display:contents">
-        <button class="v2-btn" name="status" value="New">Reopen</button>
+        <button class="v2-btn" name="status" value="New">{m.support_tickets_reopen()}</button>
       </form>
     {/if}
   {/snippet}
@@ -474,18 +518,26 @@
       class="v2-pad"
       style="padding-top:12px;display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex:none"
     >
-      <Pill tone={PRIORITY_TONE[ticket.priority]}>{ticket.priority}</Pill>
-      <Pill tone={CASE_STATUS_TONE[ticket.status]}>{ticket.status}</Pill>
-      {#if ticket.case_type}<Pill tone="slate">{ticket.case_type}</Pill>{/if}
+      <Pill tone={PRIORITY_TONE[ticket.priority]}
+        >{CASE_PRIORITY_LABEL[ticket.priority] ?? ticket.priority}</Pill
+      >
+      <Pill tone={CASE_STATUS_TONE[ticket.status]}
+        >{CASE_STATUS_LABEL[ticket.status] ?? ticket.status}</Pill
+      >
+      {#if ticket.case_type}<Pill tone="slate"
+          >{CASE_TYPE_LABEL[ticket.case_type] ?? ticket.case_type}</Pill
+        >{/if}
       <span class="v2-sub">
         <!-- There is no ticket number. `Case` has a UUID and a subject, so the
              subject is the identifier and the age is the useful fact. -->
-        Opened {shortAge(ticket.opened_at)} ago
+        {m.support_tickets_opened_ago({ age: shortAge(ticket.opened_at) })}
         {#if ticket.first_response_at}
-          · first reply {relativeTime(ticket.first_response_at)}
+          {m.support_tickets_first_reply_time({ time: relativeTime(ticket.first_response_at) })}
         {/if}
         {#if ticket.escalation_count > 0}
-          · <span style="color:var(--v2-rust)">escalated {ticket.escalation_count}×</span>
+          · <span style="color:var(--v2-rust)"
+            >{m.support_tickets_escalation_count({ count: ticket.escalation_count })}</span
+          >
         {/if}
       </span>
     </div>
@@ -522,7 +574,7 @@
         {#if data.merge.open}
           <section class="v2-card merge-panel">
             <div style="font-weight:600;font-size:13.5px">
-              Merge {ticket.name} into another ticket
+              {m.support_tickets_merge_heading({ name: ticket.name })}
             </div>
             <form method="GET" class="merge-search">
               <input type="hidden" name="merge" value="1" />
@@ -532,11 +584,11 @@
                 name="q"
                 value={data.merge.q}
                 maxlength="200"
-                placeholder="Search by subject"
-                aria-label="Search tickets to merge into"
+                placeholder={m.support_tickets_search_by_subject()}
+                aria-label={m.support_tickets_search_tickets_to_merge_into()}
               />
-              <button class="v2-btn">Search</button>
-              <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>Cancel</a>
+              <button class="v2-btn">{m.common_search()}</button>
+              <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>{m.common_cancel()}</a>
             </form>
 
             {#if data.merge.error}
@@ -544,8 +596,8 @@
             {:else if data.merge.targets.length === 0}
               <p class="v2-sub" style="font-size:12.5px;margin:12px 0 0">
                 {data.merge.q
-                  ? 'No ticket you could merge this into matches that search.'
-                  : 'There is no ticket you could merge this into.'}
+                  ? m.support_tickets_no_ticket_you_could_merge_this_into()
+                  : m.support_tickets_there_is_no_ticket_you_could_merge()}
               </p>
             {:else}
               <ul class="merge-list">
@@ -559,7 +611,9 @@
                     >
                       <span class="merge-option-name">{target.name}</span>
                       <span class="v2-sub" style="font-size:11.5px">
-                        {target.status} · {target.priority}{target.account_name
+                        {CASE_STATUS_LABEL[target.status] ?? target.status} · {CASE_PRIORITY_LABEL[
+                          target.priority
+                        ] ?? target.priority}{target.account_name
                           ? ` · ${target.account_name}`
                           : ''}
                       </span>
@@ -573,13 +627,17 @@
               <form method="POST" action="?/merge" use:enhance class="merge-confirm">
                 <input type="hidden" name="into" value={mergeTarget.id} />
                 <p style="margin:0;font-size:12.5px;line-height:1.5">
-                  "{ticket.name}" will be marked Duplicate and its comments, attachments, and emails
-                  will move into "{mergeTarget.name}". You can undo this from the target ticket.
+                  {m.support_tickets_merge_confirm({
+                    source: ticket.name,
+                    target: mergeTarget.name
+                  })}
                 </p>
                 <div class="merge-actions">
-                  <button class="v2-btn v2-btn-primary" type="submit">Merge</button>
+                  <button class="v2-btn v2-btn-primary" type="submit"
+                    >{m.support_tickets_merge()}</button
+                  >
                   <button class="v2-btn" type="button" onclick={() => (mergeTarget = null)}>
-                    Cancel
+                    {m.common_cancel()}
                   </button>
                 </div>
               </form>
@@ -608,7 +666,9 @@
                   closePanel = false;
                 }}
             >
-              <div style="font-weight:600;font-size:13.5px">Close {ticket.name}</div>
+              <div style="font-weight:600;font-size:13.5px">
+                {m.support_tickets_close_heading({ name: ticket.name })}
+              </div>
               <p class="v2-sub" style="font-size:12.5px;margin:6px 0 0;line-height:1.5">
                 {cascadeSummary({
                   count: data.close.descendants.length,
@@ -621,7 +681,9 @@
                   {#each data.close.descendants as child (child.id)}
                     <li>
                       <span class="v2-close-name">{child.name}</span>
-                      <Pill tone={CASE_STATUS_TONE[child.status]}>{child.status}</Pill>
+                      <Pill tone={CASE_STATUS_TONE[child.status]}
+                        >{CASE_STATUS_LABEL[child.status] ?? child.status}</Pill
+                      >
                     </li>
                   {/each}
                 </ul>
@@ -629,32 +691,34 @@
                 <label class="v2-close-check">
                   <input type="checkbox" name="cascade" bind:checked={cascade} />
                   <span>
-                    <span style="font-weight:600">Close these as well</span>
+                    <span style="font-weight:600">{m.support_tickets_close_these_as_well()}</span>
                     <span class="v2-sub" style="display:block;font-size:11.5px;margin-top:2px">
-                      Each one gets a note saying it was closed with this ticket. Leave it unticked
-                      to close only this one.
+                      {m.support_tickets_each_one_gets_a_note_saying_it()}
                     </span>
                   </span>
                 </label>
 
                 <div class="v2-field" style="margin-top:12px">
-                  <label for="close-comment">Why (optional)</label>
+                  <label for="close-comment">{m.support_tickets_why_optional()}</label>
                   <textarea
                     id="close-comment"
                     class="v2-input"
                     name="resolution_comment"
                     rows="2"
                     maxlength="1000"
-                    placeholder="Recorded against every ticket closed with this one"></textarea>
+                    placeholder={m.support_tickets_recorded_against_every_ticket_closed_with_this()}
+                  ></textarea>
                 </div>
               {/if}
 
               <div style="display:flex;gap:8px;margin-top:14px">
                 <button class="v2-btn v2-btn-primary" type="submit">
-                  {cascade ? 'Close all of them' : 'Close this ticket'}
+                  {cascade
+                    ? m.support_tickets_close_all_of_them()
+                    : m.support_tickets_close_this_ticket()}
                 </button>
                 <button class="v2-btn" type="button" onclick={() => (closePanel = false)}>
-                  Cancel
+                  {m.common_cancel()}
                 </button>
               </div>
             </form>
@@ -667,13 +731,15 @@
           </div>
         {:else if waiting}
           <p class="v2-sub" style="margin:0 0 18px;font-size:12.5px">
-            Waiting on the customer: the first-reply clock is paused while it sits in Pending.
+            {m.support_tickets_waiting_on_the_customer_the_first_reply()}
           </p>
         {/if}
 
         {#if ticket.description}
           <div class="v2-card" style="padding:13px 15px;margin-bottom:18px">
-            <div class="v2-label" style="margin-bottom:7px">What was reported</div>
+            <div class="v2-label" style="margin-bottom:7px">
+              {m.support_tickets_what_was_reported()}
+            </div>
             <div style="font-size:13.5px;line-height:1.55;white-space:pre-wrap">
               {ticket.description}
             </div>
@@ -689,7 +755,7 @@
         {#if data.mergedFrom.length}
           <section class="v2-card merge-panel">
             <div class="v2-label" style="display:flex;align-items:center;gap:6px">
-              <GitMerge size={12} />Merged from
+              <GitMerge size={12} />{m.support_tickets_merged_from()}
             </div>
             <ul class="merge-list">
               {#each data.mergedFrom as src (src.id)}
@@ -703,13 +769,13 @@
                     {/if}
                     {#if src.merged_at}
                       <div class="v2-sub" style="font-size:11.5px">
-                        merged {relativeTime(src.merged_at)}
+                        {m.support_tickets_merged_when({ time: relativeTime(src.merged_at) })}
                       </div>
                     {/if}
                   </div>
                   {#if src.can_unmerge && unmergeSource?.id !== src.id}
                     <button class="v2-btn" type="button" onclick={() => (unmergeSource = src)}>
-                      Unmerge
+                      {m.support_tickets_unmerge()}
                     </button>
                   {/if}
                   {#if unmergeSource?.id === src.id}
@@ -725,13 +791,14 @@
                     >
                       <input type="hidden" name="source_id" value={src.id} />
                       <p style="margin:0;font-size:12.5px;line-height:1.5">
-                        "{src.name}" will be restored and its comments, attachments, and emails
-                        moved back out of this ticket.
+                        {m.support_tickets_unmerge_confirm({ name: src.name })}
                       </p>
                       <div class="merge-actions">
-                        <button class="v2-btn v2-btn-primary" type="submit">Unmerge</button>
+                        <button class="v2-btn v2-btn-primary" type="submit"
+                          >{m.support_tickets_unmerge()}</button
+                        >
                         <button class="v2-btn" type="button" onclick={() => (unmergeSource = null)}>
-                          Cancel
+                          {m.common_cancel()}
                         </button>
                       </div>
                     </form>
@@ -753,12 +820,14 @@
           <section class="v2-card tree-panel">
             <div class="tree-head">
               <div class="v2-label" style="display:flex;align-items:center;gap:6px">
-                <GitBranch size={12} />Linked tickets
-                {#if ticket.is_problem}<Pill tone="rust">Problem</Pill>{/if}
+                <GitBranch size={12} />{m.support_tickets_linked_tickets()}
+                {#if ticket.is_problem}<Pill tone="rust">{m.support_tickets_problem()}</Pill>{/if}
               </div>
               {#if canReply && !data.link.open}
                 <a class="v2-btn v2-btn-sm" href={resolve(`tickets/${ticket.id}?link=1`)}>
-                  {ticket.parent ? 'Change parent' : 'Link parent…'}
+                  {ticket.parent
+                    ? m.support_tickets_change_parent()
+                    : m.support_tickets_link_parent()}
                 </a>
               {/if}
             </div>
@@ -766,9 +835,9 @@
             {#if ticket.parent}
               <div class="tree-parent">
                 <div style="min-width:0;flex:1">
-                  <div class="v2-sub" style="font-size:11.5px">Parent</div>
+                  <div class="v2-sub" style="font-size:11.5px">{m.support_tickets_parent()}</div>
                   {#if ticket.parent.restricted}
-                    <span class="tree-name tree-restricted">{ticket.parent.name}</span>
+                    <span class="tree-name tree-restricted">{m.tickets_restricted()}</span>
                   {:else}
                     <a class="tree-name" href={resolve(`tickets/${ticket.parent.id}`)}
                       >{ticket.parent.name}</a
@@ -776,7 +845,9 @@
                   {/if}
                 </div>
                 {#if ticket.parent.status}
-                  <Pill tone={CASE_STATUS_TONE[ticket.parent.status]}>{ticket.parent.status}</Pill>
+                  <Pill tone={CASE_STATUS_TONE[ticket.parent.status]}
+                    >{CASE_STATUS_LABEL[ticket.parent.status] ?? ticket.parent.status}</Pill
+                  >
                 {/if}
                 {#if canReply && !confirmDetach}
                   <button
@@ -784,7 +855,7 @@
                     type="button"
                     onclick={() => (confirmDetach = true)}
                   >
-                    <Unlink size={11} />Detach
+                    <Unlink size={11} />{m.support_tickets_detach()}
                   </button>
                 {/if}
               </div>
@@ -800,14 +871,16 @@
                   class="merge-confirm"
                 >
                   <p style="margin:0;font-size:12.5px;line-height:1.5">
-                    This ticket will no longer sit under {ticket.parent.restricted
-                      ? 'its parent'
-                      : `"${ticket.parent.name}"`}. Neither ticket is otherwise changed.
+                    {ticket.parent.restricted
+                      ? m.support_tickets_detach_confirm_restricted()
+                      : m.support_tickets_detach_confirm({ name: ticket.parent.name ?? '' })}
                   </p>
                   <div class="merge-actions">
-                    <button class="v2-btn v2-btn-primary" type="submit">Detach</button>
+                    <button class="v2-btn v2-btn-primary" type="submit"
+                      >{m.support_tickets_detach()}</button
+                    >
                     <button class="v2-btn" type="button" onclick={() => (confirmDetach = false)}>
-                      Cancel
+                      {m.common_cancel()}
                     </button>
                   </div>
                 </form>
@@ -815,7 +888,7 @@
             {/if}
 
             {#if data.tree && data.tree.rows.length > 1}
-              <ul class="tree-list" aria-label="Ticket tree">
+              <ul class="tree-list" aria-label={m.support_tickets_ticket_tree()}>
                 {#each data.tree.rows as row (row.id)}
                   <li class="tree-row" class:tree-focus={row.focus} style="--depth:{row.depth}">
                     {#if row.restricted || row.focus}
@@ -826,31 +899,32 @@
                       <a class="tree-name" href={resolve(`tickets/${row.id}`)}>{row.name}</a>
                     {/if}
                     {#if row.status}
-                      <Pill tone={CASE_STATUS_TONE[row.status]}>{row.status}</Pill>
+                      <Pill tone={CASE_STATUS_TONE[row.status]}
+                        >{CASE_STATUS_LABEL[row.status] ?? row.status}</Pill
+                      >
                     {/if}
                   </li>
                   {#if row.truncated}
                     <li class="v2-sub tree-row" style="--depth:{row.depth + 1};font-size:11.5px">
-                      More tickets further down are not shown.
+                      {m.support_tickets_more_tickets_further_down_are_not_shown()}
                     </li>
                   {/if}
                 {/each}
               </ul>
             {:else if ticket.child_count > 0}
               <p class="v2-sub" style="font-size:12.5px;margin:10px 0 0">
-                {ticket.child_count} linked {ticket.child_count === 1 ? 'ticket' : 'tickets'} under this
-                one. The tree could not be loaded.
+                {m.support_tickets_tree_load_failed_count({ count: ticket.child_count })}
               </p>
             {:else if !ticket.parent}
               <p class="v2-sub" style="font-size:12.5px;margin:10px 0 0">
-                Not linked to another ticket yet.
+                {m.support_tickets_not_linked_to_another_ticket_yet()}
               </p>
             {/if}
 
             {#if data.link.open}
               <div class="tree-picker">
                 <div style="font-weight:600;font-size:13.5px">
-                  Link {ticket.name} under a parent
+                  {m.support_tickets_link_heading({ name: ticket.name })}
                 </div>
                 <form method="GET" class="merge-search">
                   <input type="hidden" name="link" value="1" />
@@ -860,11 +934,11 @@
                     name="lq"
                     value={data.link.q}
                     maxlength="200"
-                    placeholder="Search by subject"
-                    aria-label="Search tickets to link under"
+                    placeholder={m.support_tickets_search_by_subject()}
+                    aria-label={m.support_tickets_search_tickets_to_link_under()}
                   />
-                  <button class="v2-btn">Search</button>
-                  <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>Cancel</a>
+                  <button class="v2-btn">{m.common_search()}</button>
+                  <a class="v2-btn" href={resolve(`tickets/${ticket.id}`)}>{m.common_cancel()}</a>
                 </form>
 
                 {#if data.link.error}
@@ -872,8 +946,8 @@
                 {:else if data.link.candidates.length === 0}
                   <p class="v2-sub" style="font-size:12.5px;margin:12px 0 0">
                     {data.link.q
-                      ? 'No ticket you could link this under matches that search.'
-                      : 'There is no ticket you could link this under.'}
+                      ? m.support_tickets_no_ticket_you_could_link_this_under()
+                      : m.support_tickets_there_is_no_ticket_you_could_link()}
                   </p>
                 {:else}
                   <ul class="merge-list">
@@ -887,7 +961,9 @@
                         >
                           <span class="merge-option-name">{candidate.name}</span>
                           <span class="v2-sub" style="font-size:11.5px">
-                            {candidate.status} · {candidate.priority}
+                            {CASE_STATUS_LABEL[candidate.status] ?? candidate.status} · {CASE_PRIORITY_LABEL[
+                              candidate.priority
+                            ] ?? candidate.priority}
                           </span>
                         </button>
                       </li>
@@ -908,14 +984,22 @@
                   >
                     <input type="hidden" name="parent_id" value={linkTarget.id} />
                     <p style="margin:0;font-size:12.5px;line-height:1.5">
-                      "{ticket.name}" will sit under "{linkTarget.name}"{ticket.parent
-                        ? ', instead of its current parent'
-                        : ''}. A tree is at most three levels deep.
+                      {ticket.parent
+                        ? m.support_tickets_link_replace_parent({
+                            name: ticket.name,
+                            parent: linkTarget.name
+                          })
+                        : m.support_tickets_link_confirm({
+                            name: ticket.name,
+                            parent: linkTarget.name
+                          })}
                     </p>
                     <div class="merge-actions">
-                      <button class="v2-btn v2-btn-primary" type="submit">Link</button>
+                      <button class="v2-btn v2-btn-primary" type="submit"
+                        >{m.support_tickets_link()}</button
+                      >
                       <button class="v2-btn" type="button" onclick={() => (linkTarget = null)}>
-                        Cancel
+                        {m.common_cancel()}
                       </button>
                     </div>
                   </form>
@@ -932,7 +1016,7 @@
           <section class="v2-card approval-panel">
             <div class="approval-head">
               <ShieldCheck size={15} />
-              <div class="v2-label">Approval</div>
+              <div class="v2-label">{m.support_tickets_approval()}</div>
               {#if a}
                 <Pill tone={APPROVAL_STATE_TONE[a.state] ?? 'slate'}>
                   {APPROVAL_STATE_LABEL[a.state] ?? a.state}
@@ -942,38 +1026,52 @@
 
             {#if data.approvalRule}
               <p class="v2-sub approval-line">
-                Closing this ticket needs approval under <b>{data.approvalRule.name}</b>.
+                {#each messageParts(({ rule }) => m.support_tickets_close_under_rule( { rule } ), 'rule') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b>{data.approvalRule.name}</b>
+                  {/if}
+                {/each}
               </p>
             {/if}
 
             {#if approval.failed}
               <p class="v2-sub approval-line">
-                The approval requests could not be loaded. Nothing else on this ticket is affected.
+                {m.support_tickets_the_approval_requests_could_not_be_loaded()}
               </p>
             {:else if a}
               <p class="v2-sub approval-line">
-                Requested by {a.requested_by || 'someone'} · {shortAge(a.created_at)} ago
+                {a.requested_by
+                  ? m.support_tickets_approval_requested_by({
+                      name: a.requested_by,
+                      age: shortAge(a.created_at)
+                    })
+                  : m.support_tickets_approval_requested_by_unknown({
+                      age: shortAge(a.created_at)
+                    })}
               </p>
               {#if a.state !== 'pending' && a.decided_at}
                 <p class="v2-sub approval-line">
-                  {APPROVAL_STATE_LABEL[a.state] ?? a.state}{a.approver ? ` by ${a.approver}` : ''} ·
-                  {shortAge(a.decided_at)} ago
+                  {approvalDecision(a.state, a.approver, shortAge(a.decided_at))}
                 </p>
               {/if}
               {#if a.rule.name && a.rule.id !== data.approvalRule?.id}
-                <p class="v2-sub approval-line">Rule: {a.rule.name}</p>
+                <p class="v2-sub approval-line">
+                  {m.support_tickets_approval_rule({ name: a.rule.name })}
+                </p>
               {/if}
               {#if a.note}<p class="approval-note">{a.note}</p>{/if}
               {#if a.state === 'rejected' && a.reason}
-                <p class="approval-reason"><b>Reason:</b> {a.reason}</p>
+                <p class="approval-reason">
+                  {m.support_tickets_approval_rejection_reason({ reason: a.reason })}
+                </p>
               {/if}
               {#if a.is_own_request && a.state === 'pending'}
                 <p class="v2-sub approval-line">
-                  You asked for this, so another approver must decide it.
+                  {m.support_tickets_you_asked_for_this_so_another_approver()}
                 </p>
               {/if}
             {:else}
-              <p class="v2-sub approval-line">No approval requested yet.</p>
+              <p class="v2-sub approval-line">{m.support_tickets_no_approval_requested_yet()}</p>
             {/if}
 
             {#if approval.canDecide || approval.canWithdraw || approval.canRequest}
@@ -981,30 +1079,34 @@
                 {#if approval.canDecide}
                   <form method="POST" action="?/approveApproval" use:enhance>
                     <input type="hidden" name="approval_id" value={a.id} />
-                    <button class="v2-btn v2-btn-primary">Approve</button>
+                    <button class="v2-btn v2-btn-primary">{m.support_tickets_approve()}</button>
                   </form>
                   <details class="approval-more">
-                    <summary class="v2-btn">Reject</summary>
+                    <summary class="v2-btn">{m.support_tickets_reject()}</summary>
                     <form method="POST" action="?/rejectApproval" use:enhance class="approval-form">
                       <input type="hidden" name="approval_id" value={a.id} />
                       <div class="v2-field">
-                        <label for="ap-reason">Reason</label>
+                        <label for="ap-reason">{m.support_tickets_reason()}</label>
                         <textarea id="ap-reason" name="reason" class="v2-input" rows="2" required
                         ></textarea>
                       </div>
-                      <button class="v2-btn">Reject request</button>
+                      <button class="v2-btn">{m.support_tickets_reject_request()}</button>
                     </form>
                   </details>
                 {/if}
                 {#if approval.canWithdraw}
                   <form method="POST" action="?/withdrawApproval" use:enhance>
                     <input type="hidden" name="approval_id" value={a.id} />
-                    <button class="v2-btn">Withdraw request</button>
+                    <button class="v2-btn">{m.support_tickets_withdraw_request()}</button>
                   </form>
                 {/if}
                 {#if approval.canRequest}
                   <details class="approval-more">
-                    <summary class="v2-btn">{a ? 'Request again' : 'Request approval'}</summary>
+                    <summary class="v2-btn"
+                      >{a
+                        ? m.support_tickets_request_again()
+                        : m.support_tickets_request_approval()}</summary
+                    >
                     <form
                       method="POST"
                       action="?/requestApproval"
@@ -1012,10 +1114,14 @@
                       class="approval-form"
                     >
                       <div class="v2-field">
-                        <label for="ap-note">Note for the approver (optional)</label>
+                        <label for="ap-note"
+                          >{m.support_tickets_note_for_the_approver_optional()}</label
+                        >
                         <textarea id="ap-note" name="note" class="v2-input" rows="2"></textarea>
                       </div>
-                      <button class="v2-btn v2-btn-primary">Send request</button>
+                      <button class="v2-btn v2-btn-primary"
+                        >{m.support_tickets_send_request()}</button
+                      >
                     </form>
                   </details>
                 {/if}
@@ -1041,15 +1147,21 @@
           <section class="v2-card time-panel">
             <div class="time-head">
               <div class="time-title">
-                <div class="v2-label">Time</div>
+                <div class="v2-label">{m.support_tickets_time()}</div>
                 <div class="v2-sub time-total">
                   {#if timeSummary?.total_minutes}
-                    <b class="v2-num">{hm(timeSummary.total_minutes)}</b> logged
+                    {#each messageParts(({ duration }) => m.support_tickets_time_logged( { duration } ), 'duration') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<b class="v2-num">{hm(timeSummary.total_minutes)}</b>
+                      {/if}
+                    {/each}
                     {#if timeSummary.billable_minutes}
-                      · {hm(timeSummary.billable_minutes)} billable
+                      {m.support_tickets_time_billable_duration({
+                        duration: hm(timeSummary.billable_minutes)
+                      })}
                     {/if}
                   {:else}
-                    Nothing logged yet
+                    {m.support_tickets_nothing_logged_yet()}
                   {/if}
                 </div>
               </div>
@@ -1067,7 +1179,9 @@
                 >
                   <input type="hidden" name="entry_id" value={myTimer.id} />
                   <button class="v2-btn v2-btn-primary" disabled={timeBusy}>
-                    <Square size={12} />Stop {hm(runningMinutes(myTimer))}
+                    <Square size={12} />{m.support_tickets_stop_running_timer({
+                      time: hm(runningMinutes(myTimer))
+                    })}
                   </button>
                 </form>
               {:else if canReply}
@@ -1080,7 +1194,9 @@
                   use:enhance={timeSubmit}
                   class="time-timer"
                 >
-                  <button class="v2-btn" disabled={timeBusy}><Play size={12} />Start timer</button>
+                  <button class="v2-btn" disabled={timeBusy}
+                    ><Play size={12} />{m.support_tickets_start_timer()}</button
+                  >
                 </form>
               {/if}
 
@@ -1088,7 +1204,7 @@
                  it takes a row of its own rather than the button's column. -->
               {#if canReply}
                 <details class="time-log">
-                  <summary class="v2-btn"><Plus size={12} />Log time</summary>
+                  <summary class="v2-btn"><Plus size={12} />{m.support_tickets_log_time()}</summary>
                   <form
                     method="POST"
                     action="?/logTime"
@@ -1096,7 +1212,7 @@
                     class="time-log-form"
                   >
                     <div class="v2-field">
-                      <label for="time-minutes">Minutes</label>
+                      <label for="time-minutes">{m.activity_minutes()}</label>
                       <input
                         id="time-minutes"
                         class="v2-input"
@@ -1111,7 +1227,7 @@
                       />
                     </div>
                     <div class="v2-field">
-                      <label for="time-rate">Rate per hour</label>
+                      <label for="time-rate">{m.projects_rate_per_hour()}</label>
                       <input
                         id="time-rate"
                         class="v2-input"
@@ -1120,29 +1236,30 @@
                         inputmode="decimal"
                         min="0"
                         step="0.01"
-                        placeholder="Optional"
+                        placeholder={m.common_optional()}
                       />
                     </div>
                     <div class="v2-field time-wide">
-                      <label for="time-what">What was done</label>
+                      <label for="time-what">{m.support_tickets_what_was_done()}</label>
                       <input
                         id="time-what"
                         class="v2-input"
                         name="description"
-                        placeholder="Traced the failed import to the CSV encoding"
+                        placeholder={m.support_tickets_traced_the_failed_import_to_the_csv()}
                         required
                       />
                     </div>
                     <div class="time-wide time-log-foot">
                       <label class="time-check">
                         <input type="checkbox" name="billable" />
-                        Billable
+                        {m.support_tickets_billable()}
                       </label>
-                      <button class="v2-btn v2-btn-primary" disabled={timeBusy}>Log time</button>
+                      <button class="v2-btn v2-btn-primary" disabled={timeBusy}
+                        >{m.support_tickets_log_time()}</button
+                      >
                     </div>
                     <p class="v2-hint time-wide">
-                      Counted back from now. To record a session from an earlier day, start and stop
-                      the timer on it.
+                      {m.support_tickets_counted_back_from_now_to_record_a()}
                     </p>
                   </form>
                 </details>
@@ -1150,7 +1267,7 @@
 
               {#if billOffered && toBill.ids.length}
                 <details class="time-log">
-                  <summary class="v2-btn">Bill time</summary>
+                  <summary class="v2-btn">{m.support_tickets_bill_time()}</summary>
                   <form
                     method="POST"
                     action="?/billTime"
@@ -1159,28 +1276,33 @@
                   >
                     <input type="hidden" name="account_id" value={ticket.account?.id} />
                     <p class="time-wide time-bill-text">
-                      <b class="v2-num">{toBill.ids.length}</b>
-                      billable {toBill.ids.length === 1 ? 'entry' : 'entries'},
-                      <b class="v2-num">{hm(toBill.minutes)}</b>, not yet billed, onto a draft
-                      invoice for {ticket.account?.name}.
+                      {#each messageParts(({ count, duration }) => m.support_tickets_bill_invoice_preview( { count, duration, account: ticket.account?.name ?? '' } ), 'count', 'duration') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else if part.slot === 'count'}<b class="v2-num">{toBill.ids.length}</b>
+                        {:else}<b class="v2-num">{hm(toBill.minutes)}</b>
+                        {/if}
+                      {/each}
                     </p>
                     {#if toBill.currencies.length > 1}
                       <p class="v2-error time-wide">
-                        These entries are in {toBill.currencies.join(' and ')}. An invoice takes one
-                        currency, so change the entries to one before billing them.
+                        {m.support_tickets_bill_multiple_currencies({
+                          currencies: toBill.currencies.join(m.support_tickets_currency_separator())
+                        })}
                       </p>
                     {:else}
                       <div class="v2-field time-wide">
-                        <label for="time-group">Invoice lines</label>
+                        <label for="time-group">{m.support_tickets_invoice_lines()}</label>
                         <select id="time-group" class="v2-input" name="group_by" value="entry">
                           {#each BILL_GROUPINGS.filter((g) => g.value !== 'task') as g (g.value)}
-                            <option value={g.value}>{g.label}</option>
+                            <option value={g.value}
+                              >{BILL_GROUPING_LABEL[g.value] ?? g.label}</option
+                            >
                           {/each}
                         </select>
                       </div>
                       <div class="time-wide time-log-foot">
                         <button class="v2-btn v2-btn-primary" disabled={timeBusy}>
-                          Create draft invoice
+                          {m.support_tickets_create_draft_invoice()}
                         </button>
                       </div>
                     {/if}
@@ -1193,55 +1315,63 @@
               <p class="v2-error time-error">
                 <span>{form.timeError}</span>
                 {#if form.runningProjectId}
-                  <a href={resolve(`projects/${form.runningProjectId}`)}>Open that project</a>
+                  <a href={resolve(`projects/${form.runningProjectId}`)}
+                    >{m.support_tickets_open_that_project()}</a
+                  >
                 {:else if form.runningTicketId}
-                  <a href={resolve(`tickets/${form.runningTicketId}`)}>Open that ticket</a>
+                  <a href={resolve(`tickets/${form.runningTicketId}`)}
+                    >{m.support_tickets_open_that_ticket()}</a
+                  >
                 {/if}
               </p>
             {/if}
 
             {#if entries === null}
               <p class="v2-sub time-empty">
-                The time entries could not be loaded. Nothing else on this ticket is affected.
+                {m.support_tickets_the_time_entries_could_not_be_loaded()}
               </p>
             {:else if entries.length === 0}
               <p class="v2-sub time-empty">
                 {canReply
-                  ? 'No time logged yet. Start the timer, or log a session you have already worked.'
-                  : 'No time logged yet.'}
+                  ? m.support_tickets_no_time_logged_yet_start_the_timer()
+                  : m.support_tickets_no_time_logged_yet()}
               </p>
             {:else}
               <div class="v2-table-wrap">
                 <table class="v2-table">
                   <thead>
                     <tr>
-                      <th>What was done</th>
-                      <th>Who</th>
-                      <th>When</th>
-                      <th class="v2-r">Logged</th>
-                      <th class="v2-r">Billing</th>
+                      <th>{m.support_tickets_what_was_done()}</th>
+                      <th>{m.support_tickets_who()}</th>
+                      <th>{m.support_tickets_when()}</th>
+                      <th class="v2-r">{m.support_tickets_logged()}</th>
+                      <th class="v2-r">{m.support_tickets_billing()}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {#each entries as e (e.id)}
                       <tr>
                         <td data-m="title">
-                          {e.description || 'No description'}
-                          {#if !e.ended_at}<span class="time-running">Running</span>{/if}
+                          {e.description || m.support_tickets_no_description()}
+                          {#if !e.ended_at}<span class="time-running"
+                              >{m.support_tickets_running()}</span
+                            >{/if}
                           {#if e.auto_stopped}
                             <span
                               class="v2-sub"
-                              title="Stopped automatically after running overnight"
-                              >auto-stopped</span
+                              title={m.support_tickets_stopped_automatically_after_running_overnight()}
+                              >{m.support_tickets_auto_stopped()}</span
                             >
                           {/if}
                         </td>
                         <td data-m="meta">
                           {e.profile?.user_details?.name ||
                             e.profile?.user_details?.email ||
-                            'Someone'}
+                            m.common_someone()}
                         </td>
-                        <td data-m="meta">{shortAge(e.started_at)} ago</td>
+                        <td data-m="meta"
+                          >{m.support_tickets_time_started_ago({ age: shortAge(e.started_at) })}</td
+                        >
                         <td class="v2-num v2-r" data-m="tag">
                           {e.ended_at ? hm(e.duration_minutes) : hm(runningMinutes(e))}
                         </td>
@@ -1250,7 +1380,7 @@
                             <form method="POST" action="?/stopTimer" use:enhance={timeSubmit}>
                               <input type="hidden" name="entry_id" value={e.id} />
                               <button class="v2-btn v2-btn-sm" disabled={timeBusy}>
-                                <Square size={11} />Stop
+                                <Square size={11} />{m.support_tickets_stop()}
                               </button>
                             </form>
                           {:else if isBilled(e)}
@@ -1259,15 +1389,17 @@
                                flipping one to non-billable after it has been
                                charged for would leave the invoice standing. -->
                             {#if e.invoice}
-                              <a class="v2-sub" href={resolve(`invoices/${e.invoice}`)}>Invoiced</a>
+                              <a class="v2-sub" href={resolve(`invoices/${e.invoice}`)}
+                                >{m.support_tickets_invoiced()}</a
+                              >
                             {:else}
-                              <span class="v2-sub">Invoiced</span>
+                              <span class="v2-sub">{m.support_tickets_invoiced()}</span>
                             {/if}
                           {:else if confirmDelete === e.id}
                             <form method="POST" action="?/deleteTime" use:enhance={timeSubmit}>
                               <input type="hidden" name="entry_id" value={e.id} />
                               <button class="v2-btn v2-btn-sm time-danger" disabled={timeBusy}>
-                                Delete
+                                {m.common_delete()}
                               </button>
                             </form>
                             <button
@@ -1275,7 +1407,7 @@
                               class="v2-btn v2-btn-sm"
                               onclick={() => (confirmDelete = '')}
                             >
-                              Keep
+                              {m.support_tickets_keep()}
                             </button>
                           {:else}
                             <form method="POST" action="?/setBillable" use:enhance={timeSubmit}>
@@ -1292,22 +1424,26 @@
                                 class="v2-btn v2-btn-sm"
                                 class:time-billable={e.billable}
                                 disabled={timeBusy}
-                                title={e.billable ? 'Mark as non-billable' : 'Mark as billable'}
+                                title={e.billable
+                                  ? m.support_tickets_mark_as_non_billable()
+                                  : m.support_tickets_mark_as_billable()}
                               >
                                 {#if e.billable}
                                   {e.hourly_rate
-                                    ? money(e.hourly_rate, e.currency) + '/hr'
-                                    : 'Billable'}
+                                    ? m.projects_per_hour({
+                                        amount: money(e.hourly_rate, e.currency)
+                                      })
+                                    : m.support_tickets_billable()}
                                 {:else}
-                                  Not billable
+                                  {m.support_tickets_not_billable()}
                                 {/if}
                               </button>
                             </form>
                             <button
                               type="button"
                               class="v2-btn v2-btn-sm"
-                              aria-label="Delete this entry"
-                              title="Delete this entry"
+                              aria-label={m.support_tickets_delete_this_entry()}
+                              title={m.support_tickets_delete_this_entry()}
                               onclick={() => (confirmDelete = e.id)}
                             >
                               <Trash2 size={11} />
@@ -1331,7 +1467,7 @@
           <section class="v2-card articles-panel" id="articles">
             <div class="articles-head">
               <BookOpen size={14} />
-              <div class="v2-label">Articles</div>
+              <div class="v2-label">{m.support_tickets_articles()}</div>
               {#if articles.length}<span class="v2-sub v2-num">{articles.length}</span>{/if}
             </div>
 
@@ -1342,16 +1478,20 @@
                     <a href={resolve(`solutions/${a.id}`)} class="articles-link">
                       <span class="articles-title">{a.title}</span>
                       <span class="v2-sub articles-meta">
-                        {a.is_published ? 'Published' : 'Not published'} · updated {relativeDays(
-                          a.updated_at
-                        )}
+                        {(a.is_published
+                          ? m.support_tickets_article_published_updated
+                          : m.support_tickets_article_unpublished_updated)({
+                          date: relativeDays(a.updated_at)
+                        })}
                       </span>
                     </a>
                     {#if canReply}
                       <form method="POST" action="?/unlinkArticle" use:enhance>
                         <input type="hidden" name="article_id" value={a.id} />
-                        <button class="v2-btn v2-btn-sm" aria-label={`Unlink ${a.title}`}
-                          >Unlink</button
+                        <button
+                          class="v2-btn v2-btn-sm"
+                          aria-label={m.support_tickets_article_unlink_title({ title: a.title })}
+                          >{m.support_tickets_unlink()}</button
                         >
                       </form>
                     {/if}
@@ -1359,7 +1499,9 @@
                 {/each}
               </ul>
             {:else}
-              <p class="v2-sub articles-empty">No article is linked to this ticket.</p>
+              <p class="v2-sub articles-empty">
+                {m.support_tickets_no_article_is_linked_to_this_ticket()}
+              </p>
             {/if}
 
             {#if canReply}
@@ -1367,19 +1509,21 @@
                 <input
                   name="aq"
                   class="v2-input"
-                  placeholder="Find an article to link"
+                  placeholder={m.support_tickets_find_an_article_to_link()}
                   value={data.articlePicker.q}
-                  aria-label="Find an article to link"
+                  aria-label={m.support_tickets_find_an_article_to_link()}
                 />
-                <button class="v2-btn">Search</button>
+                <button class="v2-btn">{m.common_search()}</button>
               </form>
               {#if data.articlePicker.candidates === null}
-                <p class="v2-sub articles-empty">The articles could not be loaded.</p>
+                <p class="v2-sub articles-empty">
+                  {m.support_tickets_the_articles_could_not_be_loaded()}
+                </p>
               {:else if data.articlePicker.candidates.length}
                 <div class="v2-sub articles-sub">
                   {data.articlePicker.q
-                    ? 'Matching published articles'
-                    : 'Suggested for this ticket'}
+                    ? m.support_tickets_matching_published_articles()
+                    : m.support_tickets_suggested_for_this_ticket()}
                 </div>
                 <ul class="articles-list">
                   {#each data.articlePicker.q ? data.articlePicker.candidates : data.articlePicker.candidates.slice(0, 3) as c (c.id)}
@@ -1390,14 +1534,19 @@
                       </a>
                       <form method="POST" action="?/linkArticle" use:enhance>
                         <input type="hidden" name="article_id" value={c.id} />
-                        <button class="v2-btn v2-btn-sm" aria-label={`Link ${c.title}`}>Link</button
+                        <button
+                          class="v2-btn v2-btn-sm"
+                          aria-label={m.support_tickets_article_link_title({ title: c.title })}
+                          >{m.support_tickets_link()}</button
                         >
                       </form>
                     </li>
                   {/each}
                 </ul>
               {:else if data.articlePicker.q}
-                <p class="v2-sub articles-empty">No published article matches that.</p>
+                <p class="v2-sub articles-empty">
+                  {m.support_tickets_no_published_article_matches_that()}
+                </p>
               {/if}
             {/if}
 
@@ -1411,13 +1560,12 @@
 
         {#if conversation.length === 0}
           <p class="v2-sub" style="margin:0 0 18px;font-size:12.5px">
-            Nothing has been said on this ticket yet. A reply below is the first response. It is
-            what stops the first-reply clock.
+            {m.support_tickets_nothing_has_been_said_on_this_ticket()}
           </p>
         {/if}
 
-        {#each conversation as m (m.id)}
-          {#if m.direction === 'note'}
+        {#each conversation as message (message.id)}
+          {#if message.direction === 'note'}
             <!-- An internal note is not part of the conversation with the
                  customer, so it does not sit on either side of it. -->
             <div
@@ -1429,38 +1577,41 @@
                 style="font-size:11.5px;margin-bottom:5px;display:flex;align-items:center;gap:5px"
               >
                 <Lock size={11} />
-                <b style="color:var(--v2-ink);font-weight:600">{m.author}</b>
-                · internal note · {shortAge(m.at)} ago
+                <b style="color:var(--v2-ink);font-weight:600">{message.author}</b>
+                {m.support_tickets_thread_internal_note({ age: shortAge(message.at) })}
               </div>
               <div style="font-size:13.5px;line-height:1.55;white-space:pre-wrap">
-                <MentionBody body={m.body} people={data.mentionPeople} />
+                <MentionBody body={message.body} people={data.mentionPeople} />
               </div>
             </div>
           {:else}
             <div
-              style="display:flex;gap:12px;margin-bottom:14px;{m.direction === 'out'
+              style="display:flex;gap:12px;margin-bottom:14px;{message.direction === 'out'
                 ? 'flex-direction:row-reverse'
                 : ''}"
             >
-              <Avatar name={m.author} size={30} />
+              <Avatar name={message.author} size={30} />
               <div
                 class="v2-card"
-                style="padding:12px 14px;max-width:72%;{m.direction === 'out'
+                style="padding:12px 14px;max-width:72%;{message.direction === 'out'
                   ? 'background:var(--v2-line-soft)'
                   : ''}"
               >
                 <div class="v2-sub" style="font-size:11.5px;margin-bottom:5px">
-                  <b style="color:var(--v2-ink);font-weight:600">{m.author}</b>
-                  {#if m.kind === 'email'}· email{/if}
-                  · {shortAge(m.at)} ago
+                  <b style="color:var(--v2-ink);font-weight:600">{message.author}</b>
+                  {message.kind === 'email'
+                    ? m.support_tickets_thread_email_age({ age: shortAge(message.at) })
+                    : m.support_tickets_thread_age({ age: shortAge(message.at) })}
                 </div>
-                {#if m.subject}
-                  <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">{m.subject}</div>
+                {#if message.subject}
+                  <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">
+                    {message.subject}
+                  </div>
                 {/if}
                 <!-- The backend reads mentions in comments and notes, never in emails. -->
                 <div style="font-size:13.5px;line-height:1.55;white-space:pre-wrap">
-                  {#if m.kind === 'email'}{m.body}{:else}<MentionBody
-                      body={m.body}
+                  {#if message.kind === 'email'}{message.body}{:else}<MentionBody
+                      body={message.body}
                       people={data.mentionPeople}
                     />{/if}
                 </div>
@@ -1475,7 +1626,7 @@
                  post the reply, its attachment or its status. -->
             <form method="POST" action="?/renderMacro" use:enhance={insertMacro} class="macro-pick">
               <label for="macro-id" class="v2-sub macro-label"
-                ><MessageSquareQuote size={13} />Saved reply</label
+                ><MessageSquareQuote size={13} />{m.support_tickets_saved_reply()}</label
               >
               <select
                 id="macro-id"
@@ -1484,7 +1635,7 @@
                 required
                 bind:value={pickedId}
               >
-                <option value="">Choose one…</option>
+                <option value="">{m.support_tickets_choose_one()}</option>
                 {#each data.macros as m (m.id)}
                   <option value={m.id}>{m.title}</option>
                 {/each}
@@ -1492,14 +1643,18 @@
               {#if picked && !picked.has_body}
                 <!-- Nothing to insert, so nothing to wait for: its actions
                      are the whole macro, and they apply now. -->
-                <button class="v2-btn" formaction="?/applyMacro" disabled={macroBusy}>Apply</button>
+                <button class="v2-btn" formaction="?/applyMacro" disabled={macroBusy}
+                  >{m.common_apply()}</button
+                >
               {:else}
-                <button class="v2-btn" disabled={macroBusy}>Insert</button>
+                <button class="v2-btn" disabled={macroBusy}>{m.support_tickets_insert()}</button>
               {/if}
             </form>
             {#if picked && !picked.has_body && picked.chips.length}
               <p class="v2-sub macro-note">
-                Applies now: {picked.chips.map((c) => c.label).join(' · ')}
+                {m.support_tickets_macro_applies_now({
+                  actions: picked.chips.map((c) => c.label).join(' · ')
+                })}
               </p>
             {/if}
             {#if macroError || form?.macroError}
@@ -1521,15 +1676,17 @@
                 <!-- The macro's actions, applied right after this reply posts.
                      Each can be taken off; what is left is what applies. -->
                 <div class="macro-chips">
-                  <span class="v2-sub macro-chips-label">Also on send</span>
+                  <span class="v2-sub macro-chips-label">{m.support_tickets_also_on_send()}</span>
                   {#each keptChips as chip (chip.key)}
                     <span class="v2-chip">
                       {chip.label}
                       <input type="hidden" name="macro_action" value={chip.key} />
                       <button
                         type="button"
-                        aria-label="Do not apply {chip.label}"
-                        title="Do not apply this"
+                        aria-label={m.support_tickets_macro_drop_action_label({
+                          label: chip.label
+                        })}
+                        title={m.support_tickets_macro_drop_action_title()}
                         onclick={() => (kept = kept.filter((k) => k !== chip.key))}
                       >
                         <X size={12} />
@@ -1544,7 +1701,9 @@
                 people={data.mentionPeople}
                 name="body"
                 rows={3}
-                placeholder={internal ? 'Note for the team…' : 'Write a reply…'}
+                placeholder={internal
+                  ? m.support_tickets_note_for_the_team()
+                  : m.support_tickets_write_reply()}
                 style="width:100%;border:none;background:transparent;resize:vertical;font:inherit;font-size:13.5px;line-height:1.55;color:var(--v2-ink);outline:none"
               />
               <div
@@ -1555,13 +1714,13 @@
                   style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"
                 >
                   <input type="checkbox" name="internal" bind:checked={internal} />
-                  Internal note
+                  {m.support_tickets_internal_note()}
                 </label>
                 <!-- The whole chip is the click target: a label wrapping a hidden
                      input. A file may ride with the reply or go on its own. -->
                 <label class="attach" class:has-file={fileName}>
                   <Paperclip size={13} />
-                  <span class="attach-label">{fileName || 'Attach'}</span>
+                  <span class="attach-label">{fileName || m.support_tickets_attach()}</span>
                   <input
                     bind:this={fileInput}
                     type="file"
@@ -1571,7 +1730,12 @@
                   />
                 </label>
                 {#if fileName}
-                  <button type="button" class="clear-file" onclick={clearFile} title="Remove file">
+                  <button
+                    type="button"
+                    class="clear-file"
+                    onclick={clearFile}
+                    title={m.common_remove_file()}
+                  >
                     <X size={12} />
                   </button>
                 {/if}
@@ -1579,32 +1743,32 @@
                   <!-- The macro's status chip sets it; two status controls
                        on one send would contradict each other. -->
                   <span class="v2-sub" style="margin-left:auto;font-size:11.5px"
-                    >Status set by the macro</span
+                    >{m.support_tickets_status_set_by_the_macro()}</span
                   >
                 {:else}
                   <span class="v2-sub" style="margin-left:auto;font-size:11.5px"
-                    >Status on send</span
+                    >{m.support_tickets_status_on_send()}</span
                   >
                   <!-- Answering and moving the ticket is one decision, so it is
                        one submit. Empty means "leave the status alone". -->
                   <select name="status" class="v2-input" style="width:auto;font-size:12px">
-                    <option value="">Unchanged</option>
-                    <option value="Assigned">Assigned</option>
-                    <option value="Pending">Pending</option>
+                    <option value="">{m.support_tickets_unchanged()}</option>
+                    <option value="Assigned">{m.enum_case_status_assigned()}</option>
+                    <option value="Pending">{m.enum_case_status_pending()}</option>
                   </select>
                 {/if}
                 <button class="v2-btn v2-btn-primary" disabled={sending || !canSend}>
                   {sending
-                    ? 'Sending…'
+                    ? m.auth_sending()
                     : body.trim()
                       ? internal
-                        ? 'Add note'
-                        : 'Send reply'
+                        ? m.support_tickets_add_note()
+                        : m.support_tickets_send_reply()
                       : fileName
-                        ? 'Attach file'
+                        ? m.comments_attach_file()
                         : internal
-                          ? 'Add note'
-                          : 'Send reply'}
+                          ? m.support_tickets_add_note()
+                          : m.support_tickets_send_reply()}
                 </button>
               </div>
             </div>
@@ -1613,18 +1777,17 @@
             {/if}
             {#if internal}
               <p class="v2-sub" style="margin:8px 2px 0;font-size:11.5px">
-                A note stays inside the team and does not stop the first-reply clock.
+                {m.support_tickets_a_note_stays_inside_the_team_and()}
               </p>
             {:else}
               <p class="v2-sub" style="margin:8px 2px 0;font-size:11.5px">
-                A reply is emailed to the contacts on this ticket and shown in their portal.
+                {m.support_tickets_a_reply_is_emailed_to_the_contacts()}
               </p>
             {/if}
           </form>
         {:else}
           <p class="v2-sub" style="margin-top:18px;font-size:12.5px">
-            You can read this ticket but not reply to it. Ask an admin, or whoever it is assigned
-            to.
+            {m.support_tickets_you_can_read_this_ticket_but_not()}
           </p>
         {/if}
       </div>
@@ -1632,40 +1795,54 @@
   </div>
 
   <aside class="v2-rail">
-    <div class="v2-label v2-rail-head">Ticket</div>
+    <div class="v2-label v2-rail-head">{m.support_tickets_ticket()}</div>
     <dl class="v2-kv">
-      <dt>Priority</dt>
-      <dd><Pill tone={PRIORITY_TONE[ticket.priority]}>{ticket.priority}</Pill></dd>
-      <dt>Status</dt>
-      <dd><Pill tone={CASE_STATUS_TONE[ticket.status]}>{ticket.status}</Pill></dd>
-      <dt>Type</dt>
-      <dd>{ticket.case_type ?? 'Not set'}</dd>
-      <dt>Assignee</dt>
+      <dt>{m.common_priority()}</dt>
       <dd>
-        {ticket.assignee ?? 'Unassigned'}
+        <Pill tone={PRIORITY_TONE[ticket.priority]}
+          >{CASE_PRIORITY_LABEL[ticket.priority] ?? ticket.priority}</Pill
+        >
+      </dd>
+      <dt>{m.common_status()}</dt>
+      <dd>
+        <Pill tone={CASE_STATUS_TONE[ticket.status]}
+          >{CASE_STATUS_LABEL[ticket.status] ?? ticket.status}</Pill
+        >
+      </dd>
+      <dt>{m.support_tickets_type()}</dt>
+      <dd>
+        {ticket.case_type
+          ? (CASE_TYPE_LABEL[ticket.case_type] ?? ticket.case_type)
+          : m.common_not_set()}
+      </dd>
+      <dt>{m.support_tickets_assignee()}</dt>
+      <dd>
+        {ticket.assignee ?? m.support_tickets_unassigned()}
         {#if ticket.assignee_count > 1}
           <span class="v2-sub">+{ticket.assignee_count - 1}</span>
         {/if}
       </dd>
-      <dt>Opened</dt>
+      <dt>{m.support_tickets_opened()}</dt>
       <dd>{longDate(ticket.opened_at)}</dd>
-      <dt>First reply</dt>
+      <dt>{m.support_tickets_first_reply()}</dt>
       <dd>
         {#if ticket.first_response_at}
           {relativeTime(ticket.first_response_at)}
         {:else if ticket.first_response_deadline}
           <span style={slaColor(ticket.first_response_breached, ticket.first_response_at_risk)}>
-            due {relativeTime(ticket.first_response_deadline)}
+            {m.support_tickets_first_reply_due({
+              time: relativeTime(ticket.first_response_deadline)
+            })}
           </span>
         {:else}
-          No target
+          {m.support_tickets_no_target()}
         {/if}
       </dd>
       {#if ticket.resolved_at}
-        <dt>Resolved</dt>
+        <dt>{m.support_tickets_resolved()}</dt>
         <dd>{longDate(ticket.resolved_at)}</dd>
       {:else if ticket.resolution_deadline}
-        <dt>Resolve by</dt>
+        <dt>{m.support_tickets_resolve_by()}</dt>
         <dd>
           <span style={slaColor(ticket.resolution_breached, ticket.resolution_at_risk)}>
             {relativeTime(ticket.resolution_deadline)}
@@ -1673,13 +1850,13 @@
         </dd>
       {/if}
       {#if ticket.paused_at}
-        <dt>SLA</dt>
-        <dd>Paused while pending</dd>
+        <dt>{m.support_tickets_sla()}</dt>
+        <dd>{m.support_tickets_paused_while_pending()}</dd>
       {/if}
     </dl>
 
     {#if ticket.account}
-      <div class="v2-label v2-rail-head">Account</div>
+      <div class="v2-label v2-rail-head">{m.common_account()}</div>
       <a
         class="v2-rail-row"
         href={resolve(`accounts/${ticket.account.id}`)}
@@ -1690,11 +1867,11 @@
           <div style="font-size:12.5px;font-weight:550">{ticket.account.name}</div>
           <div class="v2-sub" style="font-size:11px">
             {#if contacts.length === 1}
-              Reported by {contacts[0].name}
+              {m.support_tickets_reported_by({ name: contacts[0].name })}
             {:else if contacts.length > 1}
-              {contacts.length} people on this ticket
+              {m.support_tickets_contact_count({ count: contacts.length })}
             {:else}
-              Nobody named on this ticket
+              {m.support_tickets_nobody_named_on_this_ticket()}
             {/if}
           </div>
         </div>
@@ -1702,7 +1879,7 @@
     {/if}
 
     {#if contacts.length}
-      <div class="v2-label v2-rail-head">People</div>
+      <div class="v2-label v2-rail-head">{m.support_tickets_people()}</div>
       {#each contacts as c (c.id)}
         <a
           class="v2-rail-row"
@@ -1716,7 +1893,7 @@
     {/if}
 
     {#if attachments.length}
-      <div class="v2-label v2-rail-head">Attachments</div>
+      <div class="v2-label v2-rail-head">{m.support_tickets_attachments()}</div>
       {#each attachments as f (f.id)}
         {#if f.url}
           <!-- A download now, not dead text: the path was always in the payload
@@ -1741,7 +1918,7 @@
     {/if}
 
     {#if alsoOpen.length}
-      <div class="v2-label v2-rail-head">Also open here</div>
+      <div class="v2-label v2-rail-head">{m.support_tickets_also_open_here()}</div>
       {#each alsoOpen as t (t.id)}
         <a
           class="v2-rail-row"
@@ -1751,7 +1928,10 @@
           <div>
             <div style="font-size:12.5px;font-weight:550;line-height:1.35">{t.name}</div>
             <div class="v2-sub" style="font-size:11px">
-              {t.priority} · {shortAge(t.opened_at)} old
+              {m.support_tickets_related_priority_age({
+                priority: CASE_PRIORITY_LABEL[t.priority] ?? t.priority,
+                age: shortAge(t.opened_at)
+              })}
             </div>
           </div>
         </a>
@@ -1759,13 +1939,16 @@
     {/if}
 
     {#if activity.length}
-      <div class="v2-label v2-rail-head">History</div>
+      <div class="v2-label v2-rail-head">{m.support_tickets_history()}</div>
       {#each activity.slice(0, 8) as a (a.id)}
         <div class="v2-rail-row">
           <div>
             <div style="font-size:12.5px;font-weight:550;line-height:1.35">{a.label}</div>
             <div class="v2-sub" style="font-size:11px">
-              {a.by ?? 'System'} · {shortAge(a.at)} ago
+              {m.support_tickets_history_actor_age({
+                actor: a.by ?? m.support_tickets_history_system(),
+                age: shortAge(a.at)
+              })}
             </div>
           </div>
         </div>

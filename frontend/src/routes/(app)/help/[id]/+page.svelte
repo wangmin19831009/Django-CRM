@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { CATEGORY_LABEL, PRIORITY_LABEL, STATUS_LABEL } from '../labels.js';
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -24,10 +26,13 @@
 
 <PageHeader title={ticket.subject} center width="840px">
   {#snippet sub()}
-    {ticket.reference} · {ticket.categoryLabel} · opened {shortDate(ticket.createdAt)}
+    {ticket.reference} · {CATEGORY_LABEL[ticket.category] ?? ticket.categoryLabel}
+    {m.support_help_opened({ date: shortDate(ticket.createdAt) })}
   {/snippet}
   {#snippet actions()}
-    <Pill tone={STATUS_TONE[ticket.status]}>{ticket.statusLabel}</Pill>
+    <Pill tone={STATUS_TONE[ticket.status]}
+      >{STATUS_LABEL[ticket.status] ?? ticket.statusLabel}</Pill
+    >
   {/snippet}
 </PageHeader>
 
@@ -36,19 +41,21 @@
     class="v2-pad"
     style="padding-top:18px;padding-bottom:32px;max-width:840px;margin-inline:auto"
   >
-    <a class="back" href={resolve('help')}>Back to help</a>
+    <a class="back" href={resolve('help')}>{m.support_help_back_to_help()}</a>
 
     <div class="summary v2-card">
-      <span><b>Status</b>{ticket.statusLabel}</span>
-      <span><b>Priority</b>{ticket.priorityLabel}</span>
+      <span><b>{m.common_status()}</b>{STATUS_LABEL[ticket.status] ?? ticket.statusLabel}</span>
       <span
-        ><b>Assigned</b>{ticket.assigned
-          ? 'Support agent assigned'
-          : 'Waiting for assignment'}</span
+        ><b>{m.common_priority()}</b>{PRIORITY_LABEL[ticket.priority] ?? ticket.priorityLabel}</span
+      >
+      <span
+        ><b>{m.enum_case_status_assigned()}</b>{ticket.assigned
+          ? m.support_help_agent_assigned()
+          : m.support_help_waiting_for_assignment()}</span
       >
     </div>
 
-    <div class="v2-label" style="margin:22px 0 10px">Conversation</div>
+    <div class="v2-label" style="margin:22px 0 10px">{m.support_help_conversation()}</div>
     <div class="conversation">
       {#each ticket.messages as message (message.id)}
         <article class:staff={message.authorType === 'staff'} class="message v2-card">
@@ -67,12 +74,12 @@
     </div>
 
     {#if form?.error}<p class="v2-card error">{form.error}</p>{/if}
-    {#if form?.sent}<p class="v2-card sent">Your reply was sent.</p>{/if}
+    {#if form?.sent}<p class="v2-card sent">{m.support_help_your_reply_was_sent()}</p>{/if}
 
     {#if ticket.status === 'closed'}
       <div class="v2-card closed">
-        This ticket is closed. Open a new ticket if you still need help.
-        <a class="v2-btn" href={resolve('help/new')}>New ticket</a>
+        {m.support_help_this_ticket_is_closed_open_a_new()}
+        <a class="v2-btn" href={resolve('help/new')}>{m.nav_new_ticket()}</a>
       </div>
     {:else}
       <form
@@ -89,21 +96,26 @@
         }}
       >
         <div class="v2-field">
-          <label for="reply">Reply</label>
+          <label for="reply">{m.support_help_reply()}</label>
           <textarea
             id="reply"
             class="v2-input"
             name="body"
             rows="5"
             maxlength="10000"
-            placeholder="Add any details that will help us investigate."
+            placeholder={m.support_help_add_any_details_that_will_help_us()}
             >{form?.body ?? ''}</textarea
           >
         </div>
         <div class="compose-actions">
-          <input class="v2-input" type="file" name="attachment" aria-label="Attach a file" />
+          <input
+            class="v2-input"
+            type="file"
+            name="attachment"
+            aria-label={m.support_help_attach_a_file()}
+          />
           <button class="v2-btn v2-btn-primary" type="submit" disabled={submitting}
-            ><Send />{submitting ? 'Sending…' : 'Send reply'}</button
+            ><Send />{submitting ? m.auth_sending() : m.support_help_send_reply()}</button
           >
         </div>
       </form>

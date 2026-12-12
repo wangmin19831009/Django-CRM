@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Adding a lead.
@@ -69,24 +70,25 @@
     // floor, not the boundary; an empty lead would otherwise save silently
     // and be unfindable in the list a moment later.
     if (!form.first_name.trim() && !form.last_name.trim())
-      e.last_name = 'A lead needs a name to be findable. First or last will do.';
+      e.last_name = m.crm_leads_name_required();
 
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-      e.email = 'That does not look like an email address.';
+      e.email = m.crm_leads_email_invalid();
 
     // The exact regex from `flexible_phone_validator`. Extensions like "x123"
     // are rejected by the model, so they are caught here rather than as an
     // opaque whole-form refusal after the save.
     if (form.phone && !/^[\d\s\-()+.]{7,25}$/.test(form.phone))
-      e.phone = '7 to 25 characters: digits, spaces, brackets, dots, dashes. No extensions.';
+      e.phone = m.crm_leads_phone_format();
 
     // `createLead` runs `Number(amount)` and the body is JSON-encoded, and
     // `JSON.stringify` turns `NaN` into `null`. Without this check, typing
     // "abc" would not error, it would silently save as no value at all.
     if (form.opportunity_amount !== '') {
       const n = Number(form.opportunity_amount);
-      if (!Number.isFinite(n)) e.opportunity_amount = 'Estimated value has to be a number.';
-      else if (n < 0) e.opportunity_amount = 'Estimated value cannot be negative.';
+      if (!Number.isFinite(n))
+        e.opportunity_amount = m.crm_leads_estimated_value_has_to_be_a_number();
+      else if (n < 0) e.opportunity_amount = m.crm_leads_estimated_value_cannot_be_negative();
     }
 
     return e;
@@ -120,12 +122,12 @@
   };
 </script>
 
-<PageHeader title="New lead" center>
+<PageHeader title={m.nav_new_lead()} center>
   {#snippet crumb()}
-    <a href={resolve('leads')}>Leads</a> ›
+    <a href={resolve('leads')}>{m.nav_leads()}</a> ›
   {/snippet}
   {#snippet sub()}
-    A name and a company is enough to start. The rest can wait.
+    {m.crm_leads_new_intro()}
   {/snippet}
 </PageHeader>
 
@@ -139,7 +141,7 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this lead</div>
+          <div style="font-weight:600">{m.crm_leads_the_server_refused_this_lead()}</div>
           <div class="v2-sub" style="margin-top:2px">{result.error}</div>
         </div>
       </div>
@@ -154,19 +156,15 @@
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
           <div style="font-weight:600">
-            {Object.keys(errors).length} field{Object.keys(errors).length === 1 ? '' : 's'} still need{Object.keys(
-              errors
-            ).length === 1
-              ? 's'
-              : ''} you
+            {m.crm_leads_fields_needing_attention({ count: Object.keys(errors).length })}
           </div>
-          <div class="v2-sub" style="margin-top:2px">Nothing has been saved.</div>
+          <div class="v2-sub" style="margin-top:2px">{m.crm_leads_nothing_has_been_saved()}</div>
         </div>
       </div>
     {/if}
 
     <div class="v2-field">
-      <label for="f-first">First name</label>
+      <label for="f-first">{m.crm_leads_first_name()}</label>
       <input
         id="f-first"
         name="first_name"
@@ -176,7 +174,7 @@
       />
     </div>
     <div class="v2-field">
-      <label for="f-last">Last name</label>
+      <label for="f-last">{m.crm_leads_last_name()}</label>
       <input
         id="f-last"
         name="last_name"
@@ -189,11 +187,11 @@
       {#if show('last_name')}<p class="v2-error" id="e-last">{errors.last_name}</p>{/if}
     </div>
     <div class="v2-field">
-      <label for="f-company">Company</label>
+      <label for="f-company">{m.crm_leads_company()}</label>
       <input id="f-company" name="company_name" class="v2-input" bind:value={form.company_name} />
     </div>
     <div class="v2-field">
-      <label for="f-email">Email</label>
+      <label for="f-email">{m.activity_kind_email()}</label>
       <input
         id="f-email"
         name="email"
@@ -207,20 +205,20 @@
       {#if show('email')}<p class="v2-error" id="e-email">{errors.email}</p>{/if}
     </div>
     <div class="v2-field">
-      <label for="f-owner">Owner</label>
+      <label for="f-owner">{m.filters_owner()}</label>
       <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
-        <option value="">Unassigned</option>
+        <option value="">{m.crm_leads_unassigned()}</option>
         {#each data.owners as o (o.id)}
           <option value={o.id}>{o.name}</option>
         {/each}
       </select>
     </div>
     <div class="v2-field">
-      <label for="f-jobtitle">Job title</label>
+      <label for="f-jobtitle">{m.merge_field_job_title()}</label>
       <input id="f-jobtitle" name="job_title" class="v2-input" bind:value={form.job_title} />
     </div>
     <div class="v2-field">
-      <label for="f-phone">Phone</label>
+      <label for="f-phone">{m.merge_field_phone()}</label>
       <input
         id="f-phone"
         name="phone"
@@ -233,45 +231,42 @@
       {#if show('phone')}<p class="v2-error" id="e-phone">{errors.phone}</p>{/if}
     </div>
     <div class="v2-field">
-      <label for="f-website">Website</label>
+      <label for="f-website">{m.merge_field_website()}</label>
       <input id="f-website" name="website" class="v2-input" bind:value={form.website} />
     </div>
     <div class="v2-field">
-      <label for="f-status">Status</label>
+      <label for="f-status">{m.common_status()}</label>
       <select id="f-status" name="status" class="v2-input" bind:value={form.status}>
         {#each LEAD_STATUSES.filter((s) => s !== 'converted') as s (s)}
           <option value={s}>{LEAD_STATUS_LABEL[s]}</option>
         {/each}
       </select>
       <p class="v2-hint">
-        Converting is a significant, largely irreversible step: it creates an Account, a Contact and
-        an Opportunity that nothing undoes if the status changes back, and it requires an email
-        address that nothing else here does. Set the status here to something else, and convert once
-        the lead is real.
+        {m.crm_leads_new_convert_later()}
       </p>
     </div>
     <div class="v2-field">
-      <label for="f-source">Source</label>
+      <label for="f-source">{m.filters_source()}</label>
       <select id="f-source" name="source" class="v2-input" bind:value={form.source}>
-        <option value="">Not specified</option>
+        <option value="">{m.crm_leads_not_specified()}</option>
         {#each sourceOptions(data.sources, form.source) as s (s.key)}
           <option value={s.key}>{s.label}</option>
         {/each}
       </select>
     </div>
     <div class="v2-field">
-      <label for="f-source-detail">Sub-source</label>
+      <label for="f-source-detail">{m.crm_leads_sub_source()}</label>
       <input
         id="f-source-detail"
         name="source_detail"
         class="v2-input"
         maxlength="100"
-        placeholder="e.g. Zillow, Spring open day"
+        placeholder={m.crm_leads_sub_source_placeholder()}
         bind:value={form.source_detail}
       />
     </div>
     <div class="v2-field">
-      <label for="f-source-ref">Reference</label>
+      <label for="f-source-ref">{m.crm_leads_reference()}</label>
       <input
         id="f-source-ref"
         name="source_ref"
@@ -279,19 +274,19 @@
         maxlength="255"
         bind:value={form.source_ref}
       />
-      <p class="v2-hint">An ad, listing or campaign id, if the lead came with one.</p>
+      <p class="v2-hint">{m.crm_leads_reference_hint()}</p>
     </div>
     <div class="v2-field">
-      <label for="f-industry">Industry</label>
+      <label for="f-industry">{m.filters_industry()}</label>
       <select id="f-industry" name="industry" class="v2-input" bind:value={form.industry}>
-        <option value="">Not specified</option>
+        <option value="">{m.crm_leads_not_specified()}</option>
         {#each INDUSTRIES as ind (ind)}
           <option value={ind}>{industryLabel(ind)}</option>
         {/each}
       </select>
     </div>
     <div class="v2-field">
-      <label for="f-amount">Estimated value</label>
+      <label for="f-amount">{m.crm_leads_estimated_value()}</label>
       <input
         id="f-amount"
         name="opportunity_amount"
@@ -309,12 +304,12 @@
         <p class="v2-hint" id="h-amount">
           {Number(form.opportunity_amount) > 0
             ? money(Number(form.opportunity_amount), data.org.currency)
-            : 'What the deal would be worth if it lands.'}
+            : m.crm_leads_estimated_value_hint()}
         </p>
       {/if}
     </div>
     <div class="v2-field">
-      <label for="f-notes">Notes</label>
+      <label for="f-notes">{m.crm_leads_notes()}</label>
       <textarea
         id="f-notes"
         name="description"
@@ -327,7 +322,7 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <DuplicateNotice
@@ -342,8 +337,10 @@
     />
 
     <div class="actions">
-      <button class="v2-btn v2-btn-primary" type="submit" disabled={busy}>Create lead</button>
-      <a class="v2-btn" href={resolve('leads')}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit" disabled={busy}
+        >{m.crm_leads_create_lead()}</button
+      >
+      <a class="v2-btn" href={resolve('leads')}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

@@ -93,3 +93,38 @@ describe('apiRequest and a switched-off module', () => {
     expect(logged).toHaveBeenCalled();
   });
 });
+
+it('forwards the negotiated locale on concurrent requests without persisting it', async () => {
+  const { paraglideMiddleware } = await import('#lib/paraglide/server.js');
+  const { cookieName } = await import('#lib/paraglide/runtime.js');
+  const sent = new Map<string, string | null>();
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    sent.set(new URL(url).pathname, new Headers(options.headers).get('accept-language'));
+    return Response.json({});
+  });
+  try {
+    const requests = [
+      ['ja', 'zh-CN', 'ja'],
+      ['invalid', 'fr, zh-tw;q=0.9, ko;q=0.1', 'zh-TW'],
+      ['', 'fr, ko-KR', 'ko'],
+      ['', 'zh-CN;q=0, de', 'en']
+    ];
+    await Promise.all(
+      requests.map(async ([choice, language, expected]) => {
+        const request = new Request('http://app.test/login', {
+          headers: { cookie: `${cookieName}=${choice}`, 'Accept-Language': language }
+        });
+        const response = await paraglideMiddleware(request, async ({ locale }) => {
+          expect(locale).toBe(expected);
+          await Promise.resolve();
+          await apiRequest('/' + expected + '/', {}, {});
+          return new Response();
+        });
+        expect(response.headers.has('set-cookie')).toBe(false);
+        expect(sent.get('/api/' + expected + '/')).toBe(expected);
+      })
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

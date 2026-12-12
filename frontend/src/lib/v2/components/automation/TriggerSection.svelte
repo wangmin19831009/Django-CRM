@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { untrack } from 'svelte';
   import {
     OBJECT_LABELS,
@@ -43,7 +44,8 @@
     )
   );
   let noun = $derived(
-    object?.label ?? `${OBJECT_LABELS[draft.object_key] ?? draft.object_key} (no longer available)`
+    object?.label ??
+      m.automation_unavailable({ value: OBJECT_LABELS[draft.object_key] ?? draft.object_key })
   );
   let hint = $derived(changeHint(field, draft.trigger.to));
   // The box can be ticked before a value is chosen; the draft holds `to` only once there is one.
@@ -83,7 +85,7 @@
   {:else}
     <select
       class="v2-input tr-ctl"
-      aria-label="Record type"
+      aria-label={m.automation_record_type()}
       value={draft.object_key}
       onchange={(e) => chooseObject(e.currentTarget.value)}
     >
@@ -92,38 +94,38 @@
   {/if}
   <select
     class="v2-input tr-ctl"
-    aria-label="When it runs"
+    aria-label={m.automation_when_it_runs()}
     value={draft.trigger.event}
     onchange={(e) => chooseEvent(e.currentTarget.value)}
     aria-invalid={error ? 'true' : undefined}
     aria-describedby={error ? 'trigger-error' : undefined}
   >
-    <option value="created">is created</option>
-    <option value="updated">is updated</option>
+    <option value="created">{m.automation_is_created()}</option>
+    <option value="updated">{m.automation_is_updated()}</option>
   </select>
 </div>
 
 {#if draft.trigger.event === 'updated'}
   <div class="tr-line">
-    <span>and</span>
+    <span>{m.automation_and()}</span>
     <select
       class="v2-input tr-ctl"
-      aria-label="Which field changes"
+      aria-label={m.automation_which_field_changes()}
       value={draft.trigger.field ?? ''}
       onchange={(e) => chooseField(e.currentTarget.value)}
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={error ? 'trigger-error' : undefined}
     >
-      <option value="">any field</option>
+      <option value="">{m.automation_any_field()}</option>
       {#each fields as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
     </select>
-    <span>changes</span>
+    <span>{m.automation_changes()}</span>
   </div>
 
   {#if draft.trigger.field}
     <label class="tr-check">
       <input type="checkbox" checked={limited} onchange={(e) => limit(e.currentTarget.checked)} />
-      only when it changes to
+      {m.automation_only_when_it_changes_to()}
     </label>
     {#if limited}
       <div class="tr-to">
@@ -134,7 +136,7 @@
             bind:value={() => draft.trigger.to ?? null, setTo}
             people={catalogue?.people ?? []}
             id="trigger-to"
-            label="Changes to"
+            label={m.automation_changes_to()}
             invalid={Boolean(error)}
             describedby={error ? 'trigger-error' : undefined}
           />

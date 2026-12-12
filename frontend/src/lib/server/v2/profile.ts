@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Your own account: the wiring behind /v2/profile.
  *
@@ -42,7 +43,7 @@ type OwnProfile = {
 function splitName(name: string, email: string) {
   const trimmed = (name || '').trim();
   if (!trimmed) {
-    const local = (email || '').split('@')[0] || 'You';
+    const local = (email || '').split('@')[0] || m.user_profile_you();
     return { first_name: local, last_name: '' };
   }
   const sp = trimmed.indexOf(' ');

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -33,7 +35,7 @@
         ? data.org.currency
         : (totals.currencies[0] ?? data.org.currency)
   );
-  let m = $derived(totals.byCurrency[cur] ?? totals.blank);
+  let amounts = $derived(totals.byCurrency[cur] ?? totals.blank);
 
   /** Rows with a send in flight, so the button can show it is working. */
   let sending = $state<Record<string, boolean>>({});
@@ -51,23 +53,31 @@
     if (SETTLED.includes(inv.status)) return '—';
     const n = daysSince(inv.due_date);
     if (n === null) return '—';
-    if (n > 0) return `${n}d late`;
-    if (n === 0) return 'due today';
-    return `${Math.abs(n)}d left`;
+    if (n > 0) return m.billing_invoice_age_late({ days: n });
+    if (n === 0) return m.billing_invoice_age_today();
+    return m.billing_invoice_age_remaining({ days: Math.abs(n) });
   }
 
   const isLate = (inv: Dated) =>
     !SETTLED.includes(inv.status) && inv.due_date && (daysSince(inv.due_date) ?? 0) > 0;
 </script>
 
-<PageHeader title="Invoices">
+<PageHeader title={m.nav_invoices()}>
   {#snippet sub()}
     <!--
       These aggregates come from the API over the whole result set. v1 summed
       the loaded page, so a 50-row list showed pills adding up to 10.
     -->
-    <span class="v2-num">{count(totals.count)}</span> invoices ·
-    <span class="v2-num">{money(m.outstanding, cur)}</span> outstanding
+    {#each messageParts(({ count }) => m.billing_invoice_total_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ amount }) => m.billing_invoice_outstanding_total( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{money(amounts.outstanding, cur)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <!-- The page's own query string: the export rebuilds the same API query
@@ -77,9 +87,11 @@
       href="{resolve('api/invoices/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.billing_list_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('invoices/new')}><Plus />New invoice</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('invoices/new')}
+      ><Plus />{m.billing_invoice_new()}</a
+    >
   {/snippet}
 </PageHeader>
 
@@ -92,14 +104,27 @@
   <CurrencySwitch currencies={totals.currencies} current={cur} onpick={(c) => (picked = c)} />
   <div class="v2-stats">
     <StatCard
-      label="Overdue"
-      value={money(m.overdue, cur)}
+      label={m.enum_invoice_status_overdue()}
+      value={money(amounts.overdue, cur)}
       tone="rust"
-      detail="Chase these first"
+      detail={m.billing_invoice_overdue_detail()}
     />
-    <StatCard label="Due this month" value={money(m.due_this_month, cur)} tone="clay" />
-    <StatCard label="Paid this quarter" value={money(m.paid_this_quarter, cur)} tone="moss" />
-    <StatCard label="Draft" value={money(m.draft, cur)} tone="slate" detail="Not sent yet" />
+    <StatCard
+      label={m.billing_invoice_due_this_month()}
+      value={money(amounts.due_this_month, cur)}
+      tone="clay"
+    />
+    <StatCard
+      label={m.billing_invoice_paid_this_quarter()}
+      value={money(amounts.paid_this_quarter, cur)}
+      tone="moss"
+    />
+    <StatCard
+      label={m.enum_invoice_status_draft()}
+      value={money(amounts.draft, cur)}
+      tone="slate"
+      detail={m.billing_invoice_draft_detail()}
+    />
   </div>
 </div>
 
@@ -115,7 +140,7 @@
   accounts={data.accounts}
   meId={data.meId}
   saved={data.savedViews}
-  meta="Oldest due first"
+  meta={m.billing_invoice_sort()}
 />
 
 {#if form?.error}
@@ -127,16 +152,17 @@
 <div class="v2-scroll">
   {#if invoices.length === 0}
     <EmptyState
-      title="Nothing billed yet"
+      title={m.billing_invoice_empty_title()}
       body={isOn(data.modules, 'deals')
-        ? 'Invoices show up here once you raise one. A won deal is usually the place to start. The amount and the account are already there.'
-        : 'Invoices show up here once you raise one.'}
+        ? m.billing_invoice_empty_deals()
+        : m.billing_invoice_empty_body()}
     >
       {#snippet icon()}<Receipt size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('invoices/new')}>New invoice</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('invoices/new')}>{m.billing_invoice_new()}</a
+        >
         {#if isOn(data.modules, 'deals')}
-          <a class="v2-btn" href={resolve('pipeline')}>Go to pipeline</a>
+          <a class="v2-btn" href={resolve('pipeline')}>{m.billing_invoice_open_pipeline()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -145,12 +171,12 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Invoice</th>
-            <th>Account</th>
-            <th>Status</th>
-            <th class="v2-r">Amount</th>
-            <th>Due</th>
-            <th class="v2-r">Age</th>
+            <th>{m.billing_invoice_singular()}</th>
+            <th>{m.common_account()}</th>
+            <th>{m.common_status()}</th>
+            <th class="v2-r">{m.items_amount()}</th>
+            <th>{m.billing_invoice_due()}</th>
+            <th class="v2-r">{m.billing_invoice_age()}</th>
             <th style="width:130px"></th>
           </tr>
         </thead>
@@ -195,8 +221,7 @@
                   >
                     <input type="hidden" name="id" value={inv.id} />
                     <button class="v2-btn v2-btn-sm" disabled={sending[inv.id]}>
-                      {#if sending[inv.id]}Sending…{:else if inv.status === 'Overdue'}Send a
-                        reminder{:else}Send{/if}
+                      {#if sending[inv.id]}{m.auth_sending()}{:else if inv.status === 'Overdue'}{m.billing_invoice_send_reminder()}{:else}{m.billing_invoice_send()}{/if}
                     </button>
                   </form>
                 {/if}
@@ -207,8 +232,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{invoices.length}</span> of
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.billing_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{invoices.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

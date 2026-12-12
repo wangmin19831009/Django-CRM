@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { getSupportTicket, replyToSupportTicket } from '#lib/server/v2/support.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -15,7 +16,7 @@ export const actions: Actions = {
     const attachment =
       picked && typeof picked === 'object' && 'size' in picked && picked.size > 0 ? picked : null;
     if (!body && !attachment) {
-      return fail(400, { body, error: 'Write a reply or attach a file before sending.' });
+      return fail(400, { body, error: m.support_help_write_a_reply_or_attach_a_file() });
     }
     try {
       await replyToSupportTicket({ cookies }, params.id, { body, attachment });
@@ -23,7 +24,7 @@ export const actions: Actions = {
     } catch (error) {
       return fail(400, {
         body,
-        error: readableError(error, 'Could not send this reply.')
+        error: readableError(error, m.support_help_could_not_send_this_reply())
       });
     }
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * The line-item table and the totals ladder, shared by the invoice and
    * estimate portal pages.
@@ -23,7 +24,7 @@
    * team files must be the same document, and the only way to guarantee that
    * is to have one authority for the arithmetic.
    */
-  import { money } from '#lib/v2/format.js';
+  import { money, percent, count } from '#lib/v2/format.js';
   import type { Figure } from '#lib/v2/line-items.js';
 
   let {
@@ -61,17 +62,19 @@
    * take on faith. When the server says PERCENTAGE, say the percentage.
    */
   let discountLabel = $derived(
-    discountType === 'PERCENTAGE' ? `Discount (${discountValue}%)` : 'Discount'
+    discountType === 'PERCENTAGE'
+      ? m.items_discount_percent({ rate: percent(discountValue) })
+      : m.items_discount()
   );
 </script>
 
 <table class="v2-doc-items">
   <thead>
     <tr>
-      <th>Item</th>
-      <th class="v2-r">Qty</th>
-      <th class="v2-r">Unit price</th>
-      <th class="v2-r">Amount</th>
+      <th>{m.items_item()}</th>
+      <th class="v2-r">{m.items_quantity()}</th>
+      <th class="v2-r">{m.items_unit_price()}</th>
+      <th class="v2-r">{m.items_amount()}</th>
     </tr>
   </thead>
   <tbody>
@@ -83,7 +86,7 @@
             <span class="v2-doc-item-desc">{item.description}</span>
           {/if}
         </td>
-        <td class="v2-r v2-num">{item.quantity}</td>
+        <td class="v2-r v2-num">{item.quantity == null ? '' : count(item.quantity)}</td>
         <td class="v2-r v2-num">{money(item.unit_price, currency)}</td>
         <td class="v2-r v2-num">{money(item.amount, currency)}</td>
       </tr>
@@ -98,7 +101,7 @@
        through the middle, which reads as a mistake because it is one. -->
   <dl>
     <div>
-      <dt>Subtotal</dt>
+      <dt>{m.items_subtotal()}</dt>
       <dd class="v2-num">{money(subtotal, currency)}</dd>
     </div>
 
@@ -111,20 +114,20 @@
 
     {#if Number(taxAmount)}
       <div>
-        <dt>Tax ({taxRate}%)</dt>
+        <dt>{m.items_tax_percent({ rate: percent(taxRate) })}</dt>
         <dd class="v2-num">{money(taxAmount, currency)}</dd>
       </div>
     {/if}
 
     {#if Number(shippingAmount)}
       <div>
-        <dt>Shipping</dt>
+        <dt>{m.items_shipping()}</dt>
         <dd class="v2-num">{money(shippingAmount, currency)}</dd>
       </div>
     {/if}
 
     <div class="v2-doc-total-row">
-      <dt>Total</dt>
+      <dt>{m.items_total()}</dt>
       <dd class="v2-num">{money(total, currency)}</dd>
     </div>
   </dl>

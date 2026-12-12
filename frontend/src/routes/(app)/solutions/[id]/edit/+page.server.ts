@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { getArticle, updateArticle } from '#lib/server/v2/solutions.js';
 import { getTags } from '#lib/server/v2/tags.js';
@@ -75,7 +76,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values: { ...values, tags: tagsForRetry },
-        error: readableError(err, 'Could not save this article.')
+        error: readableError(err, m.support_solutions_could_not_save_this_article())
       });
     }
 

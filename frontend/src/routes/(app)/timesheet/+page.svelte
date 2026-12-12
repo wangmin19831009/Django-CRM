@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { SvelteDate } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   /**
@@ -56,7 +58,15 @@
   const liveMinutes = (e: components['schemas']['TimesheetEntry']) =>
     e.is_running ? (e.live_duration_minutes ?? 0) + sinceLoad : e.duration_minutes;
 
-  const WEEKDAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const WEEKDAY = [
+    m.work_timesheet_mon,
+    m.work_timesheet_tue,
+    m.work_timesheet_wed,
+    m.work_timesheet_thu,
+    m.work_timesheet_fri,
+    m.work_timesheet_sat,
+    m.work_timesheet_sun
+  ];
   // The org's day, so the column marked today is the one the API files today's entries under.
   let todayISO = $derived(todayIn(data.org.timezone));
 
@@ -110,44 +120,52 @@
   );
 </script>
 
-<PageHeader title="Timesheet">
+<PageHeader title={m.nav_timesheet()}>
   {#snippet sub()}
     {shortDate(week.start)} - {shortDate(week.end)} · {week.profile.name}
   {/snippet}
   {#snippet actions()}
-    <button class="v2-btn" aria-label="Previous week" onclick={() => shiftWeek(-7)}>
+    <button
+      class="v2-btn"
+      aria-label={m.work_timesheet_previous_week()}
+      onclick={() => shiftWeek(-7)}
+    >
       <ChevronLeft />
     </button>
-    <button class="v2-btn" onclick={thisWeek}>This week</button>
-    <button class="v2-btn" aria-label="Next week" onclick={() => shiftWeek(7)}>
+    <button class="v2-btn" onclick={thisWeek}>{m.work_timesheet_this_week()}</button>
+    <button class="v2-btn" aria-label={m.work_timesheet_next_week()} onclick={() => shiftWeek(7)}>
       <ChevronRight />
     </button>
     <!-- This page is one person's week. The report is every window and every
          grouping of the same entries, and where the CSV comes from. -->
-    <a class="v2-btn" href={resolve('timesheet/report')}>Report</a>
+    <a class="v2-btn" href={resolve('timesheet/report')}>{m.work_timesheet_report()}</a>
   {/snippet}
 </PageHeader>
 
 <div class="v2-pad" style="padding-top:16px;flex:none">
   <div class="v2-stats">
-    <StatCard label="Logged this week" value={hm(weekMinutes)} tone="ink" />
+    <StatCard label={m.work_timesheet_logged_this_week()} value={hm(weekMinutes)} tone="ink" />
     <StatCard
-      label="Billable"
+      label={m.work_timesheet_billable()}
       value={hm(billableMinutes)}
       tone="moss"
-      detail="{Math.round((billableMinutes / Math.max(1, weekMinutes)) * 100)}% of logged time"
+      detail={m.work_timesheet_billable_percent({
+        percent: Math.round((billableMinutes / Math.max(1, weekMinutes)) * 100)
+      })}
     />
     <StatCard
-      label="Billable value"
+      label={m.work_timesheet_billable_value()}
       value={money(billableValue, data.org.currency)}
       tone="slate"
-      detail="At the rate saved on each entry"
+      detail={m.work_timesheet_rate_hint()}
     />
     <StatCard
-      label="Not yet invoiced"
+      label={m.work_timesheet_not_yet_invoiced()}
       value={count(unbilled)}
       tone={unbilled ? 'clay' : 'slate'}
-      detail={unbilled ? 'Billable entries with no invoice' : 'Everything billable is billed'}
+      detail={unbilled
+        ? m.work_timesheet_not_yet_invoiced_hint()
+        : m.work_timesheet_all_invoiced_hint()}
     />
   </div>
 </div>
@@ -159,7 +177,7 @@
       <div class="v2-next" style="margin-bottom:16px">
         <div class="v2-next-body">
           <div class="v2-label" style="color:var(--v2-ember)">
-            {week.running_count === 1 ? 'Timer running' : `${week.running_count} timers running`}
+            {m.work_timesheet_running_timer_count({ count: week.running_count })}
           </div>
           {#if form?.error}
             <!-- Stop can fail (ownership check, network). Silent failure here
@@ -175,8 +193,13 @@
                   <span>
                     <span class="v2-num">{hm(liveMinutes(e))}</span>
                     {#if on}
-                      on
-                      <a href={resolve(asInternalPath(on.href))} style="color:inherit">{on.name}</a>
+                      {#each messageParts(({ record }) => m.work_timesheet_running_on( { record } ), 'record') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else}<a href={resolve(asInternalPath(on.href))} style="color:inherit"
+                            >{on.name}</a
+                          >
+                        {/if}
+                      {/each}
                     {/if}
                   </span>
                   <!-- One form per entry. A single shared button could not say
@@ -184,7 +207,7 @@
                   <form method="POST" action="?/stop" use:enhance={stopping}>
                     <input type="hidden" name="entry_id" value={e.id} />
                     <button class="v2-btn v2-btn-primary" type="submit" disabled={busy}>
-                      <Square size={13} />Stop timer
+                      <Square size={13} />{m.work_timesheet_stop_timer()}
                     </button>
                   </form>
                 </div>
@@ -200,7 +223,7 @@
         <div class="v2-day" data-today={d.date === todayISO} data-empty={d.entries.length === 0}>
           <div class="v2-day-head">
             <div>
-              <div style="font-size:11.5px;font-weight:650">{WEEKDAY[i]}</div>
+              <div style="font-size:11.5px;font-weight:650">{WEEKDAY[i]()}</div>
               <div class="v2-sub" style="font-size:11px">{shortDate(d.date)}</div>
             </div>
             {#if dayMinutes[i]}
@@ -216,9 +239,9 @@
                   {hm(liveMinutes(e))}
                 </span>
                 {#if e.is_running}
-                  <Pill tone="clay" dot>running</Pill>
+                  <Pill tone="clay" dot>{m.work_timesheet_running_badge()}</Pill>
                 {:else if !e.billable}
-                  <span class="v2-sub" style="font-size:10.5px">internal</span>
+                  <span class="v2-sub" style="font-size:10.5px">{m.work_timesheet_internal()}</span>
                 {:else if isBilled(e)}
                   <!-- Already billed. Links out rather than offering to bill
                        it again. Double-billing an hour is a refund, not an
@@ -228,16 +251,18 @@
                       href={resolve(`invoices/${e.invoice.id}`)}
                       class="v2-sub"
                       style="font-size:10.5px;display:inline-flex;gap:3px;align-items:center;color:var(--v2-moss)"
-                      title="Billed on {e.invoice.invoice_number}"
+                      title={m.work_timesheet_billed_on({ number: e.invoice.invoice_number })}
                     >
-                      <Receipt size={10} />billed {e.invoice.invoice_number}
+                      <Receipt size={10} />{m.work_timesheet_billed_invoice({
+                        number: e.invoice.invoice_number
+                      })}
                     </a>
                   {:else}
                     <span
                       class="v2-sub"
                       style="font-size:10.5px;display:inline-flex;gap:3px;align-items:center;color:var(--v2-moss)"
                     >
-                      <Receipt size={10} />billed
+                      <Receipt size={10} />{m.work_timesheet_billed_badge()}
                     </span>
                   {/if}
                 {/if}
@@ -260,7 +285,7 @@
             </div>
           {:else}
             <div style="flex:1;display:grid;place-items:center;padding:12px">
-              <span class="v2-sub" style="font-size:11px">Nothing logged</span>
+              <span class="v2-sub" style="font-size:11px">{m.work_timesheet_nothing_logged()}</span>
             </div>
           {/each}
         </div>
@@ -268,9 +293,7 @@
     </div>
 
     <p class="v2-sub" style="font-size:11.5px;margin-top:14px">
-      Time is logged against a ticket or a project, so every hour here is attached to something a
-      customer can be shown. Rates are saved on each entry when it is logged. Changing your rate
-      does not rewrite what past weeks were worth.
+      {m.work_timesheet_logging_hint()}
     </p>
   </div>
 </div>

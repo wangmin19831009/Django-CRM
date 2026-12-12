@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
@@ -49,7 +50,7 @@
   }
 </script>
 
-{#snippet matchRow(objectKey: string, row: MatchRow, action: string, label: string)}
+{#snippet matchRow(objectKey: string, row: MatchRow, action: '?/dismiss' | '?/undismiss')}
   <div class="cf-row match">
     <div class="cf-value">
       <a class="match-name" href={resolve(asInternalPath(`/objects/${objectKey}/${row.id}`))}
@@ -65,8 +66,13 @@
     </div>
     <form method="POST" {action} use:enhance>
       <input type="hidden" name="other" value={row.id} />
-      <button class="v2-btn v2-btn-quiet match-btn" type="submit" aria-label="{label} {row.name}"
-        >{label}</button
+      <button
+        class="v2-btn v2-btn-quiet match-btn"
+        type="submit"
+        aria-label={action === '?/dismiss'
+          ? m.objects_record_dismiss_named({ name: row.name })
+          : m.objects_record_undo_named({ name: row.name })}
+        >{action === '?/dismiss' ? m.objects_record_dismiss() : m.objects_record_undo()}</button
       >
     </form>
   </div>
@@ -84,15 +90,15 @@
   {#snippet actions()}
     {#if record.can_edit}
       <a class="v2-btn" href={resolve(asInternalPath(`/objects/${def.key}/${record.id}/edit`))}
-        ><Pencil />Edit</a
+        ><Pencil />{m.common_edit()}</a
       >
     {/if}
     {#if record.can_delete}
       <ConfirmAction
         action="?/delete"
-        label="Delete"
-        confirmLabel="Delete for good"
-        explain="Deletes {record.name} and its files permanently. This cannot be undone."
+        label={m.common_delete()}
+        confirmLabel={m.common_delete_for_good()}
+        explain={m.objects_record_delete_explanation({ name: record.name })}
       />
     {/if}
   {/snippet}
@@ -114,14 +120,14 @@
       />
 
       {#if tags.length > 0}
-        <div class="v2-label" style="margin:22px 0 10px">Tags</div>
+        <div class="v2-label" style="margin:22px 0 10px">{m.common_tags()}</div>
         <div class="tags">
           {#each tags as tag (tag.id)}<Pill>{tag.name}</Pill>{/each}
         </div>
       {/if}
 
       {#if data.linkFields.length > 0}
-        <div class="v2-label" style="margin:22px 0 10px">Links</div>
+        <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_links()}</div>
         <div class="v2-card cf">
           {#each data.linkFields as f (f.key)}
             {@const entry = record.links?.[f.key] ?? { records: [], hidden: 0 }}
@@ -138,10 +144,10 @@
                 {/each}
                 {#if entry.hidden > 0}
                   <span class="v2-muted">
-                    {entry.records.length > 0 ? 'and ' : ''}{entry.hidden} you can't open
+                    {m.fields_hidden({ count: entry.hidden })}
                   </span>
                 {:else if entry.records.length === 0}
-                  <span class="v2-muted">None</span>
+                  <span class="v2-muted">{m.common_none()}</span>
                 {/if}
               </span>
             </div>
@@ -150,35 +156,35 @@
       {/if}
 
       {#if data.matches}
-        {@const m = data.matches}
+        {@const matches = data.matches}
         <div class="v2-label" id="matches" style="margin:22px 0 10px">
-          {m.state === 'ok' ? m.heading : 'Matches'}
+          {matches.state === 'ok' ? matches.heading : m.objects_record_matches()}
         </div>
         {#if form?.matchError}
           <p class="v2-error" role="alert" style="margin:0 0 10px">{form.matchError}</p>
         {/if}
         <div class="v2-card cf">
-          {#if m.state === 'failed'}
-            <p class="v2-sub" style="margin:9px 0">Could not load matches.</p>
+          {#if matches.state === 'failed'}
+            <p class="v2-sub" style="margin:9px 0">{m.objects_record_matches_load_failed()}</p>
           {:else}
-            {#each m.rows as row (row.id)}
-              {@render matchRow(m.objectKey, row, '?/dismiss', 'Dismiss')}
+            {#each matches.rows as row (row.id)}
+              {@render matchRow(matches.objectKey, row, '?/dismiss')}
             {:else}
-              <p class="v2-sub" style="margin:9px 0">No matches yet.</p>
+              <p class="v2-sub" style="margin:9px 0">{m.objects_record_matches_empty()}</p>
             {/each}
-            {#if m.dismissedCount > 0}
+            {#if matches.dismissedCount > 0}
               <p class="v2-sub" style="margin:9px 0">
-                {m.dismissedCount} dismissed
-                {#if m.dismissed === null}
+                {m.objects_record_dismissed({ count: matches.dismissedCount })}
+                {#if matches.dismissed === null}
                   ·
-                  <a href="?dismissed=1#matches" data-sveltekit-noscroll>Show</a>
+                  <a href="?dismissed=1#matches" data-sveltekit-noscroll>{m.common_show()}</a>
                 {:else}
                   ·
-                  <a href="?#matches" data-sveltekit-noscroll>Hide</a>
+                  <a href="?#matches" data-sveltekit-noscroll>{m.common_hide()}</a>
                 {/if}
               </p>
-              {#each m.dismissed ?? [] as row (row.id)}
-                {@render matchRow(m.objectKey, row, '?/undismiss', 'Undo')}
+              {#each matches.dismissed ?? [] as row (row.id)}
+                {@render matchRow(matches.objectKey, row, '?/undismiss')}
               {/each}
             {/if}
           {/if}
@@ -187,7 +193,7 @@
 
       <RelatedRecords related={relatedView(data.related)} error={form?.related?.error} />
 
-      <div class="v2-label" style="margin:22px 0 10px">Photos</div>
+      <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_photos()}</div>
       {#if form?.fileError}
         <p class="v2-error" role="alert" style="margin:0 0 10px">{form.fileError}</p>
       {/if}
@@ -195,7 +201,10 @@
         <div class="photos">
           {#each data.photos as p (p.id)}
             <div class="photo v2-card">
-              <a href={resolve(asInternalPath(p.href ?? ''))} aria-label="Download {p.file_name}">
+              <a
+                href={resolve(asInternalPath(p.href ?? ''))}
+                aria-label={m.objects_record_download_file({ name: p.file_name })}
+              >
                 <img src={p.href} alt={p.file_name} loading="lazy" />
               </a>
               <div class="photo-foot">
@@ -204,9 +213,9 @@
                   <ConfirmAction
                     action="?/deleteFile"
                     hidden={{ attachment: p.id }}
-                    label="Delete"
-                    confirmLabel="Delete"
-                    explain="Deletes this photo permanently."
+                    label={m.common_delete()}
+                    confirmLabel={m.common_delete()}
+                    explain={m.objects_record_photo_delete_explanation()}
                   />
                 {/if}
               </div>
@@ -214,31 +223,35 @@
           {/each}
         </div>
       {:else}
-        <div class="v2-card cf"><p class="v2-sub" style="margin:9px 0">No photos yet.</p></div>
+        <div class="v2-card cf">
+          <p class="v2-sub" style="margin:9px 0">{m.objects_record_photos_empty()}</p>
+        </div>
       {/if}
 
-      <div class="v2-label" style="margin:22px 0 10px">Files</div>
+      <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_files()}</div>
       <div class="v2-card cf">
         {#each data.files as f (f.id)}
           <div class="cf-row file-row">
             <span class="cf-value">
               <a class="file-link" href={resolve(asInternalPath(f.href ?? ''))}>{f.file_name}</a>
               <span class="v2-sub" style="display:block;font-size:12px">
-                {f.created_by?.name ?? 'Unknown'} · {shortDate(f.created_at)}
+                {f.created_by?.name ?? m.objects_record_unknown_person()} · {shortDate(
+                  f.created_at
+                )}
               </span>
             </span>
             {#if f.can_delete}
               <ConfirmAction
                 action="?/deleteFile"
                 hidden={{ attachment: f.id }}
-                label="Delete"
-                confirmLabel="Delete"
-                explain="Deletes this file permanently."
+                label={m.common_delete()}
+                confirmLabel={m.common_delete()}
+                explain={m.objects_record_file_delete_explanation()}
               />
             {/if}
           </div>
         {:else}
-          <p class="v2-sub" style="margin:9px 0">No files yet.</p>
+          <p class="v2-sub" style="margin:9px 0">{m.objects_record_files_empty()}</p>
         {/each}
       </div>
 
@@ -263,10 +276,12 @@
               type="file"
               name="file"
               required
-              aria-label="Add a photo or file"
+              aria-label={m.objects_record_add_file()}
               onchange={checkPicked}
             />
-            <button class="v2-btn" type="submit" disabled={uploading}>Upload</button>
+            <button class="v2-btn" type="submit" disabled={uploading}
+              >{m.objects_record_upload()}</button
+            >
           </form>
         {/key}
         {#if uploadNote || form?.uploadError}
@@ -276,11 +291,11 @@
         {/if}
       {/if}
 
-      <div class="v2-label" style="margin:22px 0 10px">Timeline</div>
+      <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_timeline()}</div>
       {#if canWrite}
         <CommentComposer
           files={false}
-          placeholder="Add a note…"
+          placeholder={m.objects_record_note_placeholder()}
           maxlength={10000}
           error={form?.noteError}
         />
@@ -291,7 +306,7 @@
         canWriteNotes={canWrite}
       />
 
-      <div class="v2-label" style="margin:22px 0 10px">Assignees</div>
+      <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_assignees()}</div>
       <div class="v2-card cf">
         {#if assignees.length > 0}
           {#each assignees as person (person.id)}
@@ -301,16 +316,16 @@
             </div>
           {/each}
         {:else}
-          <p class="v2-sub" style="margin:9px 0">No one is assigned.</p>
+          <p class="v2-sub" style="margin:9px 0">{m.objects_record_unassigned()}</p>
         {/if}
       </div>
 
-      <div class="v2-label" style="margin:22px 0 10px">Created by</div>
+      <div class="v2-label" style="margin:22px 0 10px">{m.objects_record_created_by()}</div>
       <div class="v2-card cf">
         <div class="cf-row person">
           {#if record.created_by}<Avatar name={record.created_by.name} size={24} />{/if}
           <span class="cf-value">
-            {record.created_by?.name ?? 'Unknown'}
+            {record.created_by?.name ?? m.objects_record_unknown_person()}
             <span class="v2-sub"> · {shortDate(record.created_at)}</span>
           </span>
         </div>

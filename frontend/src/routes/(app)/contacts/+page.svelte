@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -20,23 +22,37 @@
   let importOpen = $state(false);
 </script>
 
-<PageHeader title="Contacts">
+<PageHeader title={m.nav_contacts()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.count)}</span> people
+    {#each messageParts(({ count }) => m.crm_contacts_people_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each}
     {#if !data.includeInactive && totals.inactive}
-      · <span class="v2-num">{count(totals.inactive)}</span> inactive hidden
+      · {#each messageParts(({ count }) => m.crm_contacts_hidden_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.inactive)}</span>
+        {/if}
+      {/each}
     {/if}
     {#if totals.do_not_call}
-      · <span class="v2-num">{count(totals.do_not_call)}</span> do not call
+      · {#each messageParts(({ count }) => m.crm_contacts_do_not_call_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.do_not_call)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
     {#if data.includeInactive}
-      <a class="v2-btn" href={resolve('contacts')}>Hide inactive</a>
+      <a class="v2-btn" href={resolve('contacts')}>{m.crm_contacts_hide_inactive()}</a>
     {:else}
-      <a class="v2-btn" href={resolve('contacts?inactive=1')}>Show inactive</a>
+      <a class="v2-btn" href={resolve('contacts?inactive=1')}>{m.crm_contacts_show_inactive()}</a>
     {/if}
-    <button class="v2-btn" onclick={() => (importOpen = true)}><Upload />Import</button>
+    <button class="v2-btn" onclick={() => (importOpen = true)}
+      ><Upload />{m.crm_contacts_import()}</button
+    >
     <!-- The page's own query string: the export rebuilds the same API query
          from it, so the file holds every row this list would page through. -->
     <a
@@ -44,9 +60,11 @@
       href="{resolve('api/contacts/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.crm_contacts_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('contacts/new')}><Plus />New contact</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('contacts/new')}
+      ><Plus />{m.crm_contacts_new_contact()}</a
+    >
   {/snippet}
 </PageHeader>
 
@@ -57,23 +75,24 @@
   tags={data.tags}
   meId={data.meId}
   saved={data.savedViews}
-  meta="Most recently added first"
+  meta={m.crm_contacts_most_recently_added_first()}
 />
 
 <div class="v2-scroll">
   {#if contacts.length === 0}
     <EmptyState
-      title="No contacts yet"
-      body={leadsOn
-        ? 'A contact is a person at an account. Convert a lead, or add one directly and attach them to the account they work for.'
-        : 'A contact is a person at an account. Add one and attach them to the account they work for.'}
+      title={m.crm_contacts_no_contacts_yet()}
+      body={leadsOn ? m.crm_contacts_empty_body_with_leads() : m.crm_contacts_empty_body()}
     >
       {#snippet icon()}<Users size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('contacts/new')}>New contact</a>
-        <button class="v2-btn" onclick={() => (importOpen = true)}>Import</button>
+        <a class="v2-btn v2-btn-primary" href={resolve('contacts/new')}
+          >{m.crm_contacts_new_contact()}</a
+        >
+        <button class="v2-btn" onclick={() => (importOpen = true)}>{m.crm_contacts_import()}</button
+        >
         {#if leadsOn}
-          <a class="v2-btn" href={resolve('leads')}>Go to leads</a>
+          <a class="v2-btn" href={resolve('leads')}>{m.crm_contacts_go_to_leads()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -82,12 +101,12 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Account</th>
-            <th>Reachable on</th>
-            <th>Email</th>
-            <th data-m="hide">Owner</th>
-            <th class="v2-r">Updated</th>
+            <th>{m.common_name()}</th>
+            <th>{m.common_account()}</th>
+            <th>{m.crm_contacts_reachable_on()}</th>
+            <th>{m.activity_kind_email()}</th>
+            <th data-m="hide">{m.filters_owner()}</th>
+            <th class="v2-r">{m.crm_contacts_updated()}</th>
           </tr>
         </thead>
         <tbody>
@@ -103,7 +122,7 @@
                   <span>
                     <span class="v2-table-primary">{c.name}</span>
                     <span class="v2-table-secondary" style="display:block">
-                      {c.title || 'No title recorded'}
+                      {c.title || m.crm_contacts_no_title_recorded()}
                     </span>
                   </span>
                 </a>
@@ -123,7 +142,7 @@
                     <span class="v2-sub" style="font-size:11px">+{c.other_accounts.length}</span>
                   {/if}
                 {:else if c.organization}
-                  <span class="v2-muted" title="Typed in, not linked to an account">
+                  <span class="v2-muted" title={m.crm_contacts_typed_in_not_linked_to_an_account()}>
                     {c.organization}
                   </span>
                 {:else}
@@ -138,14 +157,14 @@
                 -->
                 <span style="display:inline-flex;gap:6px;align-items:center">
                   {#if c.do_not_call}
-                    <Pill tone="rust"><PhoneOff size={11} />Do not call</Pill>
+                    <Pill tone="rust"><PhoneOff size={11} />{m.crm_contacts_do_not_call()}</Pill>
                   {:else if c.phone}
                     <span class="v2-num" style="font-size:12px">{c.phone}</span>
                   {:else}
-                    <span class="v2-muted">No phone</span>
+                    <span class="v2-muted">{m.crm_contacts_no_phone()}</span>
                   {/if}
                   {#if !c.is_active}
-                    <Pill tone="slate">Inactive</Pill>
+                    <Pill tone="slate">{m.crm_contacts_inactive()}</Pill>
                   {/if}
                 </span>
               </td>
@@ -153,10 +172,10 @@
                 {#if c.email}
                   <a href="mailto:{c.email}" style="color:inherit">{c.email}</a>
                 {:else}
-                  <span class="v2-muted">No email</span>
+                  <span class="v2-muted">{m.crm_contacts_no_email()}</span>
                 {/if}
               </td>
-              <td data-m="hide">{c.owner ?? 'Unassigned'}</td>
+              <td data-m="hide">{c.owner ?? m.crm_contacts_unassigned()}</td>
               <td class="v2-r v2-muted">
                 <!--
                   When the record was last edited, which is all the CRM knows.
@@ -171,8 +190,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{contacts.length}</span> of
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.crm_contacts_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{contacts.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

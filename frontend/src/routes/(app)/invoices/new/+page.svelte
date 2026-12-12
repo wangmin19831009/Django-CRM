@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import type { FormBody } from '#lib/api-helpers.js';
   import type { components } from '#lib/api-schema.js';
@@ -181,19 +183,19 @@
   });
 </script>
 
-<PageHeader title="New invoice">
+<PageHeader title={m.billing_invoice_new()}>
   {#snippet sub()}
-    Nothing is sent until you send it. Saving leaves it as a draft
+    {m.billing_form_draft_hint()}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('invoices')}>Cancel</a>
+    <a class="v2-btn" href={resolve('invoices')}>{m.common_cancel()}</a>
     <button
       type="submit"
       form="invoice-form"
       class="v2-btn v2-btn-primary"
       disabled={!ready || saving}
     >
-      {saving ? 'Saving…' : 'Save as draft'}
+      {saving ? m.common_saving() : m.billing_form_save_draft()}
     </button>
   {/snippet}
 </PageHeader>
@@ -230,13 +232,13 @@
       <!-- ── the form ─────────────────────────────────────────────────── -->
       <div>
         <div class="v2-card" style="padding:16px 18px">
-          <div class="v2-label" style="margin-bottom:12px">Who and when</div>
+          <div class="v2-label" style="margin-bottom:12px">{m.billing_form_who_when()}</div>
 
           <div class="grid2">
             <label class="f">
-              <span>Account</span>
+              <span>{m.common_account()}</span>
               <select bind:value={accountId} onchange={() => (contactId = '')}>
-                <option value="">Choose an account</option>
+                <option value="">{m.billing_form_choose_account()}</option>
                 {#each data.accounts as a (a.id)}
                   <option value={a.id}>{a.name}</option>
                 {/each}
@@ -244,9 +246,13 @@
             </label>
 
             <label class="f">
-              <span>Contact</span>
+              <span>{m.billing_form_contact()}</span>
               <select bind:value={contactId} disabled={!accountId}>
-                <option value="">{accountId ? 'Choose a contact' : 'Pick an account first'}</option>
+                <option value=""
+                  >{accountId
+                    ? m.billing_form_choose_contact()
+                    : m.billing_form_account_first()}</option
+                >
                 {#each contactOptions as c (c.id)}
                   <option value={c.id}
                     >{c.name}{c.account_name ? ` · ${c.account_name}` : ''}</option
@@ -256,17 +262,21 @@
             </label>
 
             <label class="f">
-              <span>Title</span>
-              <input bind:value={title} placeholder="What this invoice covers" required />
+              <span>{m.billing_form_title()}</span>
+              <input
+                bind:value={title}
+                placeholder={m.billing_invoice_title_placeholder()}
+                required
+              />
             </label>
 
             <label class="f">
-              <span>Issue date</span>
+              <span>{m.billing_form_issue_date()}</span>
               <input type="date" bind:value={issueDate} />
             </label>
 
             <label class="f">
-              <span>Currency</span>
+              <span>{m.common_currency()}</span>
               <select bind:value={currency}>
                 {#each CURRENCIES as c (c.value)}
                   <option value={c.value}>{c.label}</option>
@@ -275,7 +285,7 @@
             </label>
 
             <label class="f">
-              <span>Payment terms</span>
+              <span>{m.billing_form_payment_terms()}</span>
               <select bind:value={paymentTerms}>
                 {#each Object.entries(PAYMENT_TERMS_LABEL) as [value, label] (value)}
                   <option {value}>{label}</option>
@@ -285,7 +295,7 @@
 
             {#if paymentTerms === 'CUSTOM'}
               <label class="f">
-                <span>Due date</span>
+                <span>{m.filters_due_date()}</span>
                 <input type="date" bind:value={customDueDate} />
               </label>
             {/if}
@@ -298,8 +308,11 @@
             <p class="warn">
               <Info size={13} />
               <span>
-                Custom terms with no date set becomes <b>Net 30</b> on save, the server falls back to
-                30 days rather than leaving the date empty.
+                {#each messageParts(({ terms }) => m.billing_invoice_custom_terms_fallback( { terms } ), 'terms') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b>{m.enum_payment_terms_net_30()}</b>
+                  {/if}
+                {/each}
               </span>
             </p>
           {/if}
@@ -308,19 +321,23 @@
         <LineItemsEditor bind:items products={data.products} {currency} />
 
         <div class="v2-card" style="padding:16px 18px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:12px">Adjustments</div>
+          <div class="v2-label" style="margin-bottom:12px">{m.billing_form_adjustments()}</div>
           <div class="grid2">
             <label class="f">
-              <span>Discount</span>
+              <span>{m.items_discount()}</span>
               <select bind:value={discountType}>
-                <option value="">None</option>
-                <option value="PERCENTAGE">Percentage</option>
-                <option value="FIXED">Fixed amount</option>
+                <option value="">{m.common_none()}</option>
+                <option value="PERCENTAGE">{m.billing_form_percentage()}</option>
+                <option value="FIXED">{m.billing_form_fixed_amount()}</option>
               </select>
             </label>
             {#if discountType}
               <label class="f">
-                <span>{discountType === 'PERCENTAGE' ? 'Percent off' : 'Amount off'}</span>
+                <span
+                  >{discountType === 'PERCENTAGE'
+                    ? m.billing_form_percent_off()
+                    : m.billing_form_amount_off()}</span
+                >
                 <input
                   type="number"
                   min="0"
@@ -335,7 +352,7 @@
               </label>
             {/if}
             <label class="f">
-              <span>Tax rate %</span>
+              <span>{m.billing_form_tax_rate()}</span>
               <input
                 type="number"
                 min="0"
@@ -349,7 +366,7 @@
               {/if}
             </label>
             <label class="f">
-              <span>Shipping</span>
+              <span>{m.items_shipping()}</span>
               <input
                 type="number"
                 min="0"
@@ -363,18 +380,18 @@
             </label>
           </div>
           <p class="hint">
-            Tax applies to the subtotal after the discount. Shipping is added afterwards and is not
-            taxed.
+            {m.billing_invoice_tax_and_shipping_hint()}
           </p>
         </div>
 
         <div class="v2-card" style="padding:16px 18px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:8px">Notes to the customer</div>
-          <textarea rows="3" bind:value={notes} placeholder="Appears on the invoice"></textarea>
+          <div class="v2-label" style="margin-bottom:8px">{m.billing_form_customer_notes()}</div>
+          <textarea rows="3" bind:value={notes} placeholder={m.billing_invoice_notes_placeholder()}
+          ></textarea>
         </div>
         {#if data.customFields?.length}
           <div class="v2-card" style="padding:16px 18px;margin-top:14px">
-            <div class="v2-label" style="margin-bottom:12px">Details</div>
+            <div class="v2-label" style="margin-bottom:12px">{m.common_details()}</div>
             <RecordFieldInputs
               fields={data.customFields}
               errors={form?.fieldErrors}
@@ -388,7 +405,7 @@
       <div>
         <div class="v2-card preview">
           <div class="v2-card-head">
-            <span class="v2-label">What the customer will see</span>
+            <span class="v2-label">{m.billing_form_preview()}</span>
           </div>
           <div style="padding:14px 16px 16px">
             {#if usableLines.length}
@@ -406,41 +423,40 @@
               />
             {:else}
               <p class="empty">
-                Add a line with a description and an amount, and the customer's copy appears here.
+                {m.billing_form_preview_empty()}
               </p>
             {/if}
           </div>
         </div>
 
         <div class="v2-card" style="padding:15px 16px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:9px">When it falls due</div>
+          <div class="v2-label" style="margin-bottom:9px">{m.billing_invoice_due_section()}</div>
           {#if derivedDueDate}
             <div class="due">{longDate(derivedDueDate)}</div>
             <p class="hint" style="margin-top:5px">
               {#if paymentTerms === 'CUSTOM'}
-                Set by hand.
+                {m.billing_invoice_due_manual()}
               {:else}
-                {PAYMENT_TERMS_LABEL[paymentTerms]} from the issue date. The server recalculates this
-                on save from the same two fields.
+                {m.billing_invoice_due_terms_help({ terms: PAYMENT_TERMS_LABEL[paymentTerms] })}
               {/if}
             </p>
           {:else}
-            <p class="hint" style="margin:0">Set an issue date to see the due date.</p>
+            <p class="hint" style="margin:0">{m.billing_invoice_issue_date_missing()}</p>
           {/if}
         </div>
 
         <div class="v2-card" style="padding:15px 16px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:9px">Assigned on save</div>
+          <div class="v2-label" style="margin-bottom:9px">{m.billing_form_assigned_on_save()}</div>
           <dl class="derived">
             {#if data.numbering}
-              <dt>Invoice number</dt>
+              <dt>{m.billing_invoice_invoice_number()}</dt>
               <dd class="v2-num">{numberPattern(data.numbering, 'invoice', today)}</dd>
             {/if}
-            <dt>Customer link</dt>
-            <dd>Generated, and only sent when you send the invoice</dd>
+            <dt>{m.billing_form_customer_link()}</dt>
+            <dd>{m.billing_invoice_customer_link_hint()}</dd>
           </dl>
           <p class="hint" style="margin-top:9px">
-            Both come from the server so that two people saving at once cannot collide.
+            {m.billing_invoice_number_and_link_hint()}
           </p>
         </div>
       </div>

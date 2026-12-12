@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import {
     fieldOf,
     targetsFor,
@@ -20,6 +21,7 @@
     type RuleAction,
     type RuleValue
   } from '#lib/v2/automation.js';
+  import { TASK_PRIORITY, TASK_PRIORITY_LABEL } from '#lib/v2/enums.js';
   import RuleValueInput from './RuleValueInput.svelte';
 
   /**
@@ -57,7 +59,7 @@
   let recipients = $derived(recipientsFor(object));
   let recipientField = $derived({
     key: 'to',
-    label: 'Who',
+    label: m.automation_who(),
     type: 'choice',
     settable: true,
     choices: recipients.map((r) => ({ ...r, group: '', settable: true }))
@@ -82,7 +84,7 @@
 {#if action.type === 'set_field'}
   <div class="af-grid">
     <div class="v2-field">
-      <label for="{uid}-target">On</label>
+      <label for="{uid}-target">{m.automation_on()}</label>
       <select
         id="{uid}-target"
         class="v2-input"
@@ -90,13 +92,13 @@
         aria-describedby={errorId}
         onchange={(e) => applyTarget(action, e.currentTarget.value)}
       >
-        {#each withStored( targets.map( (t) => ({ value: t.value, label: t.label }) ), action.target, { label: () => 'A removed link' } ) as o (o.value)}
+        {#each withStored( targets.map( (t) => ({ value: t.value, label: t.label }) ), action.target, { label: () => m.automation_a_removed_link() } ) as o (o.value)}
           <option value={o.value}>{o.label}</option>
         {/each}
       </select>
     </div>
     <div class="v2-field">
-      <label for="{uid}-field">Set</label>
+      <label for="{uid}-field">{m.automation_set()}</label>
       <select
         id="{uid}-field"
         class="v2-input"
@@ -104,7 +106,7 @@
         aria-describedby={errorId}
         onchange={(e) => applyField(action, e.currentTarget.value)}
       >
-        {#if !action.field}<option value="">Choose a field</option>{/if}
+        {#if !action.field}<option value="">{m.common_choose_a_field()}</option>{/if}
         {#each withStored(fieldOptions, action.field) as o (o.value)}
           <option value={o.value}>{o.label}</option>
         {/each}
@@ -113,13 +115,13 @@
     {#if action.field}
       <div class="v2-field af-wide">
         {#if !field}
-          <p class="v2-muted">This field is no longer available. Choose another.</p>
+          <p class="v2-muted">{m.automation_field_unavailable()}</p>
         {:else}
           {#if !clear}
             {#if field.type === 'people'}
-              <span class="af-label">To</span>
+              <span class="af-label">{m.automation_to()}</span>
             {:else}
-              <label for="{uid}-value">To</label>
+              <label for="{uid}-value">{m.automation_to()}</label>
             {/if}
             <RuleValueInput
               {field}
@@ -128,7 +130,7 @@
               {people}
               settableOnly
               id="{uid}-value"
-              label="Value to set"
+              label={m.automation_value_to_set()}
               describedby={errorId}
             />
           {/if}
@@ -138,7 +140,7 @@
               checked={clear}
               onchange={(e) => setClear(e.currentTarget.checked)}
             />
-            <span>Clear it instead</span>
+            <span>{m.automation_clear_it_instead()}</span>
           </label>
         {/if}
       </div>
@@ -147,7 +149,7 @@
 {:else if action.type === 'assign'}
   <div class="af-grid">
     <div class="v2-field">
-      <label for="{uid}-mode">Who</label>
+      <label for="{uid}-mode">{m.automation_who()}</label>
       <select
         id="{uid}-mode"
         class="v2-input"
@@ -155,8 +157,8 @@
         aria-describedby={errorId}
         onchange={(e) => applyMode(action, e.currentTarget.value)}
       >
-        <option value="replace">One person</option>
-        <option value="rotate">In turn</option>
+        <option value="replace">{m.automation_one_person()}</option>
+        <option value="rotate">{m.automation_in_turn()}</option>
       </select>
     </div>
     <div class="v2-field">
@@ -167,12 +169,12 @@
           bind:value={action.people}
           {people}
           id="{uid}-people"
-          label="People in turn"
+          label={m.automation_people_in_turn()}
           describedby={errorId}
         />
-        <p class="v2-hint">Choose 2 to 20 people; each new record goes to the next one.</p>
+        <p class="v2-hint">{m.automation_rotation_hint()}</p>
       {:else}
-        <label for="{uid}-one">Person</label>
+        <label for="{uid}-one">{m.common_person()}</label>
         <select
           id="{uid}-one"
           class="v2-input"
@@ -180,22 +182,22 @@
           aria-describedby={errorId}
           onchange={(e) => setOne(e.currentTarget.value)}
         >
-          <option value="">Choose a person</option>
+          <option value="">{m.common_choose_a_person()}</option>
           {#each withStored( people.map( (p) => ({ value: p.id, label: p.name }) ), action.people, { person: true } ) as o (o.value)}
             <option value={o.value}>{o.label}</option>
           {/each}
         </select>
         {#if one.several}
-          <p class="v2-hint">One person takes exactly one. Choose who stays.</p>
+          <p class="v2-hint">{m.automation_single_person_hint()}</p>
         {/if}
       {/if}
     </div>
-    <p class="v2-hint af-wide">Replaces current assignees.</p>
+    <p class="v2-hint af-wide">{m.automation_replaces_current_assignees()}</p>
   </div>
 {:else if action.type === 'create_task'}
   <div class="af-grid">
     <div class="v2-field af-wide">
-      <label for="{uid}-title">Title</label>
+      <label for="{uid}-title">{m.automation_task_title()}</label>
       <input
         id="{uid}-title"
         class="v2-input"
@@ -204,10 +206,10 @@
         bind:value={action.title}
         aria-describedby={errorId}
       />
-      <p class="v2-hint">{'{name}'} becomes the record's name.</p>
+      <p class="v2-hint">{m.automation_name_hint({ token: '{name}' })}</p>
     </div>
     <div class="v2-field">
-      <label for="{uid}-due">Due in (days)</label>
+      <label for="{uid}-due">{m.automation_due_in_days()}</label>
       <input
         id="{uid}-due"
         class="v2-input"
@@ -219,23 +221,23 @@
         bind:value={action.due_in_days}
         aria-describedby={errorId}
       />
-      <p class="v2-hint">Leave empty for no due date.</p>
+      <p class="v2-hint">{m.automation_leave_empty_for_no_due_date()}</p>
     </div>
     <div class="v2-field">
-      <label for="{uid}-priority">Priority</label>
+      <label for="{uid}-priority">{m.common_priority()}</label>
       <select
         id="{uid}-priority"
         class="v2-input"
         bind:value={action.priority}
         aria-describedby={errorId}
       >
-        {#each withStored([{ value: 'Low', label: 'Low' }, { value: 'Medium', label: 'Medium' }, { value: 'High', label: 'High' }], action.priority) as o (o.value)}
+        {#each withStored( TASK_PRIORITY.map( (value) => ({ value, label: TASK_PRIORITY_LABEL[value] }) ), action.priority ) as o (o.value)}
           <option value={o.value}>{o.label}</option>
         {/each}
       </select>
     </div>
     <div class="v2-field">
-      <label for="{uid}-for">For</label>
+      <label for="{uid}-for">{m.automation_for()}</label>
       <select
         id="{uid}-for"
         class="v2-input"
@@ -250,14 +252,14 @@
     </div>
     {#if action.assign_to === 'person'}
       <div class="v2-field">
-        <label for="{uid}-person">Person</label>
+        <label for="{uid}-person">{m.common_person()}</label>
         <RuleValueInput
           field={null}
           kind="person"
           bind:value={action.person}
           {people}
           id="{uid}-person"
-          label="Person the task is for"
+          label={m.automation_person_the_task_is_for()}
           describedby={errorId}
         />
       </div>
@@ -266,7 +268,7 @@
 {:else if action.type === 'notify'}
   <div class="af-grid">
     <div class="v2-field">
-      <span class="af-label">Who</span>
+      <span class="af-label">{m.automation_who()}</span>
       <RuleValueInput
         field={recipientField}
         kind="choices"
@@ -274,24 +276,24 @@
         bind:value={action.to}
         {people}
         id="{uid}-to"
-        label="Who to notify"
+        label={m.automation_who_to_notify()}
         describedby={errorId}
       />
     </div>
     <div class="v2-field">
-      <span class="af-label">And these people</span>
+      <span class="af-label">{m.automation_and_these_people()}</span>
       <RuleValueInput
         field={null}
         kind="people"
         bind:value={action.people}
         {people}
         id="{uid}-people"
-        label="And these people"
+        label={m.automation_and_these_people()}
         describedby={errorId}
       />
     </div>
     <div class="v2-field af-wide">
-      <label for="{uid}-message">Message</label>
+      <label for="{uid}-message">{m.automation_message()}</label>
       <textarea
         id="{uid}-message"
         class="v2-input"
@@ -299,29 +301,29 @@
         maxlength="500"
         bind:value={action.message}
         aria-describedby={errorId}></textarea>
-      <p class="v2-hint">{'{name}'} becomes the record's name.</p>
+      <p class="v2-hint">{m.automation_name_hint({ token: '{name}' })}</p>
     </div>
-    <p class="v2-hint af-wide">In the app and by email, to active members only.</p>
+    <p class="v2-hint af-wide">{m.automation_notification_hint()}</p>
   </div>
 {:else if action.type === 'webhook'}
   <div class="af-grid">
     <div class="v2-field">
-      <label for="{uid}-endpoint">Endpoint</label>
+      <label for="{uid}-endpoint">{m.automation_endpoint()}</label>
       <select
         id="{uid}-endpoint"
         class="v2-input"
         bind:value={action.endpoint}
         aria-describedby={errorId}
       >
-        {#if !action.endpoint}<option value="">Choose an endpoint</option>{/if}
-        {#each withStored( endpoints, action.endpoint, { label: () => 'An endpoint no longer available' } ) as o (o.value)}
+        {#if !action.endpoint}<option value="">{m.automation_choose_an_endpoint()}</option>{/if}
+        {#each withStored( endpoints, action.endpoint, { label: () => m.automation_missing_endpoint() } ) as o (o.value)}
           <option value={o.value}>{o.label}</option>
         {/each}
       </select>
     </div>
   </div>
 {:else}
-  <p class="v2-muted">This action is no longer available.</p>
+  <p class="v2-muted">{m.automation_this_action_is_no_longer_available()}</p>
 {/if}
 
 <style>

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createInvoiceTemplate } from '#lib/server/v2/templates.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -49,8 +50,8 @@ export const actions: Actions = {
         values,
         error:
           apiStatus(err) === 403
-            ? 'Only an admin can create an invoice template.'
-            : readableError(err, 'Could not create the template.')
+            ? m.billing_template_create_denied()
+            : readableError(err, m.billing_template_create_failed())
       });
     }
 

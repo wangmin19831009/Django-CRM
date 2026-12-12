@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * An invoice, as its customer sees it.
    *
@@ -31,6 +33,7 @@
    *    be; it is not in the body, where it would survive a screenshot pasted
    *    into a support thread.
    */
+  import { localizedLabels } from '#lib/v2/labels.js';
   import PortalShell from '#lib/v2/components/PortalShell.svelte';
   import PortalLineItems from '#lib/v2/components/PortalLineItems.svelte';
   import { money, longDate } from '#lib/v2/format.js';
@@ -38,6 +41,14 @@
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
+
+  const PAYMENT_METHOD_LABEL = localizedLabels({
+    CASH: m.portal_invoice_payment_cash,
+    CHECK: m.portal_invoice_payment_check,
+    CREDIT_CARD: m.portal_invoice_payment_credit_card,
+    BANK_TRANSFER: m.portal_invoice_payment_bank_transfer,
+    OTHER: m.portal_invoice_payment_other
+  });
 
   let inv = $derived(data.invoice);
   let token = $derived(data.token);
@@ -60,13 +71,12 @@
     return 'due';
   });
 
-  /** "in 5 days" / "today" / "9 days ago". A date alone makes people count. */
-  let duePhrase = $derived.by(() => {
-    if (daysToDue === null) return 'on receipt';
-    if (daysToDue === 0) return 'today';
-    if (daysToDue > 0) return `in ${daysToDue} ${daysToDue === 1 ? 'day' : 'days'}`;
-    const n = Math.abs(daysToDue);
-    return `${n} ${n === 1 ? 'day' : 'days'} ago`;
+  let dueLine = $derived.by(() => {
+    const date = longDate(inv.due_date);
+    if (daysToDue === null) return m.portal_invoice_due_on_receipt({ date });
+    if (daysToDue === 0) return m.portal_invoice_due_on_today({ date });
+    if (daysToDue > 0) return m.portal_invoice_due_in_days({ date, count: daysToDue });
+    return m.portal_invoice_due_days_ago({ date, count: Math.abs(daysToDue) });
   });
 
   let addr = $derived(inv.billing_address || {});
@@ -77,7 +87,12 @@
 
 <svelte:head>
   <!-- The number is the thing a customer searches their inbox for. -->
-  <title>{inv.invoice_number} from {inv.org.name}</title>
+  <title
+    >{m.portal_invoice_document_title({
+      number: inv.invoice_number,
+      name: inv.org.name ?? ''
+    })}</title
+  >
 </svelte:head>
 
 <PortalShell>
@@ -87,10 +102,13 @@
     <header class="doc-head">
       <div>
         <div class="from">{inv.org.name}</div>
-        <h1>{inv.invoice_title || 'Invoice'}</h1>
+        <h1>{inv.invoice_title || m.portal_invoice_invoice()}</h1>
         <div class="ref">
-          Invoice <span class="v2-num">{inv.invoice_number}</span> · issued
-          {longDate(inv.issue_date)}
+          {#each messageParts(({ number }) => m.portal_invoice_number_and_date( { number, date: longDate(inv.issue_date) } ), 'number') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{inv.invoice_number}</span>
+            {/if}
+          {/each}
         </div>
       </div>
       <!-- A backend download endpoint, not a SvelteKit route: rel="external"
@@ -100,9 +118,9 @@
         class="v2-btn v2-btn-sm"
         href="/api/public/invoice/{token}/pdf/"
         rel="external"
-        aria-label="Download this invoice as a PDF"
+        aria-label={m.portal_invoice_download_this_invoice_as_a_pdf()}
       >
-        <Download size={13} />PDF
+        <Download size={13} />{m.portal_invoice_pdf()}
       </a>
     </header>
 
@@ -111,24 +129,22 @@
       {#if state === 'paid'}
         <div class="paid-mark"><CheckCircle2 size={20} /></div>
         <div>
-          <div class="amount-label">Paid in full</div>
+          <div class="amount-label">{m.portal_invoice_paid_in_full()}</div>
           <div class="amount-sub">
-            Nothing is outstanding on this invoice. It is here for your records.
+            {m.portal_invoice_nothing_is_outstanding_on_this_invoice_it()}
           </div>
         </div>
       {:else}
         <div>
-          <div class="amount-label">Amount due</div>
+          <div class="amount-label">{m.portal_invoice_amount_due()}</div>
           <div class="amount-value v2-num">{money(inv.amount_due, inv.currency)}</div>
           <div class="amount-sub">
-            {#if state === 'overdue'}
-              Due {longDate(inv.due_date)}, {duePhrase}
-            {:else}
-              Due {longDate(inv.due_date)}, {duePhrase}
-            {/if}
+            {dueLine}
             {#if state === 'part-paid'}
-              · {money(inv.amount_paid, inv.currency)} of {money(inv.total_amount, inv.currency)} already
-              received
+              {m.portal_invoice_partial_payment({
+                paid: money(inv.amount_paid, inv.currency),
+                total: money(inv.total_amount, inv.currency)
+              })}
             {/if}
           </div>
         </div>
@@ -139,12 +155,12 @@
       <!-- How to pay. This is the action, in the absence of a payment
            processor, so it gets the weight a button would have had. -->
       <section class="pay">
-        <div class="v2-label">How to pay</div>
+        <div class="v2-label">{m.portal_invoice_how_to_pay()}</div>
         <p>{inv.terms}</p>
         <dl class="pay-ref">
-          <dt>Reference</dt>
+          <dt>{m.portal_invoice_reference()}</dt>
           <dd class="v2-num">{inv.invoice_number}</dd>
-          <dt>Amount</dt>
+          <dt>{m.portal_invoice_amount()}</dt>
           <dd class="v2-num">{money(inv.amount_due, inv.currency)}</dd>
         </dl>
       </section>
@@ -152,7 +168,7 @@
 
     <!-- Evidence. -->
     <section class="block">
-      <div class="v2-label">Billed to</div>
+      <div class="v2-label">{m.portal_invoice_billed_to()}</div>
       <div class="addr">
         <div class="addr-name">{inv.client_name}</div>
         {#each addressLines as line, i (i)}
@@ -162,7 +178,7 @@
     </section>
 
     <section class="block">
-      <div class="v2-label">What this covers</div>
+      <div class="v2-label">{m.portal_invoice_what_this_covers()}</div>
       <PortalLineItems
         items={inv.line_items}
         currency={inv.currency}
@@ -181,17 +197,22 @@
       <!-- What they have already sent. Without this the page asserts a balance
            with nothing behind it, and the first reply is always "we paid that". -->
       <section class="block">
-        <div class="v2-label">Payments received</div>
+        <div class="v2-label">{m.portal_invoice_payments_received()}</div>
         <ul class="payments">
           {#each inv.payments as p, i (i)}
             <li>
               <span class="v2-num">{money(p.amount, inv.currency)}</span>
-              <span class="pay-meta">{p.payment_method} · {longDate(p.payment_date)}</span>
+              <span class="pay-meta"
+                >{m.portal_invoice_payment_date({
+                  method: PAYMENT_METHOD_LABEL[p.payment_method] ?? p.payment_method,
+                  date: longDate(p.payment_date)
+                })}</span
+              >
             </li>
           {/each}
           <li class="payments-balance">
             <span class="v2-num">{money(inv.amount_due, inv.currency)}</span>
-            <span class="pay-meta">remaining</span>
+            <span class="pay-meta">{m.portal_invoice_remaining()}</span>
           </li>
         </ul>
       </section>
@@ -199,7 +220,7 @@
 
     {#if inv.notes}
       <section class="block">
-        <div class="v2-label">Notes</div>
+        <div class="v2-label">{m.portal_invoice_notes()}</div>
         <p class="note">{inv.notes}</p>
       </section>
     {/if}
@@ -210,7 +231,7 @@
            words "write to us" opens a message addressed to the person reading
            the page. The org's address is in `footer_text`, put there by
            whoever wrote the template, and that is the one to use. -->
-      <p>Questions about this invoice? Reply to the email it arrived with.</p>
+      <p>{m.portal_invoice_questions_about_this_invoice_reply_to_the()}</p>
       {#if inv.template?.footer_text}
         <p class="foot-org">{inv.template.footer_text}</p>
       {/if}

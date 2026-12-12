@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -8,7 +10,7 @@
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
   import LeadImportDrawer from '#lib/components/leads/LeadImportDrawer.svelte';
   import { money, count, relativeDays, daysSince } from '#lib/v2/format.js';
-  import { LEAD_STATUS_TONE } from '#lib/v2/enums.js';
+  import { LEAD_STATUS_TONE, LEAD_STATUS_LABEL, INDUSTRY_LABEL } from '#lib/v2/enums.js';
   import { sourceFilterOptions, sourceLabel } from '#lib/v2/lead-sources.js';
   import { secondsSince, spanText } from '#lib/v2/interactions.js';
   import { Download, Plus, Upload, Target, Timer, Trophy } from '@lucide/svelte';
@@ -27,8 +29,8 @@
      to the literal, so an org with no terminology sees exactly what it saw
      before. The values are tenant text and render as plain text. */
   let terms = $derived(data.org?.terminology);
-  let plural = $derived(t(terms, 'lead.plural', 'Leads'));
-  let singular = $derived(t(terms, 'lead.singular', 'lead'));
+  let plural = $derived(t(terms, 'lead.plural', m.nav_leads()));
+  let singular = $derived(t(terms, 'lead.singular', ''));
 
   /**
    * The same rule the API counts with, so the highlighted rows and the
@@ -51,19 +53,35 @@
 <PageHeader title={plural}>
   {#snippet sub()}
     {#if unanswered}
-      <span class="v2-num">{count(totals.count)}</span> waiting for a first reply
+      {#each messageParts(({ count }) => m.crm_leads_waiting_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     {:else}
-      <span class="v2-num">{count(totals.count)}</span> open ·
-      <span class="v2-num">{totals.unworked_over_a_week}</span> unworked for more than a week
+      {#each messageParts(({ count }) => m.crm_leads_open_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.crm_leads_unworked_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{totals.unworked_over_a_week}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('leads/board')}>Board</a>
+    <a class="v2-btn" href={resolve('leads/board')}>{m.crm_leads_board()}</a>
     {#if !responseOff}
-      <a class="v2-btn" href={resolve('leads/response-times')}><Timer />Response time</a>
-      <a class="v2-btn" href={resolve('leads/outcomes')}><Trophy />Outcomes</a>
+      <a class="v2-btn" href={resolve('leads/response-times')}
+        ><Timer />{m.crm_leads_response_time()}</a
+      >
+      <a class="v2-btn" href={resolve('leads/outcomes')}><Trophy />{m.crm_leads_outcomes()}</a>
     {/if}
-    <button class="v2-btn" onclick={() => (importOpen = true)}><Upload />Import</button>
+    <button class="v2-btn" onclick={() => (importOpen = true)}
+      ><Upload />{m.crm_leads_import()}</button
+    >
     <!-- The page's own query string: the export rebuilds the same API query
          from it, so the file holds every row this list would page through. -->
     <a
@@ -71,9 +89,13 @@
       href="{resolve('api/leads/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.crm_leads_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}><Plus />New {singular}</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}
+      ><Plus />{singular
+        ? m.crm_leads_new_named({ name: singular })
+        : m.crm_leads_new_default_lead()}</a
+    >
   {/snippet}
 </PageHeader>
 
@@ -86,38 +108,39 @@
   meId={data.meId}
   saved={data.savedViews}
   onlyPresets={responseOff ? ['open', 'mine'] : undefined}
-  meta={unanswered ? 'Longest wait first' : 'Least recently touched first'}
+  meta={unanswered ? m.crm_leads_longest_wait_first() : m.crm_leads_least_recently_touched_first()}
 />
 
 {#if asked && responseOff}
   <p class="v2-sub v2-pad" style="font-size:12.5px;margin:10px 0 0">
-    Unanswered leads are not available here, so this lists every open lead.
+    {m.crm_leads_unanswered_unavailable()}
   </p>
 {/if}
 
 <LeadImportDrawer
   bind:open={importOpen}
-  singular={singular.toLowerCase()}
-  plural={plural.toLowerCase()}
+  singular={singular.toLowerCase() || undefined}
+  plural={t(terms, 'lead.plural', '').toLowerCase() || undefined}
 />
 
 <div class="v2-scroll">
   {#if leads.length === 0 && unanswered}
-    <EmptyState
-      title="Nobody is waiting"
-      body="A lead waits here from the moment it arrives, or enquires again, until someone logs an outgoing call, message, email or meeting on it."
-    >
+    <EmptyState title={m.crm_leads_nobody_is_waiting()} body={m.crm_leads_unanswered_empty_body()}>
       {#snippet icon()}<Timer size={21} />{/snippet}
     </EmptyState>
   {:else if leads.length === 0}
     <EmptyState
-      title="No {plural.toLowerCase()} yet"
-      body="A lead is somebody who might buy, before you know enough to call it a deal. Import a list, or add the last person who emailed you."
+      title={m.crm_leads_empty_title({ name: plural.toLowerCase() })}
+      body={m.crm_leads_list_empty_body()}
     >
       {#snippet icon()}<Target size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}>New {singular}</a>
-        <button class="v2-btn" onclick={() => (importOpen = true)}>Import</button>
+        <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}
+          >{singular
+            ? m.crm_leads_new_named({ name: singular })
+            : m.crm_leads_new_default_lead()}</a
+        >
+        <button class="v2-btn" onclick={() => (importOpen = true)}>{m.crm_leads_import()}</button>
       {/snippet}
     </EmptyState>
   {:else}
@@ -125,13 +148,13 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Lead</th>
-            <th>Company</th>
-            <th>Status</th>
-            <th>Source</th>
-            <th class="v2-r">Est. value</th>
-            <th>{unanswered ? 'Waiting' : 'Last touch'}</th>
-            <th>Owner</th>
+            <th>{m.crm_leads_lead()}</th>
+            <th>{m.crm_leads_company()}</th>
+            <th>{m.common_status()}</th>
+            <th>{m.filters_source()}</th>
+            <th class="v2-r">{m.crm_leads_est_value()}</th>
+            <th>{unanswered ? m.crm_leads_waiting() : m.crm_leads_last_touch()}</th>
+            <th>{m.filters_owner()}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,9 +168,15 @@
               </td>
               <td>
                 <div>{l.company_name}</div>
-                <div class="v2-table-secondary" data-m="hide">{l.industry}</div>
+                <div class="v2-table-secondary" data-m="hide">
+                  {INDUSTRY_LABEL[l.industry]?.toUpperCase() ?? l.industry}
+                </div>
               </td>
-              <td data-m="tag"><Pill tone={LEAD_STATUS_TONE[l.status]}>{l.status}</Pill></td>
+              <td data-m="tag"
+                ><Pill tone={LEAD_STATUS_TONE[l.status]}
+                  >{LEAD_STATUS_LABEL[l.status]?.toLowerCase() ?? l.status}</Pill
+                ></td
+              >
               <td class="v2-muted" data-m="hide" style="font-size:12.5px">
                 {sourceLabel(data.sources, l.source)}
               </td>
@@ -165,15 +194,15 @@
             -->
               <td class:v2-muted={!stale(l) && !waitFor(l)} class:overdue={stale(l) || waitFor(l)}>
                 {#if waitFor(l)}
-                  Waiting {waitFor(l)}
+                  {m.crm_leads_waiting_duration({ duration: waitFor(l) ?? '' })}
                 {:else if l.last_contacted}
                   {relativeDays(l.last_contacted)}
                 {:else}
-                  <div>Not contacted</div>
+                  <div>{m.crm_leads_not_contacted()}</div>
                   <!-- Stacked, matching the Company cell. Inline, these two ran
                        together into "Not contactedadded 64 days ago". -->
                   <div class="v2-table-secondary" data-m="hide">
-                    added {relativeDays(l.created_at)}
+                    {m.crm_leads_added_when({ when: relativeDays(l.created_at) })}
                   </div>
                 {/if}
               </td>
@@ -184,8 +213,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{leads.length}</span> of
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.crm_leads_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{leads.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

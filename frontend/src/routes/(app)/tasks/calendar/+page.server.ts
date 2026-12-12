@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { listTasks } from '#lib/server/v2/tasks.js';
 import type { PageServerLoad } from './$types';
 
@@ -16,20 +17,28 @@ import type { PageServerLoad } from './$types';
  * appear here at all. The page says so, and points at the list where they live.
  */
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const WEEKDAYS = [
+  m.work_tasks_mon,
+  m.work_tasks_tue,
+  m.work_tasks_wed,
+  m.work_tasks_thu,
+  m.work_tasks_fri,
+  m.work_tasks_sat,
+  m.work_tasks_sun
+];
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
+  m.work_tasks_january,
+  m.work_tasks_february,
+  m.work_tasks_march,
+  m.work_tasks_april,
+  m.work_tasks_may,
+  m.work_tasks_june,
+  m.work_tasks_july,
+  m.work_tasks_august,
+  m.work_tasks_september,
+  m.work_tasks_october,
+  m.work_tasks_november,
+  m.work_tasks_december
 ];
 
 /** Local-time `YYYY-MM-DD`. Built from date parts, never `toISOString()`, so a
@@ -142,8 +151,8 @@ export const load: PageServerLoad = async (event) => {
   return {
     year,
     month,
-    monthLabel: `${MONTHS[month]} ${year}`,
-    weekdays: WEEKDAYS,
+    monthLabel: m.work_tasks_calendar_month_year({ month: MONTHS[month](), year: String(year) }),
+    weekdays: WEEKDAYS.map((label) => label()),
     weeks,
     agenda,
     today: todayStr,

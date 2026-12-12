@@ -14,7 +14,7 @@ describe('dropSummary', () => {
       drops_last_30d: { automatic: 1, spoofed: 2, spam: 9 }
     });
     expect(line).toBe(
-      '12 dropped in 30 days: 9 spam, 2 failed the sender check, 1 automatic reply'
+      '12 dropped in 30 days: 9 spam, 2 failed the sender check, automatic replies: 1'
     );
   });
 
@@ -26,12 +26,12 @@ describe('dropSummary', () => {
     expect(line).toBe('4 dropped in 30 days: 1 spam, 2 with a virus, 1 other');
   });
 
-  it('says reply for one and replies for more', () => {
+  it('counts automatic replies for one or more', () => {
     expect(dropSummary({ dropped_last_30d: 1, drops_last_30d: { automatic: 1 } })).toBe(
-      '1 dropped in 30 days: 1 automatic reply'
+      '1 dropped in 30 days: automatic replies: 1'
     );
     expect(dropSummary({ dropped_last_30d: 3, drops_last_30d: { automatic: 3 } })).toBe(
-      '3 dropped in 30 days: 3 automatic replies'
+      '3 dropped in 30 days: automatic replies: 3'
     );
   });
 
@@ -65,10 +65,10 @@ describe('limitNotice', () => {
 
   it('names the limit when the API sends one', () => {
     expect(limitNotice(true, 300)).toBe(
-      'Took its limit of 300 emails today. More mail is refused until the count falls.'
+      'Took its daily email limit (300) today. More mail is refused until the count falls.'
     );
     expect(limitNotice(true, 1)).toBe(
-      'Took its limit of 1 email today. More mail is refused until the count falls.'
+      'Took its daily email limit (1) today. More mail is refused until the count falls.'
     );
   });
 
@@ -85,9 +85,9 @@ describe('limitNotice', () => {
 describe('dropPolicy', () => {
   it('states what is dropped and the limits, with the daily limit sent', () => {
     expect(dropPolicy(300)).toBe(
-      "Spam, viruses and mail that fails its sender's domain check are dropped. Each address takes up to 300 emails a day, and a ticket address up to 20 an hour from one sender."
+      "Spam, viruses and mail that fails its sender's domain check are dropped. Daily email limit per address: 300. A ticket address also accepts up to 20 emails an hour from one sender."
     );
-    expect(dropPolicy(1000)).toContain('up to 1,000 emails a day');
+    expect(dropPolicy(1000)).toContain('Daily email limit per address: 1,000.');
   });
 
   it('says nothing for an API that sends no daily limit', () => {

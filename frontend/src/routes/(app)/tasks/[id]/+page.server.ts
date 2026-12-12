@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { getTask, setTaskDone, updateTask, deleteTask, addTaskNote } from '#lib/server/v2/tasks.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -36,7 +37,7 @@ export const actions: Actions = {
     try {
       await setTaskDone({ cookies }, params.id, done);
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not change the status.') });
+      return fail(400, { error: readableError(err, m.work_tasks_status_change_failed()) });
     }
     return { done };
   },
@@ -60,13 +61,13 @@ export const actions: Actions = {
       picked && typeof picked === 'object' && 'size' in picked && picked.size > 0 ? picked : null;
 
     if (!body && !file) {
-      return fail(400, { error: 'Write a comment or attach a file first.' });
+      return fail(400, { error: m.work_tasks_comment_or_file_required() });
     }
 
     try {
       await addTaskNote({ cookies }, params.id, body, file);
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not post that comment.') });
+      return fail(400, { error: readableError(err, m.work_tasks_comment_failed()) });
     }
     return { commented: true };
   },
@@ -88,7 +89,7 @@ export const actions: Actions = {
     try {
       await updateTask({ cookies }, params.id, { assigned_to: ids });
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not reassign this task.') });
+      return fail(400, { error: readableError(err, m.work_tasks_reassign_failed()) });
     }
     return { assigned: true };
   },
@@ -107,8 +108,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'Only an admin or whoever created this task can delete it.'
-            : readableError(err, 'Could not delete this task.')
+            ? m.work_tasks_delete_forbidden()
+            : readableError(err, m.work_tasks_delete_failed())
       });
     }
     redirect(303, '/tasks');

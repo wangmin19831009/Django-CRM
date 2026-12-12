@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * One rule's runs from the last 30 days, newest first. Each opens to what
    * its steps did. Read only. Every text here is rendered as text.
@@ -17,16 +18,16 @@
   let { data }: PageProps = $props();
 
   const RUN = {
-    done: { label: 'Done', tone: 'moss' },
-    failed: { label: 'Failed', tone: 'rust' },
-    skipped: { label: 'Skipped', tone: 'slate' }
+    done: { label: m.settings_automation_done(), tone: 'moss' },
+    failed: { label: m.settings_automation_failed(), tone: 'rust' },
+    skipped: { label: m.automation_skipped(), tone: 'slate' }
   } as Record<string, { label: string; tone: 'moss' | 'rust' | 'slate' }>;
-  const STEP = {
-    done: 'Done',
-    undone: 'Undone',
-    failed: 'Failed',
-    skipped: 'Skipped'
-  } as Record<string, string>;
+  const STEP = $derived({
+    done: m.settings_automation_done(),
+    undone: m.settings_automation_undone(),
+    failed: m.settings_automation_failed(),
+    skipped: m.automation_skipped()
+  } as Record<string, string>);
 
   let runs = $derived(data.runs ?? []);
   // A member's page has no runs, and shows none of this.
@@ -39,14 +40,16 @@
   let timezone = $derived(data.org?.timezone || 'UTC');
 </script>
 
-<PageHeader title={data.forbidden ? 'Runs' : data.rule.name}>
+<PageHeader title={data.forbidden ? m.settings_automation_runs() : data.rule.name}>
   {#snippet crumb()}
     {#if !data.forbidden}
-      <a class="rn-crumb" href={resolve(asInternalPath(rulePath))}><ChevronLeft size={13} />Rule</a>
+      <a class="rn-crumb" href={resolve(asInternalPath(rulePath))}
+        ><ChevronLeft size={13} />{m.settings_automation_rule()}</a
+      >
     {/if}
   {/snippet}
   {#snippet sub()}
-    {#if !data.forbidden}Runs from the last 30 days, newest first.{/if}
+    {#if !data.forbidden}{m.settings_automation_runs_intro()}{/if}
   {/snippet}
 </PageHeader>
 
@@ -56,12 +59,12 @@
       <AdminsOnly />
     {:else if !runs.length && data.offset === 0}
       <EmptyState
-        title="No runs yet"
-        body="When this rule runs, each run and what it did shows here for 30 days."
+        title={m.settings_automation_no_runs_yet()}
+        body={m.settings_automation_runs_empty_hint()}
       />
     {:else}
       {#if !runs.length}
-        <p class="rn-none">No more runs.</p>
+        <p class="rn-none">{m.settings_automation_no_more_runs()}</p>
       {/if}
       <div class="rn-list">
         {#each runs as run (run.id)}
@@ -73,9 +76,11 @@
             <span class="rn-when">{runTime(run.created_at, timezone)}</span>
             <span class="rn-rec">
               {#if href}
-                <a href={resolve(asInternalPath(href))}>{run.record_name || 'Record'}</a>
+                <a href={resolve(asInternalPath(href))}
+                  >{run.record_name || m.settings_automation_record()}</a
+                >
               {:else}
-                {run.record_name || 'Record'}
+                {run.record_name || m.settings_automation_record()}
               {/if}
             </span>
             <Pill tone={pill.tone}>{pill.label}</Pill>
@@ -120,14 +125,14 @@
               class="v2-btn v2-btn-sm rn-tap"
               href={resolve(
                 asInternalPath(`${runsPath}?offset=${Math.max(0, data.offset - data.pageSize)}`)
-              )}>Newer</a
+              )}>{m.settings_automation_newer()}</a
             >
           {/if}
           {#if hasOlder}
             <a
               class="v2-btn v2-btn-sm rn-tap"
               href={resolve(asInternalPath(`${runsPath}?offset=${data.offset + data.pageSize}`))}
-              >Older</a
+              >{m.settings_automation_older()}</a
             >
           {/if}
         </div>

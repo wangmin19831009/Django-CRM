@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What an inbound address refused, in the words the inbound email settings
  * page uses. `mobile/lib/data/models/mailbox.dart` says the same.
@@ -5,13 +6,13 @@
 import { count } from '#lib/v2/format.js';
 
 /** The reasons the backend sends, in the order a row names them. */
-const REASONS = [
-  ['spam', 'spam', 'spam'],
-  ['virus', 'with a virus', 'with a virus'],
-  ['spoofed', 'failed the sender check', 'failed the sender check'],
-  ['automatic', 'automatic reply', 'automatic replies'],
-  ['other', 'other', 'other']
-];
+const REASONS = {
+  spam: m.inbound_email_dropped_spam,
+  virus: m.inbound_email_dropped_virus,
+  spoofed: m.inbound_email_dropped_spoofed,
+  automatic: m.inbound_email_dropped_automatic,
+  other: m.inbound_email_dropped_other
+};
 
 function positive(n: unknown) {
   const v = Number(n);
@@ -30,17 +31,12 @@ export function dropSummary(mailbox: {
   const total = positive(mailbox?.dropped_last_30d);
   if (!total) return null;
   const parts = [];
-  for (const [key, one, many] of REASONS) {
+  for (const [key, label] of Object.entries(REASONS)) {
     const n = positive(mailbox?.drops_last_30d?.[key]);
-    if (n) parts.push(`${count(n)} ${n === 1 ? one : many}`);
+    if (n) parts.push(label({ count: count(n) }));
   }
-  const head = `${count(total)} dropped in 30 days`;
-  return parts.length ? `${head}: ${parts.join(', ')}` : head;
-}
-
-function limitPhrase(dailyLimit: number | null | undefined) {
-  const n = positive(dailyLimit);
-  return n ? `its limit of ${count(n)} ${n === 1 ? 'email' : 'emails'}` : 'its daily limit';
+  const head = m.inbound_email_dropped_total({ count: count(total) });
+  return parts.length ? m.error_field({ field: head, text: parts.join(', ') }) : head;
 }
 
 /** The warning for an address that has taken its daily limit, or null. */
@@ -49,7 +45,10 @@ export function limitNotice(
   dailyLimit: number | null | undefined
 ): string | null {
   if (limitReached !== true) return null;
-  return `Took ${limitPhrase(dailyLimit)} today. More mail is refused until the count falls.`;
+  const limit = positive(dailyLimit);
+  return limit
+    ? m.inbound_email_limit_notice_count({ count: count(limit) })
+    : m.inbound_email_limit_notice();
 }
 
 /**
@@ -61,9 +60,5 @@ export function dropPolicy(dailyLimit: number | null | undefined): string | null
   const n = positive(dailyLimit);
   if (!n) return null;
   // The 20 is `cases.inbound.limits.SENDER_HOURLY_LIMIT`, which the API does not send.
-  return (
-    "Spam, viruses and mail that fails its sender's domain check are dropped. " +
-    `Each address takes up to ${count(n)} ${n === 1 ? 'email' : 'emails'} a day, ` +
-    'and a ticket address up to 20 an hour from one sender.'
-  );
+  return m.inbound_email_drop_policy({ count: count(n) });
 }

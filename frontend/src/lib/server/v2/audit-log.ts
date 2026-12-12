@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The security audit log: the wiring behind `/settings/audit-log`.
  *
@@ -72,7 +73,7 @@ export async function listAuditLog(
       return {
         forbidden: false,
         ...page,
-        error: (err instanceof Error && err.message) || 'That filter is not valid.',
+        error: (err instanceof Error && err.message) || m.audit_log_that_filter_is_not_valid(),
         entries: [],
         count: 0,
         eventTypes: []

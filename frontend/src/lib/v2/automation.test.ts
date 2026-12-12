@@ -356,9 +356,9 @@ describe('triggerSentence', () => {
 describe('runs and status', () => {
   it('counts runs in words', () => {
     expect(runsLabel({ runs_7d: 0, failures_7d: 0 })).toBe('No runs');
-    expect(runsLabel({ runs_7d: 1, failures_7d: 0 })).toBe('1 run');
-    expect(runsLabel({ runs_7d: 14, failures_7d: 0 })).toBe('14 runs');
-    expect(runsLabel({ runs_7d: 52, failures_7d: 1 })).toBe('52 runs, 1 failed');
+    expect(runsLabel({ runs_7d: 1, failures_7d: 0 })).toBe('Runs: 1');
+    expect(runsLabel({ runs_7d: 14, failures_7d: 0 })).toBe('Runs: 14');
+    expect(runsLabel({ runs_7d: 52, failures_7d: 1 })).toBe('Runs: 52, failed: 1');
     expect(runsLabel({})).toBe('No runs');
   });
 
@@ -564,10 +564,10 @@ describe('hubValue', () => {
     const at = (active: number, failing: number, attention = false) =>
       hubValue({ active, failing, attention });
     expect(at(0, 0).value).toBe('No active rules');
-    expect(at(1, 0).value).toBe('1 active rule');
-    expect(at(2, 0).value).toBe('2 active rules');
-    expect(at(2, 1).value).toBe('2 active rules, 1 failing');
-    expect(at(1, 2).value).toBe('1 active rule, 2 failing');
+    expect(at(1, 0).value).toBe('Active rules: 1');
+    expect(at(2, 0).value).toBe('Active rules: 2');
+    expect(at(2, 1).value).toBe('Active rules: 2, failing: 1');
+    expect(at(1, 2).value).toBe('Active rules: 1, failing: 2');
     expect(at(1, 0, true).warn).toBe(true);
     expect(at(1, 0, false).warn).toBe(false);
   });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /** A value to paste somewhere else (a webhook URL, a key), with a copy button. */
   import { Copy, Check } from '@lucide/svelte';
 
@@ -21,8 +22,15 @@
   <span class="v2-label" {id}>{label}</span>
   <div class="cv-row">
     <code class="v2-num cv-value" aria-labelledby={id}>{value}</code>
-    <button class="v2-btn cv-btn" type="button" onclick={copy} aria-label="Copy {label}">
-      {#if copied}<Check size={13} />Copied{:else}<Copy size={13} />Copy{/if}
+    <button
+      class="v2-btn cv-btn"
+      type="button"
+      onclick={copy}
+      aria-label={m.settings_lead_capture_copy({ label })}
+    >
+      {#if copied}<Check size={13} />{m.common_copied()}{:else}<Copy
+          size={13}
+        />{m.common_copy()}{/if}
     </button>
   </div>
 </div>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import Pill from '#lib/v2/components/Pill.svelte';
@@ -12,6 +14,7 @@
   import { deserialize } from '$app/forms';
   import { t } from '#lib/terminology.js';
   import { holdLockedCard } from '#lib/v2/board-drag.js';
+  import { localizedLabels } from '#lib/v2/labels.js';
   import type { PageData, PageProps } from './$types';
 
   type Lane = PageData['lanes'][number];
@@ -23,6 +26,11 @@
   const FLIP_MS = 160;
 
   /** HOT/WARM/COLD, the three ratings a lead can carry. */
+  const RATING_LABEL = localizedLabels({
+    HOT: m.crm_leads_rating_hot,
+    WARM: m.crm_leads_rating_warm,
+    COLD: m.crm_leads_rating_cold
+  });
   const RATING_TONE = {
     HOT: 'rust',
     WARM: 'clay',
@@ -31,7 +39,7 @@
 
   /* A vertical pack renames the module ("Enquiries"), and the list page
      already follows it; a board headed "Leads" beside it reads as a bug. */
-  let plural = $derived(t(data.org?.terminology, 'lead.plural', 'Leads'));
+  let plural = $derived(t(data.org?.terminology, 'lead.plural', m.nav_leads()));
 
   /* `dndzone` reorders the array it is handed, so the board renders from a
      local copy that is rebuilt whenever the server sends new lanes. That
@@ -105,10 +113,9 @@
         return true;
       }
       const refusal = result.type === 'failure' ? result.data?.error : undefined;
-      moveError =
-        (typeof refusal === 'string' && refusal) || 'Could not move the lead, so it went back.';
+      moveError = (typeof refusal === 'string' && refusal) || m.crm_leads_move_reverted();
     } catch {
-      moveError = 'Could not move the lead, so it went back.';
+      moveError = m.crm_leads_move_reverted();
     }
     await refreshAll();
     return false;
@@ -131,13 +138,21 @@
   }
 </script>
 
-<PageHeader title={data.pipeline ? data.pipeline.name : `${plural} board`}>
+<PageHeader title={data.pipeline ? data.pipeline.name : m.crm_leads_board_title({ name: plural })}>
   {#snippet sub()}
     {#if data.pipeline}
-      <span class="v2-num">{count(inPipeline)}</span> in this pipeline ·
-      <span class="v2-num">{count(unstagedCount)}</span> in no stage
+      {#each messageParts(({ count }) => m.crm_leads_pipeline_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(inPipeline)}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.crm_leads_unstaged_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(unstagedCount)}</span>
+        {/if}
+      {/each}
     {:else}
-      {plural} by pipeline stage
+      {m.crm_leads_board_subtitle({ name: plural })}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -148,7 +163,7 @@
         <select
           name="pipeline"
           class="v2-btn lb-picker"
-          aria-label="Pipeline"
+          aria-label={m.common_pipeline()}
           value={data.pipeline?.id}
           onchange={(e) => e.currentTarget.form?.requestSubmit()}
         >
@@ -158,8 +173,8 @@
         </select>
       </form>
     {/if}
-    <a class="v2-btn v2-btn-quiet" href={resolve('leads')}><List />List</a>
-    <span class="v2-btn" aria-current="true"><Columns3 />Board</span>
+    <a class="v2-btn v2-btn-quiet" href={resolve('leads')}><List />{m.crm_leads_list()}</a>
+    <span class="v2-btn" aria-current="true"><Columns3 />{m.crm_leads_board()}</span>
   {/snippet}
 </PageHeader>
 
@@ -175,23 +190,24 @@
 {#if !data.pipeline}
   <div class="v2-scroll">
     <EmptyState
-      title="No pipelines yet"
-      body="A pipeline sorts {plural.toLowerCase()} into stages you move them through. An admin can create one under lead pipelines in settings, or by applying an industry pack."
+      title={m.crm_leads_no_pipelines_yet()}
+      body={m.crm_leads_board_empty_body({ name: plural.toLowerCase() })}
     >
       {#snippet icon()}<Columns3 size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn" href={resolve('settings/lead-pipelines')}>Lead pipelines</a>
-        <a class="v2-btn" href={resolve('leads')}>Back to the list</a>
+        <a class="v2-btn" href={resolve('settings/lead-pipelines')}
+          >{m.crm_leads_lead_pipelines()}</a
+        >
+        <a class="v2-btn" href={resolve('leads')}>{m.crm_leads_back_to_the_list()}</a>
       {/snippet}
     </EmptyState>
   </div>
 {:else}
   <p class="v2-sub v2-pad" style="font-size:11.5px;margin:10px 0 0;flex:none">
     {#if stages.length === 0}
-      This pipeline has no stages yet, so there is nowhere to move a lead.
+      {m.crm_leads_board_no_stages()}
     {:else}
-      Drag a card, or use "Move to" on it, to change its stage. A lead in no stage joins this
-      pipeline when you move it into one, and leaves it when you move it back to No stage.
+      {m.crm_leads_board_move_help()}
     {/if}
   </p>
   <div class="v2-board" style="padding-top:12px">
@@ -199,14 +215,18 @@
       <section class="v2-lane">
         <div class="v2-lane-head">
           <i class="lb-dot" style="background:{lane.color}" aria-hidden="true"></i>
-          <span class="v2-label">{lane.name}</span>
+          <span class="v2-label">{lane.unstaged ? m.crm_leads_no_stage() : lane.name}</span>
           <span class="v2-num"
             >{count(laneCount(lane))}{lane.wipLimit ? ` / ${lane.wipLimit}` : ''}</span
           >
         </div>
         {#if lane.truncated}
           <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-            Showing the first <span class="v2-num">{lane.rows.length}</span>.
+            {#each messageParts(({ count }) => m.crm_leads_board_shown_count( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{lane.rows.length}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
         <div
@@ -240,31 +260,35 @@
               <div class="v2-deal-card-foot">
                 {#if lead.owner}<Avatar name={lead.owner} size={21} />{/if}
                 {#if lead.rating}
-                  <Pill tone={RATING_TONE[lead.rating] ?? 'slate'}>{lead.rating}</Pill>
+                  <Pill tone={RATING_TONE[lead.rating] ?? 'slate'}
+                    >{RATING_LABEL[lead.rating] ?? lead.rating}</Pill
+                  >
                 {/if}
-                {#if lead.overdue}<Pill tone="rust" dot>Follow-up due</Pill>{/if}
+                {#if lead.overdue}<Pill tone="rust" dot>{m.crm_leads_follow_up_due()}</Pill>{/if}
               </div>
               {#if stages.length > 0 && lead.canMove}
                 <select
                   class="v2-input lb-move"
-                  aria-label="Move {lead.name} to stage"
+                  aria-label={m.crm_leads_move_to_stage_label({ name: lead.name })}
                   disabled={busy}
                   onchange={(e) => moveBySelect(lead.id, e)}
                 >
-                  <option value="">Move to…</option>
+                  <option value="">{m.crm_leads_move_to()}</option>
                   {#each stages as stage (stage.id)}
                     {#if stage.id !== lane.id}
                       <option value={stage.id}>{stage.name}</option>
                     {/if}
                   {/each}
                   {#if unstagedLane && !lane.unstaged}
-                    <option value={unstagedLane.id}>{unstagedLane.name}</option>
+                    <option value={unstagedLane.id}>{m.crm_leads_no_stage()}</option>
                   {/if}
                 </select>
               {/if}
             </div>
           {:else}
-            <p class="v2-sub" style="padding:10px 2px;font-size:12px">Nothing in this stage.</p>
+            <p class="v2-sub" style="padding:10px 2px;font-size:12px">
+              {m.crm_leads_nothing_in_this_stage()}
+            </p>
           {/each}
         </div>
       </section>

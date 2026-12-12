@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The column-matching step of a spreadsheet import, as plain functions.
  *
@@ -60,13 +61,9 @@ export function droppedLines(dropped: { field: string; count: number }[], fields
   return dropped.map(({ field, count }) => {
     const label = labels.get(field) ?? field;
     return count === 1
-      ? `${label}: 1 value we couldn't use was left blank.`
-      : `${label}: ${count} values we couldn't use were left blank.`;
+      ? m.import_dropped_value({ field: label })
+      : m.import_dropped_values({ field: label, count });
   });
-}
-
-function rows(n: number) {
-  return `${n} ${n === 1 ? 'row' : 'rows'}`;
 }
 
 /**
@@ -76,23 +73,40 @@ function rows(n: number) {
  */
 export function summaryLine(
   nouns: { singular: string; plural: string },
-  preview: { skipped: Skipped[]; summary: { total: number; valid: number; skipped: number } }
+  preview: { skipped: Skipped[]; summary: { total: number; valid: number; skipped: number } },
+  entity?: 'contacts' | 'leads'
 ) {
   const { total, valid, skipped } = preview.summary;
   const duplicates =
     preview.skipped.length > 0 && preview.skipped.every((s) => s.kind === 'duplicate');
   if (valid === 0) {
-    if (total === 0) return 'This file has no rows to import.';
+    if (total === 0) return m.import_this_file_has_no_rows_to_import();
     // With nothing importable there is no earlier row to duplicate, so every
     // duplicate here is a record already in the org.
-    if (duplicates) return 'Everything in this file is already in BottleCRM.';
-    return 'Nothing in this file can be imported.';
+    if (duplicates) return m.import_everything_in_this_file_is_already_in_bottlecrm();
+    return m.import_nothing_in_this_file_can_be_imported();
   }
-  const head = `${valid} ${valid === 1 ? nouns.singular : nouns.plural} will be imported`;
-  if (skipped === 0) return `${head}.`;
-  if (duplicates)
-    return `${head}, and ${skipped} duplicate ${skipped === 1 ? 'row' : 'rows'} will be skipped.`;
-  return `${head}, and ${rows(skipped)} will be skipped.`;
+  if (entity) {
+    const ready =
+      entity === 'contacts'
+        ? valid === 1
+          ? m.import_summary_ready_one_contact()
+          : m.import_summary_ready_many_contact({ count: valid })
+        : valid === 1
+          ? m.import_summary_ready_one_lead()
+          : m.import_summary_ready_many_lead({ count: valid });
+    if (skipped === 0) return ready;
+    const skippedText = duplicates
+      ? m.import_summary_duplicate_count
+      : m.import_summary_skipped_count;
+    return `${ready} ${skippedText({ count: skipped })}`;
+  }
+
+  const records = valid === 1 ? nouns.singular : nouns.plural;
+  if (skipped === 0) return m.import_summary_ready({ count: valid, records });
+  return duplicates
+    ? m.import_summary_duplicates({ count: valid, records, skipped })
+    : m.import_summary_skipped({ count: valid, records, skipped });
 }
 
 /**
@@ -117,7 +131,7 @@ export function suggestLeads(entityKey: string, skipped: Skipped[]) {
 export function skippedRowsCsv(headers: string[], skipped: Skipped[]) {
   const width = skipped.reduce((w, s) => Math.max(w, s.cells.length), headers.length);
   const pad = (cells: string[]) => Array.from({ length: width }, (_, i) => cells[i] ?? '');
-  return [[...pad(headers), 'Reason'], ...skipped.map((s) => [...pad(s.cells), s.message])]
+  return [[...pad(headers), m.import_reason()], ...skipped.map((s) => [...pad(s.cells), s.message])]
     .map((cells) => cells.map(csvCell).join(','))
     .join('\n');
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { enhance } from '$app/forms';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -38,7 +39,7 @@
   );
 </script>
 
-<PageHeader title="New {def.label}" center>
+<PageHeader title={m.objects_record_new({ label: def.label })} center>
   {#snippet crumb()}
     <a href={resolve(asInternalPath(`/objects/${def.key}`))}>{def.label_plural}</a> ›
   {/snippet}
@@ -49,15 +50,17 @@
     <div class="v2-form">
       <p>
         {data.customObjects
-          ? "This organization's plan does not include creating custom object records."
-          : 'Custom objects could not be loaded. Try again.'}
+          ? m.objects_record_creation_plan_limit()
+          : m.objects_record_objects_unavailable()}
       </p>
       <p class="o-plan-actions">
         <a class="v2-btn" href={resolve(asInternalPath(`/objects/${def.key}`))}
-          >Back to {def.label_plural}</a
+          >{m.objects_list_back({ label: def.label_plural })}</a
         >
         {#if data.customObjects && plansHref}
-          <a class="v2-btn" href={resolve(asInternalPath(plansHref))}>See plans</a>
+          <a class="v2-btn" href={resolve(asInternalPath(plansHref))}
+            >{m.objects_record_see_plans()}</a
+          >
         {/if}
       </p>
     </div>
@@ -82,7 +85,7 @@
         >
           <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
           <div class="v2-next-body">
-            <div style="font-weight:600">The server refused this record</div>
+            <div style="font-weight:600">{m.objects_record_refused()}</div>
             <div class="v2-sub" style="margin-top:2px;white-space:pre-line">{result.error}</div>
           </div>
         </div>
@@ -111,9 +114,11 @@
 
       <div class="actions">
         <button class="v2-btn v2-btn-primary" type="submit" disabled={busy}>
-          Create {def.label}
+          {m.objects_record_create({ label: def.label })}
         </button>
-        <a class="v2-btn" href={resolve(asInternalPath(`/objects/${def.key}`))}>Cancel</a>
+        <a class="v2-btn" href={resolve(asInternalPath(`/objects/${def.key}`))}
+          >{m.common_cancel()}</a
+        >
       </div>
     </form>
   {/if}

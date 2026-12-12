@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { onDestroy } from 'svelte';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -23,31 +24,33 @@
   const CHOICES = [
     {
       entity: 'contacts' as const,
-      title: 'Customers and people you work with',
-      line: 'Import them as contacts.'
+      title: m.user_welcome_import_contacts_heading,
+      line: m.user_welcome_import_contacts_hint
     },
     {
       entity: 'leads' as const,
-      title: 'People you’re trying to sell to',
-      line: 'Import them as leads to follow up.'
+      title: m.user_welcome_import_leads_heading,
+      line: m.user_welcome_import_leads_hint
     }
   ];
 </script>
 
 <svelte:head>
-  <title>Bring in your contacts · BottleCRM</title>
+  <title>{m.user_welcome_welcome_title()}</title>
 </svelte:head>
 
-<PageHeader title="Bring in your contacts" center width="720px">
-  {#snippet sub()}Upload a spreadsheet and we will match its columns for you.{/snippet}
+<PageHeader title={m.user_welcome_bring_in_your_contacts()} center width="720px">
+  {#snippet sub()}{m.user_welcome_import_intro()}{/snippet}
   {#snippet actions()}
-    <a class="v2-btn v2-btn-quiet" href={resolve('')} style="min-height:44px">Skip for now</a>
+    <a class="v2-btn v2-btn-quiet" href={resolve('')} style="min-height:44px"
+      >{m.user_welcome_skip_for_now()}</a
+    >
   {/snippet}
 </PageHeader>
 
 <div class="v2-scroll">
   <div class="v2-pad" style="max-width:720px;margin:0 auto;padding-top:14px;padding-bottom:26px">
-    <div class="welcome-choices" role="group" aria-label="What are you importing?">
+    <div class="welcome-choices" role="group" aria-label={m.user_welcome_import_type_label()}>
       {#each leadsOn ? CHOICES : CHOICES.filter((c) => c.entity !== 'leads') as c (c.entity)}
         <button
           type="button"
@@ -55,8 +58,8 @@
           aria-pressed={chosen === c.entity}
           onclick={() => (chosen = c.entity)}
         >
-          <span style="font-weight:640;letter-spacing:-0.012em">{c.title}</span>
-          <span class="v2-sub">{c.line}</span>
+          <span style="font-weight:640;letter-spacing:-0.012em">{c.title()}</span>
+          <span class="v2-sub">{c.line()}</span>
         </button>
       {/each}
     </div>

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listMyTokens, createToken, revokeMyToken } from '#lib/server/v2/tokens.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -34,7 +35,7 @@ export const actions: Actions = {
     const name = form.get('name')?.toString().trim();
     const expires_at = expiryFromChoice(form.get('expiry')?.toString());
     const scopes = scopesFromChoice(form.get('access')?.toString());
-    if (!name) return fail(400, { create: { error: 'Give the token a name.' } });
+    if (!name) return fail(400, { create: { error: m.user_profile_token_name_required() } });
 
     try {
       const res = await createToken({ cookies }, { name, expires_at, scopes });
@@ -48,7 +49,7 @@ export const actions: Actions = {
       };
     } catch (err) {
       return fail(400, {
-        create: { error: readableError(err, 'Could not create that token.') }
+        create: { error: readableError(err, m.user_profile_token_create_failed()) }
       });
     }
   },
@@ -60,14 +61,14 @@ export const actions: Actions = {
   revoke: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which token?' });
+    if (!id) return fail(400, { error: m.user_profile_token_id_required() });
     try {
       await revokeMyToken({ cookies }, id);
     } catch (err) {
       if (apiStatus(err) === 404) {
-        return fail(404, { error: 'That token is not one of yours.' });
+        return fail(404, { error: m.user_profile_token_not_owned() });
       }
-      return fail(400, { error: readableError(err, 'Could not revoke that token.') });
+      return fail(400, { error: readableError(err, m.user_profile_token_revoke_failed()) });
     }
     return { revoked: id };
   }

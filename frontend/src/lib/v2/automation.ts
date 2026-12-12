@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Editor logic for the automation builder. Browser-safe: pages and components
  * render from these helpers, and the catalogue is the only source of labels.
@@ -121,29 +123,29 @@ export function operatorsFor(
   return [...base];
 }
 
-const OPERATOR_LABELS: Record<string, string> = {
-  eq: 'is',
-  neq: 'is not',
-  contains: 'contains',
-  not_contains: 'does not contain',
-  gt: 'is more than',
-  lt: 'is less than',
-  in: 'is any of',
-  not_in: 'is none of',
-  true: 'is true',
-  false: 'is false',
-  includes: 'includes',
-  excludes: 'does not include',
-  empty: 'is empty',
-  not_empty: 'is not empty',
-  was: 'was',
-  was_not: 'was not'
-};
+const OPERATOR_LABELS = localizedLabels({
+  eq: m.automation_operator_eq,
+  neq: m.automation_operator_neq,
+  contains: m.automation_operator_contains,
+  not_contains: m.automation_operator_not_contains,
+  gt: m.automation_operator_gt,
+  lt: m.automation_operator_lt,
+  in: m.automation_operator_in,
+  not_in: m.automation_operator_not_in,
+  true: m.automation_operator_true,
+  false: m.automation_operator_false,
+  includes: m.automation_operator_includes,
+  excludes: m.automation_operator_excludes,
+  empty: m.automation_operator_empty,
+  not_empty: m.automation_operator_not_empty,
+  was: m.automation_operator_was,
+  was_not: m.automation_operator_was_not
+});
 
 export function operatorLabel(op: string, fieldType?: string) {
-  if (fieldType === 'date' && op === 'gt') return 'is after';
-  if (fieldType === 'date' && op === 'lt') return 'is before';
-  if (fieldType === 'people' && op === 'eq') return 'is exactly';
+  if (fieldType === 'date' && op === 'gt') return m.automation_is_after();
+  if (fieldType === 'date' && op === 'lt') return m.automation_is_before();
+  if (fieldType === 'people' && op === 'eq') return m.automation_is_exactly();
   return OPERATOR_LABELS[op] ?? op;
 }
 
@@ -207,12 +209,16 @@ export function targetsFor(
 ): { value: string; label: string; object: TargetObject }[] {
   if (!object) return [];
   const out: { value: string; label: string; object: TargetObject }[] = [
-    { value: 'record', label: `This ${object.label.toLowerCase()}`, object }
+    {
+      value: 'record',
+      label: m.automation_this_object({ object: object.label.toLowerCase() }),
+      object
+    }
   ];
   if (object.parent) {
     out.push({
       value: 'parent',
-      label: `Its ${object.parent.label.toLowerCase()}`,
+      label: m.automation_parent({ parent: object.parent.label.toLowerCase() }),
       object: objectOf(catalogue, object.parent.key) ?? {
         key: object.parent.key,
         label: object.parent.label,
@@ -241,15 +247,18 @@ export function targetsFor(
 export function recipientsFor(
   object: CatalogueObject | null | undefined
 ): { value: string; label: string }[] {
-  const out = [
-    { value: 'record_assignees', label: 'Its assignees' },
-    { value: 'record_creator', label: 'Who created it' }
+  const out: Option[] = [
+    { value: 'record_assignees', label: m.automation_its_assignees() },
+    { value: 'record_creator', label: m.automation_who_created_it() }
   ];
   const parent = parentAssignees(object);
   if (parent) out.push({ value: 'parent_assignees', label: parent });
-  out.push({ value: 'admins', label: 'All admins' });
+  out.push({ value: 'admins', label: m.automation_all_admins() });
   for (const link of object?.links ?? []) {
-    out.push({ value: `linked:${link.id}`, label: `Assignees of ${link.label}` });
+    out.push({
+      value: `linked:${link.id}`,
+      label: m.automation_linked_assignees({ link: link.label })
+    });
   }
   return out;
 }
@@ -267,31 +276,33 @@ export function parentAssignees(
   object: { key: string; parent: Schemas['AutomationCatalogueParent'] | null } | null | undefined
 ): string | null {
   if (!object || !offersParent(object)) return null;
-  if (object.key === 'task') return "Its parent's assignees";
-  return object.parent ? `The ${object.parent.label.toLowerCase()}'s assignees` : null;
+  if (object.key === 'task') return m.automation_its_parents_assignees();
+  return object.parent
+    ? m.automation_parent_assignees({ parent: object.parent.label.toLowerCase() })
+    : null;
 }
 
 /** Who a created task can be for. */
 export function taskAudience(
   object: CatalogueObject | null | undefined
 ): { value: string; label: string }[] {
-  const out = [{ value: 'record', label: 'Its assignees' }];
+  const out: Option[] = [{ value: 'record', label: m.automation_its_assignees() }];
   const parent = parentAssignees(object);
   if (parent) out.push({ value: 'parent', label: parent });
   out.push(
-    { value: 'owner', label: "The rule's owner" },
-    { value: 'person', label: 'A chosen person' }
+    { value: 'owner', label: m.automation_the_rules_owner() },
+    { value: 'person', label: m.automation_a_chosen_person() }
   );
   return out;
 }
 
-const ACTION_LABELS: Record<string, string> = {
-  set_field: 'Set a field',
-  assign: 'Assign',
-  create_task: 'Create a task',
-  notify: 'Notify',
-  webhook: 'Send to an endpoint'
-};
+const ACTION_LABELS = localizedLabels({
+  set_field: m.automation_action_set_field,
+  assign: m.automation_action_assign,
+  create_task: m.automation_action_create_task,
+  notify: m.automation_action_notify,
+  webhook: m.automation_action_webhook
+});
 
 export function actionLabel(type: string) {
   return ACTION_LABELS[type] ?? type;
@@ -299,18 +310,18 @@ export function actionLabel(type: string) {
 
 /** How a recipient or task audience the object no longer offers reads. */
 export function recipientLabel(value: string) {
-  if (value.startsWith('linked:')) return 'Assignees of a removed link';
+  if (value.startsWith('linked:')) return m.automation_assignees_of_a_removed_link();
   const usual: Record<string, string> = {
-    record_assignees: 'Its assignees',
-    record_creator: 'Who created it',
-    parent_assignees: "Its parent's assignees (no longer available)",
-    parent: "Its parent's assignees (no longer available)",
-    admins: 'All admins',
-    record: 'Its assignees',
-    owner: "The rule's owner",
-    person: 'A chosen person'
+    record_assignees: m.automation_its_assignees(),
+    record_creator: m.automation_who_created_it(),
+    parent_assignees: m.automation_its_parents_assignees_no_longer_available(),
+    parent: m.automation_its_parents_assignees_no_longer_available(),
+    admins: m.automation_all_admins(),
+    record: m.automation_its_assignees(),
+    owner: m.automation_the_rules_owner(),
+    person: m.automation_a_chosen_person()
   };
-  return usual[value] ?? `${value} (no longer available)`;
+  return usual[value] ?? m.automation_unavailable({ value });
 }
 
 /** The action types to offer, plus the stored one the catalogue lost. */
@@ -321,7 +332,7 @@ export function actionOptions(
 ) {
   const offered = actionTypes(catalogue, object).map((t) => ({ value: t, label: actionLabel(t) }));
   return withStored(offered, stored, {
-    label: (type) => `${actionLabel(type)} (no longer available)`
+    label: (type) => m.automation_unavailable({ value: actionLabel(type) })
   });
 }
 
@@ -407,7 +418,8 @@ export function withStored(
     out.push({
       value,
       label:
-        label?.(value) ?? (person ? 'Someone no longer active' : `${value} (no longer available)`),
+        label?.(value) ??
+        (person ? m.automation_someone_no_longer_active() : m.automation_unavailable({ value })),
       group: '',
       settable: false,
       gone: true
@@ -431,40 +443,51 @@ export function triggerSentence(
   catalogue: Catalogue | null | undefined
 ) {
   const trigger = asObject(rule?.trigger) ?? {};
-  if (trigger.event === 'created') return 'Created';
-  if (!trigger.field) return 'Updated';
+  if (trigger.event === 'created') return m.user_org_created();
+  if (!trigger.field) return m.crm_contacts_updated();
   const field =
     typeof trigger.field === 'string'
       ? fieldOf(objectOf(catalogue, rule?.object_key ?? ''), trigger.field)
       : null;
-  if (!field) return 'A field that is no longer available changes';
-  const base = `${field.label} changes`;
+  if (!field) return m.automation_a_field_that_is_no_longer_available_changes();
+  const base = m.automation_field_changes({ field: field.label });
   const to = trigger.to;
   if (to === undefined || to === null) return base;
-  if (field.type === 'boolean') return `${base} to ${to === true || to === 'true' ? 'Yes' : 'No'}`;
+  if (field.type === 'boolean') {
+    const copy =
+      to === true || to === 'true'
+        ? m.automation_field_changes_to_yes
+        : m.automation_field_changes_to_no;
+    return copy({ field: field.label });
+  }
   if (field.type === 'choice') {
     const option = field.choices.find((c) => c.value === String(to));
-    return `${base} to ${option ? option.label : String(to)}`;
+    return m.automation_field_changes_to({
+      field: field.label,
+      value: option ? option.label : String(to)
+    });
   }
-  return `${base} to ${String(to)}`;
+  return m.automation_field_changes_to({ field: field.label, value: String(to) });
 }
 
 export function runsLabel(row: { runs_7d?: number; failures_7d?: number }) {
   const runs = row?.runs_7d ?? 0;
-  if (!runs) return 'No runs';
-  const text = `${runs} ${runs === 1 ? 'run' : 'runs'}`;
-  return row.failures_7d ? `${text}, ${row.failures_7d} failed` : text;
+  if (!runs) return m.automation_no_runs();
+  const text = m.automation_run_count({ count: runs });
+  return row.failures_7d
+    ? m.automation_run_count_with_failures({ count: runs, failed: row.failures_7d })
+    : text;
 }
 
 /** Names for a rule's object when the catalogue no longer lists it. */
-export const OBJECT_LABELS = {
-  lead: 'Lead',
-  contact: 'Contact',
-  account: 'Account',
-  deal: 'Deal',
-  ticket: 'Ticket',
-  task: 'Task'
-} as Record<string, string>;
+export const OBJECT_LABELS = localizedLabels({
+  lead: m.automation_object_lead,
+  contact: m.automation_object_contact,
+  account: m.automation_object_account,
+  deal: m.automation_object_deal,
+  ticket: m.automation_object_ticket,
+  task: m.automation_object_task
+});
 
 /**
  * A rule the server paused because its object's module is switched off.
@@ -480,15 +503,40 @@ export function pausedByModule(
 
 /** The note for a rule paused by its module. */
 export function modulePausedNote(row: { name?: string; status_text?: string }): string {
-  return `"${row.name}": ${row.status_text}. It runs again once that module is switched back on.`;
+  return m.automation_paused_note({ name: row.name ?? '', status: row.status_text ?? '' });
 }
 
 export const STATUS: Record<string, { label: string; tone: Tone }> = {
-  on: { label: 'On', tone: 'moss' },
-  off: { label: 'Off', tone: 'slate' },
-  paused: { label: 'Paused', tone: 'clay' },
-  over_limit: { label: 'Not running', tone: 'clay' },
-  needs_attention: { label: 'Needs attention', tone: 'rust' }
+  on: {
+    get label() {
+      return m.automation_status_on();
+    },
+    tone: 'moss'
+  },
+  off: {
+    get label() {
+      return m.automation_status_off();
+    },
+    tone: 'slate'
+  },
+  paused: {
+    get label() {
+      return m.automation_status_paused();
+    },
+    tone: 'clay'
+  },
+  over_limit: {
+    get label() {
+      return m.automation_status_not_running();
+    },
+    tone: 'clay'
+  },
+  needs_attention: {
+    get label() {
+      return m.automation_status_needs_attention();
+    },
+    tone: 'rust'
+  }
 };
 
 /**
@@ -499,7 +547,14 @@ export function statusNote(
   rule: { status?: string; status_text?: string } | null | undefined
 ): string | null {
   if (!rule?.status_text || rule.status === 'paused') return null;
-  const label = STATUS[rule.status ?? '']?.label;
+  // The API sends status_text in English; only its stock label is redundant.
+  const defaultLabels: Record<string, () => string> = {
+    on: () => m.automation_status_on({}, { locale: 'en' }),
+    off: () => m.automation_status_off({}, { locale: 'en' }),
+    over_limit: () => m.automation_status_not_running({}, { locale: 'en' }),
+    needs_attention: () => m.automation_status_needs_attention({}, { locale: 'en' })
+  };
+  const label = defaultLabels[rule.status ?? '']?.();
   return rule.status_text === (label ?? rule.status) ? null : rule.status_text;
 }
 
@@ -509,7 +564,10 @@ export function runNotes(
 ): { reason: string | null; by: string | null } {
   const reason = typeof run?.reason === 'string' && run.reason ? run.reason : null;
   const rule = run?.triggered_by?.rule_name;
-  return { reason, by: typeof rule === 'string' && rule ? `Set off by "${rule}"` : null };
+  return {
+    reason,
+    by: typeof rule === 'string' && rule ? m.automation_run_triggered_by({ rule }) : null
+  };
 }
 
 export { recordHref as recordRoute } from '#lib/v2/custom-objects.js';
@@ -642,7 +700,7 @@ export function tryBlocked({
   busy: boolean;
   chosen: unknown[];
 }): string | null {
-  if (dirty) return 'Save first: Try uses the saved rule.';
+  if (dirty) return m.automation_save_first();
   return busy || chosen.length === 0 ? '' : null;
 }
 
@@ -708,11 +766,17 @@ export function switchObject(
 export function changeHint(field: Field | null, to: RuleValue | undefined) {
   if (!field || to === undefined || to === null || to === '') return null;
   let value = String(to);
-  if (field.type === 'boolean') value = to === true || to === 'true' ? 'Yes' : 'No';
+  if (field.type === 'boolean') {
+    const copy =
+      to === true || to === 'true'
+        ? m.automation_change_hint_to_yes
+        : m.automation_change_hint_to_no;
+    return copy({ field: field.label.toLowerCase() });
+  }
   if (field.type === 'choice') {
     value = field.choices.find((c) => c.value === value)?.label ?? value;
   }
-  return `Runs once, when the ${field.label.toLowerCase()} moves into ${value}; later edits do not run it again.`;
+  return m.automation_change_hint({ field: field.label.toLowerCase(), value });
 }
 
 /**
@@ -730,7 +794,9 @@ export function placeErrors(
     if (shown(key)) rows[key] = message;
     else if (row) {
       rest.push(
-        `${row[1] === 'conditions' ? 'Condition' : 'Action'} ${Number(row[2]) + 1}: ${message}`
+        row[1] === 'conditions'
+          ? m.automation_condition_error({ index: Number(row[2]) + 1, message })
+          : m.automation_action_error({ index: Number(row[2]) + 1, message })
       );
     } else rest.push(message);
   }
@@ -822,8 +888,9 @@ export function ruleStatus(
  * @param status Null for a rule not saved yet.
  */
 export function switchLabel(status: string | null | undefined) {
-  if (status === 'paused') return 'Save and take over';
-  if (status === 'off' || status === null || status === undefined) return 'Save and switch on';
+  if (status === 'paused') return m.automation_save_and_take_over();
+  if (status === 'off' || status === null || status === undefined)
+    return m.automation_save_and_switch_on();
   return null;
 }
 
@@ -843,11 +910,19 @@ export function hubValue(
   summary: { active: number; failing: number; attention: boolean } | null | false | undefined
 ): { value: string | null; warn: boolean } {
   if (!summary) return { value: null, warn: false };
-  const rules = summary.active
-    ? `${summary.active} active ${summary.active === 1 ? 'rule' : 'rules'}`
-    : 'No active rules';
+  const value =
+    summary.failing > 0
+      ? summary.active
+        ? m.automation_active_and_failing_rules({
+            active: summary.active,
+            failing: summary.failing
+          })
+        : m.automation_no_active_but_failing_rules({ failing: summary.failing })
+      : summary.active
+        ? m.automation_active_rule_count({ count: summary.active })
+        : m.automation_no_active_rules();
   return {
-    value: summary.failing > 0 ? `${rules}, ${summary.failing} failing` : rules,
+    value,
     warn: Boolean(summary.attention)
   };
 }
@@ -871,20 +946,26 @@ export function notificationText(
   switch (n.verb) {
     case 'automation.message':
       if (!str(d.message) || !str(d.rule)) return null;
-      return { text: d.message, source: `From the rule "${d.rule}"` };
+      return { text: d.message, source: m.automation_notification_source({ rule: d.rule }) };
     case 'automation.failed':
       if (!str(d.rule) || !str(d.reason)) return null;
-      return { text: `The rule "${d.rule}" failed: ${d.reason}`, source: null };
+      return {
+        text: m.automation_notification_failure({ rule: d.rule, reason: d.reason }),
+        source: null
+      };
     case 'automation.paused':
       if (!str(d.reason) || !Array.isArray(d.rules) || !d.rules.every(str)) return null;
-      return { text: `${d.reason} Paused: ${d.rules.join(', ')}.`, source: null };
+      return {
+        text: m.automation_notification_paused({ reason: d.reason, rules: d.rules.join(', ') }),
+        source: null
+      };
     case 'automation.limit': {
       if (!str(d.window_start)) return null;
       const from = runTime(d.window_start, timeZone).replace(/^(Today|Yesterday) /, (w) =>
         w.toLowerCase()
       );
       return {
-        text: `Automation reached its limit of 1,000 runs in the hour from ${from}. The rest of that hour's runs were skipped.`,
+        text: m.automation_notification_limit({ from }),
         source: null
       };
     }
@@ -911,7 +992,5 @@ export function actorName(
     | null
     | undefined
 ): string {
-  return n?.actor?.name || n?.actor?.user_details?.email || 'Someone';
+  return n?.actor?.name || n?.actor?.user_details?.email || m.common_someone();
 }
-
-export const AUTOMATION_FALLBACK = 'An automation rule sent a notification.';

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Download half of the record CSV exports (leads, contacts, accounts, deals,
  * tickets and invoices).
@@ -26,7 +27,7 @@ export async function forwardCsvExport(
   params: URLSearchParams
 ) {
   const accessToken = cookies.get('jwt_access');
-  if (!accessToken) return new Response('Unauthorized', { status: 401 });
+  if (!accessToken) return new Response(m.export_unauthorized(), { status: 401 });
 
   // Every row, not a page of them: the export endpoint ignores paging, and a
   // stray `limit` would only suggest otherwise.
@@ -42,9 +43,12 @@ export async function forwardCsvExport(
   });
 
   if (!upstream.ok || !upstream.body) {
-    return new Response((await moduleOffDetail(upstream)) ?? `Upstream error: ${upstream.status}`, {
-      status: upstream.status || 502
-    });
+    return new Response(
+      (await moduleOffDetail(upstream)) ?? m.export_upstream_error({ status: upstream.status }),
+      {
+        status: upstream.status || 502
+      }
+    );
   }
 
   return new Response(upstream.body, {

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   EDITABLE_FIELDS,
@@ -41,7 +42,7 @@ export const actions: Actions = {
       // Values go back so a rejected form is not a blank form.
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not create the lead.')
+        ...saveRefusal(err, custom.definitions, m.crm_leads_create_failed())
       });
     }
 

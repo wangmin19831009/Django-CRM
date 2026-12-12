@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
+  import { ESTIMATE_STATUS_LABEL } from '#lib/v2/enums.js';
   /**
    * An estimate, and the one irreversible thing a customer can do in this
    * product: accept it.
@@ -26,7 +29,7 @@
   import PortalShell from '#lib/v2/components/PortalShell.svelte';
   import PortalLineItems from '#lib/v2/components/PortalLineItems.svelte';
   import { money, longDate } from '#lib/v2/format.js';
-  import { DEPOSIT_FOLLOWS, depositOffer } from '#lib/v2/estimates.js';
+  import { depositOffer } from '#lib/v2/estimates.js';
   import { Download, CheckCircle2, XCircle, AlertTriangle } from '@lucide/svelte';
   import type { PageProps, SubmitFunction } from './$types';
 
@@ -76,7 +79,12 @@
 </script>
 
 <svelte:head>
-  <title>{est.estimate_number} from {est.org.name}</title>
+  <title
+    >{m.portal_estimate_document_title({
+      number: est.estimate_number,
+      name: est.org.name ?? ''
+    })}</title
+  >
 </svelte:head>
 
 <PortalShell>
@@ -86,8 +94,11 @@
         <div class="from">{est.org.name}</div>
         <h1>{est.title}</h1>
         <div class="ref">
-          Estimate <span class="v2-num">{est.estimate_number}</span> · issued
-          {longDate(est.issue_date)}
+          {#each messageParts(({ number }) => m.portal_estimate_number_and_date( { number, date: longDate(est.issue_date) } ), 'number') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{est.estimate_number}</span>
+            {/if}
+          {/each}
         </div>
       </div>
       <!-- A backend download endpoint, not a SvelteKit route: rel="external"
@@ -97,26 +108,28 @@
         class="v2-btn v2-btn-sm"
         href="/api/public/estimate/{token}/pdf/"
         rel="external"
-        aria-label="Download this estimate as a PDF"
+        aria-label={m.portal_estimate_download_this_estimate_as_a_pdf()}
       >
-        <Download size={13} />PDF
+        <Download size={13} />{m.portal_estimate_pdf()}
       </a>
     </header>
 
     <section class="amount">
       <div>
-        <div class="amount-label">Total if accepted</div>
+        <div class="amount-label">{m.portal_estimate_total_if_accepted()}</div>
         <div class="amount-value v2-num">{money(est.total_amount, est.currency)}</div>
         <div class="amount-sub">
           {#if expired}
-            Expired {longDate(est.expiry_date)}
+            {m.portal_estimate_expired_date({ date: longDate(est.expiry_date) })}
           {:else if daysToExpiry === 0}
-            Valid until end of today
+            {m.portal_estimate_valid_until_end_of_today()}
           {:else if daysToExpiry !== null}
-            Valid until {longDate(est.expiry_date)} · {daysToExpiry}
-            {daysToExpiry === 1 ? 'day' : 'days'} left
+            {m.portal_estimate_valid_until({
+              date: longDate(est.expiry_date),
+              count: daysToExpiry
+            })}
           {:else}
-            No expiry date set
+            {m.portal_estimate_no_expiry_date_set()}
           {/if}
         </div>
       </div>
@@ -134,17 +147,18 @@
       <section class="decided" class:no={est.status === 'Declined'}>
         {#if est.status === 'Accepted'}<CheckCircle2 size={18} />{:else}<XCircle size={18} />{/if}
         <div>
-          <b>{est.status}</b>
+          <b>{ESTIMATE_STATUS_LABEL[est.status] ?? est.status}</b>
           {#if est.status === 'Accepted'}
             <p>
-              {est.org.name} has been notified and will raise an invoice for
-              {money(est.total_amount, est.currency)}.
-              {#if est.deposit}{DEPOSIT_FOLLOWS}{/if}
+              {m.portal_estimate_accepted_notice({
+                name: est.org.name ?? '',
+                amount: money(est.total_amount, est.currency)
+              })}
+              {#if est.deposit}{m.portal_estimate_deposit_follows()}{/if}
             </p>
           {:else}
             <p>
-              {est.org.name} has been notified. If you declined by mistake, reply to the email this link
-              came from. This page cannot undo it.
+              {m.portal_estimate_declined_notice({ name: est.org.name ?? '' })}
             </p>
           {/if}
         </div>
@@ -155,10 +169,12 @@
       <section class="expired">
         <AlertTriangle size={17} />
         <div>
-          <b>This estimate has expired</b>
+          <b>{m.portal_estimate_this_estimate_has_expired()}</b>
           <p>
-            Prices were held until {longDate(est.expiry_date)}. Reply to the email this link came
-            from and {est.org.name} can send a current quote.
+            {m.portal_estimate_expiry_notice({
+              date: longDate(est.expiry_date),
+              name: est.org.name ?? ''
+            })}
           </p>
         </div>
       </section>
@@ -166,58 +182,63 @@
       <section class="decide">
         {#if !confirming}
           <div class="decide-copy">
-            <b>Ready to go ahead?</b>
-            <p>Accepting authorises {est.org.name} to invoice you for the amounts above.</p>
+            <b>{m.portal_estimate_ready_to_go_ahead()}</b>
+            <p>{m.portal_estimate_accept_authorisation({ name: est.org.name ?? '' })}</p>
             {#if offer}<p>{offer}</p>{/if}
           </div>
           <div class="decide-actions">
             <button class="v2-btn v2-btn-primary" onclick={() => (confirming = true)}>
-              Accept this estimate
+              {m.portal_estimate_accept_this_estimate()}
             </button>
             <form method="POST" action="?/decline" use:enhance={respond}>
-              <button class="v2-btn" type="submit" disabled={submitting}>Decline</button>
+              <button class="v2-btn" type="submit" disabled={submitting}
+                >{m.portal_estimate_decline()}</button
+              >
             </form>
           </div>
         {:else}
           <!-- Step two. The total is repeated here on purpose: it is the number
                being agreed to, and it should be under the thumb that agrees. -->
           <form class="confirm" method="POST" action="?/accept" use:enhance={respond}>
-            <b>Confirm acceptance of {money(est.total_amount, est.currency)}</b>
+            <b
+              >{m.portal_estimate_confirm_total({
+                amount: money(est.total_amount, est.currency)
+              })}</b
+            >
             <p>
-              This tells {est.org.name} to raise an invoice. It cannot be undone from this page.
+              {m.portal_estimate_confirm_consequence({ name: est.org.name ?? '' })}
             </p>
             {#if offer}<p>{offer}</p>{/if}
             <label class="field">
-              <span>Your name</span>
+              <span>{m.portal_estimate_your_name()}</span>
               <input
                 name="name"
                 bind:value={acceptedByName}
-                placeholder="Who is accepting"
+                placeholder={m.portal_estimate_who_is_accepting()}
                 autocomplete="name"
                 required
               />
             </label>
             <label class="field">
-              <span>Your email</span>
+              <span>{m.portal_estimate_your_email()}</span>
               <input
                 name="email"
                 type="email"
                 bind:value={acceptedByEmail}
-                placeholder="name@company.com"
+                placeholder={m.portal_estimate_name_company_com()}
                 autocomplete="email"
                 required
               />
             </label>
             <p class="field-note">
-              Recorded with your acceptance: {est.org.name} keeps this as the record of who authorised
-              the invoice.
+              {m.portal_estimate_recorded_acceptor({ name: est.org.name ?? '' })}
             </p>
             <div class="decide-actions">
               <button class="v2-btn v2-btn-primary" type="submit" disabled={submitting}>
-                {submitting ? 'Accepting…' : 'Yes, accept'}
+                {submitting ? m.portal_estimate_accepting() : m.portal_estimate_yes_accept()}
               </button>
               <button class="v2-btn" type="button" onclick={() => (confirming = false)}>
-                Go back
+                {m.common_go_back()}
               </button>
             </div>
           </form>
@@ -226,7 +247,7 @@
     {/if}
 
     <section class="block">
-      <div class="v2-label">Prepared for</div>
+      <div class="v2-label">{m.portal_estimate_prepared_for()}</div>
       <div class="addr">
         <div class="addr-name">{est.client_name}</div>
         {#each addressLines as line, i (i)}
@@ -243,7 +264,7 @@
     {/if}
 
     <section class="block">
-      <div class="v2-label">What is included</div>
+      <div class="v2-label">{m.portal_estimate_what_is_included()}</div>
       <PortalLineItems
         items={est.line_items}
         currency={est.currency}
@@ -259,20 +280,20 @@
 
     {#if est.notes}
       <section class="block">
-        <div class="v2-label">Notes</div>
+        <div class="v2-label">{m.portal_estimate_notes()}</div>
         <p class="note">{est.notes}</p>
       </section>
     {/if}
 
     {#if est.terms}
       <section class="block">
-        <div class="v2-label">Terms</div>
+        <div class="v2-label">{m.portal_estimate_terms()}</div>
         <p class="note">{est.terms}</p>
       </section>
     {/if}
 
     <footer class="doc-foot">
-      <p>Questions? Reply to the email this estimate arrived with.</p>
+      <p>{m.portal_estimate_questions_reply_to_the_email_this_estimate()}</p>
       {#if est.template?.footer_text}
         <p class="foot-org">{est.template.footer_text}</p>
       {/if}

@@ -1,4 +1,13 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import {
+    CASE_STATUS_LABEL,
+    CASE_PRIORITY_LABEL,
+    SOLUTION_STATUS_LABEL,
+    SOLUTION_STATUS_TONE,
+    PRIORITY_TONE,
+    CASE_STATUS_TONE
+  } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   /**
    * An article, and where it is in the workflow.
@@ -19,12 +28,6 @@
   import NextAction from '#lib/v2/components/NextAction.svelte';
   import Pill from '#lib/v2/components/Pill.svelte';
   import { relativeDays, longDate } from '#lib/v2/format.js';
-  import {
-    SOLUTION_STATUS_LABEL,
-    SOLUTION_STATUS_TONE,
-    PRIORITY_TONE,
-    CASE_STATUS_TONE
-  } from '#lib/v2/enums.js';
   import { enhance } from '$app/forms';
   import { ChevronRight, Eye, EyeOff } from '@lucide/svelte';
   import { isOn } from '#lib/v2/modules.js';
@@ -51,10 +54,15 @@
         // Without the button, "publishing is the last step" leaves a reader
         // hunting for a control that is not theirs. Naming who does it is the
         // whole value of the sentence for everybody else.
-        text: `Approved, but ${ticketsOn ? 'not suggested on tickets' : 'not published'} yet. ${
-          canRelease ? 'Publishing is the last step.' : 'An admin has to publish it.'
-        }`,
-        action: canRelease ? 'Publish' : null,
+        text:
+          (ticketsOn
+            ? m.support_solutions_approved_not_suggested()
+            : m.support_solutions_approved_not_live()) +
+          ' ' +
+          (canRelease
+            ? m.support_solutions_publish_last_step()
+            : m.support_solutions_publish_requires_admin()),
+        action: canRelease ? m.support_solutions_publish() : null,
         form: 'setPublished',
         value: 'true'
       };
@@ -62,16 +70,16 @@
     if (article.status === 'reviewed') {
       return {
         text: canRelease
-          ? 'Someone has read this. Approving it is what lets it be published.'
-          : 'Waiting on an admin to approve it. Until then it stays internal.',
-        action: canRelease ? 'Approve' : null,
+          ? m.support_solutions_someone_has_read_this_approving_it_is()
+          : m.support_solutions_waiting_on_an_admin_to_approve_it(),
+        action: canRelease ? m.support_solutions_approve() : null,
         form: 'setStatus',
         value: 'approved'
       };
     }
     return {
-      text: 'This is a draft. Send it for review when the answer is right: somebody other than you has to approve it before it can be published.',
-      action: canEdit ? 'Send for review' : null,
+      text: m.support_solutions_this_is_a_draft_send_it_for(),
+      action: canEdit ? m.support_solutions_send_for_review() : null,
       form: 'setStatus',
       value: 'reviewed'
     };
@@ -80,7 +88,7 @@
 
 <PageHeader title={article.title} record>
   {#snippet crumb()}
-    <a href={resolve('solutions')}>Knowledge base</a>
+    <a href={resolve('solutions')}>{m.nav_knowledge_base()}</a>
     <ChevronRight size={12} />
     <span>{SOLUTION_STATUS_LABEL[article.status]}</span>
   {/snippet}
@@ -99,12 +107,12 @@
   {/snippet}
   {#snippet actions()}
     {#if canEdit}
-      <a class="v2-btn" href={resolve(`solutions/${article.id}/edit`)}>Edit</a>
+      <a class="v2-btn" href={resolve(`solutions/${article.id}/edit`)}>{m.common_edit()}</a>
     {/if}
     {#if article.is_published && canRelease}
       <form method="POST" action="?/setPublished" use:enhance>
         <input type="hidden" name="published" value="false" />
-        <button class="v2-btn" type="submit">Unpublish</button>
+        <button class="v2-btn" type="submit">{m.support_solutions_unpublish()}</button>
       </form>
     {/if}
     {#if canDelete}
@@ -112,9 +120,11 @@
            DELETE asks the same rule again. -->
       <ConfirmAction
         action="?/delete"
-        label="Delete"
-        confirmLabel="Delete for good"
-        explain="Deletes {article.title} permanently. This cannot be undone."
+        label={m.common_delete()}
+        confirmLabel={m.common_delete_for_good()}
+        explain={m.support_solutions_deletes_permanently_this_cannot_be_undone({
+          title: article.title
+        })}
       />
     {/if}
   {/snippet}
@@ -142,10 +152,14 @@
                   name={gate.form === 'setPublished' ? 'published' : 'status'}
                   value={gate.value}
                 />
-                <NextAction label="Not visible yet" text={gate.text} action={gate.action} />
+                <NextAction
+                  label={m.support_solutions_not_visible_yet()}
+                  text={gate.text}
+                  action={gate.action}
+                />
               </form>
             {:else}
-              <NextAction label="Not visible yet" text={gate.text} />
+              <NextAction label={m.support_solutions_not_visible_yet()} text={gate.text} />
             {/if}
           </div>
         {/if}
@@ -161,7 +175,9 @@
           <!-- The tickets this article was filed against. Real rows, and the
                other direction of the link the ticket page already draws. -->
           <div class="v2-label" style="margin:26px 0 10px">
-            {tickets.length || hidden_ticket_count ? 'Filed against' : 'Not used yet'}
+            {tickets.length || hidden_ticket_count
+              ? m.support_solutions_filed_against()
+              : m.support_solutions_not_used_yet()}
           </div>
           {#if tickets.length}
             <div class="v2-card" style="overflow:hidden;max-width:70ch">
@@ -171,15 +187,18 @@
                   style="display:flex;gap:12px;align-items:center;padding:11px 15px;border-bottom:1px solid var(--v2-line-soft);color:inherit;text-decoration:none"
                 >
                   <span style="flex:1;font-size:13px;min-width:0">{t.name}</span>
-                  <Pill tone={CASE_STATUS_TONE[t.status]}>{t.status}</Pill>
-                  <Pill tone={PRIORITY_TONE[t.priority]}>{t.priority}</Pill>
+                  <Pill tone={CASE_STATUS_TONE[t.status]}
+                    >{CASE_STATUS_LABEL[t.status] ?? t.status}</Pill
+                  >
+                  <Pill tone={PRIORITY_TONE[t.priority]}
+                    >{CASE_PRIORITY_LABEL[t.priority] ?? t.priority}</Pill
+                  >
                 </a>
               {/each}
             </div>
           {:else if !hidden_ticket_count}
             <p class="v2-sub" style="font-size:12.5px;max-width:70ch">
-              Nobody has attached this to a ticket. Either the question has stopped being asked, or
-              the article is hard to find while somebody is typing a reply.
+              {m.support_solutions_nobody_has_attached_this_to_a_ticket()}
             </p>
           {/if}
 
@@ -189,9 +208,7 @@
                  than a number that quietly means something different per
                  reader. -->
             <p class="v2-sub" style="font-size:12px;margin-top:10px;max-width:70ch">
-              {hidden_ticket_count}
-              {hidden_ticket_count === 1 ? 'other ticket uses' : 'other tickets use'} this article and
-              {hidden_ticket_count === 1 ? 'is' : 'are'} not yours to open.
+              {m.support_solutions_hidden_ticket_count({ count: hidden_ticket_count })}
             </p>
           {/if}
         {/if}
@@ -200,46 +217,45 @@
   </div>
 
   <aside class="v2-rail">
-    <div class="v2-label v2-rail-head">Article</div>
+    <div class="v2-label v2-rail-head">{m.support_solutions_article()}</div>
     <dl class="v2-kv">
-      <dt>Status</dt>
+      <dt>{m.common_status()}</dt>
       <dd>
         <Pill tone={SOLUTION_STATUS_TONE[article.status]}>
           {SOLUTION_STATUS_LABEL[article.status]}
         </Pill>
       </dd>
-      <dt>Visibility</dt>
+      <dt>{m.support_solutions_visibility()}</dt>
       <dd>
         {#if article.is_published}
           <span style="display:inline-flex;gap:5px;align-items:center">
-            <Eye size={13} />Published
+            <Eye size={13} />{m.support_solutions_published()}
           </span>
         {:else}
           <span
             style="display:inline-flex;gap:5px;align-items:center"
             style:color={article.awaiting_release ? 'var(--v2-clay)' : 'inherit'}
           >
-            <EyeOff size={13} />Internal only
+            <EyeOff size={13} />{m.support_solutions_internal_only()}
           </span>
         {/if}
       </dd>
-      <dt>Author</dt>
+      <dt>{m.support_solutions_author()}</dt>
       <dd>{article.author || '—'}</dd>
       {#if ticketsOn}
-        <dt>Used on</dt>
-        <dd class="v2-num">{article.use_count} tickets</dd>
+        <dt>{m.support_solutions_used_on()}</dt>
+        <dd class="v2-num">{m.support_solutions_ticket_uses({ count: article.use_count })}</dd>
       {/if}
-      <dt>Written</dt>
+      <dt>{m.support_solutions_written()}</dt>
       <dd>{longDate(article.created_at)}</dd>
-      <dt>Edited</dt>
+      <dt>{m.support_solutions_edited()}</dt>
       <dd>{longDate(article.updated_at)}</dd>
     </dl>
 
     {#if ticketsOn}
-      <div class="v2-label v2-rail-head">How this gets used</div>
+      <div class="v2-label v2-rail-head">{m.support_solutions_how_this_gets_used()}</div>
       <div class="v2-card" style="padding:11px 12px;font-size:12px;line-height:1.55">
-        Published articles are offered on the ticket screen while somebody is typing a reply. An
-        article nobody has linked to a ticket is usually one that answers a question nobody asked.
+        {m.support_solutions_published_articles_are_offered_on_the_ticket()}
       </div>
     {/if}
   </aside>

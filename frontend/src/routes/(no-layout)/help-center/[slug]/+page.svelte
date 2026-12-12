@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * The front page of an org's public help center.
    *
@@ -18,9 +19,11 @@
   let { data }: PageProps = $props();
 
   let title = $derived(
-    data.q ? `Search: ${data.q} | ${data.name} help center` : `${data.name} help center`
+    data.q
+      ? m.helpcenter_search_title({ query: data.q, name: data.name })
+      : m.helpcenter_home_title({ name: data.name })
   );
-  let description = $derived(`Answers and guides from ${data.name}.`);
+  let description = $derived(m.helpcenter_home_description({ name: data.name }));
 
   /** The query string for page `n`, keeping the search. */
   function pageQuery(n: number) {
@@ -44,33 +47,31 @@
 </svelte:head>
 
 <HelpCenterShell name={data.name} slug={data.slug}>
-  <h1>How can we help?</h1>
+  <h1>{m.helpcenter_home_heading()}</h1>
 
   <form method="GET" class="find" role="search">
-    <label class="sr-only" for="q">Search help articles</label>
+    <label class="sr-only" for="q">{m.helpcenter_search_help_articles()}</label>
     <input
       id="q"
       name="q"
       type="search"
       value={data.q}
       maxlength="200"
-      placeholder="Search for an answer"
+      placeholder={m.helpcenter_search_for_an_answer()}
     />
-    <button type="submit">Search</button>
+    <button type="submit">{m.common_search()}</button>
   </form>
 
   {#if data.q}
     <p class="meta">
-      {data.count === 1 ? '1 article matches' : `${data.count} articles match`} "{data.q}".
-      <a href={resolve(`help-center/${data.slug}`)}>Show all</a>
+      {m.helpcenter_search_matches({ query: data.q, count: data.count })}
+      <a href={resolve(`help-center/${data.slug}`)}>{m.helpcenter_search_reset()}</a>
     </p>
   {/if}
 
   {#if data.articles.length === 0}
     <p class="empty">
-      {data.q
-        ? 'Nothing matches that. Try a different word.'
-        : 'There are no help articles here yet.'}
+      {data.q ? m.helpcenter_search_empty() : m.helpcenter_home_empty()}
     </p>
   {:else}
     <ul class="list">
@@ -88,17 +89,19 @@
   {/if}
 
   {#if data.pages > 1}
-    <nav class="pager" aria-label="Pages">
+    <nav class="pager" aria-label={m.helpcenter_pager_label()}>
       {#if data.page > 1}
         <a href="{resolve(`help-center/${data.slug}`)}{pageQuery(data.page - 1)}" rel="prev"
-          >Previous</a
+          >{m.helpcenter_pager_previous()}</a
         >
       {:else}
         <span></span>
       {/if}
-      <span class="where">Page {data.page} of {data.pages}</span>
+      <span class="where">{m.helpcenter_pager_page_of({ page: data.page, pages: data.pages })}</span
+      >
       {#if data.page < data.pages}
-        <a href="{resolve(`help-center/${data.slug}`)}{pageQuery(data.page + 1)}" rel="next">Next</a
+        <a href="{resolve(`help-center/${data.slug}`)}{pageQuery(data.page + 1)}" rel="next"
+          >{m.helpcenter_pager_next()}</a
         >
       {:else}
         <span></span>

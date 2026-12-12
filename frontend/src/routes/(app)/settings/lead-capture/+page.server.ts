@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { createIntake, listIntakes } from '#lib/server/v2/lead-intakes.js';
 import { getLeadSources } from '#lib/server/v2/lead-sources.js';
@@ -50,18 +51,28 @@ export const actions: Actions = {
     // None chosen leaves the server's default in place.
     const source = form.get('default_source')?.toString() ?? '';
     if (source) values.default_source = source;
-    if (!values.name) return fail(400, { create: { error: 'Give the webhook a name.', values } });
+    if (!values.name)
+      return fail(400, {
+        create: { error: m.settings_lead_capture_give_the_webhook_a_name(), values }
+      });
     if (!INTAKE_PRESETS.some((p) => p.value === values.preset)) {
-      return fail(400, { create: { error: 'Choose what will send the leads.', values } });
+      return fail(400, {
+        create: { error: m.settings_lead_capture_choose_what_will_send_the_leads(), values }
+      });
     }
     try {
       return { created: await createIntake(event, values) };
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { create: { error: 'Only an admin can add webhooks.', values } });
+        return fail(403, {
+          create: { error: m.settings_lead_capture_only_an_admin_can_add_webhooks(), values }
+        });
       }
       return fail(400, {
-        create: { error: readableError(err, 'Could not add the webhook.'), values }
+        create: {
+          error: readableError(err, m.settings_lead_capture_could_not_add_the_webhook()),
+          values
+        }
       });
     }
   }

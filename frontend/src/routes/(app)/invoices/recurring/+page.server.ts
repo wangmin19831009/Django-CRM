@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listRecurringInvoices, toggleRecurring, FILTER_FIELDS } from '#lib/server/v2/recurring.js';
 import { readFilters, buildFilterQuery } from '#lib/server/v2/filter-params.js';
@@ -27,13 +28,13 @@ export const actions: Actions = {
   toggle: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which schedule? None was given.' });
+    if (!id) return fail(400, { error: m.billing_recurring_missing_id() });
 
     try {
       await toggleRecurring({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not change this schedule.')
+        error: readableError(err, m.billing_recurring_update_failed())
       });
     }
     return { toggled: true };

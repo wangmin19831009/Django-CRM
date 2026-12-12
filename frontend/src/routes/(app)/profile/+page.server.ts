@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { apiRequest } from '#lib/api-helpers.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -34,7 +35,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(apiStatus(err) === 400 ? 400 : 500, {
         values: body,
-        message: readableError(err, 'Could not save your profile.')
+        message: readableError(err, m.user_profile_save_profile_failed())
       });
     }
 
@@ -57,7 +58,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(apiStatus(err) === 400 ? 400 : 500, {
         scope: 'alerts',
-        message: readableError(err, 'Could not save your alert settings.')
+        message: readableError(err, m.user_profile_save_alerts_failed())
       });
     }
 
@@ -76,7 +77,7 @@ export const actions: Actions = {
     const orgId = form.get('org_id')?.toString() ?? '';
 
     if (!UUID_RE.test(orgId)) {
-      return fail(400, { scope: 'switch', message: 'Invalid organisation.' });
+      return fail(400, { scope: 'switch', message: m.user_profile_invalid_organisation() });
     }
 
     // Sent so the backend retires the token we are replacing; it belongs to the
@@ -97,8 +98,8 @@ export const actions: Actions = {
       // 403 is the honest one: you asked for an org you are not a member of.
       const message =
         apiStatus(err) === 403
-          ? 'You are not a member of that organisation.'
-          : readableError(err, 'Could not switch organisation.');
+          ? m.user_profile_not_org_member()
+          : readableError(err, m.user_profile_switch_org_failed());
       return fail(apiStatus(err) === 403 ? 403 : 500, { scope: 'switch', message });
     }
 

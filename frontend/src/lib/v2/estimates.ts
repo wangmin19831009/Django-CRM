@@ -1,3 +1,5 @@
+import { localizedLabels } from '#lib/v2/labels.js';
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Estimates as proposals: the deposit preview, the proposal fields the
  * builder sends, and the sentences the portal, the worklist and
@@ -23,10 +25,10 @@ const isSet = (v: Figure) => v !== null && v !== undefined && String(v).trim() !
 export function depositPercentError(percent: Figure) {
   if (!isSet(percent)) return '';
   const v = Number(percent);
-  if (!Number.isFinite(v) || v <= 0) return 'A deposit must be more than 0%.';
-  if (v > 100) return 'A deposit cannot be more than 100%.';
+  if (!Number.isFinite(v) || v <= 0) return m.estimates_a_deposit_must_be_more_than_0();
+  if (v > 100) return m.estimates_a_deposit_cannot_be_more_than_100();
   return Math.abs(v * 100 - Math.round(v * 100)) > 1e-6
-    ? 'A deposit can have at most two decimal places.'
+    ? m.estimates_a_deposit_can_have_at_most_two_decimal_places()
     : '';
 }
 
@@ -105,7 +107,10 @@ export function depositOffer(
   deposit: { percent: Figure; amount: Figure; currency: string } | null | undefined
 ) {
   if (!deposit) return null;
-  return `When you accept, a deposit invoice for ${percentText(deposit.percent)} (${money(num(deposit.amount), deposit.currency)}) follows.`;
+  return m.estimates_when_you_accept_a_deposit_invoice_for_follows({
+    percent: percentText(deposit.percent),
+    amount: money(num(deposit.amount), deposit.currency)
+  });
 }
 
 export const DEPOSIT_FOLLOWS = 'A deposit invoice will follow.';
@@ -120,14 +125,17 @@ export function convertNote(
   currency: string
 ) {
   if (!deposit || deposit.status === 'Cancelled') return null;
-  return `Deposit invoice ${deposit.invoice_number} for ${money(deposit.total_amount, currency)} is not taken off automatically. Edit the new invoice before you send it.`;
+  return m.estimates_convert_existing_deposit({
+    number: deposit.invoice_number,
+    amount: money(deposit.total_amount, currency)
+  });
 }
 
 /** The row's copy when an estimate notification's data cannot be read, as on the phone. */
-const ESTIMATE_FALLBACK: Record<string, string> = {
-  'estimate.accepted': 'A client accepted an estimate.',
-  'estimate.declined': 'A client declined an estimate.'
-};
+const ESTIMATE_FALLBACK = localizedLabels({
+  'estimate.accepted': m.estimates_notification_accepted,
+  'estimate.declined': m.estimates_notification_declined
+});
 
 /**
  * The sentence for an `estimate.accepted` or `estimate.declined`
@@ -140,13 +148,15 @@ export function estimateNotificationText(verb: string | undefined, data: unknown
   if (typeof d.estimate_number !== 'string' || !d.estimate_number.trim()) {
     return ESTIMATE_FALLBACK[verb];
   }
-  const client = (typeof d.client_name === 'string' && d.client_name.trim()) || 'The client';
-  if (verb === 'estimate.declined') return `${client} declined estimate ${d.estimate_number}`;
+  const client =
+    (typeof d.client_name === 'string' && d.client_name.trim()) || m.estimates_the_client();
+  if (verb === 'estimate.declined')
+    return m.estimates_declined_estimate({ client, number: d.estimate_number });
   const done = [
-    typeof d.project_id === 'string' && d.project_id ? 'project started' : '',
+    typeof d.project_id === 'string' && d.project_id ? m.estimates_project_started() : '',
     typeof d.deposit_invoice_id === 'string' && d.deposit_invoice_id
-      ? 'deposit invoice drafted'
+      ? m.estimates_deposit_invoice_drafted()
       : ''
   ].filter(Boolean);
-  return [`${client} accepted estimate ${d.estimate_number}`, ...done].join(', ');
+  return [m.estimates_accepted_estimate({ client, number: d.estimate_number }), ...done].join(', ');
 }

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What an oversight row says about one token, and what the create form sends.
  *
@@ -63,7 +64,9 @@ export function staleness(
   if (!token?.is_live) return null;
   const days = daysSince(lastActivityAt(token), now);
   if (days === null || days <= 90) return null;
-  return token.last_used_at ? `unused for ${days} days` : `never used, issued ${days} days ago`;
+  return token.last_used_at
+    ? m.token_rules_unused_for_days({ days })
+    : m.token_rules_never_used_issued_days_ago({ days });
 }
 
 /**
@@ -74,9 +77,9 @@ export function tokenStatus(token: TokenRow | null | undefined): {
   label: string;
   tone: 'ink' | 'slate' | 'clay' | 'rust' | 'moss';
 } {
-  if (token?.revoked_at) return { label: 'Revoked', tone: 'slate' };
-  if (!token?.is_live) return { label: 'Expired', tone: 'slate' };
-  return { label: 'Live', tone: 'moss' };
+  if (token?.revoked_at) return { label: m.token_rules_revoked(), tone: 'slate' };
+  if (!token?.is_live) return { label: m.enum_estimate_status_expired(), tone: 'slate' };
+  return { label: m.token_rules_live(), tone: 'moss' };
 }
 
 /**
@@ -96,11 +99,13 @@ export function scopeSummary(
 ): string {
   const scopes = token?.scopes ?? [];
   if (scopes.length === 0) {
-    if (options.ownerLabel) return `Everything ${options.ownerLabel} can`;
+    if (options.ownerLabel) return m.token_rules_everything_can({ owner: options.ownerLabel });
     const first = (token?.owner?.name ?? '').split(' ')[0];
-    return first ? `Everything ${first} can` : 'Everything its owner can';
+    return first
+      ? m.token_rules_everything_can({ owner: first })
+      : m.token_rules_everything_its_owner_can();
   }
-  if (scopes.every((s) => s.endsWith(':read'))) return 'Read only';
+  if (scopes.every((s) => s.endsWith(':read'))) return m.user_profile_read_only();
   return scopes.join(', ');
 }
 
@@ -112,10 +117,34 @@ export function scopeSummary(
  * choice is a deliberate one.
  */
 export const EXPIRY_CHOICES = [
-  { value: '90', label: 'In 90 days', days: 90 },
-  { value: '30', label: 'In 30 days', days: 30 },
-  { value: '365', label: 'In 1 year', days: 365 },
-  { value: 'never', label: 'Never', days: null }
+  {
+    value: '90',
+    get label() {
+      return m.user_profile_token_expiry_90_days();
+    },
+    days: 90
+  },
+  {
+    value: '30',
+    get label() {
+      return m.user_profile_token_expiry_30_days();
+    },
+    days: 30
+  },
+  {
+    value: '365',
+    get label() {
+      return m.user_profile_token_expiry_year();
+    },
+    days: 365
+  },
+  {
+    value: 'never',
+    get label() {
+      return m.crm_leads_never();
+    },
+    days: null
+  }
 ];
 
 /**

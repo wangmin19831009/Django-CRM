@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The `comment` form action of a record that takes a comment and a file in
  * one POST to its detail route, as deals and projects do. Either may come
@@ -30,14 +31,14 @@ export function commentAction(
   return async ({ cookies, params, request }) => {
     const { comment, file } = readNote(await request.formData());
     if (!comment && !file) {
-      return fail(400, { noteError: 'Write a comment or attach a file first.' });
+      return fail(400, { noteError: m.work_tasks_comment_or_file_required() });
     }
     try {
       await post({ cookies }, params.id, comment, file);
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-      return fail(code, { noteError: readableError(err, 'Could not save that.') });
+      return fail(code, { noteError: readableError(err, m.error_save_that()) });
     }
     return { commented: true };
   };

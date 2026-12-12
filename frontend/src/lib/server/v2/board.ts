@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Kanban boards: the wiring behind /v2/tasks/board.
  *
@@ -25,7 +26,7 @@ type Schemas = components['schemas'];
  *  display name under `user_details`; fall back to the email, then a label. */
 function assignee(p: Schemas['Profile']) {
   const d = p.user_details;
-  return { id: p.id, name: d?.name || d?.email || 'Unknown' };
+  return { id: p.id, name: d?.name || d?.email || m.objects_record_unknown_person() };
 }
 
 /** One nested BoardTask → the flat card shape the board renders. */

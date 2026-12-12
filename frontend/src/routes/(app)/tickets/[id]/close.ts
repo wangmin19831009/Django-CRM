@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Closing a parent ticket, and what goes with it.
  *
@@ -76,7 +77,7 @@ export function openDescendants(
       if (!NOT_OPEN.includes(child.status) && child.is_active !== false) {
         out.push({
           id: child.id,
-          name: child.restricted ? RESTRICTED_NAME : (child.name ?? ''),
+          name: child.restricted ? m.tickets_restricted() : (child.name ?? ''),
           status: child.status,
           restricted: Boolean(child.restricted)
         });
@@ -116,13 +117,10 @@ export function cascadeSummary({
   truncated?: boolean;
 }) {
   if (count === 0) {
-    return 'Nothing linked to this ticket is still open, so closing it changes nothing else.';
+    return m.support_tickets_close_no_open_links();
   }
-  const noun = count === 1 ? 'ticket' : 'tickets';
-  const tail = truncated
-    ? ' There may be more further down than are listed here, and those close too.'
-    : '';
-  return `${count} linked ${noun} ${count === 1 ? 'is' : 'are'} still open and will be closed with it.${tail}`;
+  const summary = m.support_tickets_close_open_links({ count });
+  return truncated ? summary + ' ' + m.support_tickets_close_more_links() : summary;
 }
 
 /**
@@ -133,12 +131,11 @@ export function cascadeSummary({
  * concurrent close had already made a no-op.
  */
 export function closeResultMessage({ cascade, cascaded }: { cascade: boolean; cascaded: number }) {
-  if (!cascade) return 'Ticket closed.';
+  if (!cascade) return m.support_tickets_close_success();
   if (cascaded === 0) {
-    return 'Ticket closed. Nothing linked was open, so nothing else changed.';
+    return m.support_tickets_close_success_no_open_links();
   }
-  const noun = cascaded === 1 ? 'ticket' : 'tickets';
-  return `Ticket closed, and ${cascaded} linked ${noun} with it.`;
+  return m.support_tickets_close_cascade_result({ count: cascaded });
 }
 
 /** How many tickets the response says were closed alongside. */

@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * The usage columns on Settings > Tags. The server names every record kind a
  * tag can sit on (`usage_labels`, keyed like each tag's `usage` map), so a
@@ -8,14 +10,19 @@
  * The words used for a usage key when the API sends no `usage_labels` (a
  * server from before the release window): the phone's, so both apps agree.
  */
-const FALLBACK_WORDS: Record<string, string> = {
-  opportunities: 'deals',
-  cases: 'tickets',
-  api_settings: 'API keys'
-};
+const FALLBACK_WORDS = localizedLabels({
+  opportunities: m.nav_deals,
+  cases: m.nav_tickets,
+  accounts: m.nav_accounts,
+  contacts: m.nav_contacts,
+  leads: m.nav_leads,
+  tasks: m.nav_tasks,
+  api_settings: m.tag_usage_api_keys
+});
 
 function fallbackLabel(key: string): string {
-  const word = FALLBACK_WORDS[key] ?? key.replaceAll('_', ' ');
+  if (FALLBACK_WORDS[key]) return FALLBACK_WORDS[key];
+  const word = key.replaceAll('_', ' ');
   return word.charAt(0).toUpperCase() + word.slice(1);
 }
 

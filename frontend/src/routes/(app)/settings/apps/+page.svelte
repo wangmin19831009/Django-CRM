@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Settings › Apps: industry apps to install, update and remove, then the
    * modules (switched off and ordered as before), then sample data. Install,
@@ -28,9 +29,9 @@
   let { data, form }: PageProps = $props();
 
   const GROUPS = [
-    { key: 'sell', label: 'Sell' },
-    { key: 'serve', label: 'Serve' },
-    { key: 'bill', label: 'Bill' }
+    { key: 'sell', label: m.settings_apps_sell() },
+    { key: 'serve', label: m.settings_apps_serve() },
+    { key: 'bill', label: m.settings_apps_bill() }
   ];
 
   let rows: ModuleRow[] = $derived(data.modules ?? []);
@@ -61,23 +62,39 @@
   const uploadPage = (id: string) => `/settings/apps/uploads/${encodeURIComponent(id)}`;
   let confirmingClear = $state(false);
 
-  const DONE = {
-    install: 'Installed',
-    upgrade: 'Updated',
-    remove: 'Removed'
-  } as Record<string, string>;
-  const VERB = {
-    install: 'Install',
-    upgrade: 'Update',
-    remove: 'Remove'
-  } as Record<string, string>;
+  const DONE: Record<string, (input: { name: string }) => string> = {
+    install: m.settings_apps_install_complete,
+    upgrade: m.settings_apps_upgrade_complete,
+    remove: m.settings_apps_remove_complete
+  };
+  const QUESTION: Record<string, (input: { name: string }) => string> = {
+    install: m.settings_apps_install_question,
+    upgrade: m.settings_apps_upgrade_question,
+    remove: m.settings_apps_remove_question
+  };
+  const VERB: Record<string, () => string> = {
+    install: m.settings_apps_install,
+    upgrade: m.settings_apps_update,
+    remove: m.settings_apps_remove
+  };
+  const NO_CHANGES: Record<string, () => string> = {
+    install: m.settings_apps_nothing_to_install,
+    upgrade: m.settings_apps_nothing_to_upgrade,
+    remove: m.settings_apps_nothing_to_remove
+  };
 
   function statusLine(app: App) {
-    if (app.status === 'removed') return 'Removed. Installing it again brings its parts back.';
+    if (app.status === 'removed') return m.settings_apps_removed_status_hint();
     if (app.status !== 'installed') return '';
-    const when = app.installedAt ? ` ${shortDate(app.installedAt)}` : '';
-    const who = app.installedBy ? ` by ${app.installedBy}` : '';
-    return `Installed${when}${who}.`;
+    if (app.installedAt && app.installedBy) {
+      return m.settings_apps_installed_on_by({
+        date: shortDate(app.installedAt),
+        name: app.installedBy
+      });
+    }
+    if (app.installedAt) return m.settings_apps_installed_on({ date: shortDate(app.installedAt) });
+    if (app.installedBy) return m.settings_apps_installed_by({ name: app.installedBy });
+    return m.settings_apps_installed_summary();
   }
 
   const ask = (id: string, action: string) =>
@@ -106,11 +123,10 @@
   }
 </script>
 
-<PageHeader title="Apps">
+<PageHeader title={m.settings_apps_apps()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    Install an industry app to set BottleCRM up for one kind of business, and switch off the modules
-    this organization does not use. Neither ever deletes a record.
+    {m.settings_apps_intro()}
   {/snippet}
 </PageHeader>
 
@@ -118,16 +134,15 @@
   <div class="v2-pad" style="padding-top:18px;padding-bottom:32px">
     {#if data.forbidden}
       <NextAction
-        label="Admins only"
-        text="Only an organization admin can install apps or switch modules on or off."
+        label={m.automation_admins_only()}
+        text={m.settings_apps_manage_admin_only_hint()}
       />
     {:else}
       {#if data.done && doneApp}
         <div class="app-done" role="status">
-          {DONE[data.done.action]}
-          {doneApp.name}.
+          {DONE[data.done.action]({ name: doneApp.name })}
           {#if data.done.action === 'remove'}
-            Every record stays, and installing it again brings its parts back.
+            {m.settings_apps_removal_success_hint()}
           {/if}
         </div>
       {/if}
@@ -137,13 +152,13 @@
       {/if}
 
       {#if data.apps?.state !== 'absent'}
-        <h2 class="app-h">Industry apps</h2>
+        <h2 class="app-h">{m.settings_apps_industry_apps()}</h2>
         {#if data.apps?.state === 'failed'}
           <div class="v2-card app-note">
-            Apps could not be loaded. Reload the page to try again.
+            {m.settings_apps_apps_could_not_be_loaded_reload_the()}
           </div>
         {:else if apps.length === 0}
-          <div class="v2-card app-note">No industry apps are available right now.</div>
+          <div class="v2-card app-note">{m.settings_apps_industry_apps_empty()}</div>
         {:else}
           <div class="v2-card" style="overflow:hidden;margin-bottom:22px">
             {#each apps as app (app.id)}
@@ -155,10 +170,12 @@
                       <b>{app.name}</b>
                       {#if app.status === 'installed'}
                         <Pill tone="moss"
-                          >Installed{app.installedVersion ? ` v${app.installedVersion}` : ''}</Pill
+                          >{app.installedVersion
+                            ? m.settings_apps_installed_version({ version: app.installedVersion })
+                            : m.settings_apps_installed()}</Pill
                         >
                       {:else if app.status === 'removed'}
-                        <Pill tone="slate">Removed</Pill>
+                        <Pill tone="slate">{m.settings_apps_removed()}</Pill>
                       {/if}
                     </div>
                     <span class="v2-sub" style="font-size:11.5px">{app.description}</span>
@@ -172,9 +189,11 @@
                     {/if}
                     {#if app.status === 'installed' && app.skippedModules.length}
                       <span class="v2-sub" style="font-size:11.5px">
-                        Skipped while switched off: {app.skippedModules
-                          .map((k: string) => labelOf(data.modules, k))
-                          .join(', ')}.
+                        {m.settings_apps_skipped_modules({
+                          modules: app.skippedModules
+                            .map((k: string) => labelOf(data.modules, k))
+                            .join(', ')
+                        })}
                       </span>
                     {/if}
                   </div>
@@ -184,17 +203,20 @@
                         {#if app.updateAvailable}
                           <a
                             class="v2-btn v2-btn-sm app-tap"
-                            href={resolve(asInternalPath(ask(app.id, 'upgrade')))}>Update</a
+                            href={resolve(asInternalPath(ask(app.id, 'upgrade')))}
+                            >{m.settings_apps_update()}</a
                           >
                         {/if}
                         <a
                           class="v2-btn v2-btn-sm app-tap"
-                          href={resolve(asInternalPath(ask(app.id, 'remove')))}>Remove</a
+                          href={resolve(asInternalPath(ask(app.id, 'remove')))}
+                          >{m.settings_apps_remove()}</a
                         >
                       {:else}
                         <a
                           class="v2-btn v2-btn-sm app-tap"
-                          href={resolve(asInternalPath(ask(app.id, 'install')))}>Install</a
+                          href={resolve(asInternalPath(ask(app.id, 'install')))}
+                          >{m.settings_apps_install()}</a
                         >
                       {/if}
                     </div>
@@ -207,22 +229,19 @@
                       <p class="v2-error" role="alert" style="margin:0 0 10px">{open.error}</p>
                     {:else}
                       <div style="font-weight:600;font-size:13px;margin-bottom:6px">
-                        {VERB[open.action]}
-                        {app.name}?
+                        {QUESTION[open.action]({ name: app.name })}
                       </div>
                       {#if open.action === 'remove'}
                         <p class="v2-sub app-lede">
-                          Its fields are turned off and its lead sources and products made inactive.
-                          Pipelines, tags and every record stay. Installing it again brings it all
-                          back.
+                          {m.settings_apps_remove_preview_hint()}
                         </p>
                       {:else if open.action === 'upgrade'}
                         <p class="v2-sub app-lede">
-                          Only what is new is added. Nothing this organization already has changes.
+                          {m.settings_apps_update_preview_hint()}
                         </p>
                       {:else}
                         <p class="v2-sub app-lede">
-                          This is everything it adds. Anything already here is kept as it is.
+                          {m.settings_apps_install_preview_hint()}
                         </p>
                       {/if}
                       {#each open.preview?.groups ?? [] as group (group.type)}
@@ -231,13 +250,17 @@
                           {#each group.items as item, n (n)}
                             <li class:app-hand={item.effect === 'add_by_hand'}>
                               <span>{item.label}</span>
-                              {#if item.target}<span class="v2-sub"> on {item.target}</span>{/if}
+                              {#if item.target}<span class="v2-sub">
+                                  {m.settings_apps_preview_on_target({ target: item.target })}</span
+                                >{/if}
                               <span class="v2-sub app-effect">{item.effectLabel}</span>
                             </li>
                           {/each}
                         </ul>
                       {:else}
-                        <p class="v2-sub app-lede">Nothing to {VERB[open.action].toLowerCase()}.</p>
+                        <p class="v2-sub app-lede">
+                          {NO_CHANGES[open.action]()}
+                        </p>
                       {/each}
                     {/if}
 
@@ -260,11 +283,13 @@
                             checked={open.preview.sampleData.defaultOn}
                           />
                           <span>
-                            Add sample records{open.preview.sampleData.records
-                              ? ` (${open.preview.sampleData.records})`
-                              : ''}
+                            {open.preview.sampleData.records
+                              ? m.settings_apps_add_sample_records_count({
+                                  count: open.preview.sampleData.records
+                                })
+                              : m.settings_apps_add_sample_records()}
                             <span class="v2-sub" style="display:block;font-size:11.5px">
-                              Marked as samples, so "Clear sample data" below removes them.
+                              {m.settings_apps_sample_data_hint()}
                             </span>
                           </span>
                         </label>
@@ -272,11 +297,11 @@
                       <div class="app-buttons">
                         {#if !open.error}
                           <button class="v2-btn v2-btn-sm v2-btn-primary" disabled={busy}>
-                            {VERB[open.action]}
+                            {VERB[open.action]()}
                           </button>
                         {/if}
                         <a class="v2-btn v2-btn-sm" href={resolve(asInternalPath('/settings/apps'))}
-                          >Cancel</a
+                          >{m.common_cancel()}</a
                         >
                       </div>
                     </form>
@@ -289,16 +314,19 @@
       {/if}
 
       {#if form && 'revealed' in form && form.revealed}
-        <KeyReveal title="New key for {form.revealed.name}" secret={form.revealed.key} />
+        <KeyReveal
+          title={m.settings_apps_new_key_for({ name: form.revealed.name })}
+          secret={form.revealed.key}
+        />
       {/if}
       {#if form && 'removedPrivate' in form && form.removedPrivate}
         <div class="app-done" role="status">
-          Removed {form.removedPrivate}. Every record stays; install it again from the list below.
+          {m.settings_apps_private_app_removed({ name: form.removedPrivate })}
         </div>
       {/if}
 
       {#if privateOffered}
-        <h2 class="app-h">Your own apps</h2>
+        <h2 class="app-h">{m.settings_apps_your_own_apps()}</h2>
         {#if form && 'privateError' in form && form.privateError}
           <p class="v2-error" role="alert" style="margin:0 0 14px">{form.privateError}</p>
         {/if}
@@ -311,21 +339,28 @@
                     <div class="mod-title">
                       <b class="own-name">{app.name}</b>
                       <Pill tone={app.status === 'removed' ? 'slate' : 'moss'}>
-                        {app.status === 'removed' ? 'Removed' : 'Installed'} v{app.version}
+                        {app.status === 'removed'
+                          ? m.settings_apps_private_app_removed_version({ version: app.version })
+                          : m.settings_apps_private_app_installed_version({ version: app.version })}
                       </Pill>
                     </div>
                     {#if app.description}
                       <span class="v2-sub own-text">{app.description}</span>
                     {/if}
                     <span class="v2-sub own-text">
-                      Objects: {app.objects.length
-                        ? app.objects.map((o) => o.label).join(', ')
-                        : 'none'}.
-                      {app.connection ? 'Holds a key.' : 'Holds no key.'}
+                      {app.objects.length
+                        ? (app.connection
+                            ? m.settings_apps_private_app_key_present
+                            : m.settings_apps_private_app_key_absent)({
+                            objects: app.objects.map((o) => o.label).join(', ')
+                          })
+                        : app.connection
+                          ? m.settings_apps_private_app_no_objects_key_present()
+                          : m.settings_apps_private_app_no_objects_key_absent()}
                     </span>
                     {#if app.newer_upload && app.status !== 'removed'}
                       <span class="v2-sub app-update">
-                        Version {app.newer_upload.version} is waiting.
+                        {m.settings_apps_version_is_waiting({ version: app.newer_upload.version })}
                       </span>
                     {/if}
                   </div>
@@ -334,7 +369,8 @@
                       {#if app.upload_id}
                         <a
                           class="v2-btn v2-btn-sm app-tap"
-                          href={resolve(asInternalPath(uploadPage(app.upload_id)))}>Install again</a
+                          href={resolve(asInternalPath(uploadPage(app.upload_id)))}
+                          >{m.settings_apps_install_again()}</a
                         >
                       {/if}
                     {:else}
@@ -346,21 +382,21 @@
                               ? uploadPage(app.newer_upload.id)
                               : '/settings/apps#upload-own'
                           )
-                        )}>Update</a
+                        )}>{m.settings_apps_update()}</a
                       >
                       {#if app.connection}
                         <ConfirmAction
                           action="?/replaceKey"
-                          label="Replace key"
-                          confirmLabel="Replace key"
+                          label={m.settings_apps_replace_key()}
+                          confirmLabel={m.settings_apps_replace_key()}
                           explain={replaceSentence(app.name)}
                           hidden={{ id: app.id }}
                         />
                       {/if}
                       <ConfirmAction
                         action="?/removePrivate"
-                        label="Remove"
-                        confirmLabel="Remove"
+                        label={m.settings_apps_remove()}
+                        confirmLabel={m.settings_apps_remove()}
                         explain={removeSentence(app.name, {
                           objects: app.objects.length > 0,
                           key: Boolean(app.connection)
@@ -375,8 +411,7 @@
           </div>
         {:else}
           <div class="v2-card app-note">
-            No apps of your own yet. Upload the file for one below; you will see what it adds before
-            anything is installed.
+            {m.settings_apps_no_apps_of_your_own_yet_upload()}
           </div>
         {/if}
 
@@ -388,13 +423,13 @@
           use:enhance={submitting}
           class="v2-card own-upload"
         >
-          <div style="font-weight:600;font-size:13px">Upload an app</div>
+          <div style="font-weight:600;font-size:13px">{m.settings_apps_upload_an_app()}</div>
           <p class="v2-sub app-lede">
-            A .json file, or paste its text. A new version of an app you have installed updates it.
+            {m.settings_apps_a_json_file_or_paste_its_text()}
           </p>
-          <label class="v2-label" for="own-file">File</label>
+          <label class="v2-label" for="own-file">{m.settings_apps_file()}</label>
           <input id="own-file" name="file" type="file" accept=".json,application/json" />
-          <label class="v2-label" for="own-text">Or paste the text</label>
+          <label class="v2-label" for="own-text">{m.settings_apps_or_paste_the_text()}</label>
           <textarea id="own-text" name="manifest" rows="6" class="v2-input own-text-area"
           ></textarea>
           {#if form && 'uploadError' in form && form.uploadError}
@@ -411,16 +446,19 @@
           {/if}
           <div class="app-buttons">
             <button class="v2-btn v2-btn-sm v2-btn-primary app-tap" disabled={busy}>
-              Review the app
+              {m.settings_apps_review_the_app()}
             </button>
           </div>
         </form>
         <div style="margin-bottom:22px"></div>
       {/if}
 
-      <h2 class="app-h">Modules</h2>
+      <h2 class="app-h">{m.settings_apps_modules()}</h2>
       {#if data.modulesFailed}
-        <EmptyState title="Modules could not be loaded." body="Reload the page to try again.">
+        <EmptyState
+          title={m.settings_apps_modules_could_not_be_loaded()}
+          body={m.settings_apps_reload_the_page_to_try_again()}
+        >
           {#snippet icon()}<Boxes size={21} />{/snippet}
         </EmptyState>
       {/if}
@@ -434,10 +472,10 @@
           {#if formsLink || mailboxLink}
             <p>
               {#if formsLink}<a href={resolve(asInternalPath('/settings/web-forms'))}
-                  >Open web forms</a
+                  >{m.settings_apps_open_web_forms()}</a
                 >{/if}
               {#if mailboxLink}<a href={resolve(asInternalPath('/settings/inbound-email'))}
-                  >Open inbound email</a
+                  >{m.settings_apps_open_inbound_email()}</a
                 >{/if}
             </p>
           {/if}
@@ -459,15 +497,19 @@
                   <div class="mod-title">
                     <b>{row.label}</b>
                     <Pill tone={row.available ? 'moss' : 'slate'}
-                      >{row.available ? 'On' : 'Off'}</Pill
+                      >{row.available ? m.automation_status_on() : m.automation_status_off()}</Pill
                     >
                   </div>
                   <span class="v2-sub" style="font-size:11.5px">{row.covers}</span>
                   {#if blocked && row.needs}
                     <span class="v2-sub" style="font-size:11.5px">
-                      Needs {labelOf(data.modules, row.needs)}.{row.enabled
-                        ? ` It comes back when ${labelOf(data.modules, row.needs)} is switched on.`
-                        : ''}
+                      {row.enabled
+                        ? m.settings_apps_module_requires_enabled({
+                            module: labelOf(data.modules, row.needs)
+                          })
+                        : m.settings_apps_module_requires({
+                            module: labelOf(data.modules, row.needs)
+                          })}
                     </span>
                   {/if}
                 </div>
@@ -475,8 +517,8 @@
                   {#if row.available}
                     <ConfirmAction
                       action="?/switch"
-                      label="Switch off"
-                      confirmLabel="Switch off"
+                      label={m.automation_switch_off()}
+                      confirmLabel={m.automation_switch_off()}
                       explain={row.stops}
                       hidden={{ key: row.key, on: 'false' }}
                     />
@@ -484,7 +526,9 @@
                     <form method="POST" action="?/switch" use:enhance>
                       <input type="hidden" name="key" value={row.key} />
                       <input type="hidden" name="on" value="true" />
-                      <button class="v2-btn v2-btn-sm" type="submit">Switch on</button>
+                      <button class="v2-btn v2-btn-sm" type="submit"
+                        >{m.settings_apps_switch_on()}</button
+                      >
                     </form>
                   {/if}
                   <div class="mod-order">
@@ -495,7 +539,9 @@
                         <button
                           class="v2-btn v2-btn-sm mod-icon"
                           type="submit"
-                          aria-label="Move {row.label} {direction}"
+                          aria-label={direction === 'up'
+                            ? m.settings_order_move_up({ name: row.label })
+                            : m.settings_order_move_down({ name: row.label })}
                           disabled={direction === 'up' ? i === 0 : i === g.rows.length - 1}
                         >
                           {#if direction === 'up'}<ArrowUp size={14} />{:else}<ArrowDown
@@ -515,7 +561,7 @@
         </div>
       {/each}
 
-      <h2 class="app-h">Sample data</h2>
+      <h2 class="app-h">{m.settings_apps_sample_data()}</h2>
       <div class="v2-card danger">
         {#if form?.sampleError}
           <p class="v2-error" role="alert" style="margin:0;flex-basis:100%">{form.sampleError}</p>
@@ -528,12 +574,11 @@
             style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"
           >
             <span class="v2-sub" style="font-size:12px">
-              Permanently delete every sample record an app created for this organization? This
-              cannot be undone. Your real records are never touched, and any sample record you have
-              since attached real work to is kept.
+              {m.settings_apps_clear_samples_confirm()}
             </span>
             <button class="v2-btn danger-btn" type="submit" disabled={busy}>
-              <Trash2 size={14} /> Clear sample data
+              <Trash2 size={14} />
+              {m.settings_apps_clear_sample_data()}
             </button>
             <button
               class="v2-btn"
@@ -541,25 +586,25 @@
               disabled={busy}
               onclick={() => (confirmingClear = false)}
             >
-              Cancel
+              {m.common_cancel()}
             </button>
           </form>
         {:else if form?.cleared !== undefined}
           <span class="v2-sub" style="font-size:12.5px">
             {form.cleared
-              ? `Deleted ${form.cleared} sample ${form.cleared === 1 ? 'record' : 'records'}.`
-              : 'No sample data to clear.'}
+              ? m.settings_apps_samples_deleted({ count: form.cleared })
+              : m.settings_apps_no_sample_data_to_clear()}
             {#if form.retained}
-              Kept {form.retained}
-              {form.retained === 1 ? 'record' : 'records'} you have since attached real work to.
+              {m.settings_apps_samples_kept({ count: form.retained })}
             {/if}
           </span>
         {:else}
           <button class="v2-btn danger-btn" type="button" onclick={() => (confirmingClear = true)}>
-            <Trash2 size={14} /> Clear sample data
+            <Trash2 size={14} />
+            {m.settings_apps_clear_sample_data()}
           </button>
           <span class="v2-sub" style="font-size:11.5px">
-            Removes only the records an app created as samples. Your real records are never touched.
+            {m.settings_apps_clear_samples_hint()}
           </span>
         {/if}
       </div>

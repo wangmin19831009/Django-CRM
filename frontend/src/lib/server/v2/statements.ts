@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Account statements (#810): what one account was billed and paid over a
  * period, from `GET /api/invoices/statements/<account>/` and its `pdf/` twin.
@@ -100,7 +101,7 @@ export async function getStatement(
     if (apiStatus(err) === 403) return { can_view: false, statement: null, error: null };
     rethrowModuleOff(err);
     if (apiStatus(err) === 404) {
-      error(404, 'That account does not exist, or you do not have access to it.');
+      error(404, m.accounts_detail_not_found());
     }
     if (apiStatus(err) === 400) {
       // `{"end_date": ["..."]}`: the sentence alone, the field is on the form.
@@ -110,7 +111,7 @@ export async function getStatement(
       return {
         can_view: true,
         statement: null,
-        error: said ?? readableError(err, 'Those dates do not make a period.')
+        error: said ?? readableError(err, m.error_those_dates_do_not_make_a_period())
       };
     }
     throw err;
@@ -147,7 +148,7 @@ export async function forwardStatementPdf({
   request: Request;
 }) {
   const accessToken = cookies.get('jwt_access');
-  if (!accessToken) return new Response('Unauthorized', { status: 401 });
+  if (!accessToken) return new Response(m.export_unauthorized(), { status: 401 });
 
   const upstream = await fetch(
     `${env.PUBLIC_DJANGO_API_URL}/api/invoices/statements/${params.id}/pdf/${statementQuery(url.searchParams)}`,
@@ -155,9 +156,12 @@ export async function forwardStatementPdf({
   );
 
   if (!upstream.ok || !upstream.body) {
-    return new Response((await moduleOffDetail(upstream)) ?? `Upstream error: ${upstream.status}`, {
-      status: upstream.status || 502
-    });
+    return new Response(
+      (await moduleOffDetail(upstream)) ?? m.export_upstream_error({ status: upstream.status }),
+      {
+        status: upstream.status || 502
+      }
+    );
   }
 
   return new Response(upstream.body, {

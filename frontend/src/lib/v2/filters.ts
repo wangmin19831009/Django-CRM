@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What each list page can be filtered by, and how those filters are drawn.
  *
@@ -25,10 +26,15 @@
  */
 import {
   CASE_PRIORITIES,
+  CASE_PRIORITY_LABEL,
   CASE_STATUSES,
+  CASE_STATUS_LABEL,
   CASE_TYPES,
+  CASE_TYPE_LABEL,
   DOCUMENT_STATUSES,
+  DOCUMENT_STATUS_LABEL,
   ESTIMATE_STATUSES,
+  ESTIMATE_STATUS_LABEL,
   INDUSTRIES,
   INVOICE_STATUSES,
   LEAD_LIST_STATUSES,
@@ -36,7 +42,9 @@ import {
   SOLUTION_STATUS,
   SOLUTION_STATUS_LABEL,
   TASK_PRIORITY,
+  TASK_PRIORITY_LABEL,
   TASK_STATUS,
+  TASK_STATUS_LABEL,
   industryLabel,
   invoiceStatusLabel
 } from './enums.js';
@@ -63,233 +71,302 @@ export const descriptorFor = (page: string | Descriptor): Descriptor | undefined
   typeof page === 'string' ? FILTERS[page] : page;
 
 export const FILTERS: Record<string, Descriptor> = {
-  tickets: {
-    presets: [
-      { key: 'open', label: 'Open, newest first', params: {} },
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } },
-      { key: 'breaching', label: 'Breaching SLA', params: { sla_breached: 'true' } },
-      { key: 'all', label: 'Everything', params: { all: '1' } }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person', multi: true },
-      // Picking a status replaces the open-queue default (see `ticketListQuery`).
-      { key: 'status', label: 'Status', type: 'select', options: CASE_STATUSES, multi: true },
-      { key: 'priority', label: 'Priority', type: 'select', options: CASE_PRIORITIES },
-      { key: 'case_type', label: 'Type', type: 'select', options: CASE_TYPES },
-      { key: 'sla_breached', label: 'Breaching SLA', type: 'boolean' },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true }
-    ]
+  get tickets(): Descriptor {
+    return {
+      presets: [
+        { key: 'open', label: m.filters_open_newest_first(), params: {} },
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } },
+        { key: 'breaching', label: m.filters_breaching_sla(), params: { sla_breached: 'true' } },
+        { key: 'all', label: m.filters_everything(), params: { all: '1' } }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person', multi: true },
+        // Picking a status replaces the open-queue default (see `ticketListQuery`).
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: CASE_STATUSES,
+          labelFor: (v) => CASE_STATUS_LABEL[v] ?? v,
+          multi: true
+        },
+        {
+          key: 'priority',
+          label: m.filters_priority(),
+          type: 'select',
+          options: CASE_PRIORITIES,
+          labelFor: (v) => CASE_PRIORITY_LABEL[v] ?? v
+        },
+        {
+          key: 'case_type',
+          label: m.filters_type(),
+          type: 'select',
+          options: CASE_TYPES,
+          labelFor: (v) => CASE_TYPE_LABEL[v] ?? v
+        },
+        { key: 'sla_breached', label: m.filters_breaching_sla(), type: 'boolean' },
+        { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true }
+      ]
+    };
   },
 
-  leads: {
-    presets: [
-      { key: 'open', label: 'Open leads', params: {} },
-      // Before `mine`, so a view of my own unanswered leads is named for the
-      // stronger claim; the owner shows as a chip.
-      { key: 'unanswered', label: 'Unanswered', params: { unanswered: 'true' } },
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person', multi: true },
-      {
-        key: 'status',
-        label: 'Status',
-        type: 'select',
-        options: LEAD_LIST_STATUSES,
-        labelFor: (v) => LEAD_STATUS_LABEL[v] ?? v,
-        multi: true
-      },
-      // The org edits its sources, so the options arrive from the API
-      // (FilterBar's `sources` prop), as stages do on the pipeline.
-      { key: 'source', label: 'Source', type: 'source' },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true }
-    ]
+  get leads(): Descriptor {
+    return {
+      presets: [
+        { key: 'open', label: m.filters_open_leads(), params: {} },
+        // Before `mine`, so a view of my own unanswered leads is named for the
+        // stronger claim; the owner shows as a chip.
+        { key: 'unanswered', label: m.filters_unanswered(), params: { unanswered: 'true' } },
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person', multi: true },
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: LEAD_LIST_STATUSES,
+          labelFor: (v) => LEAD_STATUS_LABEL[v] ?? v,
+          multi: true
+        },
+        // The org edits its sources, so the options arrive from the API
+        // (FilterBar's `sources` prop), as stages do on the pipeline.
+        { key: 'source', label: m.filters_source(), type: 'source' },
+        { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true }
+      ]
+    };
   },
 
-  contacts: {
-    presets: [
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } },
-      { key: 'inactive', label: 'Including inactive', params: { inactive: '1' } },
-      { key: 'active', label: 'Active contacts', params: {} }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person', multi: true },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true },
-      { key: 'city', label: 'City', type: 'text' }
-    ]
+  get contacts(): Descriptor {
+    return {
+      presets: [
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } },
+        { key: 'inactive', label: m.filters_including_inactive(), params: { inactive: '1' } },
+        { key: 'active', label: m.filters_active_contacts(), params: {} }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person', multi: true },
+        { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true },
+        { key: 'city', label: m.filters_city(), type: 'text' }
+      ]
+    };
   },
 
-  pipeline: {
-    presets: [
-      { key: 'open', label: 'Open deals', params: { open: 'true' } },
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } },
-      { key: 'stalled', label: 'Stalled', params: { rotten: 'true' } },
-      { key: 'all', label: 'All deals', params: {} }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person', multi: true },
-      // Stages are per pipeline and configured by the org, so the options
-      // arrive from the API (FilterBar's `stages` prop), not from an enum.
-      { key: 'stage', label: 'Stage', type: 'stage' },
-      { key: 'lead_source', label: 'Source', type: 'source' },
-      {
-        key: 'amount',
-        label: 'Value',
-        type: 'number-range',
-        gteKey: 'amount__gte',
-        lteKey: 'amount__lte'
-      },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true }
-    ]
+  get pipeline(): Descriptor {
+    return {
+      presets: [
+        { key: 'open', label: m.filters_open_deals(), params: { open: 'true' } },
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } },
+        { key: 'stalled', label: m.filters_stalled(), params: { rotten: 'true' } },
+        { key: 'all', label: m.filters_all_deals(), params: {} }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person', multi: true },
+        // Stages are per pipeline and configured by the org, so the options
+        // arrive from the API (FilterBar's `stages` prop), not from an enum.
+        { key: 'stage', label: m.filters_stage(), type: 'stage' },
+        { key: 'lead_source', label: m.filters_source(), type: 'source' },
+        {
+          key: 'amount',
+          label: m.filters_value(),
+          type: 'number-range',
+          gteKey: 'amount__gte',
+          lteKey: 'amount__lte'
+        },
+        { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true }
+      ]
+    };
   },
 
-  tasks: {
-    presets: [
-      { key: 'open', label: 'Open tasks', params: {} },
-      { key: 'mine', label: 'My tasks', params: { assigned_to: '@me' } },
-      { key: 'all', label: 'All tasks', params: { all: '1' } }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person' },
-      { key: 'priority', label: 'Priority', type: 'select', options: TASK_PRIORITY },
-      { key: 'status', label: 'Status', type: 'select', options: TASK_STATUS },
-      {
-        key: 'due_date',
-        label: 'Due date',
-        type: 'date-range',
-        gteKey: 'due_date__gte',
-        lteKey: 'due_date__lte'
-      }
-    ]
+  get tasks(): Descriptor {
+    return {
+      presets: [
+        { key: 'open', label: m.filters_open_tasks(), params: {} },
+        { key: 'mine', label: m.filters_my_tasks(), params: { assigned_to: '@me' } },
+        { key: 'all', label: m.filters_all_tasks(), params: { all: '1' } }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person' },
+        {
+          key: 'priority',
+          label: m.filters_priority(),
+          type: 'select',
+          options: TASK_PRIORITY,
+          labelFor: (v) => TASK_PRIORITY_LABEL[v] ?? v
+        },
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: TASK_STATUS,
+          labelFor: (v) => TASK_STATUS_LABEL[v] ?? v
+        },
+        {
+          key: 'due_date',
+          label: m.filters_due_date(),
+          type: 'date-range',
+          gteKey: 'due_date__gte',
+          lteKey: 'due_date__lte'
+        }
+      ]
+    };
   },
 
-  accounts: {
-    presets: [
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } },
-      { key: 'all', label: 'All accounts', params: {} }
-    ],
-    fields: [
-      { key: 'assigned_to', label: 'Owner', type: 'person', multi: true },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true },
-      {
-        key: 'industry',
-        label: 'Industry',
-        type: 'select',
-        options: INDUSTRIES,
-        labelFor: industryLabel
-      },
-      { key: 'city', label: 'City', type: 'text' }
-    ]
+  get accounts(): Descriptor {
+    return {
+      presets: [
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } },
+        { key: 'all', label: m.filters_all_accounts(), params: {} }
+      ],
+      fields: [
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person', multi: true },
+        { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true },
+        {
+          key: 'industry',
+          label: m.filters_industry(),
+          type: 'select',
+          options: INDUSTRIES,
+          labelFor: industryLabel
+        },
+        { key: 'city', label: m.filters_city(), type: 'text' }
+      ]
+    };
   },
 
-  invoices: {
-    presets: [
-      { key: 'overdue', label: 'Overdue', params: { status: 'Overdue' } },
-      { key: 'draft', label: 'Draft', params: { status: 'Draft' } },
-      { key: 'all', label: 'All invoices', params: {} }
-    ],
-    fields: [
-      {
-        key: 'status',
-        label: 'Status',
-        type: 'select',
-        options: INVOICE_STATUSES,
-        labelFor: invoiceStatusLabel
-      },
-      { key: 'account', label: 'Account', type: 'account' },
-      { key: 'assigned_to', label: 'Owner', type: 'person' },
-      // Invoices uses a SINGLE underscore (`due_date_gte`/`due_date_lte`,
-      // `backend/invoices/api_views.py:149-152`). Every other date-range field
-      // in this file uses a DOUBLE underscore. Never build this key by
-      // concatenation; a shared helper that did would silently return an
-      // unfiltered list here while working everywhere else.
-      {
-        key: 'due_date',
-        label: 'Due date',
-        type: 'date-range',
-        gteKey: 'due_date_gte',
-        lteKey: 'due_date_lte'
-      }
-    ]
+  get invoices(): Descriptor {
+    return {
+      presets: [
+        { key: 'overdue', label: m.filters_overdue(), params: { status: 'Overdue' } },
+        { key: 'draft', label: m.filters_draft(), params: { status: 'Draft' } },
+        { key: 'all', label: m.filters_all_invoices(), params: {} }
+      ],
+      fields: [
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: INVOICE_STATUSES,
+          labelFor: invoiceStatusLabel
+        },
+        { key: 'account', label: m.filters_account(), type: 'account' },
+        { key: 'assigned_to', label: m.filters_owner(), type: 'person' },
+        // Invoices uses a SINGLE underscore (`due_date_gte`/`due_date_lte`,
+        // `backend/invoices/api_views.py:149-152`). Every other date-range field
+        // in this file uses a DOUBLE underscore. Never build this key by
+        // concatenation; a shared helper that did would silently return an
+        // unfiltered list here while working everywhere else.
+        {
+          key: 'due_date',
+          label: m.filters_due_date(),
+          type: 'date-range',
+          gteKey: 'due_date_gte',
+          lteKey: 'due_date_lte'
+        }
+      ]
+    };
   },
 
-  estimates: {
-    presets: [
-      { key: 'accepted', label: 'Accepted', params: { status: 'Accepted' } },
-      { key: 'all', label: 'All estimates', params: {} }
-    ],
-    fields: [
-      { key: 'status', label: 'Status', type: 'select', options: ESTIMATE_STATUSES },
-      { key: 'account', label: 'Account', type: 'account' }
-      // No Owner field: `EstimateListView.get` (backend/invoices/api_views.py
-      // :1028-1036) reads only `status` and `account`, never `assigned_to`.
-      // Offering one here would draw a chip that filters nothing underneath it.
-    ]
+  get estimates(): Descriptor {
+    return {
+      presets: [
+        { key: 'accepted', label: m.filters_accepted(), params: { status: 'Accepted' } },
+        { key: 'all', label: m.filters_all_estimates(), params: {} }
+      ],
+      fields: [
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: ESTIMATE_STATUSES,
+          labelFor: (v) => ESTIMATE_STATUS_LABEL[v] ?? v
+        },
+        { key: 'account', label: m.filters_account(), type: 'account' }
+        // No Owner field: `EstimateListView.get` (backend/invoices/api_views.py
+        // :1028-1036) reads only `status` and `account`, never `assigned_to`.
+        // Offering one here would draw a chip that filters nothing underneath it.
+      ]
+    };
   },
 
-  solutions: {
-    presets: [
-      { key: 'published', label: 'Published', params: { visibility: 'published' } },
-      { key: 'drafts', label: 'Drafts', params: { status: 'draft' } },
-      { key: 'all', label: 'All articles, last edited first', params: {} }
-    ],
-    fields: [
-      {
-        key: 'status',
-        label: 'Status',
-        type: 'select',
-        options: SOLUTION_STATUS,
-        labelFor: (v) => SOLUTION_STATUS_LABEL[v] ?? v
-      },
-      { key: 'tags', label: 'Tag', type: 'tag' }
-    ]
+  get solutions(): Descriptor {
+    return {
+      presets: [
+        { key: 'published', label: m.filters_published(), params: { visibility: 'published' } },
+        { key: 'drafts', label: m.filters_drafts(), params: { status: 'draft' } },
+        { key: 'all', label: m.filters_all_articles_last_edited_first(), params: {} }
+      ],
+      fields: [
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: SOLUTION_STATUS,
+          labelFor: (v) => SOLUTION_STATUS_LABEL[v] ?? v
+        },
+        { key: 'tags', label: m.filters_tag(), type: 'tag' }
+      ]
+    };
   },
 
-  documents: {
-    // `active` is the empty-params default, and `all` opts in with
-    // `archived=1`, the same shape `/contacts` uses for `inactive`. The load
-    // applies `status=active` unless that opt-in or an explicit Status choice
-    // is present. Written the other way round, with `all` as the default,
-    // archived documents come back alongside the live ones on a bare URL,
-    // which undoes the only thing archiving does.
-    presets: [
-      { key: 'active', label: 'Active documents', params: {} },
-      { key: 'all', label: 'Including archived', params: { archived: '1' } }
-    ],
-    // `tags` and `created_by` are deliberately absent: `DocumentListView.get`
-    // (backend/common/views/document_views.py:71-79) reads only `title`,
-    // `status` and `shared_to`, `Document` has no `tags` relation at all, and
-    // `shared_to` is passed straight to `json.loads`, so a plain
-    // `?shared_to=<uuid>` throws `JSONDecodeError` and answers 500. Status is
-    // the only filter this endpoint actually honours.
-    fields: [{ key: 'status', label: 'Status', type: 'select', options: DOCUMENT_STATUSES }]
+  get documents(): Descriptor {
+    return {
+      // `active` is the empty-params default, and `all` opts in with
+      // `archived=1`, the same shape `/contacts` uses for `inactive`. The load
+      // applies `status=active` unless that opt-in or an explicit Status choice
+      // is present. Written the other way round, with `all` as the default,
+      // archived documents come back alongside the live ones on a bare URL,
+      // which undoes the only thing archiving does.
+      presets: [
+        { key: 'active', label: m.filters_active_documents(), params: {} },
+        { key: 'all', label: m.filters_including_archived(), params: { archived: '1' } }
+      ],
+      // `tags` and `created_by` are deliberately absent: `DocumentListView.get`
+      // (backend/common/views/document_views.py:71-79) reads only `title`,
+      // `status` and `shared_to`, `Document` has no `tags` relation at all, and
+      // `shared_to` is passed straight to `json.loads`, so a plain
+      // `?shared_to=<uuid>` throws `JSONDecodeError` and answers 500. Status is
+      // the only filter this endpoint actually honours.
+      fields: [
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: DOCUMENT_STATUSES,
+          labelFor: (v) => DOCUMENT_STATUS_LABEL[v] ?? v
+        }
+      ]
+    };
   },
 
-  projects: {
-    presets: [
-      { key: 'all', label: 'All projects, newest first', params: {} },
-      { key: 'active', label: 'Active', params: { status: 'active' } },
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } }
-    ],
-    fields: [
-      {
-        key: 'status',
-        label: 'Status',
-        type: 'select',
-        options: PROJECT_STATUSES,
-        labelFor: (v) => PROJECT_STATUS_LABEL[v] ?? v
-      },
-      { key: 'account', label: 'Account', type: 'account' },
-      { key: 'assigned_to', label: 'Person', type: 'person' }
-    ]
+  get projects(): Descriptor {
+    return {
+      presets: [
+        { key: 'all', label: m.filters_all_projects_newest_first(), params: {} },
+        { key: 'active', label: m.filters_active(), params: { status: 'active' } },
+        { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } }
+      ],
+      fields: [
+        {
+          key: 'status',
+          label: m.filters_status(),
+          type: 'select',
+          options: PROJECT_STATUSES,
+          labelFor: (v) => PROJECT_STATUS_LABEL[v] ?? v
+        },
+        { key: 'account', label: m.filters_account(), type: 'account' },
+        { key: 'assigned_to', label: m.filters_person(), type: 'person' }
+      ]
+    };
   },
 
-  recurring: {
-    presets: [
-      { key: 'active', label: 'Active schedules', params: { is_active: 'true' } },
-      { key: 'all', label: 'All schedules', params: {} }
-    ],
-    fields: [{ key: 'is_active', label: 'Active', type: 'boolean' }]
+  get recurring(): Descriptor {
+    return {
+      presets: [
+        { key: 'active', label: m.filters_active_schedules(), params: { is_active: 'true' } },
+        { key: 'all', label: m.filters_all_schedules(), params: {} }
+      ],
+      fields: [{ key: 'is_active', label: m.filters_active(), type: 'boolean' }]
+    };
   }
 };
 
@@ -389,19 +466,12 @@ export function activeChips(
     if (field.type === 'date-range' || field.type === 'number-range') {
       const from = url.searchParams.get(field.gteKey as string);
       const to = url.searchParams.get(field.lteKey as string);
-      if (!from && !to) continue;
-      const value =
-        field.type === 'number-range'
-          ? from && to
-            ? `${from} to ${to}`
-            : from
-              ? `over ${from}`
-              : `under ${to}`
-          : from && to
-            ? `${from} to ${to}`
-            : from
-              ? `from ${from}`
-              : `up to ${to}`;
+      const numeric = field.type === 'number-range';
+      let value: string;
+      if (from && to) value = m.filters_range({ from, to });
+      else if (from) value = numeric ? m.filters_over({ from }) : m.filters_from({ from });
+      else if (to) value = numeric ? m.filters_under({ to }) : m.filters_up_to({ to });
+      else continue;
       chips.push({
         key: field.key,
         label: field.label,
@@ -426,7 +496,7 @@ export function activeChips(
       if (field.type === 'account') return nameFrom(lookups.accounts ?? [], raw);
       if (field.type === 'stage') return nameFrom(lookups.stages ?? [], raw);
       if (field.type === 'source') return nameFrom(lookups.sources ?? [], raw);
-      if (field.type === 'boolean') return raw === 'true' ? 'Yes' : 'No';
+      if (field.type === 'boolean') return raw === 'true' ? m.common_yes() : m.common_no();
       return field.labelFor ? field.labelFor(raw) : raw;
     };
     const value = raws.map((raw) => show(raw as string)).join(', ');

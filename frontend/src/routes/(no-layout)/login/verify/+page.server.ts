@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Magic Link Verification Page
  *
@@ -24,13 +25,11 @@ import type { Actions, PageServerLoad } from './$types';
 
 type Schemas = components['schemas'];
 
-const MISSING = 'Missing verification token.';
-
 export const load: PageServerLoad = async ({ url }) => {
   if (eduplusEnabled()) redirect(303, '/login');
 
   if (!url.searchParams.get('token')) {
-    return { error: MISSING };
+    return { error: m.auth_missing_token() };
   }
   return {};
 };
@@ -43,7 +42,7 @@ export const actions: Actions = {
 
     const token = url.searchParams.get('token');
     if (!token) {
-      return fail(400, { error: MISSING });
+      return fail(400, { error: m.auth_missing_token() });
     }
 
     try {
@@ -80,7 +79,7 @@ export const actions: Actions = {
       });
     } catch (error) {
       const failure = error as { response?: { data?: { error?: unknown } } };
-      return fail(400, { error: failure.response?.data?.error || 'Verification failed' });
+      return fail(400, { error: failure.response?.data?.error || m.auth_verification_failed() });
     }
 
     // Success - redirect to org selection (same as Google OAuth)

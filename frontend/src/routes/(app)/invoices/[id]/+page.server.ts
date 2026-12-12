@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect, type ActionFailure } from '@sveltejs/kit';
 import {
   getInvoice,
@@ -44,7 +45,7 @@ export const actions: Actions = {
         const { error, fieldErrors } = saveRefusal(
           err,
           custom.definitions,
-          'Could not save these fields.'
+          m.billing_invoice_save_fields_failed()
         );
         return fail(apiStatus(err) === 404 ? 404 : 400, {
           fieldsError: error,
@@ -62,7 +63,7 @@ export const actions: Actions = {
       await sendInvoice({ cookies }, params.id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not send this invoice.')
+        error: readableError(err, m.billing_invoice_send_failed())
       });
     }
     return { sent: true };
@@ -84,7 +85,7 @@ export const actions: Actions = {
       );
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not record that payment.')
+        error: readableError(err, m.billing_payment_record_failed())
       });
     }
     return { paid: true };
@@ -96,7 +97,7 @@ export const actions: Actions = {
       await cancelInvoice({ cookies }, params.id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not cancel this invoice.')
+        error: readableError(err, m.billing_invoice_cancel_failed())
       });
     }
     return { cancelled: true };
@@ -112,7 +113,7 @@ export const actions: Actions = {
       created = await duplicateInvoice({ cookies }, params.id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not duplicate this invoice.')
+        error: readableError(err, m.billing_invoice_duplicate_failed())
       });
     }
     const newId = created?.invoice?.id;

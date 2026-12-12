@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Team and access: the ninth v2 module wired to the real API.
  *
@@ -112,7 +113,7 @@ function toMember(
   return {
     id: p.id,
     user_id: details.id,
-    name: details.name || details.email || 'Unnamed',
+    name: details.name || details.email || m.picker_unnamed(),
     email: details.email,
     role: p.role,
     is_active: p.is_active,

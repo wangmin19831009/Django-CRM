@@ -5,6 +5,7 @@
  * Used by SvelteKit server files during migration from Prisma to API.
  */
 
+import { getLocale } from '#lib/paraglide/runtime.js';
 import type { Cookies } from '@sveltejs/kit';
 import * as env from '$app/env/public';
 import { apiErrorBody, apiStatus, type ApiError, type ApiErrorBody } from '#lib/api-errors.js';
@@ -77,7 +78,8 @@ export async function apiRequest<T = unknown>(
   // Build request headers
   const requestHeaders: Record<string, string> = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...headers
+    ...headers,
+    'Accept-Language': getLocale()
   };
 
   // Add authentication

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listOrgTokens, createToken, revokeToken } from '#lib/server/v2/tokens.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -27,7 +28,8 @@ export const actions: Actions = {
     const name = form.get('name')?.toString().trim();
     const expires_at = expiryFromChoice(form.get('expiry')?.toString());
     const scopes = scopesFromChoice(form.get('access')?.toString());
-    if (!name) return fail(400, { create: { error: 'Give the token a name.' } });
+    if (!name)
+      return fail(400, { create: { error: m.settings_api_tokens_give_the_token_a_name() } });
 
     try {
       const res = await createToken({ cookies }, { name, expires_at, scopes });
@@ -46,8 +48,8 @@ export const actions: Actions = {
         create: {
           error:
             apiStatus(err) === 403
-              ? 'You do not have permission to create tokens here.'
-              : readableError(err, 'Could not create that token.')
+              ? m.settings_api_tokens_create_forbidden()
+              : readableError(err, m.settings_api_tokens_could_not_create_that_token())
         }
       });
     }
@@ -57,15 +59,15 @@ export const actions: Actions = {
   revoke: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which token?' });
+    if (!id) return fail(400, { error: m.settings_api_tokens_which_token() });
     try {
       await revokeToken({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'Only an admin can revoke tokens.'
-            : readableError(err, 'Could not revoke that token.')
+            ? m.settings_api_tokens_only_an_admin_can_revoke_tokens()
+            : readableError(err, m.settings_api_tokens_could_not_revoke_that_token())
       });
     }
     return { revoked: id };
@@ -85,8 +87,8 @@ export const actions: Actions = {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
         error:
           apiStatus(err) === 403
-            ? 'Only an admin can revoke tokens.'
-            : readableError(err, 'Could not load tokens to revoke.')
+            ? m.settings_api_tokens_only_an_admin_can_revoke_tokens()
+            : readableError(err, m.settings_api_tokens_could_not_load_tokens_to_revoke())
       });
     }
     if (!ids?.length) return { revokedOrphaned: 0 };

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Documents: a model with a full API and, until now, no screen anywhere.
@@ -49,8 +51,9 @@
       has no size the server could read, so it shows an em dash, not "0 kB". */
   function fileSize(bytes: number | null) {
     if (bytes == null) return '—';
-    if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
-    return `${Math.round(bytes / 1000)} kB`;
+    if (bytes >= 1_000_000)
+      return m.docs_list_size_megabytes({ size: (bytes / 1_000_000).toFixed(1) });
+    return m.docs_list_size_kilobytes({ size: Math.round(bytes / 1000) });
   }
 
   /**
@@ -64,53 +67,64 @@
    */
   function reachLabel(d: { shared_to: { name: string }[]; teams: unknown[] }) {
     const names = d.shared_to.map((p) => p.name.split(' ')[0]);
-    if (!names.length) return d.teams.length ? '' : 'Nobody yet';
-    if (names.length <= 2) return names.join(' and ');
-    return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+    if (!names.length) return d.teams.length ? '' : m.docs_list_nobody();
+    if (names.length === 1) return names[0];
+    if (names.length === 2) return m.docs_list_share_pair({ first: names[0], second: names[1] });
+    return m.docs_list_share_with_others({
+      names: names.slice(0, 2).join(', '),
+      count: names.length - 2
+    });
   }
 </script>
 
-<PageHeader title="Documents">
+<PageHeader title={m.nav_documents()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.active)}</span> active ·
-    <span class="v2-num">{count(totals.inactive)}</span> archived
+    {#each messageParts(({ count }) => m.docs_list_active_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.docs_list_archived_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.inactive)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn v2-btn-primary" href={resolve('documents/new')}><Upload />Upload</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('documents/new')}
+      ><Upload />{m.docs_upload_button()}</a
+    >
   {/snippet}
 </PageHeader>
 
 {#if page.url.search}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered list.
+    {m.docs_list_filtered_summary()}
   </p>
 {/if}
 
 <div class="v2-pad" style="padding-top:14px;flex:none">
   <div class="v2-stats">
     <StatCard
-      label="Given to nobody"
+      label={m.docs_list_unshared()}
       value={count(totals.unshared)}
       tone={totals.unshared ? 'clay' : 'slate'}
-      detail="Only the uploader and admins"
+      detail={m.docs_list_unshared_detail()}
     />
-    <StatCard label="Active" value={count(totals.active)} tone="ink" />
-    <StatCard label="Archived" value={count(totals.inactive)} tone="slate" />
-    <StatCard label="Total" value={count(totals.count)} tone="slate" />
+    <StatCard label={m.docs_list_active()} value={count(totals.active)} tone="ink" />
+    <StatCard label={m.docs_list_archived()} value={count(totals.inactive)} tone="slate" />
+    <StatCard label={m.docs_list_total()} value={count(totals.count)} tone="slate" />
   </div>
 </div>
 
-<FilterBar page="documents" url={page.url} meta="Newest first" />
+<FilterBar page="documents" url={page.url} meta={m.docs_list_newest_first()} />
 
 <div class="v2-scroll">
   {#if documents.length === 0}
-    <EmptyState
-      title="No documents yet"
-      body="Contracts, runbooks, price sheets. The things you send people often enough to stop hunting for. Share each one with the people or the team who need it; an unshared upload is visible only to you and to admins."
-    >
+    <EmptyState title={m.docs_list_empty_title()} body={m.docs_list_empty_body()}>
       {#snippet icon()}<FileText size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('documents/new')}>Upload a document</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('documents/new')}>{m.docs_upload_title()}</a>
       {/snippet}
     </EmptyState>
   {:else}
@@ -118,11 +132,11 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Document</th>
-            <th>Who can open it</th>
-            <th>Uploaded by</th>
-            <th class="v2-r">Size</th>
-            <th class="v2-r">Added</th>
+            <th>{m.docs_list_document()}</th>
+            <th>{m.docs_sharing_access()}</th>
+            <th>{m.docs_list_uploaded_by()}</th>
+            <th class="v2-r">{m.docs_list_size()}</th>
+            <th class="v2-r">{m.docs_list_added()}</th>
             <th></th>
           </tr>
         </thead>
@@ -189,7 +203,7 @@
                   <a
                     class="edit"
                     href={resolve(`documents/${d.id}/edit`)}
-                    title="Manage this document"
+                    title={m.docs_list_manage_document()}
                   >
                     <Pencil size={13} />
                   </a>
@@ -202,8 +216,12 @@
     </div>
 
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{documents.length}</span> of
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.docs_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{documents.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

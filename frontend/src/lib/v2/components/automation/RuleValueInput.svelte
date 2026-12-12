@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { withStored, type Field, type Option, type RuleValue } from '#lib/v2/automation.js';
 
   /**
@@ -14,7 +15,7 @@
     settableOnly = false,
     lostLabel = undefined,
     id,
-    label = 'Value',
+    label = m.common_value(),
     invalid = false,
     describedby = undefined
   }: {
@@ -104,7 +105,7 @@
     aria-invalid={invalid ? 'true' : undefined}
     aria-describedby={describedby}
   >
-    <option value={null}>Choose an option</option>
+    <option value={null}>{m.automation_choose_an_option()}</option>
     {#each groups as g (g.group)}
       {#if g.group}
         <optgroup label={g.group}>
@@ -124,9 +125,9 @@
     aria-invalid={invalid ? 'true' : undefined}
     aria-describedby={describedby}
   >
-    <option value={null}>Choose Yes or No</option>
-    <option value={true}>Yes</option>
-    <option value={false}>No</option>
+    <option value={null}>{m.automation_choose_yes_or_no()}</option>
+    <option value={true}>{m.common_yes()}</option>
+    <option value={false}>{m.common_no()}</option>
   </select>
 {:else if kind === 'person'}
   <select
@@ -137,7 +138,7 @@
     aria-invalid={invalid ? 'true' : undefined}
     aria-describedby={describedby}
   >
-    <option value={null}>Choose a person</option>
+    <option value={null}>{m.common_choose_a_person()}</option>
     {#each members as m (m.value)}<option value={m.value}>{m.label}</option>{/each}
   </select>
 {:else if kind === 'choices' || kind === 'people'}

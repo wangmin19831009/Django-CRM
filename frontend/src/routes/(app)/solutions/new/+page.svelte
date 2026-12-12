@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * New knowledge-base article.
@@ -68,40 +69,40 @@
    */
   let consequence = $derived.by(() => {
     if (isPublished && status === 'approved')
-      return { tone: 'moss', text: 'Live for customers to read, and suggested on tickets.' };
+      return { tone: 'moss', text: m.support_solutions_live_for_customers_to_read_and_suggested() };
     if (isPublished)
       return {
         tone: 'clay',
-        text: 'This will be refused: an article has to be approved before it can be published. Set the status to Approved, or leave it internal for now.'
+        text: m.support_solutions_this_will_be_refused_an_article_has()
       };
     if (status === 'approved')
       return {
         tone: 'clay',
-        text: 'Checked, but no customer can read it yet. Publishing is what releases it.'
+        text: m.support_solutions_checked_but_no_customer_can_read_it()
       };
     return {
       tone: 'slate',
-      text: 'Internal only. Agents can still search for it and attach it to a ticket.'
+      text: m.support_solutions_internal_only_agents_can_still_search_for()
     };
   });
 </script>
 
-<PageHeader title="New article" center width="760px">
+<PageHeader title={m.support_solutions_new_article()} center width="760px">
   {#snippet crumb()}
-    <a href={resolve('solutions')}><ChevronLeft size={13} />Knowledge base</a>
+    <a href={resolve('solutions')}><ChevronLeft size={13} />{m.nav_knowledge_base()}</a>
   {/snippet}
   {#snippet sub()}
-    Write the answer once, attach it to every ticket that asks
+    {m.support_solutions_write_the_answer_once_attach_it_to()}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('solutions')}>Cancel</a>
+    <a class="v2-btn" href={resolve('solutions')}>{m.common_cancel()}</a>
     <button
       class="v2-btn v2-btn-primary"
       type="submit"
       form="article-form"
       disabled={!ready || saving}
     >
-      {saving ? 'Saving…' : 'Save article'}
+      {saving ? m.common_saving() : m.support_solutions_save_article()}
     </button>
   {/snippet}
 </PageHeader>
@@ -132,30 +133,29 @@
 
       <div class="v2-card" style="padding:18px 20px">
         <label class="f">
-          <span>Title</span>
+          <span>{m.support_solutions_title()}</span>
           <input
             name="title"
             bind:value={title}
-            placeholder="Fixing an SSO login loop after an identity provider change"
+            placeholder={m.support_solutions_fixing_an_sso_login_loop_after_an()}
           />
           <!-- The title is what an agent scans in a list of forty under time
                pressure, so the guidance is about scanning, not SEO. -->
-          <em>Say the symptom the way a customer would report it, not the fix.</em>
+          <em>{m.support_solutions_say_the_symptom_the_way_a_customer()}</em>
         </label>
 
         <label class="f" style="margin-top:18px">
-          <span>Answer</span>
+          <span>{m.support_solutions_answer()}</span>
           <textarea
             name="description"
             rows="9"
             bind:value={description}
-            placeholder="What is happening, why, and the steps that resolve it."></textarea>
+            placeholder={m.support_solutions_what_is_happening_why_and_the_steps()}></textarea>
           <em>
             {#if description.trim().length && description.trim().length <= 20}
-              A few more words: this is the text an agent will paste to a customer.
+              {m.support_solutions_a_few_more_words_this_is_the()}
             {:else}
-              This is pasted into replies as-is, so write it to be read by the person with the
-              problem.
+              {m.support_solutions_this_is_pasted_into_replies_as_is_so_write_it_to()}
             {/if}
           </em>
         </label>
@@ -163,14 +163,13 @@
 
       {#if data.tags.length > 0}
         <div class="v2-card" style="padding:18px 20px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:4px">Tags</div>
+          <div class="v2-label" style="margin-bottom:4px">{m.common_tags()}</div>
           <!-- Tag names are internal. They file the article for agents and
                drive "related articles" in the portal, but the portal never
                prints them: this org's vocabulary includes things like "At
                Risk" and "VIP", written for deals rather than for customers. -->
           <p class="lead">
-            Internal filing. Customers never see these names, but articles sharing one are shown to
-            each other in the portal.
+            {m.support_solutions_internal_filing_customers_never_see_these_names()}
           </p>
           <div class="tags">
             {#each data.tags as tag (tag.id)}
@@ -184,33 +183,35 @@
       {/if}
 
       <div class="v2-card" style="padding:18px 20px;margin-top:14px">
-        <div class="v2-label" style="margin-bottom:4px">Review and visibility</div>
+        <div class="v2-label" style="margin-bottom:4px">
+          {m.support_solutions_review_and_visibility()}
+        </div>
         <p class="lead">
-          These are two separate facts about the article and this form keeps them separate.
+          {m.support_solutions_these_are_two_separate_facts_about_the()}
         </p>
 
         <div class="switches">
           <label class="f" style="max-width:220px">
-            <span>Review status</span>
+            <span>{m.support_solutions_review_status()}</span>
             <select name="status" bind:value={status}>
               {#each statuses as s (s)}
                 <option value={s}>{SOLUTION_STATUS_LABEL[s]}</option>
               {/each}
             </select>
             {#if !data.canRelease}
-              <em>Approving is an admin's call. It is what lets an article be published.</em>
+              <em>{m.support_solutions_approving_is_an_admins_call_it_is()}</em>
             {/if}
           </label>
 
           {#if data.canRelease}
             <div class="pub">
-              <span class="pub-label">Customer visibility</span>
+              <span class="pub-label">{m.support_solutions_customer_visibility()}</span>
               <div class="seg">
                 <button type="button" class:on={!isPublished} onclick={() => (isPublished = false)}>
-                  <EyeOff size={13} />Internal
+                  <EyeOff size={13} />{m.support_solutions_internal()}
                 </button>
                 <button type="button" class:on={isPublished} onclick={() => (isPublished = true)}>
-                  <Eye size={13} />Published
+                  <Eye size={13} />{m.support_solutions_published()}
                 </button>
               </div>
               <!-- A segmented control cannot post a value on its own. The

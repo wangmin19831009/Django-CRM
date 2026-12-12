@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Public CSAT survey page.
  *
@@ -26,7 +27,7 @@ export const load: PageServerLoad = async ({ params, fetch, url }) => {
     return { invalid: true, token: params.token };
   }
   if (!res.ok) {
-    return { error: `Server returned ${res.status}`, token: params.token };
+    return { error: m.csat_survey_server_status({ status: res.status }), token: params.token };
   }
   const data = (await res.json()) as Schemas['PublicCsatSurvey'];
   return {
@@ -54,7 +55,7 @@ export const actions: Actions = {
     const rating = Number(form.get('rating'));
     const comment = (form.get('comment')?.toString() || '').trim();
     if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
-      return fail(400, { error: 'Please pick a rating between 1 and 5.' });
+      return fail(400, { error: m.csat_survey_invalid_rating() });
     }
     const res = await fetch(`${API_BASE_URL}/public/csat/${params.token}/`, {
       method: 'POST',
@@ -62,15 +63,15 @@ export const actions: Actions = {
       body: JSON.stringify({ rating, comment })
     });
     if (res.status === 410) {
-      return fail(410, { error: 'This survey link has expired.' });
+      return fail(410, { error: m.csat_survey_expired() });
     }
     if (res.status === 409) {
-      return fail(409, { error: 'This survey is locked. The edit window has closed.' });
+      return fail(409, { error: m.csat_survey_locked() });
     }
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       return fail(res.status, {
-        error: body?.error || `Server returned ${res.status}`
+        error: body?.error || m.csat_survey_server_status({ status: res.status })
       });
     }
     return { success: true, rating, comment };

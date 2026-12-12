@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   getEscalationPolicies,
@@ -67,9 +68,11 @@ export const actions: Actions = {
       await createEscalationPolicy(event, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { create: { error: 'Only an admin can change escalation policies.' } });
+        return fail(403, { create: { error: m.settings_escalation_policy_change_forbidden() } });
       }
-      return fail(400, { create: { error: readableError(err, 'Could not add the policy.') } });
+      return fail(400, {
+        create: { error: readableError(err, m.settings_escalation_could_not_add_the_policy()) }
+      });
     }
     return { created: true };
   },
@@ -82,9 +85,11 @@ export const actions: Actions = {
       await updateEscalationPolicy(event, id, values);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { update: { error: 'Only an admin can change escalation policies.' } });
+        return fail(403, { update: { error: m.settings_escalation_policy_change_forbidden() } });
       }
-      return fail(400, { update: { error: readableError(err, 'Could not save the policy.') } });
+      return fail(400, {
+        update: { error: readableError(err, m.settings_escalation_could_not_save_the_policy()) }
+      });
     }
     return { updated: true };
   },
@@ -97,11 +102,13 @@ export const actions: Actions = {
     } catch (err) {
       if (apiStatus(err) === 403) {
         return fail(403, {
-          deactivate: { error: 'Only an admin can change escalation policies.' }
+          deactivate: { error: m.settings_escalation_policy_change_forbidden() }
         });
       }
       return fail(400, {
-        deactivate: { error: readableError(err, 'Could not turn the policy off.') }
+        deactivate: {
+          error: readableError(err, m.settings_escalation_could_not_turn_the_policy_off())
+        }
       });
     }
     return { deactivated: true };
@@ -121,10 +128,12 @@ export const actions: Actions = {
       await updateEscalationPolicy(event, id, { is_active: true });
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { activate: { error: 'Only an admin can change escalation policies.' } });
+        return fail(403, { activate: { error: m.settings_escalation_policy_change_forbidden() } });
       }
       return fail(400, {
-        activate: { error: readableError(err, 'Could not turn the policy on.') }
+        activate: {
+          error: readableError(err, m.settings_escalation_could_not_turn_the_policy_on())
+        }
       });
     }
     return { activated: true };
@@ -140,9 +149,11 @@ export const actions: Actions = {
       await deleteEscalationPolicy(event, id);
     } catch (err) {
       if (apiStatus(err) === 403) {
-        return fail(403, { remove: { error: 'Only an admin can change escalation policies.' } });
+        return fail(403, { remove: { error: m.settings_escalation_policy_change_forbidden() } });
       }
-      return fail(400, { remove: { error: readableError(err, 'Could not delete the policy.') } });
+      return fail(400, {
+        remove: { error: readableError(err, m.settings_escalation_could_not_delete_the_policy()) }
+      });
     }
     return { removed: true };
   }

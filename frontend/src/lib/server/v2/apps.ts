@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Industry apps (`/api/apps/`): the catalogue with this org's install state,
  * what an action would do, and install, upgrade and remove. Any member reads
@@ -72,41 +74,41 @@ export async function listApps(
 
 /** Preview item types in the order the confirmation lists them. */
 const TYPES = [
-  ['wording', 'Wording'],
-  ['object', 'Objects'],
-  ['field', 'Fields'],
-  ['pipeline', 'Pipelines'],
-  ['stage', 'Stages'],
-  ['tag', 'Tags'],
-  ['source', 'Lead sources'],
-  ['product', 'Products']
-];
+  ['wording', m.apps_wording],
+  ['object', m.nav_objects],
+  ['field', m.settings_objects_fields],
+  ['pipeline', m.settings_deal_pipelines_pipelines],
+  ['stage', m.apps_stages],
+  ['tag', m.common_tags],
+  ['source', m.settings_lead_sources_title],
+  ['product', m.billing_product_heading]
+] as const;
 
-const EFFECTS = {
-  add: 'Will add',
-  keep: 'Already here, kept as it is',
-  turn_off: 'Will turn off',
-  turn_on: 'Will turn back on',
-  restore_wording: 'Will go back to the default wording',
-  skipped_module: 'Skipped while its module is off',
-  add_by_hand: 'Not added: add this stage by hand',
-  conflict: 'Not added',
-  restore: 'Comes back'
-} as Record<string, string>;
+const EFFECTS = localizedLabels({
+  add: m.apps_will_add,
+  keep: m.apps_already_here_kept_as_it_is,
+  turn_off: m.apps_will_turn_off,
+  turn_on: m.apps_will_turn_back_on,
+  restore_wording: m.apps_will_go_back_to_the_default_wording,
+  skipped_module: m.apps_skipped_while_its_module_is_off,
+  add_by_hand: m.apps_not_added_add_this_stage_by_hand,
+  conflict: m.apps_not_added,
+  restore: m.apps_comes_back
+});
 
-const TARGETS = {
-  lead: 'leads',
-  contact: 'contacts',
-  account: 'accounts',
-  deal: 'deals',
-  opportunity: 'deals',
-  ticket: 'tickets',
-  case: 'tickets',
-  task: 'tasks',
-  invoice: 'invoices',
-  estimate: 'estimates',
-  recurring_invoice: 'recurring invoices'
-} as Record<string, string>;
+const TARGETS = localizedLabels({
+  lead: m.import_leads_noun,
+  contact: m.import_contacts_noun,
+  account: m.nav_search_accounts,
+  deal: m.nav_search_deals,
+  opportunity: m.nav_search_deals,
+  ticket: m.nav_search_tickets,
+  case: m.nav_search_tickets,
+  task: m.today_tasks_noun,
+  invoice: m.nav_search_invoices,
+  estimate: m.apps_estimates,
+  recurring_invoice: m.apps_recurring_invoices
+});
 
 type PreviewItem = { label: string; target: string; effect: string; effectLabel: string };
 
@@ -136,7 +138,7 @@ export function groupPreview(
   }
   const known = TYPES.filter(([type]) => byType.has(type)).map(([type, label]) => ({
     type,
-    label,
+    label: label(),
     items: byType.get(type) ?? []
   }));
   const other = [...byType.keys()]
@@ -192,19 +194,22 @@ export async function removeApp(cookies: CookieReader, id: string) {
   return resp?.app ? toApp(resp.app) : null;
 }
 
-const VERB = {
-  install: 'install',
-  upgrade: 'update',
-  remove: 'remove'
-} as Record<string, string>;
+const REFUSALS = {
+  install: { forbidden: m.error_admin_app_install, failed: m.error_app_install_failed },
+  upgrade: { forbidden: m.error_admin_app_upgrade, failed: m.error_app_upgrade_failed },
+  remove: { forbidden: m.error_admin_app_remove, failed: m.error_app_remove_failed }
+};
 
 /**
  * A refused action as one sentence. A 409 carries the server's own reason
  * (nothing new to add, not installed).
  */
 export function appRefusal(err: unknown, action: string) {
-  const verb = VERB[action] ?? 'change';
-  if (apiStatus(err) === 403) return `Only an organization admin can ${verb} an app.`;
-  if (apiStatus(err) === 404) return 'That app is not in the catalogue.';
-  return readableError(err, `Could not ${verb} this app.`);
+  const copy =
+    action === 'install' || action === 'upgrade' || action === 'remove'
+      ? REFUSALS[action]
+      : { forbidden: m.error_admin_app_change, failed: m.error_app_change_failed };
+  if (apiStatus(err) === 403) return copy.forbidden();
+  if (apiStatus(err) === 404) return m.error_that_app_is_not_in_the_catalogue();
+  return readableError(err, copy.failed());
 }

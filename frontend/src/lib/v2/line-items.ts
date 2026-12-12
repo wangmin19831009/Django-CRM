@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The arithmetic the invoice and estimate builders share.
  *
@@ -170,8 +171,9 @@ const cents = (v: number) => Math.round(v * 100) / 100;
  */
 function discountError(type: string, value: Figure, cap: number, capMessage: string) {
   const v = num(value);
-  if (v < 0) return 'A discount cannot be negative.';
-  if (type === 'PERCENTAGE') return v > 100 ? 'A percentage discount cannot exceed 100.' : '';
+  if (v < 0) return m.line_items_a_discount_cannot_be_negative();
+  if (type === 'PERCENTAGE')
+    return v > 100 ? m.line_items_a_percentage_discount_cannot_exceed_100() : '';
   return v > cents(cap) ? capMessage : '';
 }
 
@@ -180,7 +182,9 @@ function discountError(type: string, value: Figure, cap: number, capMessage: str
  * discount only once a type is chosen, so no type is nothing to check.
  */
 export const documentDiscountError = (type: string, value: Figure, subtotal: number) =>
-  type ? discountError(type, value, subtotal, 'A discount cannot exceed the subtotal.') : '';
+  type
+    ? discountError(type, value, subtotal, m.line_items_a_discount_cannot_exceed_the_subtotal())
+    : '';
 
 /**
  * A line's own discount against its gross. A line only carries one from the
@@ -193,7 +197,7 @@ export const lineDiscountError = (line: Line) =>
         line.discount_type ?? '',
         line.discount_value,
         num(line.quantity) * num(line.unit_price),
-        "A discount cannot exceed the line's amount."
+        m.line_items_a_discount_cannot_exceed_the_lines_amount()
       )
     : '';
 
@@ -203,9 +207,9 @@ export const lineDiscountError = (line: Line) =>
  */
 export function taxRateError(value: Figure) {
   const v = num(value);
-  if (v < 0) return 'Tax rate cannot be negative.';
-  return v > 100 ? 'Tax rate cannot exceed 100.' : '';
+  if (v < 0) return m.line_items_tax_rate_cannot_be_negative();
+  return v > 100 ? m.line_items_tax_rate_cannot_exceed_100() : '';
 }
 
 export const shippingError = (value: Figure) =>
-  num(value) < 0 ? 'Shipping cannot be negative.' : '';
+  num(value) < 0 ? m.line_items_shipping_cannot_be_negative() : '';

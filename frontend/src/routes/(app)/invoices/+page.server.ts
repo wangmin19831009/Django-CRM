@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listInvoices, sendInvoice } from '#lib/server/v2/invoices.js';
 import { invoiceListQuery } from '#lib/server/v2/list-queries.js';
@@ -58,13 +59,13 @@ export const actions: Actions = {
   send: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which invoice?' });
+    if (!id) return fail(400, { error: m.billing_invoice_missing_id() });
 
     try {
       await sendInvoice({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 404 ? 404 : 400, {
-        error: readableError(err, 'Could not send that invoice.')
+        error: readableError(err, m.billing_invoice_send_list_failed())
       });
     }
     return { sent: id };

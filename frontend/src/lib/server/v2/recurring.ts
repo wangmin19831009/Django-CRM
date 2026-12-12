@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Recurring invoices: the sixteenth v2 module, third of the invoices sub-pages.
  *
@@ -95,9 +96,9 @@ function monthlyRunRate(s: ScheduleRow) {
 function toRow(row: Schemas['RecurringInvoiceList']) {
   return {
     id: row.id,
-    title: row.title || '(untitled schedule)',
+    title: row.title || m.recurring_untitled_schedule(),
     is_active: Boolean(row.is_active),
-    account: { id: row.account ?? null, name: row.account_name ?? '(no account)' },
+    account: { id: row.account ?? null, name: row.account_name ?? m.estimates_no_account() },
     contact: row.contact_name ?? row.client_name ?? '',
     frequency: row.frequency,
     custom_days: row.custom_days ?? null,
@@ -290,15 +291,16 @@ export async function createRecurringInvoice(
   { cookies }: { cookies: Cookies },
   values: RecurringValues
 ): Promise<Schemas['RecurringInvoice']> {
-  if (!values.account_id) throw new Error('Choose an account.');
-  if (!values.contact_id) throw new Error('Choose a contact.');
-  if (!(values.title ?? '').toString().trim()) throw new Error('Give the schedule a title.');
+  if (!values.account_id) throw new Error(m.billing_form_account_required());
+  if (!values.contact_id) throw new Error(m.billing_form_contact_required());
+  if (!(values.title ?? '').toString().trim())
+    throw new Error(m.recurring_give_the_schedule_a_title());
   if (values.frequency === 'CUSTOM' && !values.custom_days) {
-    throw new Error('A custom frequency needs an interval in days.');
+    throw new Error(m.recurring_a_custom_frequency_needs_an_interval_in_days());
   }
   // The server's rule: a schedule that mails each invoice needs a line.
   if (values.auto_send && !values.line_items?.length) {
-    throw new Error('Add at least one line before turning on auto-send.');
+    throw new Error(m.billing_recurring_auto_send_requires_line());
   }
 
   const body = buildBody(CREATE_FIELDS, values);

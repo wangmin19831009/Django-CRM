@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -24,7 +25,12 @@
   import Pill from '#lib/v2/components/Pill.svelte';
   import Avatar from '#lib/v2/components/Avatar.svelte';
   import { relativeDays, longDate, shortDate, daysSince } from '#lib/v2/format.js';
-  import { TASK_PRIORITY_TONE, TASK_STATUS_TONE } from '#lib/v2/enums.js';
+  import {
+    TASK_PRIORITY_TONE,
+    TASK_PRIORITY_LABEL,
+    TASK_STATUS_TONE,
+    TASK_STATUS_LABEL
+  } from '#lib/v2/enums.js';
   import { enhance } from '$app/forms';
   import {
     ChevronRight,
@@ -61,14 +67,14 @@
     if (task.is_done) return null;
     if (late) {
       return {
-        label: `${late} ${late === 1 ? 'day' : 'days'} late`,
-        text: `This was due ${longDate(task.due_date)}. Finish it or move the date. Leaving it late does neither.`
+        label: m.work_tasks_days_late({ count: late }),
+        text: m.work_tasks_overdue_hint({ date: longDate(task.due_date) })
       };
     }
     if (!task.due_date) {
       return {
-        label: 'No due date',
-        text: 'Nothing will bring this back to your attention. Give it a date, or close it if it is not really a task.'
+        label: m.work_tasks_no_due_date(),
+        text: m.work_tasks_no_due_date_hint()
       };
     }
     return null;
@@ -117,7 +123,7 @@
    */
   function metaFor(e: { type: string; by: string | null; at: string }) {
     const parts = [];
-    if (e.type === 'file') parts.push('Attached');
+    if (e.type === 'file') parts.push(m.work_tasks_attached());
     if (e.by) parts.push(e.by);
     parts.push(relativeDays(e.at));
     return parts.join(' · ');
@@ -125,8 +131,8 @@
 
   function dayGroup(iso: string) {
     const n = daysSince(iso);
-    if (n === 0) return 'Today';
-    if (n === 1) return 'Yesterday';
+    if (n === 0) return m.format_today();
+    if (n === 1) return m.format_yesterday();
     return shortDate(iso);
   }
 
@@ -160,30 +166,36 @@
         class="done-toggle"
         class:done={task.is_done}
         type="submit"
-        aria-label={task.is_done ? 'Reopen task' : 'Mark task done'}
-        title={task.is_done ? 'Reopen task' : 'Mark done'}
+        aria-label={task.is_done ? m.work_tasks_reopen_task() : m.work_tasks_mark_task_done()}
+        title={task.is_done ? m.work_tasks_reopen_task() : m.work_tasks_mark_done()}
       >
         {#if task.is_done}<CircleCheck size={24} />{:else}<Circle size={24} />{/if}
       </button>
     </form>
   {/snippet}
   {#snippet crumb()}
-    <a href={resolve('tasks')}>Tasks</a>
+    <a href={resolve('tasks')}>{m.nav_tasks()}</a>
     <ChevronRight size={12} />
-    <span>{task.status}</span>
+    <span>{TASK_STATUS_LABEL[task.status] ?? task.status}</span>
   {/snippet}
   {#snippet sub()}
     {[
-      task.related ? `on ${task.related.name}` : 'not attached to a record',
-      task.due_date ? `due ${relativeDays(task.due_date)}` : 'no due date',
-      task.assigned_names.length ? task.assigned_names.join(', ') : 'nobody assigned'
+      task.related
+        ? m.work_tasks_parent_summary({ name: task.related.name })
+        : m.work_tasks_unattached_summary(),
+      task.due_date
+        ? m.work_tasks_due_summary({ date: relativeDays(task.due_date) })
+        : m.work_tasks_undated_row(),
+      task.assigned_names.length
+        ? task.assigned_names.join(', ')
+        : m.work_tasks_unassigned_summary()
     ].join(' · ')}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve(`tasks/${task.id}/edit`)}>Edit</a>
+    <a class="v2-btn" href={resolve(`tasks/${task.id}/edit`)}>{m.common_edit()}</a>
     {#if canDelete}
       <form method="POST" action="?/delete" use:enhance>
-        <button class="v2-btn" type="submit">Delete</button>
+        <button class="v2-btn" type="submit">{m.common_delete()}</button>
       </form>
     {/if}
   {/snippet}
@@ -206,7 +218,7 @@
         {/if}
 
         {#if task.description}
-          <div class="v2-label" style="margin-bottom:10px">Note</div>
+          <div class="v2-label" style="margin-bottom:10px">{m.work_tasks_note()}</div>
           <article
             class="v2-card"
             style="padding:16px 18px;max-width:70ch;font-size:13.5px;line-height:1.65;white-space:pre-wrap"
@@ -215,7 +227,7 @@
           </article>
         {:else}
           <p class="v2-sub" style="font-size:12.5px;max-width:70ch;margin:0">
-            No note on this task. The title is all anyone else has to go on.
+            {m.work_tasks_no_note_hint()}
           </p>
         {/if}
 
@@ -224,16 +236,19 @@
         <RelatedRecords {related} error={form?.related?.error} />
 
         <div class="act-head">
-          <div class="v2-label">Activity</div>
+          <div class="v2-label">{m.work_tasks_activity()}</div>
           {#if hasFiles}
             <!-- Only real kinds. There is no status/started/moved split because
                  a Task has no history table to draw one from. -->
-            <div class="seg" role="tablist" aria-label="Filter activity">
-              <button class:on={filter === 'all'} onclick={() => (filter = 'all')}>All</button>
-              <button class:on={filter === 'comments'} onclick={() => (filter = 'comments')}
-                >Comments</button
+            <div class="seg" role="tablist" aria-label={m.work_tasks_filter_activity()}>
+              <button class:on={filter === 'all'} onclick={() => (filter = 'all')}
+                >{m.common_all()}</button
               >
-              <button class:on={filter === 'files'} onclick={() => (filter = 'files')}>Files</button
+              <button class:on={filter === 'comments'} onclick={() => (filter = 'comments')}
+                >{m.work_tasks_comments()}</button
+              >
+              <button class:on={filter === 'files'} onclick={() => (filter = 'files')}
+                >{m.work_tasks_files()}</button
               >
             </div>
           {/if}
@@ -259,27 +274,27 @@
             };
           }}
         >
-          <label class="v2-sr-only" for="comment">Add a comment</label>
+          <label class="v2-sr-only" for="comment">{m.work_tasks_add_a_comment()}</label>
           <textarea
             id="comment"
             name="comment"
             rows="3"
             bind:value={comment}
             class="note-input"
-            placeholder="What happened? Anyone on this task will see it."></textarea>
+            placeholder={m.work_tasks_comment_placeholder()}></textarea>
           <div class="note-actions">
             <button class="v2-btn v2-btn-primary" type="submit" disabled={saving || !canSubmit}>
               {saving
-                ? 'Saving…'
+                ? m.common_saving()
                 : comment.trim()
-                  ? 'Comment'
+                  ? m.work_tasks_comment()
                   : fileName
-                    ? 'Attach file'
-                    : 'Comment'}
+                    ? m.work_tasks_attach_file()
+                    : m.work_tasks_comment()}
             </button>
             <label class="v2-btn" class:has-file={fileName}>
               <Paperclip size={14} />
-              <span class="attach-label">{fileName || 'Attach file'}</span>
+              <span class="attach-label">{fileName || m.work_tasks_attach_file()}</span>
               <input
                 bind:this={fileInput}
                 type="file"
@@ -293,7 +308,7 @@
                 type="button"
                 class="v2-btn-quiet clear-file"
                 onclick={clearFile}
-                title="Remove file"
+                title={m.common_remove_file()}
               >
                 <X size={13} />
               </button>
@@ -332,7 +347,7 @@
             {/if}
           {:else}
             <p class="v2-sub" style="font-size:12.5px">
-              Nothing logged yet. The first comment you add shows up here.
+              {m.work_tasks_empty_activity()}
             </p>
           {/each}
         </div>
@@ -341,42 +356,50 @@
   </div>
 
   <aside class="v2-rail">
-    <div class="v2-label v2-rail-head">Task</div>
+    <div class="v2-label v2-rail-head">{m.work_tasks_task()}</div>
     <dl class="v2-kv">
-      <dt>Status</dt>
-      <dd><Pill tone={TASK_STATUS_TONE[task.status]}>{task.status}</Pill></dd>
-      <dt>Priority</dt>
-      <dd><Pill tone={TASK_PRIORITY_TONE[task.priority]}>{task.priority}</Pill></dd>
-      <dt>Due</dt>
+      <dt>{m.common_status()}</dt>
+      <dd>
+        <Pill tone={TASK_STATUS_TONE[task.status]}
+          >{TASK_STATUS_LABEL[task.status] ?? task.status}</Pill
+        >
+      </dd>
+      <dt>{m.common_priority()}</dt>
+      <dd>
+        <Pill tone={TASK_PRIORITY_TONE[task.priority]}
+          >{TASK_PRIORITY_LABEL[task.priority] ?? task.priority}</Pill
+        >
+      </dd>
+      <dt>{m.work_tasks_due()}</dt>
       <dd style={late ? 'color:var(--v2-rust);font-weight:600' : ''}>
         {#if !task.due_date}
-          <span class="v2-muted">not set</span>
+          <span class="v2-muted">{m.work_tasks_unset_value()}</span>
         {:else if late}
-          {longDate(task.due_date)} · {late}d late
+          {m.work_tasks_overdue_date({ date: longDate(task.due_date), count: late })}
         {:else}
           {longDate(task.due_date)}
         {/if}
       </dd>
-      <dt>Attached to</dt>
+      <dt>{m.work_tasks_attached_to()}</dt>
       <dd>
         {#if task.related}
           <a href={resolve(asInternalPath(task.related.href))}>{task.related.name}</a>
           <span class="v2-sub" style="display:block;font-size:11.5px">{task.related.kind}</span>
         {:else}
-          <span class="v2-muted">nothing</span>
+          <span class="v2-muted">{m.work_tasks_no_attachment()}</span>
         {/if}
       </dd>
-      <dt>Created</dt>
+      <dt>{m.work_tasks_created()}</dt>
       <dd>{longDate(task.created_at)}</dd>
     </dl>
 
-    <div class="v2-label v2-rail-head">Assigned to</div>
+    <div class="v2-label v2-rail-head">{m.work_tasks_assigned_to()}</div>
     <!-- A multi-select, not a single one. `assigned_to` is many-to-many and
          the API rewrites the whole list on every save, so a one-owner picker
          would silently drop co-assignees, and the seeded org has tasks with
          two. -->
     <form method="POST" action="?/assign" use:enhance style="padding:0 16px 16px">
-      <label class="v2-sr-only" for="assigned_to">Assigned to</label>
+      <label class="v2-sr-only" for="assigned_to">{m.work_tasks_assigned_to()}</label>
       <select
         id="assigned_to"
         name="assigned_to"
@@ -391,13 +414,13 @@
         {/each}
       </select>
       <p class="v2-sub" style="font-size:11px;margin:6px 0 8px">
-        Hold ⌘ or Ctrl to pick more than one. Clearing the list leaves the task with nobody on it.
+        {m.work_tasks_assignment_multi_select_hint()}
       </p>
-      <button class="v2-btn" type="submit">Save</button>
+      <button class="v2-btn" type="submit">{m.common_save()}</button>
     </form>
 
     {#if contacts.length}
-      <div class="v2-label v2-rail-head">People</div>
+      <div class="v2-label v2-rail-head">{m.work_tasks_people()}</div>
       <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
         {#each contacts as person (person.id)}
           <a

@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Interactions: calls, meetings, emails, WhatsApp and texts logged on a
  * record, plus the enquiries lead intake writes. Labels and formatting only,
@@ -7,30 +9,30 @@
 /** What a person may log. `enquiry` is written by lead intake, never a form. */
 export const LOGGABLE_KINDS = ['call', 'meeting', 'email', 'whatsapp', 'sms'];
 
-export const KIND_LABEL: Record<string, string> = {
-  call: 'Call',
-  meeting: 'Meeting',
-  email: 'Email',
-  whatsapp: 'WhatsApp',
-  sms: 'Text',
-  enquiry: 'Enquiry'
-};
+export const KIND_LABEL = localizedLabels({
+  call: m.activity_kind_call,
+  meeting: m.activity_kind_meeting,
+  email: m.activity_kind_email,
+  whatsapp: m.activity_kind_whatsapp,
+  sms: m.activity_kind_sms,
+  enquiry: m.activity_kind_enquiry
+});
 
 export const CALL_OUTCOMES = ['connected', 'no_answer', 'voicemail', 'busy', 'wrong_number'];
 
-export const OUTCOME_LABEL: Record<string, string> = {
-  connected: 'Connected',
-  no_answer: 'No answer',
-  voicemail: 'Voicemail',
-  busy: 'Busy',
-  wrong_number: 'Wrong number'
-};
+export const OUTCOME_LABEL = localizedLabels({
+  connected: m.activity_outcome_connected,
+  no_answer: m.activity_outcome_no_answer,
+  voicemail: m.activity_outcome_voicemail,
+  busy: m.activity_outcome_busy,
+  wrong_number: m.activity_outcome_wrong_number
+});
 
-const ENQUIRY_VIA: Record<string, string> = {
-  webform: 'web form',
-  intake: 'lead webhook',
-  email: 'email'
-};
+const ENQUIRY_VIA = localizedLabels({
+  webform: m.activity_via_webform,
+  intake: m.activity_via_intake,
+  email: m.activity_via_email
+});
 
 /**
  * The line a timeline shows for one interaction: "Outgoing call", "Email
@@ -46,16 +48,17 @@ export function interactionTitle({
   origin?: string;
 }) {
   const inbound = direction === 'inbound';
-  if (kind === 'call') return inbound ? 'Incoming call' : 'Outgoing call';
-  if (kind === 'meeting') return 'Meeting';
-  if (kind === 'email') return inbound ? 'Email received' : 'Email sent';
-  if (kind === 'whatsapp') return inbound ? 'WhatsApp received' : 'WhatsApp sent';
-  if (kind === 'sms') return inbound ? 'Text received' : 'Text sent';
+  if (kind === 'call') return inbound ? m.activity_incoming_call() : m.activity_outgoing_call();
+  if (kind === 'meeting') return m.activity_meeting();
+  if (kind === 'email') return inbound ? m.activity_email_received() : m.activity_email_sent();
+  if (kind === 'whatsapp')
+    return inbound ? m.activity_whats_app_received() : m.activity_whats_app_sent();
+  if (kind === 'sms') return inbound ? m.activity_text_received() : m.activity_text_sent();
   if (kind === 'enquiry') {
     const via = origin && origin !== 'manual' ? (ENQUIRY_VIA[origin] ?? origin) : '';
-    return via ? `Enquiry via ${via}` : 'Enquiry';
+    return via ? m.activity_enquiry_via({ via }) : m.activity_enquiry();
   }
-  return 'Activity';
+  return m.activity_title();
 }
 
 /**
@@ -67,12 +70,17 @@ export function spanText(seconds: number | null | undefined) {
   const s = Number(seconds);
   if (!Number.isFinite(s)) return '';
   const mins = Math.floor(Math.max(0, s) / 60);
-  if (mins < 1) return 'under a minute';
-  if (mins < 60) return `${mins} min`;
+  if (mins < 1) return m.activity_under_a_minute();
+  if (mins < 60) return m.activity_minutes_short({ mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return mins % 60 ? `${hours} h ${mins % 60} min` : `${hours} h`;
+  if (hours < 24)
+    return mins % 60
+      ? m.activity_hours_minutes({ hours, minutes: mins % 60 })
+      : m.activity_hours_short({ hours });
   const days = Math.floor(hours / 24);
-  return hours % 24 ? `${days} d ${hours % 24} h` : `${days} d`;
+  return hours % 24
+    ? m.activity_days_hours({ days, hours: hours % 24 })
+    : m.activity_days_short({ days });
 }
 
 /** Seconds from `iso` to `now`, or null when `iso` is not a date. */
@@ -85,7 +93,7 @@ export function secondsSince(iso: string | null | undefined, now: Date = new Dat
 /** A call's length, "about 4 min" when the phone estimated it. */
 export function durationText(seconds: number | null | undefined, estimated = false) {
   const text = spanText(seconds);
-  return text && estimated ? `about ${text}` : text;
+  return text && estimated ? m.activity_estimated({ text }) : text;
 }
 
 /**

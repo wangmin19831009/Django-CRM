@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
 
@@ -37,6 +38,7 @@ import path from 'node:path';
  * be run from `frontend/`.
  */
 export default defineConfig({
+  plugins: [paraglideVitePlugin({ project: './project.inlang' })],
   test: {
     // Server modules only. They are plain functions over `apiRequest`, so they
     // need no DOM, and a node environment keeps the run fast.

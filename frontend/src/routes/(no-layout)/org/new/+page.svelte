@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import '../../../../app.css';
   import '#lib/v2/styles/v2.css';
@@ -42,20 +43,20 @@
 </script>
 
 <svelte:head>
-  <title>Create organisation · BottleCRM</title>
+  <title>{m.user_org_create_title()}</title>
 </svelte:head>
 
 <div class="v2-root v2-auth">
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
       <img src={imgLogo} alt="" />
-      <b>BottleCRM</b>
+      <b>{m.common_brand()}</b>
     </a>
 
     <div class="v2-auth-card">
       <div class="v2-auth-head">
-        <h1>Create organisation</h1>
-        <p>Set up a new workspace for your team.</p>
+        <h1>{m.user_org_create_organisation()}</h1>
+        <p>{m.user_org_create_intro()}</p>
       </div>
 
       <form
@@ -70,21 +71,21 @@
         }}
       >
         <div class="v2-field">
-          <label for="org_name">Organisation name</label>
+          <label for="org_name">{m.user_org_organisation_name()}</label>
           <input
             type="text"
             id="org_name"
             name="org_name"
             class="v2-input"
-            placeholder="e.g. Acme Inc."
+            placeholder={m.user_org_e_g_acme_inc()}
             required
             disabled={isSubmitting || !!form?.data}
           />
-          <p class="v2-hint">This becomes your workspace name in BottleCRM.</p>
+          <p class="v2-hint">{m.user_org_name_hint()}</p>
         </div>
 
         <div class="v2-field">
-          <label for="timezone">Time zone</label>
+          <label for="timezone">{m.user_org_time_zone()}</label>
           <select
             id="timezone"
             name="timezone"
@@ -97,17 +98,15 @@
             {/each}
           </select>
           <p class="v2-hint">
-            Sets when a day starts here, so "due today" and "overdue" mean what your team expects.
-            You can change it later in Settings.
+            {m.user_org_timezone_hint()}
           </p>
         </div>
 
         {#if packs.length > 0}
           <fieldset class="v2-field pack-choice">
-            <legend>What kind of business is this?</legend>
+            <legend>{m.user_org_industry_prompt()}</legend>
             <p class="v2-hint" style="margin-top:0">
-              Installs an industry app: a starter pipeline, tags, fields and sample records. You can
-              change any of it, or remove the app, in Settings › Apps.
+              {m.user_org_industry_hint()}
             </p>
 
             <label class="pack-opt">
@@ -119,8 +118,8 @@
                 disabled={isSubmitting || !!form?.data}
               />
               <span class="pack-opt-body">
-                <b>Skip for now</b>
-                <span class="v2-hint" style="margin:0">Start with a blank workspace.</span>
+                <b>{m.user_org_skip_for_now()}</b>
+                <span class="v2-hint" style="margin:0">{m.user_org_blank_workspace_hint()}</span>
               </span>
             </label>
 
@@ -147,9 +146,9 @@
           <div class="v2-auth-note v2-auth-note-bad" style="margin-bottom:14px">
             <AlertCircle />
             <div>
-              <b>Couldn't create organisation</b>
+              <b>{m.user_org_couldnt_create_organisation()}</b>
               <div style="font-weight:400;margin-top:2px">
-                {form.error.name || 'Please try again.'}
+                {form.error.name || m.user_org_please_try_again()}
               </div>
             </div>
           </div>
@@ -159,8 +158,10 @@
           <div class="v2-auth-note v2-auth-note-ok" style="margin-bottom:14px">
             <Check />
             <div>
-              <b>Organisation created</b>
-              <div style="font-weight:400;margin-top:2px">Taking you to your workspaces…</div>
+              <b>{m.user_org_organisation_created()}</b>
+              <div style="font-weight:400;margin-top:2px">
+                {m.user_org_taking_you_to_your_workspaces()}
+              </div>
             </div>
           </div>
         {/if}
@@ -172,12 +173,12 @@
         >
           {#if isSubmitting}
             <span class="v2-spin"></span>
-            <span>Creating…</span>
+            <span>{m.user_org_creating()}</span>
           {:else if form?.data}
             <Check size={15} />
-            <span>Created</span>
+            <span>{m.user_org_created()}</span>
           {:else}
-            <span>Create organisation</span>
+            <span>{m.user_org_create_organisation()}</span>
           {/if}
         </button>
       </form>
@@ -185,7 +186,8 @@
 
     <div class="v2-auth-foot">
       <a href={resolve('org')} style="display:inline-flex;align-items:center;gap:5px">
-        <ArrowLeft size={13} /> Back to organisations
+        <ArrowLeft size={13} />
+        {m.user_org_back_to_organisations()}
       </a>
     </div>
   </div>
