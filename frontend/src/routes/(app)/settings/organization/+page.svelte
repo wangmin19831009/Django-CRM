@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The organisation itself (read view).
@@ -55,8 +56,11 @@
 <PageHeader title={m.settings_organization_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_organization_member_count()}
-    <span class="v2-num">{count(org.member_count)}</span>
+    {#each messageParts(({ count }) => m.settings_organization_member_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(org.member_count)}</span>
+      {/if}
+    {/each}
     · {m.settings_organization_created_on({ date: shortDate(org.created_at) })}
   {/snippet}
   {#snippet actions()}
@@ -101,10 +105,13 @@
             <div style="display:flex;gap:10px;align-items:flex-start">
               <FileText size={16} style="color:var(--v2-slate);flex:none;margin-top:2px" />
               <p class="v2-sub" style="font-size:12.5px;margin:0;line-height:1.5">
-                {m.settings_organization_customer_details_documents()}
-                <a href={resolve('invoices/templates')} style="color:inherit"
-                  >{m.settings_organization_invoice_templates()}</a
-                >.
+                {#each messageParts(({ link }) => m.settings_organization_customer_documents( { link } ), 'link') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<a href={resolve('invoices/templates')} style="color:inherit"
+                      >{m.settings_organization_invoice_templates()}</a
+                    >
+                  {/if}
+                {/each}
               </p>
             </div>
           </div>
@@ -242,10 +249,13 @@
                 {m.settings_organization_api_key_title()}
               </div>
               <p class="v2-sub" style="font-size:12.5px;margin:5px 0 0;line-height:1.5">
-                {m.settings_organization_api_key_hint()}
-                <a href={resolve('settings/api-tokens')} style="color:inherit"
-                  >{m.settings_organization_api_tokens()}</a
-                >{m.settings_organization_api_tokens_hint()}
+                {#each messageParts(({ link }) => m.settings_organization_api_token_guidance( { link } ), 'link') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<a href={resolve('settings/api-tokens')} style="color:inherit"
+                      >{m.settings_organization_api_tokens()}</a
+                    >
+                  {/if}
+                {/each}
               </p>
             </div>
           </div>

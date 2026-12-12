@@ -8,11 +8,7 @@
 </script>
 
 <svelte:head>
-  <title
-    >{m.auth_error_title({
-      title: status === 403 ? m.auth_access_denied() : m.auth_sign_in()
-    })}</title
-  >
+  <title>{status === 403 ? m.auth_denied_document_title() : m.auth_sign_in_document_title()}</title>
 </svelte:head>
 
 <main class="v2-root v2-auth">

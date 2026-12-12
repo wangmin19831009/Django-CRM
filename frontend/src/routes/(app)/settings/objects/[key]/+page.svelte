@@ -364,9 +364,11 @@
               <div class="v2-field">
                 <label for="f-linked">{m.settings_objects_links_to()}</label>
                 <div id="f-linked" style="font-size:13px">
-                  {targetLabel(current.target)}, {current.many
-                    ? m.settings_objects_linked_many()
-                    : m.settings_objects_linked_one()}
+                  {(current.many
+                    ? m.settings_objects_linked_many_records
+                    : m.settings_objects_linked_one_records)({
+                    target: targetLabel(current.target) ?? ''
+                  })}
                 </div>
                 <p class="v2-hint">{m.settings_objects_fixed_after_creation()}</p>
               </div>

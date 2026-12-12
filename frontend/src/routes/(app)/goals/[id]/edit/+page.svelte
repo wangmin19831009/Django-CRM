@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { untrack, tick } from 'svelte';
   import { enhance } from '$app/forms';
@@ -255,9 +256,14 @@
         <button class="v2-btn v2-btn-primary" type="submit">{m.work_goals_save_goal()}</button>
         <a class="v2-btn" href={resolve('goals')}>{m.common_cancel()}</a>
         <span class="v2-sub" style="margin-left:auto;font-size:12px">
-          {m.work_goals_required_fields_done()}
-          <span class="v2-num">{REQUIRED.filter((f) => !errors[f]).length}</span>
-          / <span class="v2-num">{REQUIRED.length}</span>
+          {#each messageParts(({ done, total }) => m.work_goals_required_progress( { done, total } ), 'done', 'total') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else if part.slot === 'done'}<span class="v2-num"
+                >{REQUIRED.filter((f) => !errors[f]).length}</span
+              >
+            {:else}<span class="v2-num">{REQUIRED.length}</span>
+            {/if}
+          {/each}
         </span>
       </div>
     </form>

@@ -143,10 +143,12 @@ export function rowBurn(
   const pick = hours && (!amount || hours.percent >= amount.percent) ? 'hours' : 'amount';
   const meter = pick === 'hours' ? hours : amount;
   if (!meter) return null;
-  const noun = pick === 'hours' ? m.projects_budget_hours_noun() : m.projects_budget_noun();
   return {
     kind: pick,
-    label: m.work_projects_hours_budget_used({ percent: meter.percent, budget: noun }),
+    label:
+      pick === 'hours'
+        ? m.work_projects_budget_hours_percent({ percent: meter.percent })
+        : m.work_projects_budget_amount_percent({ percent: meter.percent }),
     ...meter
   };
 }
@@ -161,12 +163,15 @@ export function budgetNotificationText(data: unknown): string | null {
   if (kind !== 'hours' && kind !== 'amount') return null;
   if (typeof project !== 'string' || !project.trim()) return null;
   if (typeof percent !== 'number' || !Number.isFinite(percent) || percent <= 0) return null;
-  const used = percent >= 100 ? m.projects_budget_used_all() : `${Math.round(percent)}%`;
-  return m.projects_budget_notification({
-    project,
-    used,
-    budget: kind === 'hours' ? m.projects_budget_hours_noun() : m.projects_budget_amount_noun()
-  });
+  if (percent >= 100) {
+    return kind === 'hours'
+      ? m.projects_budget_hours_exhausted({ project })
+      : m.projects_budget_amount_exhausted({ project });
+  }
+  const inputs = { project, percent: Math.round(percent) };
+  return kind === 'hours'
+    ? m.projects_budget_hours_at_percent(inputs)
+    : m.projects_budget_amount_at_percent(inputs);
 }
 
 /**
@@ -181,11 +186,11 @@ function decimalOrNull(raw: unknown): string | null | undefined {
   return n.toFixed(2);
 }
 
-const DECIMAL_LABEL = localizedLabels({
-  budget_hours: m.projects_budget_hours,
-  budget_amount: m.projects_budget_amount,
-  hourly_rate: m.projects_hourly_rate
-});
+const DECIMAL_ERROR = {
+  budget_hours: m.projects_invalid_budget_hours,
+  budget_amount: m.projects_invalid_budget_amount,
+  hourly_rate: m.projects_invalid_hourly_rate
+};
 
 /**
  * A project form's fields as `projectValues` reads them and `projectBody`
@@ -339,8 +344,7 @@ export function projectBody(values: ProjectValues): { body: ProjectBody; errors:
   for (const key of ['budget_hours', 'budget_amount', 'hourly_rate'] as const) {
     if (!(key in values)) continue;
     const parsed = decimalOrNull(values[key]);
-    if (parsed === undefined)
-      errors.push(m.projects_must_be_a_number_of_0_or_more({ field: DECIMAL_LABEL[key] }));
+    if (parsed === undefined) errors.push(DECIMAL_ERROR[key]());
     else body[key] = parsed;
   }
   for (const key of ['start_date', 'due_date'] as const) {
@@ -384,25 +388,25 @@ export function projectBody(values: ProjectValues): { body: ProjectBody; errors:
  */
 function appendRetainer(values: ProjectValues, body: ProjectBody, errors: string[]) {
   const isRetainer = values.billing_type === 'retainer';
-  const parsed = (raw: string | undefined, label: string) => {
+  const parsed = (raw: string | undefined, error: () => string) => {
     const n = decimalOrNull(raw);
-    if (n === undefined) errors.push(m.projects_must_be_a_number_of_0_or_more({ field: label }));
+    if (n === undefined) errors.push(error());
     return n ?? null;
   };
   let fee: string | null = null;
   let hours: string | null = null;
   let overage: string | null = null;
   if ('retainer_fee' in values) {
-    fee = parsed(values.retainer_fee, m.projects_monthly_fee());
+    fee = parsed(values.retainer_fee, m.projects_invalid_retainer_fee);
     if (isRetainer && !(Number(fee) >= 0.01)) errors.push(m.projects_set_the_monthly_fee());
     body.retainer_fee = fee;
   }
   if ('retainer_hours' in values) {
-    hours = parsed(values.retainer_hours, m.projects_hours_included_each_month());
+    hours = parsed(values.retainer_hours, m.projects_invalid_retainer_hours);
     body.retainer_hours = hours;
   }
   if ('retainer_overage_rate' in values) {
-    overage = parsed(values.retainer_overage_rate, m.projects_rate_for_hours_over_the_allowance());
+    overage = parsed(values.retainer_overage_rate, m.projects_invalid_retainer_overage_rate);
     body.retainer_overage_rate = overage;
   }
   if (isRetainer && hours !== null && overage === null) {
@@ -410,7 +414,8 @@ function appendRetainer(values: ProjectValues, body: ProjectBody, errors: string
   }
   if ('retainer_carried_hours' in values) {
     body.retainer_carried_hours =
-      parsed(values.retainer_carried_hours, m.projects_carried_hours()) ?? (0).toFixed(2);
+      parsed(values.retainer_carried_hours, m.projects_invalid_retainer_carried_hours) ??
+      (0).toFixed(2);
   }
   if ('retainer_rollover' in values) body.retainer_rollover = values.retainer_rollover === true;
 }
@@ -568,9 +573,6 @@ function hoursFigure(hours: unknown): string {
   return Number.isFinite(n) ? String(Math.round(n * 100) / 100) : '0';
 }
 
-const hoursNoun = (hours: unknown) =>
-  hoursFigure(hours) === '1' ? m.projects_hour_unit() : m.projects_hours_unit();
-
 /** What the API's `retainer_usage` holds, numbers already read. */
 export type RetainerUsage = {
   month: string;
@@ -604,11 +606,9 @@ export function retainerPanel(p: {
   if (u && month) {
     usage =
       u.available_hours === null
-        ? m.projects_retainer_hours_in_month({
-            count: hoursFigure(u.used_hours),
-            unit: hoursNoun(u.used_hours),
-            month
-          })
+        ? hoursFigure(u.used_hours) === '1'
+          ? m.projects_retainer_hour_in_month({ month })
+          : m.projects_retainer_hours_used_in_month({ count: hoursFigure(u.used_hours), month })
         : m.projects_retainer_usage({
             used: hoursFigure(u.used_hours),
             available: hoursFigure(u.available_hours),
@@ -617,15 +617,20 @@ export function retainerPanel(p: {
   }
   let overage: string | null = null;
   if (u && u.overage_hours > 0) {
-    const amount =
-      p.retainer_overage_rate === null
-        ? ''
-        : `, ${money(Math.round(u.overage_hours * p.retainer_overage_rate * 100) / 100, p.currency)}`;
-    overage = m.projects_retainer_overage({
-      count: hoursFigure(u.overage_hours),
-      unit: hoursNoun(u.overage_hours),
-      amount
-    });
+    const count = hoursFigure(u.overage_hours);
+    if (p.retainer_overage_rate === null) {
+      overage =
+        count === '1' ? m.projects_retainer_hour_over() : m.projects_retainer_hours_over({ count });
+    } else {
+      const amount = money(
+        Math.round(u.overage_hours * p.retainer_overage_rate * 100) / 100,
+        p.currency
+      );
+      overage =
+        count === '1'
+          ? m.projects_retainer_hour_over_cost({ amount })
+          : m.projects_retainer_hours_over_cost({ count, amount });
+    }
   }
   const carriedHours = p.retainer_carried_hours ?? 0;
   const ended = monthLabel(p.retainer_last_month);
@@ -638,10 +643,9 @@ export function retainerPanel(p: {
     overage,
     carried:
       carriedHours > 0
-        ? m.projects_retainer_carried({
-            count: hoursFigure(carriedHours),
-            unit: hoursNoun(carriedHours)
-          })
+        ? hoursFigure(carriedHours) === '1'
+          ? m.projects_retainer_hour_carried()
+          : m.projects_retainer_hours_carried({ count: hoursFigure(carriedHours) })
         : null,
     ended: ended ? m.projects_retainer_ended({ month: ended }) : null
   };

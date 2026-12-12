@@ -35,7 +35,9 @@
   <article>
     <h1>{data.article.title}</h1>
     {#if data.article.updated_at}
-      <p class="when">{m.portal_articles_updated()} {formatDate(data.article.updated_at)}</p>
+      <p class="when">
+        {m.portal_articles_last_updated({ date: formatDate(data.article.updated_at) })}
+      </p>
     {/if}
     <div class="body">{data.article.description}</div>
   </article>

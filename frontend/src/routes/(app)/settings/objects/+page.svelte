@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Custom objects: org-defined record types. Admins add and manage them
    * here; members reach the records from the sidebar.
@@ -47,7 +48,11 @@
 <PageHeader title={m.settings_objects_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(objects.length - archived)}</span> {m.settings_objects_in_use()}
+    {#each messageParts(({ count }) => m.settings_objects_in_use_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(objects.length - archived)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if canAdd && !creating}

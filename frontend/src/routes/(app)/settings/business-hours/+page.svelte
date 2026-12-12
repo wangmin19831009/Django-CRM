@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { localizedLabels } from '#lib/v2/labels.js';
   import { resolve } from '$app/paths';
   /**
@@ -87,7 +88,11 @@
     {#if alwaysOn}
       {m.settings_business_hours_around_the_clock()}
     {:else}
-      {m.settings_business_hours_weekly_hours()} <span class="v2-num">{weekly}</span>
+      {#each messageParts(({ hours }) => m.settings_business_hours_weekly_total( { hours } ), 'hours') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{weekly}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -281,9 +286,11 @@
                was already stored, so the name just typed was discarded. Silence
                here reads as a successful rename. -->
           <p class="v2-sub" style="margin-bottom:12px;font-size:12px">
-            {m.settings_business_hours_existing_holiday()}
-            <b style="font-weight:600">{form.holidayAlreadyNamed}</b
-            >{m.settings_business_hours_existing_holiday_not_renamed()}
+            {#each messageParts(({ name }) => m.settings_business_hours_existing_holiday_notice( { name } ), 'name') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<b style="font-weight:600">{form.holidayAlreadyNamed}</b>
+              {/if}
+            {/each}
           </p>
         {/if}
 
@@ -327,25 +334,24 @@
                      is consulted at all, and with no open day it is not. -->
                 {m.settings_business_hours_always_on_explanation()}
               {:else}
-                {m.settings_business_hours_target_example()}
                 {#if calendar.days[0].open}
-                  {m.settings_business_hours_example_start()}
-                  <span class="v2-num">{calendar.days[0].open}</span>
-                  {m.settings_business_hours_example_monday()}
-                {:else}
-                  <!-- Monday can be marked closed from this page now, so the
-                       fixed "Monday morning" framing can no longer assume an
-                       open time exists to quote. -->
-                  {m.settings_business_hours_example_next_open()}
+                  {#each messageParts(({ time }) => m.settings_business_hours_target_monday( { time } ), 'time') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{calendar.days[0].open}</span>
+                    {/if}
+                  {/each}{:else}
+                  {m.settings_business_hours_target_next_open()}
                 {/if}
-                {m.settings_business_hours_example_weekend()}
               {/if}
             </p>
             <p class="v2-sub" style="font-size:12px;margin:8px 0 0">
-              <a href={resolve('tickets/analytics')} style="color:inherit"
-                >{m.settings_business_hours_service_analytics()}</a
-              >
-              {m.settings_business_hours_analytics_link_suffix()}
+              {#each messageParts(({ link }) => m.settings_business_hours_analytics_calendar( { link } ), 'link') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<a href={resolve('tickets/analytics')} style="color:inherit"
+                    >{m.settings_business_hours_service_analytics()}</a
+                  >
+                {/if}
+              {/each}
             </p>
           </div>
         </div>

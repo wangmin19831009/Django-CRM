@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Settings › Lead capture: every way a lead reaches this organization.
    *
@@ -74,11 +75,14 @@
         secret={form.created.key}
       />
       <p class="v2-sub" style="font-size:12.5px;margin:-6px 0 18px">
-        {m.settings_lead_capture_configure_mapping_hint()}
-        <a
-          href={resolve(asInternalPath(`/settings/lead-capture/${form.created.id}`))}
-          style="color:inherit">{m.settings_lead_capture_set_up({ name: form.created.name })}</a
-        >.
+        {#each messageParts(({ link }) => m.settings_lead_capture_configure_mapping( { link } ), 'link') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<a
+              href={resolve(asInternalPath(`/settings/lead-capture/${form.created.id}`))}
+              style="color:inherit">{m.settings_lead_capture_set_up({ name: form.created.name })}</a
+            >
+          {/if}
+        {/each}
       </p>
     {/if}
 
@@ -244,8 +248,11 @@
             <a class="lc-row" href={resolve(asInternalPath(`/settings/web-forms/${f.id}`))}>
               <span class="lc-row-name">{f.name}</span>
               <span class="v2-sub lc-row-meta">
-                {m.settings_lead_capture_submission_count()}
-                <span class="v2-num">{count(f.submission_count)}</span>
+                {#each messageParts(({ count }) => m.settings_lead_capture_submission_total( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(f.submission_count)}</span>
+                  {/if}
+                {/each}
               </span>
               <Pill tone={f.is_published ? 'moss' : 'slate'}>
                 {f.is_published
@@ -315,10 +322,12 @@
             {m.settings_lead_capture_a_webhook_key_can_only_create_leads()}
           </div>
           <p class="v2-sub" style="font-size:12px;margin:4px 0 0;line-height:1.5">
-            {m.settings_lead_capture_webhook_key_access_hint()}
-            <code class="lc-code">{authorizationHeader}</code>
-            {m.settings_lead_capture_query_key_link_prefix()}
-            <code class="lc-code">{keyQuery}</code>{m.settings_lead_capture_query_key_safety_hint()}
+            {#each messageParts(({ header, query }) => m.settings_lead_capture_webhook_key_usage( { header, query } ), 'header', 'query') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'header'}<code class="lc-code">{authorizationHeader}</code>
+              {:else}<code class="lc-code">{keyQuery}</code>
+              {/if}
+            {/each}
           </p>
         </div>
       </div>

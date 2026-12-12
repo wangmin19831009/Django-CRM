@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Billing schedules. Each row answers one question: when does this next
@@ -54,9 +55,16 @@
 
 <PageHeader title={m.billing_recurring_heading()}>
   {#snippet sub()}
-    {m.billing_recurring_active_count()} <span class="v2-num">{count(totals.active)}</span> ·
-    {m.billing_recurring_monthly_amount()}
-    <span class="v2-num">{money(totals.monthly_run_rate, data.org.currency)}</span>
+    {#each messageParts(({ count }) => m.billing_recurring_active_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ amount }) => m.billing_recurring_monthly_total( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{money(totals.monthly_run_rate, data.org.currency)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('invoices/recurring/new')}
@@ -131,7 +139,11 @@
                 <span class="v2-table-primary">{s.title}</span>
                 <span class="v2-table-secondary" style="display:block">
                   {PAYMENT_TERMS_LABEL[s.payment_terms]} ·
-                  {m.billing_recurring_raised()} <span class="v2-num">{s.invoices_generated}</span>
+                  {#each messageParts(({ count }) => m.billing_recurring_raised_count( { count } ), 'count') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{s.invoices_generated}</span>
+                    {/if}
+                  {/each}
                 </span>
               </td>
               <td>
@@ -193,8 +205,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.billing_list_showing()} <span class="v2-num">{data.schedules.length}</span>
-      {m.billing_list_showing_of()} <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.billing_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{data.schedules.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

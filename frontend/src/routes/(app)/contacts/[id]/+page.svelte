@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -331,8 +332,11 @@
           <div class="v2-label" style="margin-bottom:10px">
             {m.crm_contacts_deals_they_are_named_on()}
             {#if openCount}
-              <span class="v2-num" style="margin-left:6px">{openPipeline}</span>
-              {m.crm_contacts_open()}
+              {#each messageParts(({ count }) => m.crm_contacts_open_count( { count } ), 'count') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<span class="v2-num" style="margin-left:6px">{openPipeline}</span>
+                {/if}
+              {/each}
             {/if}
           </div>
           <div class="v2-card" style="overflow:hidden;margin-bottom:22px">
@@ -419,8 +423,11 @@
           <div class="v2-label" style="margin-bottom:10px">
             {m.nav_tickets()}
             {#if openTickets.length}
-              <span class="v2-num" style="margin-left:6px">{openTickets.length}</span>
-              {m.crm_contacts_open()}
+              {#each messageParts(({ count }) => m.crm_contacts_open_count( { count } ), 'count') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<span class="v2-num" style="margin-left:6px">{openTickets.length}</span>
+                {/if}
+              {/each}
             {/if}
           </div>
           <div class="v2-card" style="overflow:hidden;margin-bottom:22px">

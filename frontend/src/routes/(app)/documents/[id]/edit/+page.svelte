@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { untrack, tick } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
@@ -190,7 +191,12 @@
           {#if reach === 0}
             <span class="unshared"><Lock size={11} /> {m.docs_manage_private()}</span>
           {:else}
-            {m.docs_sharing_recipients()} <span class="v2-num">{reach}</span>. {m.docs_sharing_plus_admins()}
+            {#each messageParts(({ count }) => m.docs_sharing_access_summary( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{reach}</span>
+              {/if}
+            {/each}
+            {m.docs_sharing_plus_admins()}
           {/if}
         </p>
 

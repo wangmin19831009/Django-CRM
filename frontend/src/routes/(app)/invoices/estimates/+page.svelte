@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Estimates, sorted so the one thing worth doing is at the top.
@@ -68,9 +69,16 @@
 
 <PageHeader title={m.enum_target_model_estimate()}>
   {#snippet sub()}
-    {m.billing_estimate_count()} <span class="v2-num">{count(totals.count)}</span> ·
-    {m.billing_estimate_awaiting_reply_amount()}
-    <span class="v2-num">{perCurrency(totals.awaiting_reply)}</span>
+    {#each messageParts(({ count }) => m.billing_estimate_total_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ amount }) => m.billing_estimate_awaiting_reply_total( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{perCurrency(totals.awaiting_reply)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('invoices/estimates/new')}
@@ -176,10 +184,13 @@
                 {/if}
                 {#if e.project}
                   <span class="v2-table-secondary" style="display:block">
-                    {m.projects_project()}
-                    <a href={resolve(`projects/${e.project.id}`)} style="color:inherit"
-                      >{e.project.name}</a
-                    >
+                    {#each messageParts(({ name }) => m.billing_estimate_project_name( { name } ), 'name') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<a href={resolve(`projects/${e.project.id}`)} style="color:inherit"
+                          >{e.project.name}</a
+                        >
+                      {/if}
+                    {/each}
                   </span>
                 {/if}
               </td>
@@ -260,12 +271,15 @@
                     class="v2-table-secondary deposit"
                     class:cancelled={e.deposit_invoice.status === 'Cancelled'}
                   >
-                    {m.billing_estimate_deposit()}
-                    <a
-                      href={resolve(`invoices/${e.deposit_invoice.id}`)}
-                      class="v2-num"
-                      style="color:inherit">{e.deposit_invoice.invoice_number}</a
-                    >
+                    {#each messageParts(({ number }) => m.billing_estimate_deposit_number( { number } ), 'number') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<a
+                          href={resolve(`invoices/${e.deposit_invoice.id}`)}
+                          class="v2-num"
+                          style="color:inherit">{e.deposit_invoice.invoice_number}</a
+                        >
+                      {/if}
+                    {/each}
                     · {invoiceStatusLabel(e.deposit_invoice.status)}
                   </span>
                 {/if}
@@ -286,8 +300,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.billing_list_showing()} <span class="v2-num">{data.estimates.length}</span>
-      {m.billing_list_showing_of()} <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.billing_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{data.estimates.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

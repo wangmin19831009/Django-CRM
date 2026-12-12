@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { SvelteMap } from 'svelte/reactivity';
   /**
    * The labels shared across accounts, leads, deals and tickets.
@@ -150,8 +151,11 @@
 <PageHeader title={m.common_tags()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.active)}</span>
-    {m.settings_tags_usage_summary({ kinds: taggedKinds })}
+    {#each messageParts(({ count }) => m.settings_tags_in_use_summary( { count, kinds: taggedKinds } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit}

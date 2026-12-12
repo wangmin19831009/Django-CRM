@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Outbound webhooks: where the org's events are sent.
    *
@@ -67,10 +68,10 @@
    * Who answers for an endpoint. Nobody once their user has been deleted,
    * which also pauses it.
    */
-  function creatorLabel(e: WebhookEndpoint) {
+  function creatorLine(e: WebhookEndpoint) {
     return e.created_by
-      ? e.created_by.name || e.created_by.email
-      : m.settings_webhooks_removed_user();
+      ? m.settings_webhooks_created_by({ name: e.created_by.name || e.created_by.email })
+      : m.settings_webhooks_created_by_removed_user();
   }
 
   function endpointState(e: WebhookEndpoint) {
@@ -86,8 +87,14 @@
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
     {#if !data.forbidden}
-      <span class="v2-num">{count(data.endpoints.filter((e) => e.is_active).length)}</span>
-      {m.settings_webhooks_sending_of()} <span class="v2-num">{count(data.endpoints.length)}</span>
+      {#each messageParts(({ active, total }) => m.settings_webhooks_sending_total( { active, total } ), 'active', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'active'}<span class="v2-num"
+            >{count(data.endpoints.filter((e) => e.is_active).length)}</span
+          >
+        {:else}<span class="v2-num">{count(data.endpoints.length)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -200,7 +207,7 @@
                       <div class="v2-table-primary" style="word-break:break-all">{e.url}</div>
                       <div class="v2-table-secondary">
                         {e.description || webhookFormatName(e.format)}
-                        {m.settings_webhooks_created_by({ name: creatorLabel(e) })}
+                        {creatorLine(e)}
                       </div>
                     </a>
                   </td>
@@ -225,8 +232,11 @@
             {m.settings_webhooks_signature_title()}
           </div>
           <p class="v2-sub" style="font-size:12px;margin:4px 0 0">
-            {m.settings_webhooks_signature_intro()} <code>{signatureHeader}</code>
-            {m.settings_webhooks_signature_detail()}
+            {#each messageParts(({ header }) => m.settings_webhooks_signature_help( { header } ), 'header') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<code>{signatureHeader}</code>
+              {/if}
+            {/each}
           </p>
         </div>
       </div>

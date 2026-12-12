@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -29,7 +30,7 @@
      before. The values are tenant text and render as plain text. */
   let terms = $derived(data.org?.terminology);
   let plural = $derived(t(terms, 'lead.plural', m.nav_leads()));
-  let singular = $derived(t(terms, 'lead.singular', 'lead'));
+  let singular = $derived(t(terms, 'lead.singular', ''));
 
   /**
    * The same rule the API counts with, so the highlighted rows and the
@@ -52,12 +53,22 @@
 <PageHeader title={plural}>
   {#snippet sub()}
     {#if unanswered}
-      <span class="v2-num">{count(totals.count)}</span> {m.crm_leads_waiting_for_a_first_reply()}
+      {#each messageParts(({ count }) => m.crm_leads_waiting_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     {:else}
-      <span class="v2-num">{count(totals.count)}</span>
-      {m.crm_leads_open()}
-      <span class="v2-num">{totals.unworked_over_a_week}</span>
-      {m.crm_leads_unworked_for_more_than_a_week()}
+      {#each messageParts(({ count }) => m.crm_leads_open_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.crm_leads_unworked_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{totals.unworked_over_a_week}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -81,7 +92,9 @@
       <Download />{m.crm_leads_export()}
     </a>
     <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}
-      ><Plus />{m.crm_leads_new_named({ name: singular })}</a
+      ><Plus />{singular
+        ? m.crm_leads_new_named({ name: singular })
+        : m.crm_leads_new_default_lead()}</a
     >
   {/snippet}
 </PageHeader>
@@ -106,8 +119,8 @@
 
 <LeadImportDrawer
   bind:open={importOpen}
-  singular={singular.toLowerCase()}
-  plural={plural.toLowerCase()}
+  singular={singular.toLowerCase() || undefined}
+  plural={t(terms, 'lead.plural', '').toLowerCase() || undefined}
 />
 
 <div class="v2-scroll">
@@ -123,7 +136,9 @@
       {#snippet icon()}<Target size={21} />{/snippet}
       {#snippet actions()}
         <a class="v2-btn v2-btn-primary" href={resolve('leads/new')}
-          >{m.crm_leads_new_named({ name: singular })}</a
+          >{singular
+            ? m.crm_leads_new_named({ name: singular })
+            : m.crm_leads_new_default_lead()}</a
         >
         <button class="v2-btn" onclick={() => (importOpen = true)}>{m.crm_leads_import()}</button>
       {/snippet}
@@ -198,9 +213,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.crm_leads_showing()} <span class="v2-num">{leads.length}</span>
-      {m.crm_leads_of()}
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.crm_leads_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{leads.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

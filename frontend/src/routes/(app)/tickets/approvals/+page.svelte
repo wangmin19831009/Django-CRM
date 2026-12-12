@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import {
     CASE_PRIORITY_LABEL,
     CASE_TYPE_LABEL,
@@ -70,10 +71,16 @@
 
 <PageHeader title={m.support_tickets_approvals()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.awaiting_you)}</span>
-    {m.support_tickets_approvals_waiting_on_you_suffix()}
-    <span class="v2-num">{count(totals.pending)}</span>
-    {m.support_tickets_pending_across_the_org()}
+    {#each messageParts(({ count }) => m.support_tickets_approvals_waiting_on_you( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.awaiting_you)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.support_tickets_approvals_org_pending( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.pending)}</span>
+      {/if}
+    {/each}
   {/snippet}
 </PageHeader>
 
@@ -134,8 +141,11 @@
               <div style="flex:1;min-width:0">
                 <div class="v2-sub" style="font-size:11.5px;margin-bottom:3px">
                   {#if a.case.account}{a.case.account.name} ·
-                  {/if}{m.support_tickets_approvals_requested_by({ name: a.requested_by })}
-                  <span class="v2-num">{shortAge(a.created_at)}</span>
+                  {/if}{#each messageParts(({ age }) => m.support_tickets_approvals_request_waiting( { name: a.requested_by, age } ), 'age') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{shortAge(a.created_at)}</span>
+                    {/if}
+                  {/each}
                 </div>
                 <a
                   href={resolve(`tickets/${a.case.id}`)}
@@ -291,19 +301,25 @@
               ]
                 .filter(Boolean)
                 .join(' · ') || m.support_tickets_every_case()}
-              {m.support_tickets_cleared_by()}
-              {r.approvers.length
-                ? r.approvers.join(m.support_tickets_approvals_or())
-                : r.approver_role === 'ADMIN'
-                  ? m.support_tickets_approvals_any_admin()
-                  : r.approver_role === 'MANAGER'
-                    ? m.support_tickets_approvals_any_manager()
-                    : m.support_tickets_approvals_any_role({ role: r.approver_role })}
+              <span aria-hidden="true">→</span>
+              <span
+                >{r.approvers.length
+                  ? m.support_tickets_approvals_cleared_by_named({
+                      names: r.approvers.join(m.support_tickets_approvals_or())
+                    })
+                  : r.approver_role === 'ADMIN'
+                    ? m.support_tickets_approvals_cleared_by_admin()
+                    : r.approver_role === 'MANAGER'
+                      ? m.support_tickets_approvals_cleared_by_manager()
+                      : m.support_tickets_approvals_cleared_by_role({
+                          role: r.approver_role
+                        })}</span
+              >
             </span>
           </div>
           {#if r.pending_count}
             <span class="v2-sub v2-num" style="font-size:12px"
-              >{r.pending_count} {m.support_tickets_approvals_waiting_count_suffix()}</span
+              >{m.support_tickets_approvals_waiting({ count: r.pending_count })}</span
             >
           {/if}
           <Pill tone={r.is_active ? 'moss' : 'slate'}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -129,8 +130,11 @@
 
 <PageHeader title={m.objects_board_title({ label: def.label_plural })}>
   {#snippet sub()}
-    <span class="v2-num">{count(total)}</span>
-    {m.objects_board_group_by({ field: data.fieldLabel.toLowerCase() })}
+    {#each messageParts(({ count }) => m.objects_board_group_total( { count, field: data.fieldLabel.toLowerCase() } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(total)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a
@@ -177,7 +181,11 @@
       </div>
       {#if lane.truncated}
         <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-          {m.objects_board_truncated()} <span class="v2-num">{lane.rows.length}</span>
+          {#each messageParts(({ count }) => m.objects_board_shown_count( { count } ), 'count') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{lane.rows.length}</span>
+            {/if}
+          {/each}
         </p>
       {/if}
       {#if lane.kind === 'other'}

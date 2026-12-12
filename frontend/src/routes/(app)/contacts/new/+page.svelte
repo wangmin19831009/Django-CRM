@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Adding a person.
@@ -203,10 +204,12 @@
           <p class="v2-hint">{m.crm_contacts_add_to_account({ account: chosenAccount.name })}</p>
         {:else if data.account_total > data.accounts.length}
           <p class="v2-hint">
-            {m.crm_contacts_showing()} <span class="v2-num">{data.accounts.length}</span>
-            {m.crm_contacts_of()}
-            <span class="v2-num">{data.account_total}</span>
-            {m.crm_contacts_accounts()}
+            {#each messageParts(({ shown, total }) => m.crm_contacts_shown_accounts( { shown, total } ), 'shown', 'total') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'shown'}<span class="v2-num">{data.accounts.length}</span>
+              {:else}<span class="v2-num">{data.account_total}</span>
+              {/if}
+            {/each}
           </p>
         {:else}
           <p class="v2-hint">{m.crm_contacts_can_be_left_empty_and_set_later()}</p>

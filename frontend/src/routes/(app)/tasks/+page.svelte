@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -57,9 +58,16 @@
 
 <PageHeader title={m.nav_tasks()}>
   {#snippet sub()}
-    {m.work_tasks_open_count_label()} <span class="v2-num">{count(totals.open)}</span> ·
-    {m.work_tasks_overdue_count_label()}
-    <span class="v2-num" style="color:var(--v2-rust)">{count(totals.overdue)}</span>
+    {#each messageParts(({ count }) => m.work_tasks_open_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.open)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.work_tasks_overdue_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num" style="color:var(--v2-rust)">{count(totals.overdue)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('tasks/new')}><Plus />{m.nav_new_task()}</a>
@@ -244,9 +252,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {data.showAll ? m.work_tasks_showing_tasks() : m.work_tasks_showing_open_tasks()}
-      <span class="v2-num">{tasks.length}</span>
-      / <span class="v2-num">{count(data.showAll ? totals.count : totals.open)}</span>
+      {#each messageParts(({ shown, total }) => (data.showAll ? m.work_tasks_list_shown_total : m.work_tasks_list_open_shown_total)( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{tasks.length}</span>
+        {:else}<span class="v2-num">{count(data.showAll ? totals.count : totals.open)}</span>
+        {/if}
+      {/each}
       {#if !data.showAll}
         · <a href={resolve('tasks?all=1')} style="color:inherit"
           >{m.work_tasks_include_completed()}</a

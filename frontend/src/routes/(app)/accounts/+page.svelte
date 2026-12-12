@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -38,8 +39,11 @@
 <PageHeader title={m.nav_accounts()}>
   {#snippet sub()}
     <!-- The count is the size of the whole result set, not of this page. -->
-    <span class="v2-num">{count(totals.count)}</span>
-    {m.crm_accounts_accounts()}
+    {#each messageParts(({ count }) => m.crm_accounts_total_accounts( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each}
     <!-- `customers` is counted from the rows actually loaded, because the
          accounts endpoint returns no aggregate for it (see the note in
          `lib/server/v2/accounts.js`). Printing it beside a whole-set count
@@ -47,7 +51,11 @@
          covered everything, so it is shown only when this page IS the whole
          set. A figure that disappears beats a figure that is wrong. -->
     {#if dealsOn && (totals.shown ?? 0) >= (totals.count ?? 0)}
-      · <span class="v2-num">{count(totals.customers)}</span> {m.crm_accounts_with_a_deal_won()}
+      · {#each messageParts(({ count }) => m.crm_accounts_won_customers( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.customers)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -170,14 +178,25 @@
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
       {#if totals.shown < totals.count}
-        {m.crm_accounts_showing()} <span class="v2-num">{totals.shown}</span>
-        {m.crm_accounts_of()}
-        <span class="v2-num">{count(totals.count)}</span>
+        {#each messageParts(({ shown, total }) => m.crm_accounts_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'shown'}<span class="v2-num">{totals.shown}</span>
+          {:else}<span class="v2-num">{count(totals.count)}</span>
+          {/if}
+        {/each}
       {:else}
-        {m.crm_accounts_showing_all()} <span class="v2-num">{count(totals.count)}</span>
+        {#each messageParts(({ count }) => m.crm_accounts_all_count( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{count(totals.count)}</span>
+          {/if}
+        {/each}
       {/if}
       {#if totals.inactive}
-        · <span class="v2-num">{totals.inactive}</span> {m.crm_accounts_inactive_not_shown()}
+        · {#each messageParts(({ count }) => m.crm_accounts_hidden_count( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{totals.inactive}</span>
+          {/if}
+        {/each}
       {/if}
     </p>
   {/if}

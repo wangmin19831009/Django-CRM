@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing the organisation.
@@ -518,10 +519,14 @@
         {/if}
 
         <p class="v2-hint" style="margin-top:-4px">
-          {m.settings_organization_invoice_example()}
-          <b class="v2-num example">{exampleNumber(form, 'invoice', today)}</b
-          >{m.settings_organization_estimate_example()}
-          <b class="v2-num example">{exampleNumber(form, 'estimate', today)}</b>.
+          {#each messageParts(({ invoice, estimate }) => m.settings_organization_number_examples( { invoice, estimate } ), 'invoice', 'estimate') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else if part.slot === 'invoice'}<b class="v2-num example"
+                >{exampleNumber(form, 'invoice', today)}</b
+              >
+            {:else}<b class="v2-num example">{exampleNumber(form, 'estimate', today)}</b>
+            {/if}
+          {/each}
         </p>
       {/if}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Deal pipelines: the stages a deal moves through, and how long it may sit
    * in each before it counts as rotting.
@@ -86,7 +87,11 @@
 <PageHeader title={m.settings_deal_pipelines_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_deal_pipelines_count()} <span class="v2-num">{count(data.pipelines.length)}</span>
+    {#each messageParts(({ count }) => m.settings_deal_pipelines_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(data.pipelines.length)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !addingPipeline}
@@ -174,8 +179,11 @@
                 >{m.settings_deal_pipelines_default_badge()}</Pill
               >{/if}
             <div class="v2-sub" style="font-size:11.5px;margin-top:3px">
-              {m.settings_deal_pipelines_stage_count()}
-              <span class="v2-num">{count(pipeline.stages.length)}</span>
+              {#each messageParts(({ count }) => m.settings_deal_pipelines_stage_total( { count } ), 'count') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<span class="v2-num">{count(pipeline.stages.length)}</span>
+                {/if}
+              {/each}
               ·
               <a href={resolve(`pipeline?view=board&pipeline=${pipeline.id}`)} style="color:inherit"
                 >{m.settings_deal_pipelines_open_the_board()}</a

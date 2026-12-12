@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { enhance, type SubmitFunction } from '$app/forms';
   import { invalidateAll } from '$app/navigation';
@@ -147,14 +148,20 @@
     <span>{BILLING_TYPE_LABEL[project.billing_type] ?? ''}</span>
     {#if project.deal}
       <span
-        >{m.work_projects_from()}
-        <a href={resolve(`pipeline/${project.deal.id}`)}>{project.deal.name}</a></span
+        >{#each messageParts(({ name }) => m.work_projects_from_deal_name( { name } ), 'name') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<a href={resolve(`pipeline/${project.deal.id}`)}>{project.deal.name}</a>
+          {/if}
+        {/each}</span
       >
     {/if}
     {#if project.estimate}
       <span
-        >{m.work_projects_from_estimate()}
-        <span class="v2-num">{project.estimate.estimate_number}</span></span
+        >{#each messageParts(({ number }) => m.work_projects_from_estimate_number( { number } ), 'number') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{project.estimate.estimate_number}</span>
+          {/if}
+        {/each}</span
       >
     {/if}
   {/snippet}
@@ -225,10 +232,13 @@
           </p>
         {:else}
           <p class="panel-text">
-            {m.work_projects_bill_preview_entries()} <b class="v2-num">{u.entry_count}</b>,
-            <b class="v2-num">{hoursText(u.hours)}</b>,
-            <b class="v2-num">{money(u.value, u.currency ?? project.currency)}</b>
-            {m.work_projects_bill_preview_up_to({ date: longDate(data.bill.upTo) })}
+            {#each messageParts(({ count, hours, amount }) => m.work_projects_bill_preview_summary( { count, hours, amount, date: longDate(data.bill.upTo) } ), 'count', 'hours', 'amount') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'count'}<b class="v2-num">{u.entry_count}</b>
+              {:else if part.slot === 'hours'}<b class="v2-num">{hoursText(u.hours)}</b>
+              {:else}<b class="v2-num">{money(u.value, u.currency ?? project.currency)}</b>
+              {/if}
+            {/each}
           </p>
           {#if unratedText(u.unrated_count)}
             <p class="panel-text unrated">{unratedText(u.unrated_count)}</p>
@@ -661,8 +671,11 @@
           <div class="time-title">
             <div class="v2-label">{m.work_projects_time()}</div>
             <div class="v2-sub small">
-              <b class="v2-num">{hoursText(burn.logged_hours)}</b>
-              {m.work_projects_billable_hours_summary({ hours: hoursText(burn.billable_hours) })}
+              {#each messageParts(({ total }) => m.work_projects_logged_hours_summary( { total, hours: hoursText(burn.billable_hours) } ), 'total') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<b class="v2-num">{hoursText(burn.logged_hours)}</b>
+                {/if}
+              {/each}
               <a href={resolve(asInternalPath(`/timesheet/report?project=${project.id}`))}
                 >{m.work_projects_who_logged_it()}</a
               >

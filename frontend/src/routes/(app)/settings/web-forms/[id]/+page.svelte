@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * One web form: the editor.
    *
@@ -707,12 +708,13 @@
               <p class="v2-hint">
                 {m.settings_web_forms_rotation_hint()}
                 {#if wf.assignment_mode === 'rotation'}
-                  {m.settings_web_forms_last_assigned({
-                    name: wf.rotation_last_assigned_details
-                      ? wf.rotation_last_assigned_details.name ||
-                        wf.rotation_last_assigned_details.email
-                      : m.settings_web_forms_nobody_yet()
-                  })}
+                  {wf.rotation_last_assigned_details
+                    ? m.settings_web_forms_last_assigned({
+                        name:
+                          wf.rotation_last_assigned_details.name ||
+                          wf.rotation_last_assigned_details.email
+                      })
+                    : m.settings_web_forms_no_rotation_assignee()}
                 {/if}
               </p>
             </div>
@@ -858,8 +860,8 @@
             >
             <p class="v2-hint">
               {m.settings_web_forms_allowed_origins_hint()}
-              <strong>{m.settings_web_forms_allowed_origins_script_notice()}</strong
-              >{m.settings_web_forms_allowed_origins_script_detail()}
+              <strong>{m.settings_web_forms_origins_required()}</strong>
+              {m.settings_web_forms_origins_enforcement()}
             </p>
           </div>
 
@@ -1071,8 +1073,11 @@
         </div>
         {#if data.count > submissions.length}
           <p class="v2-sub" style="margin-top:10px;font-size:12px">
-            {m.settings_web_forms_list_truncated({ count: submissions.length })}
-            <span class="v2-num">{count(data.count)}</span>.
+            {#each messageParts(({ total }) => m.settings_web_forms_submissions_recent_hint( { shown: submissions.length, total } ), 'total') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{count(data.count)}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
       {/if}

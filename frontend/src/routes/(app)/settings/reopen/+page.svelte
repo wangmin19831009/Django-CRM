@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Whether a customer's reply can bring a closed ticket back.
@@ -207,17 +208,23 @@
             <RotateCcw size={16} style="color:var(--v2-slate);flex:none;margin-top:2px" />
             <p class="v2-sub" style="font-size:12.5px;margin:0;line-height:1.5">
               {#if p.is_enabled}
-                {m.settings_reopen_enabled_effect_start()}
-                <b style="font-weight:600;color:var(--v2-ink)"
-                  >{CASE_STATUS_LABEL[p.reopen_to_status] ?? p.reopen_to_status}</b
-                >{m.settings_reopen_enabled_effect_end()}
+                {#each messageParts(({ status }) => m.settings_reopen_enabled_effect( { status } ), 'status') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b style="font-weight:600;color:var(--v2-ink)"
+                      >{CASE_STATUS_LABEL[p.reopen_to_status] ?? p.reopen_to_status}</b
+                    >
+                  {/if}
+                {/each}
               {:else}
                 <!-- Present tense, and the policy is off, so this cannot be
                      written as though a reply still reopened anything. -->
-                {m.settings_reopen_disabled_effect_start()}
-                <b style="font-weight:600;color:var(--v2-ink)"
-                  >{CASE_STATUS_LABEL[p.reopen_to_status] ?? p.reopen_to_status}</b
-                >{m.settings_reopen_disabled_effect_end()}
+                {#each messageParts(({ status }) => m.settings_reopen_disabled_effect( { status } ), 'status') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b style="font-weight:600;color:var(--v2-ink)"
+                      >{CASE_STATUS_LABEL[p.reopen_to_status] ?? p.reopen_to_status}</b
+                    >
+                  {/if}
+                {/each}
               {/if}
             </p>
           </div>
@@ -243,12 +250,18 @@
               <MailX size={16} style="color:var(--v2-clay);flex:none;margin-top:2px" />
               <div>
                 <div style="font-weight:600;font-size:13px">
-                  {m.settings_reopen_late_replies()}
-                  <span class="v2-num">{count(p.replies_after_window_30d)}</span>
+                  {#each messageParts(({ count }) => m.settings_reopen_late_replies_total( { count } ), 'count') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{count(p.replies_after_window_30d)}</span>
+                    {/if}
+                  {/each}
                 </div>
                 <p class="v2-sub" style="font-size:12.5px;margin:5px 0 0;line-height:1.5">
-                  {m.settings_reopen_late_replies_detail()}
-                  <span class="v2-num">{p.reopen_window_days}</span>.
+                  {#each messageParts(({ days }) => m.settings_reopen_late_replies_window( { days } ), 'days') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{p.reopen_window_days}</span>
+                    {/if}
+                  {/each}
                 </p>
               </div>
             </div>
@@ -256,10 +269,13 @@
         {/if}
 
         <p class="v2-sub" style="font-size:11.5px;margin-top:14px">
-          {m.settings_reopen_inbound_link_intro()}
-          <a href={resolve('settings/inbound-email')} style="color:inherit"
-            >{m.settings_reopen_inbound_link()}</a
-          >.
+          {#each messageParts(({ link }) => m.settings_reopen_inbound_addresses( { link } ), 'link') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<a href={resolve('settings/inbound-email')} style="color:inherit"
+                >{m.settings_reopen_inbound_link()}</a
+              >
+            {/if}
+          {/each}
         </p>
       </div>
     </div>

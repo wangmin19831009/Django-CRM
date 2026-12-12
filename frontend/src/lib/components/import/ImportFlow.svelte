@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { onDestroy } from 'svelte';
   import { deserialize } from '$app/forms';
   import { resolve } from '$app/paths';
@@ -85,6 +86,34 @@
   let cfg: ImportConfig = $derived(config ?? IMPORT_ENTITIES[entity ?? 'leads']);
   let stem = $derived(cfg.fileStem ?? entity ?? 'leads');
   let nouns = $derived({ singular: singular ?? cfg.singular, plural: plural ?? cfg.plural });
+  let builtIn = $derived(config || singular || plural ? undefined : (entity ?? 'leads'));
+
+  function commitText(count: number) {
+    if (builtIn === 'contacts') {
+      return count === 1 ? m.import_commit_one_contact() : m.import_commit_many_contact({ count });
+    }
+    if (builtIn === 'leads') {
+      return count === 1 ? m.import_commit_one_lead() : m.import_commit_many_lead({ count });
+    }
+    return m.import_commit_records({ count, records: count === 1 ? nouns.singular : nouns.plural });
+  }
+
+  function completedText(created: number, count: string) {
+    if (builtIn === 'contacts') {
+      return (created === 1 ? m.import_completed_one_contact : m.import_completed_many_contact)({
+        count
+      });
+    }
+    if (builtIn === 'leads') {
+      return (created === 1 ? m.import_completed_one_lead : m.import_completed_many_lead)({
+        count
+      });
+    }
+    return m.import_completed_records({
+      count,
+      records: created === 1 ? nouns.singular : nouns.plural
+    });
+  }
 
   let step = $state<'select' | 'match' | 'done'>('select');
   let file: File | null = $state(null);
@@ -301,7 +330,7 @@
         <Upload />
         <span class="drop-text">
           <b>{m.import_choose_a_spreadsheet()}</b>
-          <span>{m.import_or_drop_it_here_xlsx_or_csv_up_to_5_mb()}</span>
+          <span>{m.import_drop_file_hint()}</span>
         </span>
       {/if}
     </button>
@@ -432,7 +461,7 @@
           {/if}
         </p>
       {/if}
-      <p class="summary" aria-live="polite">{summaryLine(nouns, preview)}</p>
+      <p class="summary" aria-live="polite">{summaryLine(nouns, preview, builtIn)}</p>
     </div>
 
     {#if error}
@@ -449,18 +478,19 @@
     <div class="actions">
       <button type="button" class="v2-btn v2-btn-primary" disabled={!canImport} onclick={commit}>
         {#if committing}<span class="v2-spin"></span>{/if}
-        {m.import_commit_records({
-          count: preview.summary.valid,
-          records: preview.summary.valid === 1 ? nouns.singular : nouns.plural
-        })}
+        {commitText(preview.summary.valid)}
       </button>
     </div>
   {:else if step === 'done' && result}
+    {@const created = result.created}
     <p class="v2-auth-note v2-auth-note-ok" role="status">
       <CheckCircle2 />
       <span>
-        {m.import_imported()} <b>{result.created}</b>
-        {result.created === 1 ? nouns.singular : nouns.plural}.
+        {#each messageParts(({ count }) => completedText(created, count), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<b>{result.created}</b>
+          {/if}
+        {/each}
       </span>
     </p>
     {#each droppedLines(result.dropped ?? [], preview?.fields ?? []) as line (line)}

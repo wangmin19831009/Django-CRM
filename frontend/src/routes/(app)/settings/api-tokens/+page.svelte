@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Personal access tokens: the org-wide oversight view.
    *
@@ -107,8 +108,15 @@
   <PageHeader title={m.settings_api_tokens_title()}>
     {#snippet crumb()}<SettingsCrumb />{/snippet}
     {#snippet sub()}
-      {m.settings_api_tokens_live_count()} <span class="v2-num">{count(totals.live)}</span> · {m.settings_api_tokens_issued_count()}
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ count }) => m.settings_api_tokens_live_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.live)}</span>
+        {/if}
+      {/each} · {#each messageParts(({ count }) => m.settings_api_tokens_issued_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     {/snippet}
     {#snippet actions()}
       <button class="v2-btn v2-btn-primary" onclick={() => (creating = !creating)}>

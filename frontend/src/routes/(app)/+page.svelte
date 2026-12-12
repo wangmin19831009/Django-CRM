@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -51,14 +52,13 @@
   // nothing is waiting while it shows.
   let waiting = $derived((data.unanswered?.count ?? 0) > 0 ? data.unanswered : null);
   let terms = $derived(data.org?.terminology);
-  let waitingTitle = $derived(
-    waiting
-      ? m.dash_today_unanswered_count({
-          count: waiting.count,
-          lead: t(terms, 'lead.plural', m.nav_leads())
-        })
-      : ''
-  );
+  let waitingTitle = $derived.by(() => {
+    if (!waiting) return '';
+    const lead = t(terms, 'lead.plural', '');
+    return lead
+      ? m.dash_today_unanswered_count({ count: waiting.count, lead })
+      : m.dash_today_unanswered_lead_count({ count: waiting.count });
+  });
   let oldestWait = $derived(waiting ? spanText(secondsSince(waiting.oldest_since)) : '');
 
   // Built as one string rather than conditional markup: the "quiet deals"
@@ -175,7 +175,11 @@
       </p>
     {:else if layout.tail === 'more'}
       <p class="v2-sub" style="margin:15px 0 21px;font-size:12.5px">
-        {m.dash_today_more_waiting()} <span class="v2-num">{layout.hidden}</span>.
+        {#each messageParts(({ count }) => m.dash_today_waiting_more( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{layout.hidden}</span>
+          {/if}
+        {/each}
         {#each summary.sources as source, i (source.href)}<a
             href={resolve(asInternalPath(source.href))}
             style="color:inherit">{source.count} {source.label}</a
@@ -249,8 +253,11 @@
 
     {#if summary.cleared_yesterday > 0}
       <p class="v2-sub" style="margin-top:20px;font-size:12px">
-        {m.dash_today_cleared_yesterday_prefix()}
-        <span class="v2-num">{summary.cleared_yesterday}</span>.
+        {#each messageParts(({ count }) => m.dash_today_cleared_yesterday( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{summary.cleared_yesterday}</span>
+          {/if}
+        {/each}
       </p>
     {/if}
   </div>

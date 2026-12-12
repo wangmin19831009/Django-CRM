@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Documents: a model with a full API and, until now, no screen anywhere.
@@ -78,8 +79,16 @@
 
 <PageHeader title={m.nav_documents()}>
   {#snippet sub()}
-    {m.docs_list_active_count()} <span class="v2-num">{count(totals.active)}</span> ·
-    {m.docs_list_archived_count()} <span class="v2-num">{count(totals.inactive)}</span>
+    {#each messageParts(({ count }) => m.docs_list_active_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.docs_list_archived_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.inactive)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('documents/new')}
@@ -207,8 +216,12 @@
     </div>
 
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.docs_list_showing()} <span class="v2-num">{documents.length}</span>
-      {m.docs_list_showing_of()} <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.docs_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{documents.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

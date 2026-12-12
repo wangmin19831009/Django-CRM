@@ -17,8 +17,8 @@
   let {
     open = $bindable(false),
     onOpenChange,
-    singular = m.import_lead_noun(),
-    plural = m.import_leads_noun(),
+    singular,
+    plural,
     config
   }: {
     open: boolean;
@@ -47,10 +47,12 @@
     <Dialog.Header>
       <Dialog.Title class="flex items-center gap-2">
         <Upload class="h-4 w-4" />
-        {m.import_drawer_title({ records: plural })}
+        {plural ? m.import_drawer_title({ records: plural }) : m.import_leads_drawer_title()}
       </Dialog.Title>
       <Dialog.Description>
-        {m.import_drawer_description({ records: plural })}
+        {plural
+          ? m.import_drawer_description({ records: plural })
+          : m.import_leads_drawer_description()}
       </Dialog.Description>
     </Dialog.Header>
 

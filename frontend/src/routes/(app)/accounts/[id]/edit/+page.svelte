@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing an account.
@@ -211,8 +212,11 @@
         </select>
         {#if server.owner_count > 1}
           <p class="v2-hint">
-            <span class="v2-num">{server.owner_count}</span>
-            {m.crm_accounts_multiple_owners_hint()}
+            {#each messageParts(({ count }) => m.crm_accounts_owner_count_hint( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{server.owner_count}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
       </div>

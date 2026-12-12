@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * The security audit log: sign-ins, org switches, refused requests,
    * webhooks paused or turned back on, merges, and API tokens and calendar
@@ -54,8 +55,11 @@
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
     {#if !data.forbidden}
-      {filtered ? m.settings_audit_log_matching_entries() : m.settings_audit_log_entries()}
-      <span class="v2-num">{count(data.count)}</span>
+      {#each messageParts(({ count }) => (filtered ? m.settings_audit_log_matching_total : m.settings_audit_log_total)( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(data.count)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
 </PageHeader>

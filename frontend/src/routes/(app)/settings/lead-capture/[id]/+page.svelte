@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * One lead webhook: where to post and with what key, test it, switch it,
    * replace its key, set what a post becomes, and read its newest deliveries.
@@ -140,9 +141,11 @@
         <h2 class="v2-section ic-head">{m.settings_lead_capture_where_to_send_leads()}</h2>
         <CopyValue label={m.settings_lead_capture_webhook_url()} value={i.url} id="ic-url" />
         <p class="v2-sub ic-text">
-          {m.settings_lead_capture_key_hint()}
-          <span class="v2-num">{i.key_hint || '????'}</span
-          >{m.settings_lead_capture_key_shown_once()}
+          {#each messageParts(({ ending }) => m.settings_lead_capture_key_ending( { ending } ), 'ending') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{i.key_hint || '????'}</span>
+            {/if}
+          {/each}
         </p>
         <p class="v2-sub ic-text">{(HOW[i.preset] ?? HOW.generic)()}</p>
         {#if i.last_received_at}
@@ -262,8 +265,11 @@
         <div class="ic-mapping">
           <div class="v2-label" style="margin-bottom:4px">{m.settings_lead_capture_fields()}</div>
           <p class="v2-sub ic-text" style="margin-top:0">
-            {m.settings_lead_capture_mapping_field_path_hint()}
-            <code>{fieldPathExample}</code>{m.settings_lead_capture_mapping_unused_fields_hint()}
+            {#each messageParts(({ example }) => m.settings_lead_capture_mapping_field_path( { example } ), 'example') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<code>{fieldPathExample}</code>
+              {/if}
+            {/each}
           </p>
           <MappingEditor
             rows={i.mapping}

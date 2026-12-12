@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { untrack, tick } from 'svelte';
   import { enhance } from '$app/forms';
@@ -299,8 +300,13 @@
         aria-controls="more-fields"
       >
         {#if more}<ChevronDown />{:else}<ChevronRight />{/if}
-        {m.crm_pipeline_more_fields()}
-        <span class="v2-sub" style="font-size:12px">{m.crm_pipeline_more_fields_summary()}</span>
+        {#each messageParts(({ fields }) => m.crm_pipeline_more_fields_preview( { fields } ), 'fields') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-sub" style="font-size:12px"
+              >{m.crm_pipeline_additional_field_names()}</span
+            >
+          {/if}
+        {/each}
       </button>
 
       {#if more}
@@ -398,9 +404,14 @@
       <button class="v2-btn v2-btn-primary" type="submit">{m.crm_pipeline_create_deal()}</button>
       <a class="v2-btn" href={resolve('pipeline')}>{m.common_cancel()}</a>
       <span class="v2-sub" style="margin-left:auto;font-size:12px">
-        <span class="v2-num">{REQUIRED.filter((f) => !errors[f]).length}</span>
-        {m.crm_pipeline_of()} <span class="v2-num">{REQUIRED.length}</span>
-        {m.crm_pipeline_required_fields_done()}
+        {#each messageParts(({ done, total }) => m.crm_pipeline_required_progress( { done, total } ), 'done', 'total') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'done'}<span class="v2-num"
+              >{REQUIRED.filter((f) => !errors[f]).length}</span
+            >
+          {:else}<span class="v2-num">{REQUIRED.length}</span>
+          {/if}
+        {/each}
       </span>
     </div>
   </form>

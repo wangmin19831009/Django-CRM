@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a deal.
@@ -167,9 +168,11 @@
   {/snippet}
   {#snippet sub()}
     {deal.account.name} · <span class="v2-num">{money(deal.amount, deal.currency)}</span> ·
-    {deal.stage_label}
-    {m.crm_pipeline_for()} <span class="v2-num">{server.days_in_current_stage}</span>
-    {m.crm_pipeline_days()}
+    {#each messageParts(({ days }) => m.crm_pipeline_stage_duration( { stage: deal.stage_label, days } ), 'days') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{server.days_in_current_stage}</span>
+      {/if}
+    {/each}
   {/snippet}
 </PageHeader>
 
@@ -305,14 +308,16 @@
             {deal.stage_label} → {chosen?.label ?? form.stage}
           </div>
           <p>
-            {m.crm_pipeline_stage_change_warning()}
-            <Pill tone={AGING_TONE[server.aging_status]} dot>
-              {m.crm_pipeline_aging_days({
-                status: AGING_LABEL[server.aging_status],
-                count: server.days_in_current_stage
-              })}
-            </Pill>
-            {m.crm_pipeline_stage_change_reset_explanation()}
+            {#each messageParts(({ aging }) => m.crm_pipeline_stage_change_effect( { aging } ), 'aging') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<Pill tone={AGING_TONE[server.aging_status]} dot>
+                  {m.crm_pipeline_aging_days({
+                    status: AGING_LABEL[server.aging_status],
+                    count: server.days_in_current_stage
+                  })}
+                </Pill>
+              {/if}
+            {/each}
           </p>
         </div>
       {/if}
@@ -343,12 +348,14 @@
           <p class="v2-error">{errors.amount}</p>
         {:else if amountIsCalculated}
           <p class="v2-hint" id="h-amount">
-            <a href={resolve(`pipeline/${deal.id}`)}
-              >{m.crm_pipeline_line_item_count({ count: server.line_item_count })}</a
-            >
-            {m.crm_pipeline_add_up_to()}
-            <span class="v2-num">{money(server.line_item_total, deal.currency)}</span
-            >{m.crm_pipeline_line_item_amount_locked()}
+            {#each messageParts(({ link, amount }) => m.crm_pipeline_line_item_total( { link, amount } ), 'link', 'amount') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'link'}<a href={resolve(`pipeline/${deal.id}`)}
+                  >{m.crm_pipeline_line_item_count({ count: server.line_item_count })}</a
+                >
+              {:else}<span class="v2-num">{money(server.line_item_total, deal.currency)}</span>
+              {/if}
+            {/each}
           </p>
         {:else}
           <p class="v2-hint">

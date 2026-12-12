@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { localizedLabels } from '#lib/v2/labels.js';
   import { resolve } from '$app/paths';
   /**
@@ -87,8 +88,16 @@
 <PageHeader title={m.nav_invoices()}>
   {#snippet sub()}
     {#if canView}
-      {m.billing_report_window_months()} <span class="v2-num">{data.window_months}</span> ·
-      {m.billing_invoice_count()} <span class="v2-num">{count(data.invoice_count)}</span>
+      {#each messageParts(({ count }) => m.billing_report_window( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{data.window_months}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.billing_invoice_total_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(data.invoice_count)}</span>
+        {/if}
+      {/each}
     {:else}
       {m.billing_report_heading()}
     {/if}
@@ -102,10 +111,12 @@
     <div class="v2-card rep-locked">
       <strong>{m.billing_report_admin_only()}</strong>
       <p>
-        {m.billing_report_restricted_body()} <a href={resolve('invoices')}>{m.nav_invoices()}</a>
-        {m.billing_report_tabs_and()}
-        <a href={resolve('invoices/estimates')}>{m.enum_target_model_estimate()}</a>
-        {m.billing_report_tabs_end()}
+        {#each messageParts(({ invoices, estimates }) => m.billing_report_restricted( { invoices, estimates } ), 'invoices', 'estimates') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'invoices'}<a href={resolve('invoices')}>{m.nav_invoices()}</a>
+          {:else}<a href={resolve('invoices/estimates')}>{m.enum_target_model_estimate()}</a>
+          {/if}
+        {/each}
       </p>
     </div>
   </div>
@@ -190,7 +201,11 @@
                   <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:5px">
                     <span style="font-size:12.5px">{agingLabels[b.key] ?? b.label}</span>
                     <span class="v2-sub" style="font-size:11px">
-                      {m.billing_invoice_count()} <span class="v2-num">{count(b.count)}</span>
+                      {#each messageParts(({ count }) => m.billing_invoice_total_count( { count } ), 'count') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else}<span class="v2-num">{count(b.count)}</span>
+                        {/if}
+                      {/each}
                     </span>
                     <span class="v2-num" style="margin-left:auto;font-size:13px;font-weight:600">
                       {money(b.amount, cur)}

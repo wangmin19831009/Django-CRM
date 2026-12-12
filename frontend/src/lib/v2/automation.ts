@@ -453,11 +453,13 @@ export function triggerSentence(
   const base = m.automation_field_changes({ field: field.label });
   const to = trigger.to;
   if (to === undefined || to === null) return base;
-  if (field.type === 'boolean')
-    return m.automation_field_changes_to({
-      field: field.label,
-      value: to === true || to === 'true' ? m.common_yes() : m.common_no()
-    });
+  if (field.type === 'boolean') {
+    const copy =
+      to === true || to === 'true'
+        ? m.automation_field_changes_to_yes
+        : m.automation_field_changes_to_no;
+    return copy({ field: field.label });
+  }
   if (field.type === 'choice') {
     const option = field.choices.find((c) => c.value === String(to));
     return m.automation_field_changes_to({
@@ -764,8 +766,13 @@ export function switchObject(
 export function changeHint(field: Field | null, to: RuleValue | undefined) {
   if (!field || to === undefined || to === null || to === '') return null;
   let value = String(to);
-  if (field.type === 'boolean')
-    value = to === true || to === 'true' ? m.common_yes() : m.common_no();
+  if (field.type === 'boolean') {
+    const copy =
+      to === true || to === 'true'
+        ? m.automation_change_hint_to_yes
+        : m.automation_change_hint_to_no;
+    return copy({ field: field.label.toLowerCase() });
+  }
   if (field.type === 'choice') {
     value = field.choices.find((c) => c.value === value)?.label ?? value;
   }
@@ -903,12 +910,19 @@ export function hubValue(
   summary: { active: number; failing: number; attention: boolean } | null | false | undefined
 ): { value: string | null; warn: boolean } {
   if (!summary) return { value: null, warn: false };
-  const rules = summary.active
-    ? m.automation_active_rule_count({ count: summary.active })
-    : m.automation_no_active_rules();
+  const value =
+    summary.failing > 0
+      ? summary.active
+        ? m.automation_active_and_failing_rules({
+            active: summary.active,
+            failing: summary.failing
+          })
+        : m.automation_no_active_but_failing_rules({ failing: summary.failing })
+      : summary.active
+        ? m.automation_active_rule_count({ count: summary.active })
+        : m.automation_no_active_rules();
   return {
-    value:
-      summary.failing > 0 ? m.automation_failing_rules({ rules, count: summary.failing }) : rules,
+    value,
     warn: Boolean(summary.attention)
   };
 }

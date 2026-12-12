@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -23,14 +24,24 @@
 
 <PageHeader title={m.nav_contacts()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.count)}</span>
-    {m.crm_contacts_people()}
+    {#each messageParts(({ count }) => m.crm_contacts_people_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each}
     {#if !data.includeInactive && totals.inactive}
-      · <span class="v2-num">{count(totals.inactive)}</span> {m.crm_contacts_inactive_hidden()}
+      · {#each messageParts(({ count }) => m.crm_contacts_hidden_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.inactive)}</span>
+        {/if}
+      {/each}
     {/if}
     {#if totals.do_not_call}
-      · <span class="v2-num">{count(totals.do_not_call)}</span>
-      {m.crm_contacts_do_not_call_total_label()}
+      · {#each messageParts(({ count }) => m.crm_contacts_do_not_call_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.do_not_call)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -179,9 +190,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.crm_contacts_showing()} <span class="v2-num">{contacts.length}</span>
-      {m.crm_contacts_of()}
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.crm_contacts_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{contacts.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

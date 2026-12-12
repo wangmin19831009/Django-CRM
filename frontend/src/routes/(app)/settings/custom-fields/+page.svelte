@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { SvelteMap } from 'svelte/reactivity';
   /**
    * Fields this organisation added to records that shipped without them.
@@ -92,8 +93,15 @@
 <PageHeader title={m.settings_custom_fields_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_custom_fields_field_count()} <span class="v2-num">{count(totals.active)}</span> · {m.settings_custom_fields_record_type_count()}
-    <span class="v2-num">{count(totals.models_extended)}</span>
+    {#each messageParts(({ count }) => m.settings_custom_fields_active_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} · {#each messageParts(({ count }) => m.settings_custom_fields_record_type_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.models_extended)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !editing}
@@ -313,17 +321,18 @@
             {m.settings_custom_fields_required_gaps_heading()}
           </div>
           <p class="v2-sub" style="font-size:12px;margin:4px 0 0;line-height:1.5">
-            {m.settings_custom_fields_required_gaps_hint({
-              gaps: gaps
+            <span
+              >{gaps
                 .map((f) =>
                   m.settings_custom_fields_missing_on_records({
                     label: f.label,
                     count: count(f.records_missing_value),
-                    records: (TARGET_MODEL_LABEL[f.target_model] ?? f.target_model).toLowerCase()
+                    records: TARGET_MODEL_LABEL[f.target_model] ?? f.target_model
                   })
                 )
-                .join('; ')
-            })}
+                .join('; ')}</span
+            >
+            <span>{m.settings_custom_fields_required_new_writes()}</span>
           </p>
         </div>
       </div>

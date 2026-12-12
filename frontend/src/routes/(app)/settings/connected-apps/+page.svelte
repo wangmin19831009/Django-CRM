@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Settings › Connected apps. An admin connects an app, approves what it may
    * read and write, copies its key (shown once, in the reply to the request
@@ -289,10 +290,13 @@
                   {m.settings_connected_apps_installed_by_the_app({
                     name: app.installed_by_app.name
                   })}
-                  <a href={resolve(asInternalPath('/settings/apps'))}
-                    >{m.settings_connected_apps_manage_it_in_apps()}</a
-                  >
-                  {m.settings_connected_apps_to_remove_it()}
+                  {#each messageParts(({ link }) => m.settings_connected_apps_remove_in_apps( { link } ), 'link') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<a href={resolve(asInternalPath('/settings/apps'))}
+                        >{m.settings_connected_apps_manage_it_in_apps()}</a
+                      >
+                    {/if}
+                  {/each}
                 </p>
               {/if}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Canned replies.
    *
@@ -116,10 +117,16 @@
 <PageHeader title={m.settings_macros_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.org)}</span>
-    {m.settings_macros_shared_count_label()} ·
-    <span class="v2-num">{count(totals.personal)}</span>
-    {m.settings_macros_personal_count_label()}
+    {#each messageParts(({ count }) => m.settings_macros_shared_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.org)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.settings_macros_own_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.personal)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if !editing}
@@ -321,7 +328,11 @@
           >{m.settings_macros_broken_placeholder()}</Pill
         >{/if}
       <span class="v2-sub" style="font-size:11.5px;margin-left:auto">
-        {m.settings_macros_usage_prefix()} <span class="v2-num">{count(macroRow.usage_count)}</span>
+        {#each messageParts(({ count }) => m.settings_macros_usage_total( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{count(macroRow.usage_count)}</span>
+          {/if}
+        {/each}
         · {relativeDays(macroRow.updated_at)}
       </span>
     </div>
@@ -346,8 +357,11 @@
             tokens: macroRow.unknown_placeholders.join(m.settings_macros_placeholder_joiner())
           })}
           {#if macroRow.usage_count > 0}
-            {m.settings_macros_sent_count_label()}
-            <span class="v2-num">{count(macroRow.usage_count)}</span>.
+            {#each messageParts(({ count }) => m.settings_macros_sent_total( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{count(macroRow.usage_count)}</span>
+              {/if}
+            {/each}
           {/if}
         </span>
       </div>

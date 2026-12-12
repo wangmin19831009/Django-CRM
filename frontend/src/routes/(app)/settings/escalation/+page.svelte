@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * What happens when a ticket blows its target.
@@ -184,8 +185,11 @@
     {#if allConfigured}
       {m.settings_escalation_all_priorities_configured()}
     {:else}
-      {m.settings_escalation_configured_count()}
-      <span class="v2-num">{count(policies.length)}</span>
+      {#each messageParts(({ count }) => m.settings_escalation_configured_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(policies.length)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -428,12 +432,9 @@
             </select>
             {#if data.options_failed}
               <p class="v2-hint" role="alert">
-                {m.settings_escalation_recipients_unavailable({
-                  nextStep:
-                    current === 'new'
-                      ? m.settings_escalation_reload_recipients_to_create()
-                      : m.settings_escalation_reload_recipients_to_edit()
-                })}
+                {current === 'new'
+                  ? m.settings_escalation_recipients_unavailable_create()
+                  : m.settings_escalation_recipients_unavailable_edit()}
               </p>
             {:else if !data.teams.length}
               <p class="v2-hint">{m.settings_escalation_no_teams_in_this_org_yet()}</p>
@@ -483,19 +484,20 @@
           <BellOff size={17} style="color:var(--v2-clay);flex:none;margin-top:1px" />
           <div>
             <div style="font-weight:600;font-size:13px">
-              {m.settings_escalation_unheard_breach_count()}
-              <span class="v2-num">{count(unheard)}</span>
+              {#each messageParts(({ count }) => m.settings_escalation_unheard_breach_total( { count } ), 'count') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<span class="v2-num">{count(unheard)}</span>
+                {/if}
+              {/each}
             </div>
             <p class="v2-sub" style="font-size:12px;margin:4px 0 0">
-              {m.settings_escalation_dead_policies_hint({
-                outcome:
-                  deadCount === 0
-                    ? m.settings_escalation_missing_recipients_summary()
-                    : m.settings_escalation_dead_policy_count({
-                        count: deadCount,
-                        total: policies.length
-                      })
-              })}
+              {deadCount === 0
+                ? m.settings_escalation_missing_recipients_summary()
+                : m.settings_escalation_dead_policy_count({
+                    count: deadCount,
+                    total: policies.length
+                  })}
+              {m.settings_escalation_policy_must_fire()}
             </p>
           </div>
         </div>
@@ -584,9 +586,11 @@
                     </div>
                   {/if}
                   <div class="v2-sub" style="font-size:11.5px;margin-top:6px">
-                    {m.settings_escalation_breaches_in_30_days()}
-                    <span class="v2-num">{count(half.n)}</span>
-                    {#if half.o.dead && half.n > 0}{m.settings_escalation_none_acted_on()}{/if}
+                    {#each messageParts(({ count }) => (half.o.dead && half.n > 0 ? m.settings_escalation_unacted_breaches_recent : m.settings_escalation_breaches_recent)( { count } ), 'count') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<span class="v2-num">{count(half.n)}</span>
+                      {/if}
+                    {/each}
                   </div>
                 </div>
               {/each}
@@ -610,13 +614,17 @@
       {/if}
 
       <p class="v2-sub" style="font-size:11.5px;margin-top:16px;max-width:64ch">
-        {m.settings_escalation_business_hours_link_prefix()}
-        <a href={resolve('settings/business-hours')} style="color:inherit"
-          >{m.settings_escalation_business_hours()}</a
-        >{m.settings_escalation_policy_timing_explanation()}
-        <a href={resolve('tickets/analytics')} style="color:inherit"
-          >{m.settings_escalation_service_analytics()}</a
-        >.
+        {#each messageParts(({ hours, analytics }) => m.settings_escalation_policy_timing( { hours, analytics } ), 'hours', 'analytics') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'hours'}<a
+              href={resolve('settings/business-hours')}
+              style="color:inherit">{m.settings_escalation_business_hours()}</a
+            >
+          {:else}<a href={resolve('tickets/analytics')} style="color:inherit"
+              >{m.settings_escalation_service_analytics()}</a
+            >
+          {/if}
+        {/each}
       </p>
     {/if}
   </div>

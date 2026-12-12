@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -67,9 +68,16 @@
       These aggregates come from the API over the whole result set. v1 summed
       the loaded page, so a 50-row list showed pills adding up to 10.
     -->
-    {m.billing_invoice_count()} <span class="v2-num">{count(totals.count)}</span> ·
-    {m.billing_invoice_outstanding_count()}
-    <span class="v2-num">{money(amounts.outstanding, cur)}</span>
+    {#each messageParts(({ count }) => m.billing_invoice_total_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ amount }) => m.billing_invoice_outstanding_total( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{money(amounts.outstanding, cur)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <!-- The page's own query string: the export rebuilds the same API query
@@ -224,8 +232,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.billing_list_showing()} <span class="v2-num">{invoices.length}</span>
-      {m.billing_list_showing_of()} <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.billing_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{invoices.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   {/if}
 </div>

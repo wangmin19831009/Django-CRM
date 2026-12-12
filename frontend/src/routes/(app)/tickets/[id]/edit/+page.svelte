@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { CASE_STATUS_LABEL, CASE_PRIORITY_LABEL, CASE_TYPE_LABEL } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   /**
@@ -162,8 +163,12 @@
         <input type="hidden" name="assigned_to_original" value={data.form.assigned_to} />
         {#if data.server.assignee_count > 1}
           <p class="v2-hint">
-            {m.support_tickets_edit_assignee_count()}
-            <span class="v2-num">{data.server.assignee_count}</span>. {m.support_tickets_edit_replace_assignees()}
+            {#each messageParts(({ count }) => m.support_tickets_edit_assignee_total( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{data.server.assignee_count}</span>
+              {/if}
+            {/each}
+            {m.support_tickets_edit_replace_assignees()}
           </p>
         {/if}
       </div>
@@ -204,17 +209,23 @@
 
     <p class="v2-sub" style="font-size:12px;margin:6px 0 0">
       {#if data.server.account}
-        {m.support_tickets_linked_to()}
-        <a href={resolve(`accounts/${data.server.account.id}`)}>{data.server.account.name}</a
-        >{m.support_tickets_which_cannot_be_changed_after_the_ticket()}
+        {#each messageParts(({ account }) => m.support_tickets_edit_account_locked( { account } ), 'account') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<a href={resolve(`accounts/${data.server.account.id}`)}
+              >{data.server.account.name}</a
+            >
+          {/if}
+        {/each}
       {:else}
         {m.support_tickets_not_linked_to_an_account_and_that()}
       {/if}
       {#if data.server.team_count || data.server.tag_count}
-        <span class="v2-num">{data.server.team_count}</span>
-        {m.support_tickets_edit_teams_unchanged()}
-        <span class="v2-num">{data.server.tag_count}</span>
-        {m.support_tickets_edit_tags_unchanged()}
+        {#each messageParts(({ teams, tags }) => m.support_tickets_edit_teams_tags_locked( { teams, tags } ), 'teams', 'tags') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else if part.slot === 'teams'}<span class="v2-num">{data.server.team_count}</span>
+          {:else}<span class="v2-num">{data.server.tag_count}</span>
+          {/if}
+        {/each}
       {/if}
     </p>
 

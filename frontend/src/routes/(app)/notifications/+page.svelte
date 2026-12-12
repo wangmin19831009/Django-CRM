@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -105,31 +106,37 @@
     'education.seat_open': Armchair
   };
 
-  /**
-   * "mentioned you" / "commented" for the verbs that exist; a readable
-   * fallback for the ones that do not. `case.sla_breached` becomes
-   * "sla breached" and not `case.sla_breached`.
-   */
-  function verbPhrase(n: Row) {
-    if (n.verb === 'case.mentioned') return m.user_notifications_mentioned_you_on();
-    if (n.verb === 'case.commented') return m.user_notifications_commented_on();
-    if (n.verb === 'support.replied') return m.user_notifications_replied_to();
-    if (n.verb === 'support.status_changed') return m.user_notifications_updated();
-    return `${n.verb.replace(/^[^.]+\./, '').replace(/_/g, ' ')}, `;
-  }
+  const RECORD_EVENTS = new Map<string, (input: { record: string }) => string>([
+    ['lead.assigned', m.user_notifications_event_assigned],
+    ['lead.created', m.user_notifications_event_created],
+    ['lead.enquired', m.user_notifications_event_enquired],
+    ['lead.waiting', m.user_notifications_event_waiting],
+    ['real_estate.match', m.user_notifications_event_property],
+    ['education.seat_open', m.user_notifications_event_seat]
+  ]);
 
-  /* The wording of the push, so the bell and the phone say the same thing. */
-  const LEAD_COPY: Record<string, [(() => string) | null, (() => string) | null]> = {
-    'lead.assigned': [m.user_notifications_lead_assigned_prefix, null],
-    'lead.created': [m.user_notifications_lead_created_prefix, null],
-    'lead.enquired': [null, m.user_notifications_lead_enquired_suffix],
-    'lead.waiting': [null, m.user_notifications_lead_waiting_suffix],
-    'real_estate.match': [null, m.user_notifications_property_match_suffix],
-    'education.seat_open': [m.user_notifications_education_seat_open_prefix, null]
-  };
+  const ACTOR_EVENTS = new Map<string, (input: { actor: string; record: string }) => string>([
+    ['case.mentioned', m.user_notifications_event_mention],
+    ['case.commented', m.user_notifications_event_comment],
+    ['support.replied', m.user_notifications_event_reply],
+    ['support.status_changed', m.user_notifications_event_update]
+  ]);
 
-  function leadCopy(n: Row) {
-    return LEAD_COPY[n.verb] ?? null;
+  function eventParts(n: Row) {
+    return messageParts(
+      ({ actor, record }) => {
+        const recordEvent = RECORD_EVENTS.get(n.verb);
+        if (recordEvent) return recordEvent({ record });
+        const actorEvent = ACTOR_EVENTS.get(n.verb);
+        if (actorEvent) return actorEvent({ actor, record });
+        const event = n.verb.replace(/^[^.]+\./, '').replace(/_/g, ' ');
+        return n.entity_name || isTicketVerb(n)
+          ? m.user_notifications_event_other({ actor, event, record })
+          : m.user_notifications_event_other_without_record({ actor, event });
+      },
+      'actor',
+      'record'
+    );
   }
 
   function entityLabel(n: Row) {
@@ -195,10 +202,36 @@
   }
 </script>
 
+{#snippet actor(n: Row)}
+  {#if isSupportNotification(n)}
+    <b class="system">{m.user_notifications_bottlecrm_support()}</b>
+  {:else if n.actor}
+    <span class="actor"><Avatar name={actorName(n)} size={17} /><b>{actorName(n)}</b></span>
+  {:else}
+    <b class="system">{m.user_notifications_the_system()}</b>
+  {/if}
+{/snippet}
+
+{#snippet record(n: Row)}
+  {#if !n.entity_name && isTicketVerb(n)}
+    <span class="entity v2-muted">{m.user_notifications_a_ticket_that_no_longer_has_a_name()}</span>
+  {:else if n.resolved_link}
+    <a href={resolve(asInternalPath(n.resolved_link))} onclick={() => markRead(n)}
+      >{entityLabel(n)}</a
+    >{leadSource(n)}
+  {:else}
+    <span class="entity">{entityLabel(n)}</span>{leadSource(n)}
+  {/if}
+{/snippet}
+
 <PageHeader title={m.nav_notifications()}>
   {#snippet sub()}
     {#if unread.length}
-      {m.user_notifications_unread_count_label()} <span class="v2-num">{unread.length}</span>
+      {#each messageParts(({ count }) => m.user_notifications_unread_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{unread.length}</span>
+        {/if}
+      {/each}
     {:else}
       {m.user_notifications_nothing_unread()}
     {/if}
@@ -227,7 +260,9 @@
           ? m.user_notifications_nothing_unread()
           : m.user_notifications_no_notifications()}
         body={filter === 'unread'
-          ? m.user_notifications_everything_read({ hint: emptyText })
+          ? isOn(data.modules, 'tickets')
+            ? m.user_notifications_read_hint_tickets()
+            : m.user_notifications_read_hint()
           : emptyText}
       >
         {#snippet icon()}<BellOff size={21} />{/snippet}
@@ -248,7 +283,6 @@
         {#each visible as n (n.id)}
           {@const Icon = ICON[n.verb] ?? Bell}
           {@const auto = notificationText(n, data.org?.timezone ?? 'UTC')}
-          {@const copy = leadCopy(n)}
           <li class="row" class:read={n.read_at !== null}>
             <span class="mark" aria-hidden="true">
               {#if n.read_at === null}<i class="dot"></i>{/if}
@@ -257,55 +291,28 @@
             <span class="icon"><Icon size={14} /></span>
 
             <div class="body">
-              <p class="line">
-                {#if copy}
-                  {@const [before, after] = copy}
-                  {before?.()}{#if n.resolved_link}<a
+              <p class="line" class:automated={isAutomation(n) || auto != null}>
+                {#if isAutomation(n) || auto}
+                  {@render actor(n)}
+                  {#if n.resolved_link}
+                    <a
+                      class="auto-text"
                       href={resolve(asInternalPath(n.resolved_link))}
-                      onclick={() => markRead(n)}>{entityLabel(n)}</a
-                    >{:else}<span class="entity">{entityLabel(n)}</span>{/if}{leadSource(
-                    n
-                  )}{after?.()}
-                {:else}
-                  {#if isSupportNotification(n)}
-                    <b class="system">{m.user_notifications_bottlecrm_support()}</b>
-                  {:else if n.actor}
-                    <Avatar name={actorName(n)} size={17} />
-                    <b>{actorName(n)}</b>
+                      onclick={() => markRead(n)}
+                      >{auto?.text ?? m.user_notifications_automation_fallback()}</a
+                    >
                   {:else}
-                    <b class="system">{m.user_notifications_the_system()}</b>
-                  {/if}
-                  {#if isAutomation(n) || auto}
-                    {#if n.resolved_link}
-                      <a
-                        class="auto-text"
-                        href={resolve(asInternalPath(n.resolved_link))}
-                        onclick={() => markRead(n)}
-                        >{auto?.text ?? m.user_notifications_automation_fallback()}</a
-                      >
-                    {:else}
-                      <span class="auto-text"
-                        >{auto?.text ?? m.user_notifications_automation_fallback()}</span
-                      >
-                    {/if}
-                  {:else}
-                    {verbPhrase(n)}
-                  {/if}
-                  {#if isAutomation(n) || auto}
-                    <!-- the sentence above carries the link -->
-                  {:else if n.entity_name}
-                    {#if n.resolved_link}
-                      <a href={resolve(asInternalPath(n.resolved_link))} onclick={() => markRead(n)}
-                        >{n.entity_name}</a
-                      >
-                    {:else}
-                      <span class="entity">{n.entity_name}</span>
-                    {/if}
-                  {:else if isTicketVerb(n)}
-                    <span class="entity v2-muted"
-                      >{m.user_notifications_a_ticket_that_no_longer_has_a_name()}</span
+                    <span class="auto-text"
+                      >{auto?.text ?? m.user_notifications_automation_fallback()}</span
                     >
                   {/if}
+                {:else}
+                  {#each eventParts(n) as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else if part.slot === 'actor'}{@render actor(n)}
+                    {:else}{@render record(n)}
+                    {/if}
+                  {/each}
                 {/if}
               </p>
 
@@ -330,7 +337,11 @@
                        every row, so a badge on each one is a badge that says
                        nothing. It is counted once, below the list. -->
                   <span class="tag"
-                    ><code>{n.verb}</code> {m.user_notifications_missing_producer_suffix()}</span
+                    >{#each messageParts(({ verb }) => m.user_notifications_missing_producer( { verb } ), 'verb') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<code>{n.verb}</code>
+                      {/if}
+                    {/each}</span
                   >
                 {/if}
               </p>
@@ -351,10 +362,14 @@
           become the loudest thing on a page about other people's messages.
         -->
         <p class="footnote">
-          <span class="v2-num">{data.totals.broken_links}</span>
-          {m.user_notifications_legacy_links_intro()} <code>{LEGACY_TICKET_PATH}</code>
-          {m.user_notifications_legacy_links_redirect()} <code>{TICKET_PATH}</code>
-          {m.user_notifications_legacy_links_source()} <code>{TICKET_NOTIFICATION_SOURCE}</code>.
+          {#each messageParts(({ count, legacy, current, producer }) => m.user_notifications_legacy_links_notice( { count, legacy, current, producer } ), 'count', 'legacy', 'current', 'producer') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else if part.slot === 'count'}<span class="v2-num">{data.totals.broken_links}</span>
+            {:else if part.slot === 'legacy'}<code>{LEGACY_TICKET_PATH}</code>
+            {:else if part.slot === 'current'}<code>{TICKET_PATH}</code>
+            {:else}<code>{TICKET_NOTIFICATION_SOURCE}</code>
+            {/if}
+          {/each}
         </p>
       {/if}
     {/if}
@@ -411,9 +426,17 @@
     margin: 0;
     font-size: 14px;
     line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .line.automated {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+    gap: 5px;
+  }
+  .actor {
+    display: inline-flex;
+    align-items: center;
     gap: 5px;
   }
   .line b {

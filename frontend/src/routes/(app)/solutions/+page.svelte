@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Status and visibility are two separate facts, and the list shows both.
@@ -43,10 +44,12 @@
          nothing about who ends up reading it, and this count is the one number
          on the page with a consequence outside the org. Stays grammatical at
          every count. -->
-    <span class="v2-num">{count(totals.count)}</span>
-    {m.support_solutions_list_article_count_suffix()}
-    <span class="v2-num">{count(totals.published)}</span>
-    {m.support_solutions_list_live_count_suffix()}
+    {#each messageParts(({ articles, published }) => m.support_solutions_list_totals( { articles, published } ), 'articles', 'published') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else if part.slot === 'articles'}<span class="v2-num">{count(totals.count)}</span>
+      {:else}<span class="v2-num">{count(totals.published)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('solutions/new')}
@@ -193,9 +196,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.support_solutions_list_showing()} <span class="v2-num">{articles.length}</span>
-      {m.support_solutions_list_showing_of()}
-      <span class="v2-num">{count(totals.matched)}</span>
+      {#each messageParts(({ shown, total }) => m.support_solutions_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{articles.length}</span>
+        {:else}<span class="v2-num">{count(totals.matched)}</span>
+        {/if}
+      {/each}
       {#if page.url.search}
         · <a href={resolve('solutions')} style="color:inherit"
           >{m.support_solutions_list_clear_filters_link()}</a

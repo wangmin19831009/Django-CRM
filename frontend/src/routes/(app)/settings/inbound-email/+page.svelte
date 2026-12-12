@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The addresses that turn email into tickets, or into leads (`creates`).
@@ -123,10 +124,20 @@
 <PageHeader title={m.settings_inbound_email_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_inbound_email_working_count()} <span class="v2-num">{count(delivering)}</span> · {m.settings_inbound_email_total_count()}
-    <span class="v2-num">{count(totals.count)}</span>{#if ticketsOn}
-      · {m.settings_inbound_email_ticket_count_30_days()}
-      <span class="v2-num">{count(totals.cases_last_30d)}</span>
+    {#each messageParts(({ count }) => m.settings_inbound_email_working_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(delivering)}</span>
+      {/if}
+    {/each} · {#each messageParts(({ count }) => m.settings_inbound_email_address_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each}{#if ticketsOn}
+      · {#each messageParts(({ count }) => m.settings_inbound_email_recent_ticket_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(totals.cases_last_30d)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}
@@ -468,8 +479,11 @@
                   date: relativeDays(mailbox.last_received_at)
                 })}
               {:else if mailbox.cases_last_30d}
-                {m.settings_inbound_email_row_ticket_count()}
-                <span class="v2-num">{count(mailbox.cases_last_30d)}</span>
+                {#each messageParts(({ count }) => m.settings_inbound_email_row_ticket_total( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(mailbox.cases_last_30d)}</span>
+                  {/if}
+                {/each}
                 · {m.settings_inbound_email_last_mail({
                   date: relativeDays(mailbox.last_received_at)
                 })}
@@ -608,10 +622,13 @@
     </div>
 
     <p class="v2-sub" style="font-size:11.5px;margin-top:14px">
-      {m.settings_inbound_email_ticket_routing_link_prefix()}
-      <a href={resolve('settings/routing')} style="color:inherit"
-        >{m.settings_inbound_email_ticket_routing()}</a
-      >{m.settings_inbound_email_not_by_these_defaults()}
+      {#each messageParts(({ link }) => m.settings_inbound_email_ticket_routing_hint( { link } ), 'link') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<a href={resolve('settings/routing')} style="color:inherit"
+            >{m.settings_inbound_email_ticket_routing()}</a
+          >
+        {/if}
+      {/each}
     </p>
   </div>
 </div>

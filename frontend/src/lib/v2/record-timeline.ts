@@ -41,7 +41,9 @@ export function buildRecordTimeline(
   const created: RecordTimelineEvent = {
     id: `created-${record.id}`,
     type: 'created',
-    body: m.objects_record_created({ record: record.object.label || m.objects_record_noun() }),
+    body: record.object.label
+      ? m.objects_record_created({ record: record.object.label })
+      : m.objects_generic_record_created(),
     at: record.created_at,
     by: record.created_by?.email || record.created_by?.name || null
   };

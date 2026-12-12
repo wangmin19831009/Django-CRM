@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * How did we do, one finished period at a time.
    *
@@ -93,9 +94,13 @@
                   {PERIOD_TYPE_LABEL[period.period_type]} · {GOAL_TYPE_LABEL[
                     period.goal_type
                   ]}{period.currency ? ` (${period.currency})` : ''} ·
-                  {m.work_goals_history_goals_met()}
-                  <span class="v2-num">{period.attained_count}</span>
-                  / <span class="v2-num">{period.goals_count}</span>
+                  {#each messageParts(({ met, total }) => m.work_goals_history_met_count( { met, total } ), 'met', 'total') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else if part.slot === 'met'}<span class="v2-num">{period.attained_count}</span
+                      >
+                    {:else}<span class="v2-num">{period.goals_count}</span>
+                    {/if}
+                  {/each}
                 </div>
               </div>
               <Pill tone={tone(period.percent)}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { CASE_PRIORITY_LABEL, CASE_TYPE_LABEL } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   /**
@@ -90,8 +91,11 @@
 <PageHeader title={m.support_tickets_service_analytics()}>
   {#snippet sub()}
     {#if canView}
-      {m.support_tickets_last()} <span class="v2-num">{totals.window_days}</span>
-      {m.support_tickets_days()}
+      {#each messageParts(({ count }) => m.support_tickets_analytics_window( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{totals.window_days}</span>
+        {/if}
+      {/each}
     {:else}
       {m.support_tickets_service_health()}
     {/if}
@@ -108,9 +112,11 @@
     <div class="v2-card" style="padding:20px 22px;max-width:520px;margin-inline:auto">
       <strong>{m.support_tickets_this_dashboard_is_for_administrators()}</strong>
       <p>
-        {m.support_tickets_opened_and_closed_volume_response_attainment_customer()}
-        <a href={resolve('tickets')}>{m.nav_tickets()}</a>
-        {m.support_tickets_tab()}
+        {#each messageParts(({ link }) => m.support_tickets_analytics_restricted( { link } ), 'link') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<a href={resolve('tickets')}>{m.nav_tickets()}</a>
+          {/if}
+        {/each}
       </p>
     </div>
   </div>
@@ -190,10 +196,10 @@
               >
                 <b style="font-weight:600">{CASE_PRIORITY_LABEL[r.priority] ?? r.priority}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  {m.support_tickets_target()}
-                  {duration(r.target_minutes)}
-                  {m.support_tickets_median()}
-                  {duration(r.median_minutes)}
+                  {m.support_tickets_target_and_median({
+                    target: duration(r.target_minutes),
+                    median: duration(r.median_minutes)
+                  })}
                 </span>
                 <span
                   class="v2-num"
@@ -208,11 +214,20 @@
                 <i style="width:{pct ?? 0}%;background:{barColor(pct)}"></i>
               </div>
               <div class="v2-bar-legend">
-                <span><span class="v2-num">{r.met}</span> {m.support_tickets_in_time()}</span>
+                <span
+                  >{#each messageParts(({ count }) => m.support_tickets_analytics_in_time_count( { count } ), 'count') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{r.met}</span>
+                    {/if}
+                  {/each}</span
+                >
                 <span>
                   {#if r.missed}
-                    <span class="v2-num" style="color:var(--v2-rust)">{r.missed}</span>
-                    {m.support_tickets_late()}
+                    {#each messageParts(({ count }) => m.support_tickets_analytics_late_count( { count } ), 'count') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<span class="v2-num" style="color:var(--v2-rust)">{r.missed}</span>
+                      {/if}
+                    {/each}
                   {:else}
                     {m.support_tickets_none_late()}
                   {/if}
@@ -251,11 +266,15 @@
 
           {#if isOn(data.modules, 'knowledge_base') && data.byType.find((t) => t.case_type === 'Question')}
             <p class="v2-sub" style="font-size:11.5px;margin:16px 0 0">
-              <a href={resolve('solutions')} style="color:inherit">
-                {m.support_tickets_analytics_question_count({
-                  count: data.byType.find((t) => t.case_type === 'Question')?.count ?? 0
-                })}
-              </a>{m.support_tickets_the_ones_that_repeat_belong_in_the()}
+              {#each messageParts(({ questions }) => m.support_tickets_analytics_questions_kb_hint( { questions } ), 'questions') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<a href={resolve('solutions')} style="color:inherit">
+                    {m.support_tickets_analytics_question_count({
+                      count: data.byType.find((t) => t.case_type === 'Question')?.count ?? 0
+                    })}
+                  </a>
+                {/if}
+              {/each}
             </p>
           {/if}
         </div>
@@ -269,10 +288,13 @@
             {m.support_tickets_next_response_against_target()}
           </div>
           <p class="v2-sub" style="font-size:11.5px;margin:0 0 14px">
-            {m.support_tickets_the_wait_after_a_customer_writes_back()}
-            <a href={resolve('settings/escalation')} style="color:inherit"
-              >{m.support_tickets_next_reply_target()}</a
-            >{m.support_tickets_a_reply_still_overdue_on_an_open()}
+            {#each messageParts(({ target }) => m.support_tickets_analytics_next_reply( { target } ), 'target') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<a href={resolve('settings/escalation')} style="color:inherit"
+                  >{m.support_tickets_next_reply_target()}</a
+                >
+              {/if}
+            {/each}
           </p>
           {#each data.nextResponse as r (r.priority)}
             {@const pct = attainment(r)}
@@ -282,10 +304,10 @@
               >
                 <b style="font-weight:600">{CASE_PRIORITY_LABEL[r.priority] ?? r.priority}</b>
                 <span class="v2-sub" style="font-size:11.5px">
-                  {m.support_tickets_target()}
-                  {duration(minutesOf(r.target_hours))}
-                  {m.support_tickets_median()}
-                  {duration(minutesOf(r.median_hours))}
+                  {m.support_tickets_target_and_median({
+                    target: duration(minutesOf(r.target_hours)),
+                    median: duration(minutesOf(r.median_hours))
+                  })}
                 </span>
                 <span
                   class="v2-num"
@@ -300,11 +322,20 @@
                 <i style="width:{pct ?? 0}%;background:{barColor(pct)}"></i>
               </div>
               <div class="v2-bar-legend">
-                <span><span class="v2-num">{r.met}</span> {m.support_tickets_in_time()}</span>
+                <span
+                  >{#each messageParts(({ count }) => m.support_tickets_analytics_in_time_count( { count } ), 'count') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{r.met}</span>
+                    {/if}
+                  {/each}</span
+                >
                 <span>
                   {#if r.missed}
-                    <span class="v2-num" style="color:var(--v2-rust)">{r.missed}</span>
-                    {m.support_tickets_late()}
+                    {#each messageParts(({ count }) => m.support_tickets_analytics_late_count( { count } ), 'count') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<span class="v2-num" style="color:var(--v2-rust)">{r.missed}</span>
+                      {/if}
+                    {/each}
                   {:else}
                     {m.support_tickets_none_late()}
                   {/if}
@@ -321,10 +352,13 @@
           </div>
           {#if data.csat.count === 0}
             <p class="v2-sub" style="font-size:11.5px;margin:0">
-              {m.support_tickets_no_ratings_came_back_in_this_window()}
-              <a href={resolve('settings/organization')} style="color:inherit"
-                >{m.support_tickets_organisation_settings()}</a
-              >.
+              {#each messageParts(({ link }) => m.support_tickets_analytics_no_ratings( { link } ), 'link') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<a href={resolve('settings/organization')} style="color:inherit"
+                    >{m.support_tickets_organisation_settings()}</a
+                  >
+                {/if}
+              {/each}
             </p>
           {:else}
             <p class="v2-sub" style="font-size:11.5px;margin:0 0 10px">
@@ -335,15 +369,18 @@
                 {data.csat.average == null ? '—' : data.csat.average.toFixed(1)}
               </span>
               <span class="v2-sub" style="font-size:12px">
-                {m.support_tickets_analytics_rating_count()}
-                <span class="v2-num">{count(data.csat.count)}</span>
+                {#each messageParts(({ count }) => m.support_tickets_analytics_ratings_total( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(data.csat.count)}</span>
+                  {/if}
+                {/each}
               </span>
             </div>
             {#each RATINGS as rating (rating)}
               {@const n = data.csat.distribution[rating] ?? 0}
               <div style="margin-bottom:11px">
                 <div style="display:flex;align-items:baseline;font-size:12.5px;margin-bottom:5px">
-                  <span>{rating} {m.support_tickets_out_of_5()}</span>
+                  <span>{m.support_tickets_analytics_rating_scale({ rating: rating })}</span>
                   <span class="v2-sub v2-num" style="margin-left:auto;font-size:12px">
                     {n} · {ratingShare(n)}%
                   </span>
@@ -411,8 +448,7 @@
         <Clock size={15} style="color:var(--v2-slate);flex:none;margin-top:2px" />
         <p class="v2-sub" style="font-size:12px;margin:0">
           {#if totals.business_hours_applied}
-            {m.support_tickets_these_figures_count_elapsed_time_around_the()}
-            {totals.calendar_name}{m.support_tickets_so_a_reply_on_time_there_can()}
+            {m.support_tickets_analytics_elapsed_calendar({ calendar: totals.calendar_name ?? '' })}
             <a href={resolve('settings/business-hours')} style="color:inherit"
               >{m.support_tickets_change_the_calendar()}</a
             >.

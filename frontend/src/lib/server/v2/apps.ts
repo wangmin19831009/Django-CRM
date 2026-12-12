@@ -194,19 +194,22 @@ export async function removeApp(cookies: CookieReader, id: string) {
   return resp?.app ? toApp(resp.app) : null;
 }
 
-const VERB = localizedLabels({
-  install: m.apps_action_install,
-  upgrade: m.apps_action_upgrade,
-  remove: m.apps_action_remove
-});
+const REFUSALS = {
+  install: { forbidden: m.error_admin_app_install, failed: m.error_app_install_failed },
+  upgrade: { forbidden: m.error_admin_app_upgrade, failed: m.error_app_upgrade_failed },
+  remove: { forbidden: m.error_admin_app_remove, failed: m.error_app_remove_failed }
+};
 
 /**
  * A refused action as one sentence. A 409 carries the server's own reason
  * (nothing new to add, not installed).
  */
 export function appRefusal(err: unknown, action: string) {
-  const verb = VERB[action] ?? m.apps_change();
-  if (apiStatus(err) === 403) return m.error_admin_app_action({ verb });
+  const copy =
+    action === 'install' || action === 'upgrade' || action === 'remove'
+      ? REFUSALS[action]
+      : { forbidden: m.error_admin_app_change, failed: m.error_app_change_failed };
+  if (apiStatus(err) === 403) return copy.forbidden();
   if (apiStatus(err) === 404) return m.error_that_app_is_not_in_the_catalogue();
-  return readableError(err, m.error_app_action({ verb }));
+  return readableError(err, copy.failed());
 }

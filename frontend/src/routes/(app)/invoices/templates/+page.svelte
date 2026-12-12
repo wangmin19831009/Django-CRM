@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * How an invoice looks when it reaches a customer.
@@ -45,7 +46,11 @@
 
 <PageHeader title={m.nav_invoices()}>
   {#snippet sub()}
-    {m.billing_template_count()} <span class="v2-num">{count(totals.count)}</span> ·
+    {#each messageParts(({ count }) => m.billing_template_total_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
     {current
       ? m.billing_template_default_used_for_new({ name: current.name })
       : m.billing_template_no_default()}
@@ -96,8 +101,11 @@
 
             <div class="v2-sub" style="font-size:11.5px;margin-top:5px">
               {#if t.used_on_invoices}
-                {m.billing_product_invoice_usage()}
-                <span class="v2-num">{count(t.used_on_invoices)}</span>
+                {#each messageParts(({ count }) => m.billing_product_used_on_invoices( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(t.used_on_invoices)}</span>
+                  {/if}
+                {/each}
               {:else}
                 {m.billing_template_unused()}
               {/if}
@@ -121,9 +129,11 @@
               <div class="v2-tpl-flag">
                 <FileCode size={13} style="flex:none;margin-top:1px" />
                 <span>
-                  {m.billing_template_markup_size()}
-                  <span class="v2-num">{(t.custom_html_bytes / 1024).toFixed(1)}</span
-                  >{m.billing_template_markup_warning()}
+                  {#each messageParts(({ size }) => m.billing_template_markup_size_warning( { size } ), 'size') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{(t.custom_html_bytes / 1024).toFixed(1)}</span>
+                    {/if}
+                  {/each}
                 </span>
               </div>
             {/if}
@@ -163,7 +173,12 @@
 
     {#if totals.unused > 0}
       <p class="v2-sub" style="font-size:11.5px;margin-top:16px">
-        {m.billing_template_unused_count()} <span class="v2-num">{count(totals.unused)}</span>. {m.billing_template_unused_safe_delete()}
+        {#each messageParts(({ count }) => m.billing_template_unused_total( { count } ), 'count') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<span class="v2-num">{count(totals.unused)}</span>
+          {/if}
+        {/each}
+        {m.billing_template_unused_safe_delete()}
       </p>
     {/if}
 

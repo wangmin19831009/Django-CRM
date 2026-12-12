@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   /**
@@ -41,11 +42,18 @@
 
 <PageHeader title={m.settings_hub_title()}>
   {#snippet sub()}
-    {org.name} · {m.settings_hub_member_count()}
-    <span class="v2-num">{count(org.member_count)}</span>
+    {org.name} · {#each messageParts(({ count }) => m.settings_hub_members( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(org.member_count)}</span>
+      {/if}
+    {/each}
     · {m.settings_hub_since({ date: shortDate(org.created_at) })}
     {#if warnings}
-      · {m.settings_hub_attention_count()} <span class="v2-num">{count(warnings)}</span>
+      · {#each messageParts(({ count }) => m.settings_hub_needs_attention( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(warnings)}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
 </PageHeader>
@@ -81,11 +89,13 @@
       index anyone with the URL can load.
     -->
     <p class="v2-sub" style="font-size:11.5px;margin-top:18px;max-width:64ch">
-      {m.settings_hub_api_key_notice()}
-      <a href={resolve('settings/api-tokens')} style="color:inherit"
-        >{m.settings_hub_api_tokens()}</a
-      >
-      {m.settings_hub_api_key_notice_link_suffix()}
+      {#each messageParts(({ link }) => m.settings_hub_api_key_handling( { link } ), 'link') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<a href={resolve('settings/api-tokens')} style="color:inherit"
+            >{m.settings_hub_api_tokens()}</a
+          >
+        {/if}
+      {/each}
     </p>
   </div>
 </div>

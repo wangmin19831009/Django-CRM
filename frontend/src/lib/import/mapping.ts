@@ -73,7 +73,8 @@ export function droppedLines(dropped: { field: string; count: number }[], fields
  */
 export function summaryLine(
   nouns: { singular: string; plural: string },
-  preview: { skipped: Skipped[]; summary: { total: number; valid: number; skipped: number } }
+  preview: { skipped: Skipped[]; summary: { total: number; valid: number; skipped: number } },
+  entity?: 'contacts' | 'leads'
 ) {
   const { total, valid, skipped } = preview.summary;
   const duplicates =
@@ -85,6 +86,22 @@ export function summaryLine(
     if (duplicates) return m.import_everything_in_this_file_is_already_in_bottlecrm();
     return m.import_nothing_in_this_file_can_be_imported();
   }
+  if (entity) {
+    const ready =
+      entity === 'contacts'
+        ? valid === 1
+          ? m.import_summary_ready_one_contact()
+          : m.import_summary_ready_many_contact({ count: valid })
+        : valid === 1
+          ? m.import_summary_ready_one_lead()
+          : m.import_summary_ready_many_lead({ count: valid });
+    if (skipped === 0) return ready;
+    const skippedText = duplicates
+      ? m.import_summary_duplicate_count
+      : m.import_summary_skipped_count;
+    return `${ready} ${skippedText({ count: skipped })}`;
+  }
+
   const records = valid === 1 ? nouns.singular : nouns.plural;
   if (skipped === 0) return m.import_summary_ready({ count: valid, records });
   return duplicates

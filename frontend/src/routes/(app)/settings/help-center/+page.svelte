@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * The public help center: one switch and one address.
    *
@@ -142,8 +143,11 @@
       <div style="display:flex;gap:10px;align-items:flex-start">
         <Globe size={16} style="color:var(--v2-slate);flex:none;margin-top:2px" />
         <p class="v2-sub" style="font-size:12.5px;margin:0;line-height:1.5">
-          {m.settings_help_center_published_content_hint()}
-          <span class="v2-num">{sitemapPath}</span>.
+          {#each messageParts(({ path }) => m.settings_help_center_published_sitemap( { path } ), 'path') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{sitemapPath}</span>
+            {/if}
+          {/each}
         </p>
       </div>
     </div>

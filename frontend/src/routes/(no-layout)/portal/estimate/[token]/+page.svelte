@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { ESTIMATE_STATUS_LABEL } from '#lib/v2/enums.js';
   /**
    * An estimate, and the one irreversible thing a customer can do in this
@@ -93,8 +94,11 @@
         <div class="from">{est.org.name}</div>
         <h1>{est.title}</h1>
         <div class="ref">
-          {m.portal_estimate_estimate()} <span class="v2-num">{est.estimate_number}</span>
-          {m.portal_estimate_issued({ date: longDate(est.issue_date) })}
+          {#each messageParts(({ number }) => m.portal_estimate_number_and_date( { number, date: longDate(est.issue_date) } ), 'number') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{est.estimate_number}</span>
+            {/if}
+          {/each}
         </div>
       </div>
       <!-- A backend download endpoint, not a SvelteKit route: rel="external"

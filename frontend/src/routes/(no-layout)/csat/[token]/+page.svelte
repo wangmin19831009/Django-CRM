@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * The satisfaction survey: the shortest page in the product, and the only
    * one whose success is measured in whether people bother.
@@ -48,7 +49,11 @@
 </script>
 
 <svelte:head>
-  <title>{m.csat_survey_title({ name: survey?.orgName ?? m.csat_survey_feedback() })}</title>
+  <title
+    >{survey?.orgName == null
+      ? m.csat_survey_title_without_org()
+      : m.csat_survey_title({ name: survey.orgName })}</title
+  >
 </svelte:head>
 
 <PortalShell>
@@ -80,10 +85,9 @@
         <div class="tick"><CheckCircle2 size={26} /></div>
         <h1>{m.csat_survey_thanks_heading()}</h1>
         <p>
-          {m.csat_survey_thanks_body({
-            rating: form.rating,
-            agent: survey?.agentName ?? m.csat_survey_team()
-          })}
+          {survey?.agentName == null
+            ? m.csat_survey_thanks_without_agent({ rating: form.rating })
+            : m.csat_survey_thanks_body({ rating: form.rating, agent: survey.agentName })}
         </p>
       </section>
     {:else if survey}
@@ -92,11 +96,13 @@
           <div class="org">{survey.orgName}</div>
           <h1>{m.csat_survey_heading()}</h1>
           <p class="ctx">
-            {#if survey.closedAt}{m.csat_survey_request_closed({
-                agent: survey.agentName ?? '',
-                date: relativeDays(survey.closedAt)
-              })}{:else}{m.csat_survey_request_handled({ agent: survey.agentName ?? '' })}{/if}
-            <span class="subject">“{survey.ticketSubject}”</span>
+            {#each messageParts(({ subject }) => (survey.closedAt ? m.csat_survey_closed_request_subject( { agent: survey.agentName ?? '', date: relativeDays(survey.closedAt), subject } ) : m.csat_survey_handled_request_subject( { agent: survey.agentName ?? '', subject } )), 'subject') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="subject"
+                  >{m.csat_survey_quoted_subject({ subject: survey.ticketSubject })}</span
+                >
+              {/if}
+            {/each}
           </p>
         </header>
 
@@ -104,12 +110,11 @@
           <!-- Coming back to an answered survey. Say what is on file and by when
                it can change, rather than silently showing a pre-filled form. -->
           <div class="prior">
-            {m.csat_survey_prior_rating_prefix()}
-            <b>{m.csat_survey_rating_out_of_five({ rating: survey.rating ?? '' })}</b>
-            {m.csat_survey_edit_deadline({
-              answered: relativeDays(survey.respondedAt),
-              deadline: longDate(survey.editableUntil)
-            })}
+            {#each messageParts(({ rating }) => m.csat_survey_prior_rating( { rating, answered: relativeDays(survey.respondedAt), deadline: longDate(survey.editableUntil) } ), 'rating') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<b>{survey.rating ?? ''}</b>
+              {/if}
+            {/each}
           </div>
         {/if}
 

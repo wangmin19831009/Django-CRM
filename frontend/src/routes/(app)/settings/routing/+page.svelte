@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Who a new ticket lands on.
    *
@@ -24,7 +25,6 @@
   import ConfirmAction from '#lib/v2/components/ConfirmAction.svelte';
   import { count } from '#lib/v2/format.js';
   import {
-    ROUTING_STRATEGY_LABEL,
     ROUTING_STRATEGY_NAME,
     CONDITION_FIELD_LABEL,
     CONDITION_OP_LABEL
@@ -130,31 +130,34 @@
       .map((c) => {
         const field = CONDITION_FIELD_LABEL[c.field] ?? c.field.replace('custom_fields.', '');
         const value = Array.isArray(c.value) ? c.value.join(', ') : c.value;
-        return m.settings_routing_condition_summary({
-          field,
-          operator: CONDITION_OP_LABEL[c.op ?? 'eq'],
-          value: String(value)
-        });
+        const inputs = { field, value: String(value) };
+        if (c.op === 'in') return m.settings_routing_condition_in(inputs);
+        if (c.op === 'contains') return m.settings_routing_condition_contains(inputs);
+        if (c.op === 'regex') return m.settings_routing_condition_regex(inputs);
+        return m.settings_routing_condition_eq(inputs);
       })
       .join(m.settings_routing_condition_joiner());
   }
 
-  /** The action as one clause: verb phrase from the strategy, then its object. */
   function then(r: RoutingRuleRow) {
-    const verb = ROUTING_STRATEGY_LABEL[r.strategy];
-    if (r.strategy === 'by_team')
-      return m.settings_routing_strategy_summary({ verb, target: r.target_team?.name ?? '—' });
-    return m.settings_routing_strategy_summary({
-      verb,
-      target: r.target_assignees.map((a) => a.name).join(', ') || '—'
-    });
+    if (r.strategy === 'by_team') {
+      return m.settings_routing_assign_team({ target: r.target_team?.name ?? '—' });
+    }
+    const target = r.target_assignees.map((a) => a.name).join(', ') || '—';
+    if (r.strategy === 'round_robin') return m.settings_routing_assign_round_robin({ target });
+    if (r.strategy === 'least_busy') return m.settings_routing_assign_least_busy({ target });
+    return m.settings_routing_assign_direct({ target });
   }
 </script>
 
 <PageHeader title={m.settings_routing_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.active)}</span> {m.settings_routing_active_summary()}
+    {#each messageParts(({ count }) => m.settings_routing_active_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !editing}
@@ -438,10 +441,19 @@
             </div>
 
             <div class="v2-sub" style="font-size:12.5px;margin-top:5px;white-space:normal">
-              <b style="font-weight:600;color:var(--v2-ink)">{m.settings_routing_when()}</b>
-              {when(r)}
-              <b style="font-weight:600;color:var(--v2-ink)">→</b>
-              {then(r)}
+              <span
+                ><b style="font-weight:600;color:var(--v2-ink)"
+                  >{m.settings_routing_conditions_label()}</b
+                >
+                {when(r)}</span
+              >
+              <b style="font-weight:600;color:var(--v2-ink)" aria-hidden="true">→</b>
+              <span
+                ><b style="font-weight:600;color:var(--v2-ink)"
+                  >{m.settings_routing_action_label()}</b
+                >
+                {then(r)}</span
+              >
             </div>
 
             {#if next}

@@ -172,10 +172,10 @@
   {#each chips as chip (chip.key)}
     <span class="v2-chip">
       <b>{chip.label}</b>
-      {chip.value}
+      <span>{chip.value}</span>
       <a
         href={resolve(asInternalPath(chip.href))}
-        aria-label={m.filters_remove_the_label_filter({ label: chip.label })}><X size={12} /></a
+        aria-label={m.filters_remove_chip_named({ label: chip.label })}><X size={12} /></a
       >
     </span>
   {/each}

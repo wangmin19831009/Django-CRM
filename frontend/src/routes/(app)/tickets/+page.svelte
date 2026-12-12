@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import {
     CASE_STATUS_LABEL,
     CASE_PRIORITY_LABEL,
@@ -129,15 +130,24 @@
 
 <PageHeader title={m.nav_tickets()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.open)}</span>
-    {m.support_tickets_open()}
-    <span class="v2-num" style="color:var(--v2-rust)">{totals.urgent}</span>
-    {m.support_tickets_urgent()}
+    {#each messageParts(({ count }) => m.support_tickets_open_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.open)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.support_tickets_urgent_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num" style="color:var(--v2-rust)">{totals.urgent}</span>
+      {/if}
+    {/each} ·
     <!-- Not "breaching today". A breach depends on the org's business calendar
          and is a per-row calculation; nobody having replied yet is a fact the
          queue can establish, and it is the one that decides what to open. -->
-    <span class="v2-num">{count(totals.awaiting_reply)}</span>
-    {m.support_tickets_with_no_reply_yet()}
+    {#each messageParts(({ count }) => m.support_tickets_without_reply_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.awaiting_reply)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn" href={resolve('tickets/board')}>{m.support_tickets_board()}</a>
@@ -329,9 +339,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.support_tickets_list_showing()} <span class="v2-num">{tickets.length}</span>
-      {m.support_tickets_list_showing_of()}
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.support_tickets_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{tickets.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
       {#if !data.showAll}
         · <a href={resolve('tickets?all=1')} style="color:inherit"
           >{m.support_tickets_include_closed()}</a

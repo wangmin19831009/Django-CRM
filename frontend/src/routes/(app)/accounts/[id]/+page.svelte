@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The account is a workspace, not a form.
@@ -298,11 +299,13 @@
           </div>
         {:else}
           <p class="v2-sub" style="padding:14px 15px;font-size:12.5px">
-            {m.crm_accounts_nobody_here_yet()}
-            <a href={resolve(`contacts/new?account=${account.id}`)}
-              >{m.crm_accounts_add_the_person()}</a
-            >
-            {m.crm_accounts_add_person_link_suffix()}
+            {#each messageParts(({ link }) => m.crm_accounts_add_contact_prompt( { link } ), 'link') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<a href={resolve(`contacts/new?account=${account.id}`)}
+                  >{m.crm_accounts_add_contact_link()}</a
+                >
+              {/if}
+            {/each}
           </p>
         {/each}
       </section>
@@ -331,10 +334,13 @@
             </a>
           {:else}
             <p class="v2-sub" style="padding:14px 15px;font-size:12.5px">
-              {m.crm_accounts_no_tickets()}
-              <a href={resolve(`tickets/new?account=${account.id}`)}>{m.crm_accounts_raise_one()}</a
-              >
-              {m.crm_accounts_if_something_is_wrong()}
+              {#each messageParts(({ link }) => m.crm_accounts_raise_ticket_prompt( { link } ), 'link') as part, position (position)}
+                {#if typeof part === 'string'}{part}
+                {:else}<a href={resolve(`tickets/new?account=${account.id}`)}
+                    >{m.crm_accounts_raise_one()}</a
+                  >
+                {/if}
+              {/each}
             </p>
           {/each}
         </section>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * An account's statement (#810): per currency, the opening balance, the
    * period's invoices, payments and cancellations with a running balance, and
@@ -64,8 +65,13 @@
       <div class="v2-card stmt-note">
         <strong>{m.crm_accounts_statements_are_for_administrators()}</strong>
         <p>
-          {m.crm_accounts_statement_admin_only_body()}
-          <a href={resolve(`accounts/${data.accountId}`)}>{m.crm_accounts_the_accounts_page()}</a>.
+          {#each messageParts(({ link }) => m.crm_accounts_statement_restricted( { link } ), 'link') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<a href={resolve(`accounts/${data.accountId}`)}
+                >{m.crm_accounts_the_accounts_page()}</a
+              >
+            {/if}
+          {/each}
         </p>
       </div>
     {:else}

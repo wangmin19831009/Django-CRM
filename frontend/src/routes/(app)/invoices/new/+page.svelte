@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import type { FormBody } from '#lib/api-helpers.js';
   import type { components } from '#lib/api-schema.js';
@@ -307,9 +308,11 @@
             <p class="warn">
               <Info size={13} />
               <span>
-                {m.billing_invoice_custom_terms_fallback_before()}
-                <b>{m.enum_payment_terms_net_30()}</b
-                >{m.billing_invoice_custom_terms_fallback_after()}
+                {#each messageParts(({ terms }) => m.billing_invoice_custom_terms_fallback( { terms } ), 'terms') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b>{m.enum_payment_terms_net_30()}</b>
+                  {/if}
+                {/each}
               </span>
             </p>
           {/if}
@@ -434,7 +437,7 @@
               {#if paymentTerms === 'CUSTOM'}
                 {m.billing_invoice_due_manual()}
               {:else}
-                {m.billing_invoice_due_calculation({ terms: PAYMENT_TERMS_LABEL[paymentTerms] })}
+                {m.billing_invoice_due_terms_help({ terms: PAYMENT_TERMS_LABEL[paymentTerms] })}
               {/if}
             </p>
           {:else}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * What gates a ticket close, and who can clear it.
@@ -100,10 +101,16 @@
 <PageHeader title={m.settings_ticket_approvals_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.active)}</span>
-    {m.settings_ticket_approvals_active_count()} ·
-    {m.settings_ticket_approvals_pending_count()}
-    <span class="v2-num">{count(totals.pending)}</span>
+    {#each messageParts(({ count }) => m.settings_ticket_approvals_active_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.settings_ticket_approvals_pending_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.pending)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !editing}
@@ -317,13 +324,19 @@
               </div>
 
               <div class="v2-sub" style="font-size:12.5px;margin-top:5px;white-space:normal">
-                <b style="font-weight:600;color:var(--v2-ink)"
-                  >{m.settings_ticket_approvals_gates()}</b
+                <span
+                  ><b style="font-weight:600;color:var(--v2-ink)"
+                    >{m.settings_ticket_approvals_gates_label()}</b
+                  >
+                  {ruleMatchSentence(r)}</span
                 >
-                {ruleMatchSentence(r)}
-                <b style="font-weight:600;color:var(--v2-ink)">→</b>
-                {m.settings_ticket_approvals_cleared_by()}
-                {approverSentence(r)}
+                <b style="font-weight:600;color:var(--v2-ink)" aria-hidden="true">→</b>
+                <span
+                  ><b style="font-weight:600;color:var(--v2-ink)"
+                    >{m.settings_ticket_approvals_cleared_by_label()}</b
+                  >
+                  {approverSentence(r)}</span
+                >
               </div>
 
               {#if clearableByNobody(r)}
@@ -339,8 +352,11 @@
                 <div class="v2-rule-flag">
                   <TriangleAlert size={14} style="color:var(--v2-rust);flex:none" />
                   <span>
-                    <b style="font-weight:600;color:var(--v2-ink)">{beatenBy.name}</b>
-                    {m.settings_ticket_approvals_shadowing_rule_explanation()}
+                    {#each messageParts(({ rule }) => m.settings_ticket_approvals_shadowing_rule( { rule } ), 'rule') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<b style="font-weight:600;color:var(--v2-ink)">{beatenBy.name}</b>
+                      {/if}
+                    {/each}
                   </span>
                 </div>
               {/if}
@@ -353,8 +369,11 @@
                   class="v2-sub"
                   style="font-size:12px;display:inline-flex;align-items:center;gap:2px"
                 >
-                  <span class="v2-num">{count(r.pending_count)}</span>
-                  {m.settings_ticket_approvals_waiting()}
+                  {#each messageParts(({ count }) => m.settings_ticket_approvals_waiting_count( { count } ), 'count') as part, position (position)}
+                    {#if typeof part === 'string'}{part}
+                    {:else}<span class="v2-num">{count(r.pending_count)}</span>
+                    {/if}
+                  {/each}
                   <ChevronRight size={13} />
                 </a>
               {/if}

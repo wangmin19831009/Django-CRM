@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The catalogue line items are picked from. Short, boring, and the only page
@@ -46,9 +47,16 @@
 
 <PageHeader title={m.billing_product_heading()}>
   {#snippet sub()}
-    {m.billing_product_sellable_count()} <span class="v2-num">{count(totals.active)}</span> ·
-    {m.billing_product_retired_count()}
-    <span class="v2-num">{count(totals.count - totals.active)}</span>
+    {#each messageParts(({ count }) => m.billing_product_sellable_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.billing_product_retired_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count - totals.active)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if canManage}
@@ -87,7 +95,11 @@
                 <span class="v2-sub" style="font-size:11.5px">
                   <span class="v2-num">{p.sku}</span>
                   {#if isOn(data.modules, 'invoices')}
-                    · {m.billing_product_invoice_usage()} <span class="v2-num">{p.used_on}</span>
+                    · {#each messageParts(({ count }) => m.billing_product_used_on_invoices( { count } ), 'count') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<span class="v2-num">{p.used_on}</span>
+                      {/if}
+                    {/each}
                   {/if}
                 </span>
               </div>

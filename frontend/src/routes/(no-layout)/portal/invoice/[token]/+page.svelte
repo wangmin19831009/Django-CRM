@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * An invoice, as its customer sees it.
    *
@@ -70,13 +71,12 @@
     return 'due';
   });
 
-  /** "in 5 days" / "today" / "9 days ago". A date alone makes people count. */
-  let duePhrase = $derived.by(() => {
-    if (daysToDue === null) return m.portal_invoice_on_receipt();
-    if (daysToDue === 0) return m.portal_invoice_due_today();
-    if (daysToDue > 0) return m.portal_invoice_days_until_due({ count: daysToDue });
-    const n = Math.abs(daysToDue);
-    return m.portal_invoice_days_overdue({ count: n });
+  let dueLine = $derived.by(() => {
+    const date = longDate(inv.due_date);
+    if (daysToDue === null) return m.portal_invoice_due_on_receipt({ date });
+    if (daysToDue === 0) return m.portal_invoice_due_on_today({ date });
+    if (daysToDue > 0) return m.portal_invoice_due_in_days({ date, count: daysToDue });
+    return m.portal_invoice_due_days_ago({ date, count: Math.abs(daysToDue) });
   });
 
   let addr = $derived(inv.billing_address || {});
@@ -104,8 +104,11 @@
         <div class="from">{inv.org.name}</div>
         <h1>{inv.invoice_title || m.portal_invoice_invoice()}</h1>
         <div class="ref">
-          {m.portal_invoice_invoice()} <span class="v2-num">{inv.invoice_number}</span>
-          {m.portal_invoice_issued({ date: longDate(inv.issue_date) })}
+          {#each messageParts(({ number }) => m.portal_invoice_number_and_date( { number, date: longDate(inv.issue_date) } ), 'number') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{inv.invoice_number}</span>
+            {/if}
+          {/each}
         </div>
       </div>
       <!-- A backend download endpoint, not a SvelteKit route: rel="external"
@@ -136,17 +139,7 @@
           <div class="amount-label">{m.portal_invoice_amount_due()}</div>
           <div class="amount-value v2-num">{money(inv.amount_due, inv.currency)}</div>
           <div class="amount-sub">
-            {#if state === 'overdue'}
-              {m.portal_invoice_due_date_and_timing({
-                date: longDate(inv.due_date),
-                timing: duePhrase
-              })}
-            {:else}
-              {m.portal_invoice_due_date_and_timing({
-                date: longDate(inv.due_date),
-                timing: duePhrase
-              })}
-            {/if}
+            {dueLine}
             {#if state === 'part-paid'}
               {m.portal_invoice_partial_payment({
                 paid: money(inv.amount_paid, inv.currency),

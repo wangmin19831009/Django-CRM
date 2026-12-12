@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The kanban board.
@@ -339,9 +340,9 @@
                 {/if}
                 {#if t.due_date}
                   <span class="v2-sub" style="margin-left:auto;font-size:11.5px">
-                    {done ? m.work_tasks_board_completed_at_prefix() + ' ' : ''}{shortDate(
-                      done ? t.completed_at : t.due_date
-                    )}
+                    {done
+                      ? m.work_tasks_board_completed_when({ date: shortDate(t.completed_at) })
+                      : shortDate(t.due_date)}
                   </span>
                 {/if}
               </div>
@@ -525,9 +526,11 @@
      word "task" suggests that, and everyone assumes a card here is also a task
      there, so it is said once, in the open. -->
 <p class="v2-sub v2-pad" style="font-size:11.5px;padding-bottom:14px;flex:none;margin:0">
-  {m.work_tasks_board_list_distinction_prefix()}
-  <a href={resolve('tasks')} style="color:inherit">{m.work_tasks_task_list()}</a
-  >{m.work_tasks_board_list_distinction_suffix()}
+  {#each messageParts(({ link }) => m.work_tasks_board_list_distinction( { link } ), 'link') as part, position (position)}
+    {#if typeof part === 'string'}{part}
+    {:else}<a href={resolve('tasks')} style="color:inherit">{m.work_tasks_task_list()}</a>
+    {/if}
+  {/each}
 </p>
 
 <style>

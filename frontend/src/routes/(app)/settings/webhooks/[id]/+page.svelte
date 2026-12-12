@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * One webhook: test it, switch it, rotate its secret, edit it, and read what
    * happened to each delivery.
@@ -103,17 +104,25 @@
           </Pill>
           <span class="v2-sub" style="font-size:12px">
             {webhookFormatName(e.format)}
-            {m.settings_webhooks_secret_suffix()}
-            <span class="v2-num">{e.secret_hint}</span>
+            {#each messageParts(({ hint }) => m.settings_webhooks_secret_hint( { hint } ), 'hint') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{e.secret_hint}</span>
+              {/if}
+            {/each}
           </span>
         </div>
         <p class="v2-sub" style="font-size:12px;margin:8px 0 0;overflow-wrap:anywhere">
-          {m.settings_webhooks_creator_heading()}
-          {#if e.created_by}
-            {e.created_by.name || e.created_by.email}
-            {#if e.created_by.name}<span class="v2-muted">({e.created_by.email})</span>{/if}
+          {#if e.created_by?.name}
+            {@const creator = e.created_by}
+            {#each messageParts(({ email }) => m.settings_webhooks_answerable_by_with_email( { name: creator.name ?? '', email } ), 'email') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-muted">({creator.email})</span>
+              {/if}
+            {/each}
+          {:else if e.created_by}
+            {m.settings_webhooks_answerable_by({ name: e.created_by.email })}
           {:else}
-            {m.settings_webhooks_removed_user()}
+            {m.settings_webhooks_answerable_by_removed_user()}
           {/if}
         </p>
         {#if e.disabled_reason}
@@ -205,7 +214,9 @@
                   <td data-m="title">
                     <div class="v2-table-primary v2-num">{d.event}</div>
                     <div class="v2-table-secondary">
-                      {#if d.response_status}{m.settings_webhooks_http()} {d.response_status} ·
+                      {#if d.response_status}{m.settings_webhooks_http_status({
+                          status: d.response_status
+                        })} ·
                       {/if}{d.error || relativeTime(d.created_at)}
                     </div>
                   </td>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Web forms: the list.
    *
@@ -82,9 +83,12 @@
 <PageHeader title={m.settings_web_forms_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    <span class="v2-num">{count(totals.published)}</span>
-    {m.settings_web_forms_published_of()}
-    <span class="v2-num">{count(totals.count)}</span>
+    {#each messageParts(({ published, total }) => m.settings_web_forms_published_total( { published, total } ), 'published', 'total') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else if part.slot === 'published'}<span class="v2-num">{count(totals.published)}</span>
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.canManage}
@@ -294,9 +298,11 @@
 
       {#if data.truncated}
         <p class="v2-sub" style="font-size:12px;margin:12px 0 0">
-          {m.settings_web_forms_list_truncated({ count: data.forms.length })}
-          <span class="v2-num">{count(totals.count)}</span
-          >{m.settings_web_forms_list_truncated_api()}
+          {#each messageParts(({ total }) => m.settings_web_forms_list_recent_hint( { shown: data.forms.length, total } ), 'total') as part, position (position)}
+            {#if typeof part === 'string'}{part}
+            {:else}<span class="v2-num">{count(totals.count)}</span>
+            {/if}
+          {/each}
         </p>
       {/if}
     {/if}

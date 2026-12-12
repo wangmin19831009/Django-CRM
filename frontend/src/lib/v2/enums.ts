@@ -321,22 +321,7 @@ export const ROLE_TONE: Record<string, Tone> = { ADMIN: 'clay', USER: 'slate' };
 
 /* ── ticket handling configuration ──────────────────────────────────────── */
 
-/**
- * cases.RoutingRule.STRATEGY_CHOICES. The model's own labels read like field
- * documentation ("Round-robin within target_assignees"); these read like the
- * sentence the rule performs, because they sit next to the target list that
- * completes them.
- */
-export const ROUTING_STRATEGY_LABEL = localizedLabels({
-  direct: m.enum_routing_strategy_direct,
-  round_robin: m.enum_routing_strategy_round_robin,
-  least_busy: m.enum_routing_strategy_least_busy,
-  by_team: m.enum_routing_strategy_by_team
-});
-
-/** Standalone names for the strategy select. `ROUTING_STRATEGY_LABEL` above
- *  is a sentence fragment that runs into the target names on the rule card,
- *  so it cannot double as an option label. */
+/** Standalone names for the strategy select. */
 export const ROUTING_STRATEGY_NAME = localizedLabels({
   direct: m.enum_routing_strategy_name_direct,
   round_robin: m.enum_routing_strategy_name_round_robin,

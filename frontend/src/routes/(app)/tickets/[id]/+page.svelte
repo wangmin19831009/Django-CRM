@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import {
     CASE_STATUS_LABEL,
     CASE_PRIORITY_LABEL,
@@ -70,6 +71,27 @@
   type TimeEntry = components['schemas']['TimeEntry'];
 
   let { data, form }: PageProps = $props();
+
+  function approvalDecision(decision: string, approver: string | null, age: string) {
+    switch (decision) {
+      case 'approved':
+        return approver
+          ? m.support_tickets_approval_approved_by_when({ name: approver, age })
+          : m.support_tickets_approval_approved_when({ age });
+      case 'rejected':
+        return approver
+          ? m.support_tickets_approval_rejected_by_when({ name: approver, age })
+          : m.support_tickets_approval_rejected_when({ age });
+      case 'cancelled':
+        return approver
+          ? m.support_tickets_approval_cancelled_by_when({ name: approver, age })
+          : m.support_tickets_approval_cancelled_when({ age });
+      default:
+        return approver
+          ? m.support_tickets_approval_other_by_when({ decision, name: approver, age })
+          : m.support_tickets_approval_other_when({ decision, age });
+    }
+  }
   let related = $derived(relatedView(data.related));
 
   let { ticket, conversation, articles, alsoOpen, contacts, attachments, activity, canReply } =
@@ -747,8 +769,7 @@
                     {/if}
                     {#if src.merged_at}
                       <div class="v2-sub" style="font-size:11.5px">
-                        {m.support_tickets_merged()}
-                        {relativeTime(src.merged_at)}
+                        {m.support_tickets_merged_when({ time: relativeTime(src.merged_at) })}
                       </div>
                     {/if}
                   </div>
@@ -1005,8 +1026,11 @@
 
             {#if data.approvalRule}
               <p class="v2-sub approval-line">
-                {m.support_tickets_closing_this_ticket_needs_approval_under()}
-                <b>{data.approvalRule.name}</b>.
+                {#each messageParts(({ rule }) => m.support_tickets_close_under_rule( { rule } ), 'rule') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<b>{data.approvalRule.name}</b>
+                  {/if}
+                {/each}
               </p>
             {/if}
 
@@ -1016,22 +1040,18 @@
               </p>
             {:else if a}
               <p class="v2-sub approval-line">
-                {m.support_tickets_approval_requested_by({
-                  name: a.requested_by || m.support_tickets_approval_unknown_requester(),
-                  age: shortAge(a.created_at)
-                })}
+                {a.requested_by
+                  ? m.support_tickets_approval_requested_by({
+                      name: a.requested_by,
+                      age: shortAge(a.created_at)
+                    })
+                  : m.support_tickets_approval_requested_by_unknown({
+                      age: shortAge(a.created_at)
+                    })}
               </p>
               {#if a.state !== 'pending' && a.decided_at}
                 <p class="v2-sub approval-line">
-                  {m.support_tickets_approval_decided_ago({
-                    decision: a.approver
-                      ? m.support_tickets_approval_decision_by({
-                          decision: APPROVAL_STATE_LABEL[a.state] ?? a.state,
-                          name: a.approver
-                        })
-                      : (APPROVAL_STATE_LABEL[a.state] ?? a.state),
-                    age: shortAge(a.decided_at)
-                  })}
+                  {approvalDecision(a.state, a.approver, shortAge(a.decided_at))}
                 </p>
               {/if}
               {#if a.rule.name && a.rule.id !== data.approvalRule?.id}
@@ -1042,8 +1062,7 @@
               {#if a.note}<p class="approval-note">{a.note}</p>{/if}
               {#if a.state === 'rejected' && a.reason}
                 <p class="approval-reason">
-                  <b>{m.support_tickets_approval_reason_prefix()}</b>
-                  {a.reason}
+                  {m.support_tickets_approval_rejection_reason({ reason: a.reason })}
                 </p>
               {/if}
               {#if a.is_own_request && a.state === 'pending'}
@@ -1131,8 +1150,11 @@
                 <div class="v2-label">{m.support_tickets_time()}</div>
                 <div class="v2-sub time-total">
                   {#if timeSummary?.total_minutes}
-                    <b class="v2-num">{hm(timeSummary.total_minutes)}</b>
-                    {m.support_tickets_time_logged_suffix()}
+                    {#each messageParts(({ duration }) => m.support_tickets_time_logged( { duration } ), 'duration') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<b class="v2-num">{hm(timeSummary.total_minutes)}</b>
+                      {/if}
+                    {/each}
                     {#if timeSummary.billable_minutes}
                       {m.support_tickets_time_billable_duration({
                         duration: hm(timeSummary.billable_minutes)
@@ -1157,8 +1179,9 @@
                 >
                   <input type="hidden" name="entry_id" value={myTimer.id} />
                   <button class="v2-btn v2-btn-primary" disabled={timeBusy}>
-                    <Square size={12} />{m.support_tickets_stop()}
-                    {hm(runningMinutes(myTimer))}
+                    <Square size={12} />{m.support_tickets_stop_running_timer({
+                      time: hm(runningMinutes(myTimer))
+                    })}
                   </button>
                 </form>
               {:else if canReply}
@@ -1253,13 +1276,12 @@
                   >
                     <input type="hidden" name="account_id" value={ticket.account?.id} />
                     <p class="time-wide time-bill-text">
-                      {m.support_tickets_bill_entry_count()}
-                      <b class="v2-num">{toBill.ids.length}</b>
-                      ·
-                      <b class="v2-num">{hm(toBill.minutes)}</b
-                      >{m.support_tickets_bill_invoice_notice({
-                        account: ticket.account?.name ?? ''
-                      })}
+                      {#each messageParts(({ count, duration }) => m.support_tickets_bill_invoice_preview( { count, duration, account: ticket.account?.name ?? '' } ), 'count', 'duration') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else if part.slot === 'count'}<b class="v2-num">{toBill.ids.length}</b>
+                        {:else}<b class="v2-num">{hm(toBill.minutes)}</b>
+                        {/if}
+                      {/each}
                     </p>
                     {#if toBill.currencies.length > 1}
                       <p class="v2-error time-wide">
@@ -1456,10 +1478,9 @@
                     <a href={resolve(`solutions/${a.id}`)} class="articles-link">
                       <span class="articles-title">{a.title}</span>
                       <span class="v2-sub articles-meta">
-                        {m.support_tickets_article_updated({
-                          status: a.is_published
-                            ? m.support_tickets_article_published()
-                            : m.support_tickets_article_not_published(),
+                        {(a.is_published
+                          ? m.support_tickets_article_published_updated
+                          : m.support_tickets_article_unpublished_updated)({
                           date: relativeDays(a.updated_at)
                         })}
                       </span>
@@ -1578,8 +1599,9 @@
               >
                 <div class="v2-sub" style="font-size:11.5px;margin-bottom:5px">
                   <b style="color:var(--v2-ink);font-weight:600">{message.author}</b>
-                  {#if message.kind === 'email'}{m.support_tickets_thread_email_separator()}{/if}
-                  {m.support_tickets_thread_age({ age: shortAge(message.at) })}
+                  {message.kind === 'email'
+                    ? m.support_tickets_thread_email_age({ age: shortAge(message.at) })
+                    : m.support_tickets_thread_age({ age: shortAge(message.at) })}
                 </div>
                 {#if message.subject}
                   <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">

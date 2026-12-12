@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -29,7 +30,11 @@
 
 <PageHeader title={m.nav_projects()}>
   {#snippet sub()}
-    {m.work_projects_project_count_label()} <span class="v2-num">{count(data.totals.count)}</span>
+    {#each messageParts(({ count }) => m.work_projects_project_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(data.totals.count)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn v2-btn-primary" href={resolve('projects/new')}
@@ -140,8 +145,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.work_projects_showing_prefix()} <span class="v2-num">{projects.length}</span> /
-      <span class="v2-num">{count(data.totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.work_projects_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{projects.length}</span>
+        {:else}<span class="v2-num">{count(data.totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   </div>
 {/if}

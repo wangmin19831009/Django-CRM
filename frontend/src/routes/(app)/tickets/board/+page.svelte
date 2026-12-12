@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { CASE_STATUS_LABEL, CASE_PRIORITY_LABEL, PRIORITY_TONE } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
@@ -113,8 +114,11 @@
 
 <PageHeader title={data.pipeline ? data.pipeline.name : m.support_tickets_tickets_board()}>
   {#snippet sub()}
-    <span class="v2-num">{count(data.total)}</span>
-    {data.pipeline ? m.support_tickets_in_this_pipeline() : m.support_tickets_tickets_by_status()}
+    {#each messageParts(({ count }) => (data.pipeline ? m.support_tickets_board_pipeline_count : m.support_tickets_board_status_count)( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(data.total)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.pipelines.length > 0}
@@ -181,7 +185,11 @@
         </div>
         {#if lane.truncated}
           <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-            {m.support_tickets_showing_the_first()} <span class="v2-num">{lane.rows.length}</span>.
+            {#each messageParts(({ count }) => m.support_tickets_board_shown_count( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{lane.rows.length}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
         <div

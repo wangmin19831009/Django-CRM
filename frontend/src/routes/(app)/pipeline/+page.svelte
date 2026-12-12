@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { SvelteURLSearchParams } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -191,13 +192,22 @@
          deals" preset (empty params), which includes closed stages, so a word
          that was only ever true under the old hardcoded ?open=true would lie
          here as soon as somebody switched presets. -->
-    <span class="v2-num">{count(totals.count)}</span>
-    {m.crm_pipeline_deals()}
+    {#each messageParts(({ count }) => m.crm_pipeline_total_deals( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.count)}</span>
+      {/if}
+    {/each} ·
     <span class="v2-num">{perCurrency(totals.amount_by_currency)}</span> ·
-    <span class="v2-num">{perCurrency(totals.weighted_by_currency)}</span>
-    {m.crm_pipeline_weighted()}
-    <span class="v2-num" style="color:var(--v2-rust)">{totals.stalled_count}</span>
-    {m.crm_pipeline_stalled()}
+    {#each messageParts(({ amount }) => m.crm_pipeline_weighted_amount( { amount } ), 'amount') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{perCurrency(totals.weighted_by_currency)}</span>
+      {/if}
+    {/each} ·
+    {#each messageParts(({ count }) => m.crm_pipeline_stalled_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num" style="color:var(--v2-rust)">{totals.stalled_count}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if view === 'board'}
@@ -278,8 +288,11 @@
                silently stops. Outside the dndzone below, so it never becomes a
                drop target of its own. -->
           <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-            {m.crm_pipeline_board_truncated_prefix()}
-            <span class="v2-num">{lane.rows.length}</span>{m.crm_pipeline_board_truncated_hint()}
+            {#each messageParts(({ count }) => m.crm_pipeline_board_shown_count( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{lane.rows.length}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
         <div
@@ -427,9 +440,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      {m.crm_pipeline_showing()} <span class="v2-num">{deals.length}</span>
-      {m.crm_pipeline_of()}
-      <span class="v2-num">{count(totals.count)}</span>
+      {#each messageParts(({ shown, total }) => m.crm_pipeline_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{deals.length}</span>
+        {:else}<span class="v2-num">{count(totals.count)}</span>
+        {/if}
+      {/each}
     </p>
   </div>
 {/if}

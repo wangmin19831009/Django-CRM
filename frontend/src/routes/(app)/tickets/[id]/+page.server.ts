@@ -291,16 +291,13 @@ export const actions: Actions = {
     // The status change and the macro are independent follow-ups: a refused
     // status does not stop the macro from being tried, and every part that
     // failed is named in the one message.
-    const failed: string[] = [];
+    let statusError: string | undefined;
+    let macroError: string | undefined;
     if (status) {
       try {
         await updateTicket({ cookies }, params.id, { status });
       } catch (err) {
-        failed.push(
-          m.support_tickets_reply_status_failed({
-            reason: readableError(err, m.support_tickets_reply_no_reason())
-          })
-        );
+        statusError = readableError(err, m.support_tickets_reply_no_reason());
       }
     }
 
@@ -309,21 +306,24 @@ export const actions: Actions = {
       try {
         macroNote = applySummary(await applyMacro({ cookies }, macroId, params.id, macroActions));
       } catch (err) {
-        failed.push(
-          m.support_tickets_reply_macro_failed({
-            reason: readableError(err, m.support_tickets_reply_no_reason())
-          })
-        );
+        macroError = readableError(err, m.support_tickets_reply_no_reason());
       }
     }
 
-    if (failed.length) {
+    if (statusError !== undefined || macroError !== undefined) {
+      const error =
+        macroError === undefined
+          ? m.support_tickets_reply_posted_status_failed({ status: statusError ?? '' })
+          : statusError === undefined
+            ? m.support_tickets_reply_posted_macro_failed({ macro: macroError })
+            : m.support_tickets_reply_posted_actions_failed({
+                status: statusError,
+                macro: macroError
+              });
       return fail(400, {
         sent: true,
         macroNote,
-        error: m.support_tickets_reply_partial_success({
-          details: failed.join(m.support_tickets_reply_failure_separator())
-        })
+        error
       });
     }
     return macroNote ? { sent: true, internal, macroNote } : { sent: true, internal };

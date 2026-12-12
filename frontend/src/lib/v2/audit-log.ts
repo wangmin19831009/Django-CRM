@@ -30,13 +30,15 @@ export function auditDetail(entry: {
     // names each carry the start of their id.
     const same = d.merged_name === d.kept_name;
     const tag = (id: unknown) => (same && id ? ` (${String(id).slice(0, 8)})` : '');
-    return m.audit_log_record_merged({
-      entity: String(d.entity || m.audit_log_record_noun()),
+    const inputs = {
       merged: String(d.merged_name),
       mergedId: tag(d.merged_id),
       kept: String(d.kept_name),
       keptId: tag(d.kept_id)
-    });
+    };
+    return d.entity
+      ? m.audit_log_record_merged({ ...inputs, entity: String(d.entity) })
+      : m.audit_log_generic_record_merged(inputs);
   }
   if (
     (entry?.event_type === 'API_TOKEN_CREATED' || entry?.event_type === 'API_TOKEN_REVOKED') &&

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * One public help article.
    *
@@ -53,8 +54,13 @@
     <h1>{data.article.title}</h1>
     {#if data.article.updated_at}
       <p class="when">
-        {m.helpcenter_article_updated()}
-        <time datetime={data.article.updated_at}>{formatDate(data.article.updated_at)}</time>
+        {#each messageParts(({ date }) => m.helpcenter_article_last_updated( { date } ), 'date') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<time datetime={data.article.updated_at}
+              >{formatDate(data.article.updated_at)}</time
+            >
+          {/if}
+        {/each}
       </p>
     {/if}
     <div class="body">{data.article.description}</div>

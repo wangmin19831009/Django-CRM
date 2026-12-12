@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   actionNotifies,
-  teamPhrase,
   halfFires,
   escalationOutcome,
   teamIgnoredNote,
@@ -231,20 +230,15 @@ describe('unconfiguredPriorities', () => {
   });
 });
 
-describe('teamPhrase', () => {
-  it('adds the word so a bare name reads as a team', () => {
-    expect(teamPhrase('Support')).toBe('the Support team');
-  });
-
-  it('does not repeat it when the name already says team', () => {
-    expect(teamPhrase('Support Team')).toBe('the Support Team');
-    expect(teamPhrase('support teams')).toBe('the support teams');
-    expect(teamPhrase('Team')).toBe('the Team');
-  });
-
-  it('does not fire on a name that merely ends in those letters', () => {
-    expect(teamPhrase('Downsteam')).toBe('the Downsteam team');
-  });
+it.each([
+  ['Support', 'Support team'],
+  ['Support Team', 'Support Team'],
+  ['support teams', 'support teams'],
+  ['Team', 'Team'],
+  ['Downsteam', 'Downsteam team']
+])('uses the right team wording for %s in the outcome', (name, expected) => {
+  const p = policy({ notify_team: { name } });
+  expect(escalationOutcome(p, 'first_response').text).toBe(`Notify Alice and the ${expected}`);
 });
 
 describe('joinWithAnd', () => {

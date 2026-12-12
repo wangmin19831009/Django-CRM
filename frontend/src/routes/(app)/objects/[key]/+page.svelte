@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -169,8 +170,12 @@
       </table>
     </div>
     <p class="v2-sub v2-pad ol-foot">
-      {m.objects_list_showing()} <span class="v2-num">{rows.length}</span>
-      {m.objects_list_showing_of()} <span class="v2-num">{count(data.page.count)}</span>
+      {#each messageParts(({ shown, total }) => m.objects_list_shown_count( { shown, total } ), 'shown', 'total') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'shown'}<span class="v2-num">{rows.length}</span>
+        {:else}<span class="v2-num">{count(data.page.count)}</span>
+        {/if}
+      {/each}
     </p>
     {#if data.pageNumber > 1 || hasNext}
       <nav class="v2-pad ol-pager" aria-label={m.objects_list_pages()}>

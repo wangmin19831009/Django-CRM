@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Quota, read against the calendar.
@@ -111,10 +112,18 @@
 <PageHeader title={m.nav_goals()}>
   {#snippet sub()}
     {#if totals.revenue}
-      {m.work_goals_booked_prefix()} <span class="v2-num">{moneyTotal(totals.achieved)}</span>
-      / <span class="v2-num">{moneyTotal(totals.target)}</span> ·
+      {#each messageParts(({ booked, target }) => m.work_goals_booked_progress( { booked, target } ), 'booked', 'target') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else if part.slot === 'booked'}<span class="v2-num">{moneyTotal(totals.achieved)}</span>
+        {:else}<span class="v2-num">{moneyTotal(totals.target)}</span>
+        {/if}
+      {/each} ·
     {/if}
-    {m.work_goals_active_goals_prefix()} <span class="v2-num">{count(totals.active)}</span>
+    {#each messageParts(({ count }) => m.work_goals_active_count( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(totals.active)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <a class="v2-btn" href={resolve('goals/history')}><History />{m.work_goals_history()}</a>
@@ -260,12 +269,15 @@
                 </div>
 
                 <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px">
-                  <span class="v2-num" style="font-weight:650;font-size:15px">
-                    {value(g, g.progress_value)}
-                  </span>
-                  <span class="v2-sub" style="font-size:12px">
-                    {m.work_goals_progress_target({ target: value(g, g.target_value) })}
-                  </span>
+                  <span class="v2-sub" style="font-size:12px"
+                    >{#each messageParts(({ current }) => m.work_goals_value_progress( { current, target: value(g, g.target_value) } ), 'current') as part, position (position)}
+                      {#if typeof part === 'string'}{part}
+                      {:else}<span class="v2-num" style="font-weight:650;font-size:15px"
+                          >{value(g, g.progress_value)}</span
+                        >
+                      {/if}
+                    {/each}</span
+                  >
                   <!-- The server's progress_percent, not a division done here.
                        SalesGoal floors it (int()) and caps it at 100, so
                        recomputing gives 60% where the model says 59% and a
@@ -306,7 +318,11 @@
                     {#if over}
                       {m.work_goals_period_ended({ date: shortDate(g.period_end) })}
                     {:else}
-                      {m.work_goals_period_elapsed_prefix()} <span class="v2-num">{elapsed}%</span>
+                      {#each messageParts(({ percent }) => m.work_goals_elapsed_percent( { percent } ), 'percent') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else}<span class="v2-num">{elapsed}%</span>
+                        {/if}
+                      {/each}
                     {/if}
                   </span>
                 </div>

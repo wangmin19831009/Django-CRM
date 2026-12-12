@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Lead pipelines: the stages a lead moves through on the board.
    *
@@ -83,7 +84,11 @@
 <PageHeader title={m.settings_lead_pipelines_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_lead_pipelines_count()} <span class="v2-num">{count(data.pipelines.length)}</span>
+    {#each messageParts(({ count }) => m.settings_lead_pipelines_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(data.pipelines.length)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     {#if data.can_edit && !addingPipeline}
@@ -180,11 +185,17 @@
             <div style="flex:1;min-width:0">
               <b style="font-size:14px">{pipeline.name}</b>
               <div class="v2-sub" style="font-size:11.5px;margin-top:3px">
-                {m.settings_lead_pipelines_stage_count()}
-                <span class="v2-num">{count(pipeline.stages.length)}</span>
+                {#each messageParts(({ count }) => m.settings_lead_pipelines_stage_total( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(pipeline.stages.length)}</span>
+                  {/if}
+                {/each}
                 ·
-                {m.settings_lead_pipelines_leads_in_stages()}
-                <span class="v2-num">{count(pipeline.leadCount)}</span>
+                {#each messageParts(({ count }) => m.settings_lead_pipelines_staged_leads( { count } ), 'count') as part, position (position)}
+                  {#if typeof part === 'string'}{part}
+                  {:else}<span class="v2-num">{count(pipeline.leadCount)}</span>
+                  {/if}
+                {/each}
                 ·
                 <a href={resolve(`leads/board?pipeline=${pipeline.id}`)} style="color:inherit"
                   >{m.settings_lead_pipelines_open_the_board()}</a

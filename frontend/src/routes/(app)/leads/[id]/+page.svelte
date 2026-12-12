@@ -300,23 +300,17 @@
                 <div class="v2-label" style="margin-bottom:6px">{m.crm_leads_convert()}</div>
                 <p class="v2-sub" style="margin:0;font-size:12.5px;line-height:1.55">
                   {#if dealsOn}
-                    {m.crm_leads_convert_account_prefix()}
-                    <b style="color:var(--v2-ink)">{m.crm_leads_account()}</b
-                    >{m.crm_leads_convert_contact_prefix()}
-                    <b style="color:var(--v2-ink)">{m.crm_leads_contact()}</b>
-                    {m.crm_leads_convert_deal_prefix()}
-                    <b style="color:var(--v2-ink)">{m.crm_leads_deal()}</b>{lead.opportunity_amount
-                      ? m.crm_leads_convert_deal_worth({
-                          amount: money(lead.opportunity_amount, lead.currency)
-                        })
-                      : ''}{m.crm_leads_convert_irreversible_suffix()}
+                    <b style="color:var(--v2-ink)">
+                      {lead.opportunity_amount
+                        ? m.crm_leads_conversion_with_valued_deal({
+                            amount: money(lead.opportunity_amount, lead.currency)
+                          })
+                        : m.crm_leads_conversion_with_deal()}
+                    </b>
                   {:else}
-                    {m.crm_leads_convert_account_prefix()}
-                    <b style="color:var(--v2-ink)">{m.crm_leads_account()}</b>
-                    {m.crm_leads_convert_contact_only_prefix()}
-                    <b style="color:var(--v2-ink)">{m.crm_leads_contact()}</b
-                    >{m.crm_leads_convert_irreversible_suffix()}
+                    <b style="color:var(--v2-ink)">{m.crm_leads_conversion_without_deal()}</b>
                   {/if}
+                  {m.crm_leads_conversion_irreversible()}
                 </p>
               </div>
               <form method="POST" action="?/convert" use:enhance>

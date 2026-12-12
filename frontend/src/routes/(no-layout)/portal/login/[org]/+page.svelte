@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Two steps, one page: ask for the email, then ask for the code that was
    * emailed. The first step's confirmation is deliberately unconditional. It
@@ -27,8 +28,11 @@
 
     {#if stage === 'code'}
       <p class="lede">
-        {m.portal_login_if()} <strong>{email}</strong>
-        {m.portal_login_is_on_file_we_have_sent_it()}
+        {#each messageParts(({ email }) => m.portal_login_code_sent( { email } ), 'email') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<strong>{email}</strong>
+          {/if}
+        {/each}
       </p>
 
       <form method="POST" action="?/verify" use:enhance>

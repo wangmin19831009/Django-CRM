@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Settings › Lead sources: the list every source picker, filter, import and
    * webhook reads. Any member sees it; admins add, rename, retire and order.
@@ -37,8 +38,15 @@
 <PageHeader title={m.settings_lead_sources_title()}>
   {#snippet crumb()}<SettingsCrumb />{/snippet}
   {#snippet sub()}
-    {m.settings_lead_sources_active_count()} <span class="v2-num">{count(active)}</span> · {m.settings_lead_sources_total_count()}
-    <span class="v2-num">{count(sources.length)}</span>
+    {#each messageParts(({ count }) => m.settings_lead_sources_in_use_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(active)}</span>
+      {/if}
+    {/each} · {#each messageParts(({ count }) => m.settings_lead_sources_all_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(sources.length)}</span>
+      {/if}
+    {/each}
   {/snippet}
 </PageHeader>
 

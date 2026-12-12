@@ -50,7 +50,7 @@
   }
 </script>
 
-{#snippet matchRow(objectKey: string, row: MatchRow, action: string, label: string)}
+{#snippet matchRow(objectKey: string, row: MatchRow, action: '?/dismiss' | '?/undismiss')}
   <div class="cf-row match">
     <div class="cf-value">
       <a class="match-name" href={resolve(asInternalPath(`/objects/${objectKey}/${row.id}`))}
@@ -69,8 +69,10 @@
       <button
         class="v2-btn v2-btn-quiet match-btn"
         type="submit"
-        aria-label={m.objects_record_match_action({ action: label, name: row.name })}
-        >{label}</button
+        aria-label={action === '?/dismiss'
+          ? m.objects_record_dismiss_named({ name: row.name })
+          : m.objects_record_undo_named({ name: row.name })}
+        >{action === '?/dismiss' ? m.objects_record_dismiss() : m.objects_record_undo()}</button
       >
     </form>
   </div>
@@ -142,9 +144,7 @@
                 {/each}
                 {#if entry.hidden > 0}
                   <span class="v2-muted">
-                    {entry.records.length > 0
-                      ? m.fields_and_hidden({ count: entry.hidden })
-                      : m.fields_hidden({ count: entry.hidden })}
+                    {m.fields_hidden({ count: entry.hidden })}
                   </span>
                 {:else if entry.records.length === 0}
                   <span class="v2-muted">{m.common_none()}</span>
@@ -168,7 +168,7 @@
             <p class="v2-sub" style="margin:9px 0">{m.objects_record_matches_load_failed()}</p>
           {:else}
             {#each matches.rows as row (row.id)}
-              {@render matchRow(matches.objectKey, row, '?/dismiss', m.objects_record_dismiss())}
+              {@render matchRow(matches.objectKey, row, '?/dismiss')}
             {:else}
               <p class="v2-sub" style="margin:9px 0">{m.objects_record_matches_empty()}</p>
             {/each}
@@ -184,7 +184,7 @@
                 {/if}
               </p>
               {#each matches.dismissed ?? [] as row (row.id)}
-                {@render matchRow(matches.objectKey, row, '?/undismiss', m.objects_record_undo())}
+                {@render matchRow(matches.objectKey, row, '?/undismiss')}
               {/each}
             {/if}
           {/if}

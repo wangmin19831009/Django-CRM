@@ -65,7 +65,7 @@ export function missingOption<T extends { id?: string | null }>(
  * there because the record already points at them.
  */
 export function inactiveOptionLabel(name: string | null | undefined): string {
-  return m.picker_inactive({ name: name || m.picker_unnamed() });
+  return name ? m.picker_inactive({ name }) : m.picker_unnamed_inactive();
 }
 
 /**

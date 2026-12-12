@@ -41,14 +41,14 @@
 
   let hasLength = $derived(kind === 'call' || kind === 'meeting');
   let hasSubject = $derived(kind === 'email' || kind === 'meeting');
-  let submitLabel = $derived(
-    m.activity_log_kind({
-      kind:
-        kind === 'whatsapp'
-          ? KIND_LABEL.whatsapp
-          : (KIND_LABEL[kind] ?? m.activity_generic()).toLowerCase()
-    })
-  );
+  const LOG_LABELS: Partial<Record<string, () => string>> = {
+    call: m.activity_log_call,
+    meeting: m.activity_log_meeting,
+    email: m.activity_log_email,
+    whatsapp: m.activity_log_whatsapp,
+    sms: m.activity_log_sms
+  };
+  let submitLabel = $derived((LOG_LABELS[kind] ?? m.activity_log_activity)());
 
   function clear() {
     direction = 'outbound';

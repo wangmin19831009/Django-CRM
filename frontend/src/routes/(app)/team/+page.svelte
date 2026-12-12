@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Who can get in, and how much they can do.
@@ -65,8 +66,16 @@
 {:else}
   <PageHeader title={m.nav_team_and_access()}>
     {#snippet sub()}
-      {m.user_team_people_count_label()} <span class="v2-num">{count(data.totals.count)}</span> ·
-      {m.user_team_admin_count_label()} <span class="v2-num">{count(data.totals.admins)}</span>
+      {#each messageParts(({ count }) => m.user_team_people_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(data.totals.count)}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.user_team_admin_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(data.totals.admins)}</span>
+        {/if}
+      {/each}
     {/snippet}
     {#snippet actions()}
       <button class="v2-btn v2-btn-primary" onclick={() => (inviting = !inviting)}>
@@ -201,9 +210,17 @@
                     <Avatar name={member.name} size={27} />
                     <span style="min-width:0">
                       <span class="v2-table-primary">
-                        {member.name}{#if member.is_you}<span class="v2-sub" style="font-weight:400"
-                            >{m.user_team_you()}</span
-                          >{/if}
+                        {#if member.is_you}
+                          {#each messageParts(({ you }) => m.user_team_your_name( { name: member.name, you } ), 'you') as part, position (position)}
+                            {#if typeof part === 'string'}{part}
+                            {:else}<span class="v2-sub" style="font-weight:400"
+                                >{m.user_team_self_marker()}</span
+                              >
+                            {/if}
+                          {/each}
+                        {:else}
+                          {member.name}
+                        {/if}
                       </span>
                       <span class="v2-table-secondary" style="display:block">{member.email}</span>
                     </span>

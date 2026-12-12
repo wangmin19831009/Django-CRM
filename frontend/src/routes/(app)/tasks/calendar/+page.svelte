@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * The task calendar. One month at a time, dated tasks sitting on the day they
@@ -37,8 +38,11 @@
 
 <PageHeader title={m.nav_tasks()}>
   {#snippet sub()}
-    {data.monthLabel} · {m.work_tasks_calendar_scheduled_count()}
-    <span class="v2-num">{count(data.datedCount)}</span>
+    {data.monthLabel} · {#each messageParts(({ count }) => m.work_tasks_calendar_scheduled_total( { count } ), 'count') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<span class="v2-num">{count(data.datedCount)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <div class="v2-cal-nav">
@@ -154,8 +158,11 @@
   </div>
 
   <p class="v2-sub v2-pad v2-cal-foot">
-    {m.work_tasks_calendar_no_due_date_hint()}
-    <a href={resolve('tasks')} style="color:inherit">{m.work_tasks_see_the_task_list()}</a>.
+    {#each messageParts(({ link }) => m.work_tasks_calendar_undated_tasks( { link } ), 'link') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<a href={resolve('tasks')} style="color:inherit">{m.work_tasks_see_the_task_list()}</a>
+      {/if}
+    {/each}
     {#if data.truncated}
       {m.work_tasks_calendar_truncated()}
     {/if}

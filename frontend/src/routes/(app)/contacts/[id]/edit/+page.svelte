@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a contact.
@@ -236,10 +237,12 @@
         </select>
         {#if data.account_total > data.accounts.length}
           <p class="v2-hint">
-            {m.crm_contacts_showing()} <span class="v2-num">{data.accounts.length}</span>
-            {m.crm_contacts_of()}
-            <span class="v2-num">{data.account_total}</span>
-            {m.crm_contacts_accounts()}
+            {#each messageParts(({ shown, total }) => m.crm_contacts_shown_accounts( { shown, total } ), 'shown', 'total') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'shown'}<span class="v2-num">{data.accounts.length}</span>
+              {:else}<span class="v2-num">{data.account_total}</span>
+              {/if}
+            {/each}
           </p>
         {:else}
           <p class="v2-hint">{m.crm_contacts_link_account_hint()}</p>
@@ -260,8 +263,11 @@
         </select>
         {#if server.owner_count > 1}
           <p class="v2-hint">
-            <span class="v2-num">{server.owner_count}</span>
-            {m.crm_contacts_multiple_owners_hint()}
+            {#each messageParts(({ count }) => m.crm_contacts_owner_count_hint( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{server.owner_count}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
       </div>

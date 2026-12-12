@@ -29,24 +29,18 @@ import { m } from '#lib/paraglide/messages.js';
  *
  * `mobile/lib/data/models/escalation_policy.dart` carries the same rules.
  */
-import { ESCALATION_ACTION_LABEL, ESCALATION_PRIORITIES } from '#lib/v2/enums.js';
+import { ESCALATION_PRIORITIES } from '#lib/v2/enums.js';
 
-/**
- * "the Support team", but "the Support Team" when the name already says so.
- *
- * Seeded orgs name their team "Support Team", and appending the word
- * unconditionally reads "the Support Team team". The suffix is what makes a
- * team named "Support" read as a team rather than a person, so it stays for
- * every other name.
- */
-export function teamPhrase(name: string) {
-  const trimmed = (name ?? '').trim();
-  const lower = trimmed.toLowerCase();
-  const saysSo =
-    lower === 'team' || lower === 'teams' || lower.endsWith(' team') || lower.endsWith(' teams');
-  return saysSo
-    ? m.settings_escalation_team_with_suffix({ name: trimmed })
-    : m.settings_escalation_team_without_suffix({ name: trimmed });
+function teamName(name: string) {
+  const trimmed = name.trim();
+  return { name: trimmed, includesTeam: /(?:^| )teams?$/i.test(trimmed) };
+}
+
+function noTarget(name: string) {
+  const team = teamName(name);
+  return team.includesTeam
+    ? m.settings_escalation_no_target_named_team(team)
+    : m.settings_escalation_no_target_short_team(team);
 }
 
 /** The fields of a policy row (`getEscalationPolicies`) these read. */
@@ -92,20 +86,40 @@ export function escalationOutcome(
     // Naming the team here is the correction, not decoration. A team set with
     // no target reads as "somebody is told" and is the case where nobody is.
     return {
-      text: team
-        ? m.settings_escalation_no_target_with_team({ team: teamPhrase(team.name) })
-        : m.settings_escalation_nothing_no_target_is_set(),
+      text: team ? noTarget(team.name) : m.settings_escalation_nothing_no_target_is_set(),
       dead: true
     };
   }
 
   const action = policy[`${kind}_action` as const];
-  const label = ESCALATION_ACTION_LABEL[action] ?? action;
-  const who =
-    team && actionNotifies(action)
-      ? m.settings_escalation_person_and_team({ person: target.name, team: teamPhrase(team.name) })
-      : target.name;
-  return { text: m.settings_escalation_outcome({ action: label, recipients: who }), dead: false };
+  const person = target.name;
+  if (action === 'reassign') {
+    return { text: m.settings_escalation_reassign_person({ person }), dead: false };
+  }
+
+  let text: string;
+  if (action === 'notify' || action === 'notify_and_reassign') {
+    if (team) {
+      const { name, includesTeam } = teamName(team.name);
+      const copy =
+        action === 'notify'
+          ? includesTeam
+            ? m.settings_escalation_notify_named_team
+            : m.settings_escalation_notify_short_team
+          : includesTeam
+            ? m.settings_escalation_notify_and_reassign_named_team
+            : m.settings_escalation_notify_and_reassign_short_team;
+      text = copy({ person, name });
+    } else {
+      text =
+        action === 'notify'
+          ? m.settings_escalation_notify_person({ person })
+          : m.settings_escalation_notify_and_reassign_person({ person });
+    }
+  } else {
+    text = m.settings_escalation_unknown_action({ action, person });
+  }
+  return { text, dead: false };
 }
 
 /**
@@ -121,10 +135,10 @@ export function teamIgnoredNote(
   const team = policy?.notify_team;
   if (!policy || !team || !halfFires(policy, kind)) return null;
   if (actionNotifies(policy[`${kind}_action` as const])) return null;
-  const phrase = teamPhrase(team.name);
-  return m.settings_escalation_team_not_notified({
-    team: phrase[0].toUpperCase() + phrase.slice(1)
-  });
+  const recipient = teamName(team.name);
+  return recipient.includesTeam
+    ? m.settings_escalation_ignore_named_team(recipient)
+    : m.settings_escalation_ignore_short_team(recipient);
 }
 
 export const ESCALATION_HALVES: ('first_response' | 'resolution')[] = [

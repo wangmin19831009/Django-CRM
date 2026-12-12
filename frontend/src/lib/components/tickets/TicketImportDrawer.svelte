@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { CASE_STATUS_LABEL, CASE_PRIORITY_LABEL } from '#lib/v2/enums.js';
   import { refreshAll } from '$app/navigation';
   import { deserialize } from '$app/forms';
@@ -250,17 +251,19 @@
         >
           <p class="font-medium">{m.import_csv_format()}</p>
           <p class="mt-1 text-[var(--text-secondary)]">
-            {m.import_required_headers()}
-            <code class="rounded bg-[var(--surface-default)] px-1">{TEMPLATE_HEADERS[0]}</code>,
-            <code class="rounded bg-[var(--surface-default)] px-1">{TEMPLATE_HEADERS[1]}</code>,
-            <code class="rounded bg-[var(--surface-default)] px-1">{TEMPLATE_HEADERS[2]}</code
-            >{m.import_optional_ticket_headers({
-              headers:
-                'description, case_type, account_name, contact_emails, assigned_emails, team_names, tags',
-              separator: m.import_semicolon_separated(),
-              dateField: 'closed_on',
-              dateFormat: 'YYYY-MM-DD'
-            })}
+            {#each messageParts(({ name, status, priority }) => m.import_ticket_csv_headers( { name, status, priority, headers: 'description, case_type, account_name, contact_emails, assigned_emails, team_names, tags', dateField: 'closed_on', dateFormat: 'YYYY-MM-DD' } ), 'name', 'status', 'priority') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else if part.slot === 'name'}<code class="rounded bg-[var(--surface-default)] px-1"
+                  >{TEMPLATE_HEADERS[0]}</code
+                >
+              {:else if part.slot === 'status'}<code
+                  class="rounded bg-[var(--surface-default)] px-1">{TEMPLATE_HEADERS[1]}</code
+                >
+              {:else}<code class="rounded bg-[var(--surface-default)] px-1"
+                  >{TEMPLATE_HEADERS[2]}</code
+                >
+              {/if}
+            {/each}
           </p>
           <button
             type="button"

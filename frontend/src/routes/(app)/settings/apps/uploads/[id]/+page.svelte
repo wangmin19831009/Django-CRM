@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * The consent screen for one uploaded app: what it is, a fixed warning, what
    * it adds, how many custom objects it needs, what it may access, then
@@ -68,8 +69,11 @@
   <div class="v2-pad" style="padding-top:18px;padding-bottom:32px;max-width:720px">
     {#if applied}
       <div class="v2-card own-box" role="status">
-        <b class="own-wrap">{applied.name}</b>
-        {m.settings_apps_is_at_version({ version: applied.version })}
+        {#each messageParts(({ name }) => m.settings_apps_upload_version_applied( { name, version: applied.version } ), 'name') as part, position (position)}
+          {#if typeof part === 'string'}{part}
+          {:else}<b class="own-wrap">{applied.name}</b>
+          {/if}
+        {/each}
       </div>
       {#if applied.key}
         <KeyReveal title={m.settings_apps_key_for({ name: applied.name })} secret={applied.key} />
@@ -147,11 +151,9 @@
         </ul>
       {:else}
         <p class="own-line">
-          {m.settings_apps_no_access({
-            keyStatus: preview.access.removed.length
-              ? m.settings_apps_its_key_stops_working()
-              : m.settings_apps_no_key_is_made()
-          })}
+          {preview.access.removed.length
+            ? m.settings_apps_no_access_key_stops()
+            : m.settings_apps_no_access_no_key()}
         </p>
       {/if}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   /**
    * Your own API tokens.
    *
@@ -78,8 +79,12 @@
 <PageHeader title={m.user_profile_your_api_tokens()}>
   {#snippet crumb()}<a href={resolve('profile')}>{m.user_profile_profile()}</a> ›{/snippet}
   {#snippet sub()}
-    {m.user_profile_token_live_count()} <span class="v2-num">{count(data.live)}</span> /
-    <span class="v2-num">{count(data.tokens.length)}</span>
+    {#each messageParts(({ live, total }) => m.user_profile_token_live_total( { live, total } ), 'live', 'total') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else if part.slot === 'live'}<span class="v2-num">{count(data.live)}</span>
+      {:else}<span class="v2-num">{count(data.tokens.length)}</span>
+      {/if}
+    {/each}
   {/snippet}
   {#snippet actions()}
     <button class="v2-btn v2-btn-primary" onclick={() => (creating = !creating)}>

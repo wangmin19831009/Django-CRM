@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a catalogue product, or retiring it.
@@ -128,7 +129,11 @@
         </select>
         {#if invoicesOn && usedOn > 0}
           <span class="v2-sub" style="font-size:11.5px">
-            {m.billing_product_invoice_usage()} <span class="v2-num">{usedOn}</span>. {m.billing_product_retiring_preserves_invoices()}
+            {#each messageParts(({ count }) => m.billing_product_used_on_invoices_hint( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{usedOn}</span>
+              {/if}
+            {/each}
           </span>
         {/if}
       </label>

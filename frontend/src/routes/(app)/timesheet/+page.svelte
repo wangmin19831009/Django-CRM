@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { SvelteDate } from 'svelte/reactivity';
   import { resolve } from '$app/paths';
   /**
@@ -192,8 +193,13 @@
                   <span>
                     <span class="v2-num">{hm(liveMinutes(e))}</span>
                     {#if on}
-                      {m.work_timesheet_on()}
-                      <a href={resolve(asInternalPath(on.href))} style="color:inherit">{on.name}</a>
+                      {#each messageParts(({ record }) => m.work_timesheet_running_on( { record } ), 'record') as part, position (position)}
+                        {#if typeof part === 'string'}{part}
+                        {:else}<a href={resolve(asInternalPath(on.href))} style="color:inherit"
+                            >{on.name}</a
+                          >
+                        {/if}
+                      {/each}
                     {/if}
                   </span>
                   <!-- One form per entry. A single shared button could not say

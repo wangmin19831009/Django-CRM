@@ -138,10 +138,16 @@
     <span class="ri-label" id="lf-{l.key}">{l.label}</span>
     {#if l.readOnly}
       <p>
-        {l.records.map((r) => r.name).join(', ')}{#if l.hidden > 0}
+        {#if l.hidden > 0}
           {l.records.length > 0
-            ? ' ' + m.fields_and_hidden({ count: l.hidden })
-            : m.fields_hidden({ count: l.hidden })}{/if}
+            ? m.fields_named_and_hidden({
+                names: l.records.map((r) => r.name).join(', '),
+                count: l.hidden
+              })
+            : m.fields_hidden({ count: l.hidden })}
+        {:else}
+          {l.records.map((r) => r.name).join(', ')}
+        {/if}
       </p>
     {:else}
       <input
@@ -157,7 +163,7 @@
         label={l.label}
       />
       {#if l.many && l.hidden > 0}
-        <p class="v2-hint">{m.fields_and_hidden({ count: l.hidden })}</p>
+        <p class="v2-hint">{m.fields_hidden({ count: l.hidden })}</p>
       {/if}
     {/if}
   </div>

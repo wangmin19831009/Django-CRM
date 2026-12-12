@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing an article is editing its words. The two decisions about it,
@@ -69,8 +70,11 @@
   {#snippet sub()}
     {data.article.author || m.support_solutions_unknown_author()}
     {#if ticketsOn}
-      · {m.support_solutions_edit_ticket_uses()}
-      <span class="v2-num">{data.article.use_count}</span>
+      · {#each messageParts(({ count }) => m.support_solutions_edit_ticket_total( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{data.article.use_count}</span>
+        {/if}
+      {/each}
     {/if}
   {/snippet}
   {#snippet actions()}

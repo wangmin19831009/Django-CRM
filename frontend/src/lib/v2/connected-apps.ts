@@ -24,13 +24,9 @@ const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 export function scopeLabel(scope: string): string {
   const [resource, action] = scope.split(':');
   const noun = scopeResourceLabel(resource);
-  const verb =
-    action === 'read'
-      ? m.connected_apps_scope_read()
-      : action === 'write'
-        ? m.connected_apps_scope_write()
-        : action;
-  return verb ? m.connected_apps_scope_label({ resource: noun, action: verb }) : noun;
+  if (action === 'read') return m.connected_apps_scope_can_read({ resource: noun });
+  if (action === 'write') return m.connected_apps_scope_can_write({ resource: noun });
+  return action ? m.connected_apps_scope_label({ resource: noun, action }) : noun;
 }
 
 export function scopeResourceLabel(resource: string): string {

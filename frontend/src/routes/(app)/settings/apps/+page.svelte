@@ -1,6 +1,5 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
-  import { localizedLabels } from '#lib/v2/labels.js';
   /**
    * Settings › Apps: industry apps to install, update and remove, then the
    * modules (switched off and ordered as before), then sample data. Install,
@@ -78,11 +77,11 @@
     upgrade: m.settings_apps_update,
     remove: m.settings_apps_remove
   };
-  const ACTION = localizedLabels({
-    install: m.apps_action_install,
-    upgrade: m.apps_action_upgrade,
-    remove: m.apps_action_remove
-  });
+  const NO_CHANGES: Record<string, () => string> = {
+    install: m.settings_apps_nothing_to_install,
+    upgrade: m.settings_apps_nothing_to_upgrade,
+    remove: m.settings_apps_nothing_to_remove
+  };
 
   function statusLine(app: App) {
     if (app.status === 'removed') return m.settings_apps_removed_status_hint();
@@ -260,7 +259,7 @@
                         </ul>
                       {:else}
                         <p class="v2-sub app-lede">
-                          {m.settings_apps_nothing_to_apply({ action: ACTION[open.action] })}
+                          {NO_CHANGES[open.action]()}
                         </p>
                       {/each}
                     {/if}
@@ -340,27 +339,24 @@
                     <div class="mod-title">
                       <b class="own-name">{app.name}</b>
                       <Pill tone={app.status === 'removed' ? 'slate' : 'moss'}>
-                        {m.settings_apps_private_app_version({
-                          status:
-                            app.status === 'removed'
-                              ? m.settings_apps_removed()
-                              : m.settings_apps_installed(),
-                          version: app.version
-                        })}
+                        {app.status === 'removed'
+                          ? m.settings_apps_private_app_removed_version({ version: app.version })
+                          : m.settings_apps_private_app_installed_version({ version: app.version })}
                       </Pill>
                     </div>
                     {#if app.description}
                       <span class="v2-sub own-text">{app.description}</span>
                     {/if}
                     <span class="v2-sub own-text">
-                      {m.settings_apps_private_app_objects({
-                        objects: app.objects.length
-                          ? app.objects.map((o) => o.label).join(', ')
-                          : m.settings_apps_none(),
-                        keyStatus: app.connection
-                          ? m.settings_apps_holds_a_key()
-                          : m.settings_apps_holds_no_key()
-                      })}
+                      {app.objects.length
+                        ? (app.connection
+                            ? m.settings_apps_private_app_key_present
+                            : m.settings_apps_private_app_key_absent)({
+                            objects: app.objects.map((o) => o.label).join(', ')
+                          })
+                        : app.connection
+                          ? m.settings_apps_private_app_no_objects_key_present()
+                          : m.settings_apps_private_app_no_objects_key_absent()}
                     </span>
                     {#if app.newer_upload && app.status !== 'removed'}
                       <span class="v2-sub app-update">
@@ -507,15 +503,13 @@
                   <span class="v2-sub" style="font-size:11.5px">{row.covers}</span>
                   {#if blocked && row.needs}
                     <span class="v2-sub" style="font-size:11.5px">
-                      {m.settings_apps_module_dependency({
-                        module: labelOf(data.modules, row.needs),
-                        availability: row.enabled
-                          ? ' ' +
-                            m.settings_apps_module_returns_when_enabled({
-                              module: labelOf(data.modules, row.needs)
-                            })
-                          : ''
-                      })}
+                      {row.enabled
+                        ? m.settings_apps_module_requires_enabled({
+                            module: labelOf(data.modules, row.needs)
+                          })
+                        : m.settings_apps_module_requires({
+                            module: labelOf(data.modules, row.needs)
+                          })}
                     </span>
                   {/if}
                 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   import PageHeader from '#lib/v2/components/PageHeader.svelte';
   import Pill from '#lib/v2/components/Pill.svelte';
@@ -140,10 +141,16 @@
 <PageHeader title={data.pipeline ? data.pipeline.name : m.crm_leads_board_title({ name: plural })}>
   {#snippet sub()}
     {#if data.pipeline}
-      <span class="v2-num">{count(inPipeline)}</span>
-      {m.crm_leads_in_this_pipeline()}
-      <span class="v2-num">{count(unstagedCount)}</span>
-      {m.crm_leads_in_no_stage()}
+      {#each messageParts(({ count }) => m.crm_leads_pipeline_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(inPipeline)}</span>
+        {/if}
+      {/each} ·
+      {#each messageParts(({ count }) => m.crm_leads_unstaged_count( { count } ), 'count') as part, position (position)}
+        {#if typeof part === 'string'}{part}
+        {:else}<span class="v2-num">{count(unstagedCount)}</span>
+        {/if}
+      {/each}
     {:else}
       {m.crm_leads_board_subtitle({ name: plural })}
     {/if}
@@ -215,7 +222,11 @@
         </div>
         {#if lane.truncated}
           <p class="v2-sub" style="padding:0 2px 6px;font-size:11.5px">
-            {m.crm_leads_board_truncated_prefix()} <span class="v2-num">{lane.rows.length}</span>.
+            {#each messageParts(({ count }) => m.crm_leads_board_shown_count( { count } ), 'count') as part, position (position)}
+              {#if typeof part === 'string'}{part}
+              {:else}<span class="v2-num">{lane.rows.length}</span>
+              {/if}
+            {/each}
           </p>
         {/if}
         <div

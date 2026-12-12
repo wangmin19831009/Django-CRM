@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from '#lib/paraglide/messages.js';
+  import { messageParts } from '#lib/v2/message-parts.js';
   import { resolve } from '$app/paths';
   /**
    * Editing a lead.
@@ -166,8 +167,12 @@
     <a href={resolve(`leads/${lead.id}`)}>{displayName}</a>
   {/snippet}
   {#snippet sub()}
-    {m.crm_leads_currently()}
-    <Pill tone={LEAD_STATUS_TONE[originalStatus]}>{LEAD_STATUS_LABEL[originalStatus]}</Pill>
+    {#each messageParts(({ status }) => m.crm_leads_current_status( { status } ), 'status') as part, position (position)}
+      {#if typeof part === 'string'}{part}
+      {:else}<Pill tone={LEAD_STATUS_TONE[originalStatus]}>{LEAD_STATUS_LABEL[originalStatus]}</Pill
+        >
+      {/if}
+    {/each}
     {m.crm_leads_created_when({ when: longDate(lead.created_at) })}
   {/snippet}
 </PageHeader>

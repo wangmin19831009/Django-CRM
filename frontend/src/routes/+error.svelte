@@ -7,10 +7,9 @@
 
 <svelte:head>
   <title
-    >{m.error_page_title({
-      status: page.status,
-      title: page.status === 404 ? m.error_not_found_title() : m.error_title()
-    })}</title
+    >{page.status === 404
+      ? m.error_not_found_document_title({ status: page.status })
+      : m.error_document_title({ status: page.status })}</title
   >
 </svelte:head>
 
