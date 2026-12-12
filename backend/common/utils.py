@@ -573,7 +573,9 @@ def _size_refusal(file):
     """The message refusing ``file`` for its size, or None. ``None`` passes."""
     size = getattr(file, "size", None)
     if size is not None and size > ATTACHMENT_MAX_BYTES:
-        return f"Files must be {ATTACHMENT_MAX_BYTES // (1024 * 1024)} MB or smaller."
+        return _("Files must be %(max_mb)s MB or smaller.") % {
+            "max_mb": ATTACHMENT_MAX_BYTES // (1024 * 1024),
+        }
     return None
 
 

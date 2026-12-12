@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 
 import crum
 from django.http import JsonResponse
+from django.utils.translation import gettext as _
 from rest_framework.response import Response
 
 
@@ -226,7 +227,9 @@ def module_label(org, key) -> str:
 
 
 def module_off_message(org, key) -> str:
-    return f"{module_label(org, key)} is switched off for this organization."
+    return _("%(module_label)s is switched off for this organization.") % {
+        "module_label": module_label(org, key)
+    }
 
 
 def module_off_body(org, key) -> dict:

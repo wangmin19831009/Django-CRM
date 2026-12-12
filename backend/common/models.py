@@ -391,17 +391,18 @@ class Tags(BaseModel):
         name_max = cls._meta.get_field("name").max_length
         slug_max = cls._meta.get_field("slug").max_length
         if len(name) > name_max:
-            return f"A tag name can be at most {name_max} characters."
+            return _("A tag name can be at most %(name_max)s characters.") % {
+                "name_max": name_max
+            }
         slug = cls.slug_for(name)
         if not slug:
-            return "A tag name needs at least one letter or digit."
+            return _("A tag name needs at least one letter or digit.")
         if len(slug) > slug_max:
             # NFKC expands some characters ("ﬀ" is two letters), so a name
             # within its own limit can still produce a slug past the column's.
-            return (
-                f"A tag name is too long once normalised: it becomes "
-                f"{len(slug)} characters and the limit is {slug_max}."
-            )
+            return _(
+                "A tag name is too long once normalised: it becomes %(len)s characters and the limit is %(slug_max)s."
+            ) % {"len": len(slug), "slug_max": slug_max}
         return None
 
     @classmethod
@@ -417,7 +418,10 @@ class Tags(BaseModel):
         if not slugs:
             return {}
         return {
-            slug: f"Tag '{name}' is archived; an admin can restore it in Settings > Tags"
+            slug: _(
+                "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
+            )
+            % {"name": name}
             for slug, name in cls.objects.filter(
                 org=org, is_active=False, slug__in=slugs
             ).values_list("slug", "name")
@@ -605,7 +609,9 @@ class Comment(BaseModel):
             if self.content_object.org_id != self.org_id:
                 raise ValidationError(
                     {
-                        "org": "Comment organization must match the referenced object's organization."
+                        "org": _(
+                            "Comment organization must match the referenced object's organization."
+                        )
                     }
                 )
 
@@ -708,7 +714,9 @@ class Attachments(BaseModel):
             if self.content_object.org_id != self.org_id:
                 raise ValidationError(
                     {
-                        "org": "Attachment organization must match the referenced object's organization."
+                        "org": _(
+                            "Attachment organization must match the referenced object's organization."
+                        )
                     }
                 )
 

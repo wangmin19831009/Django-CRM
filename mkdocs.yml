@@ -122,6 +122,7 @@ nav:
       - Repository layout: contributing/repo-layout.md
       - Testing: contributing/testing.md
       - Code style: contributing/code-style.md
+      - Backend translations: contributing/i18n-backend.md
       - Adding an org-scoped model: contributing/adding-an-org-scoped-model.md
       - Security rules: contributing/security-rules.md
       - Pull requests: contributing/pull-requests.md

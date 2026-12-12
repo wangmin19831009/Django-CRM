@@ -12,6 +12,7 @@ that buys, which a hand-written serializer would not:
 """
 
 from disposable_email_domains import blocklist as disposable_domains
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from common.custom_fields import validate_payload
@@ -125,7 +126,7 @@ def build_serializer(form):
         domain = value.rsplit("@", 1)[-1].lower()
         if domain in disposable_domains:
             raise serializers.ValidationError(
-                "Disposable email addresses are not allowed."
+                _("Disposable email addresses are not allowed.")
             )
         return value
 

@@ -11,6 +11,8 @@ from collections import Counter
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from drf_spectacular.utils import inline_serializer
 from rest_framework import serializers
 
@@ -20,9 +22,9 @@ from common.utils import split_full_name
 FULL_NAME = "full_name"
 MULTI_VALUE_SEPARATOR = " ::: "
 
-_UNREADABLE = "The column choices could not be read."
-_BAD_INDEX = "The column choices name a column the file does not have."
-_BAD_FIELD = "The column choices include a field that cannot be imported."
+_UNREADABLE = gettext_lazy("The column choices could not be read.")
+_BAD_INDEX = gettext_lazy("The column choices name a column the file does not have.")
+_BAD_FIELD = gettext_lazy("The column choices include a field that cannot be imported.")
 _SEPARATORS = re.compile(r"[-_./()\s]+")
 _MAX_INDEX_DIGITS = 6
 
@@ -102,7 +104,9 @@ def resolve_mapping(
         if value is None:
             continue
         if value in seen:
-            raise MappingError(f"Two columns are set to {value}; choose one.")
+            raise MappingError(
+                _("Two columns are set to %(value)s; choose one.") % {"value": value}
+            )
         seen.add(value)
     return result
 

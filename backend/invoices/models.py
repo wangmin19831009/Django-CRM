@@ -92,20 +92,20 @@ def validate_tax_rate(value):
     which DRF swaps for its own bounds and generic messages.
     """
     if value < 0:
-        raise ValidationError("Tax rate cannot be negative.")
+        raise ValidationError(_("Tax rate cannot be negative."))
     if value > 100:
-        raise ValidationError("Tax rate cannot exceed 100.")
+        raise ValidationError(_("Tax rate cannot exceed 100."))
 
 
 def validate_shipping_amount(value):
     """Shipping is never negative: a negative one would lower the bill."""
     if value < 0:
-        raise ValidationError("Shipping cannot be negative.")
+        raise ValidationError(_("Shipping cannot be negative."))
 
 
 def validate_deposit_percent(value):
     if value is not None and not 0 < value <= 100:
-        raise ValidationError("A deposit must be more than 0% and at most 100%.")
+        raise ValidationError(_("A deposit must be more than 0% and at most 100%."))
 
 
 def line_gross(quantity, unit_price):

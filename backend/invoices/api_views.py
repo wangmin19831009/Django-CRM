@@ -12,6 +12,8 @@ from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -731,7 +733,8 @@ class InvoiceSendView(APIView):
                 return Response(
                     {
                         "error": True,
-                        "message": f"Cannot send a {invoice.status.lower()} invoice",
+                        "message": _("Cannot send a %(lower)s invoice")
+                        % {"lower": invoice.status.lower()},
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
@@ -915,14 +918,14 @@ class InvoiceCancelView(APIView):
         # Cannot cancel already cancelled invoices
         if invoice.status == "Cancelled":
             return Response(
-                {"error": True, "message": "Invoice is already cancelled"},
+                {"error": True, "message": _("Invoice is already cancelled")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         # Cannot cancel paid invoices
         if invoice.status == "Paid":
             return Response(
-                {"error": True, "message": "Cannot cancel a paid invoice"},
+                {"error": True, "message": _("Cannot cancel a paid invoice")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -973,13 +976,13 @@ def _pdf_response(render, filename):
     except ImportError:
         logger.exception("PDF generation library not available")
         return Response(
-            {"error": True, "message": "PDF generation unavailable"},
+            {"error": True, "message": _("PDF generation unavailable")},
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     except Exception:
         logger.exception("Failed to generate %s", filename)
         return Response(
-            {"error": True, "message": "Failed to generate PDF"},
+            {"error": True, "message": _("Failed to generate PDF")},
             status=status.HTTP_500_INTERNAL_SERVER_ERROR,
         )
 
@@ -1101,7 +1104,7 @@ class InvoiceLineItemDetailView(APIView):
         line_item = self.get_object(invoice_id, pk)
         if not line_item:
             return Response(
-                {"error": True, "message": "Line item not found"},
+                {"error": True, "message": _("Line item not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1149,7 +1152,7 @@ class InvoiceLineItemDetailView(APIView):
         line_item = self.get_object(invoice_id, pk)
         if not line_item:
             return Response(
-                {"error": True, "message": "Line item not found"},
+                {"error": True, "message": _("Line item not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1239,7 +1242,7 @@ class PaymentDetailView(APIView):
         responses={200: _MESSAGE},
     )
     def delete(self, request, invoice_id, pk):
-        _, error = get_invoice_or_error(request, invoice_id)
+        _invoice, error = get_invoice_or_error(request, invoice_id)
         if error:
             return error
 
@@ -1252,7 +1255,7 @@ class PaymentDetailView(APIView):
         )
         if not payment:
             return Response(
-                {"error": True, "message": "Payment not found"},
+                {"error": True, "message": _("Payment not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1333,7 +1336,9 @@ class ProductListView(APIView, CappedLimitOffsetPagination):
             return Response(
                 {
                     "error": True,
-                    "message": "Only an administrator can change the product catalog.",
+                    "message": _(
+                        "Only an administrator can change the product catalog."
+                    ),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -1375,7 +1380,7 @@ class ProductDetailView(APIView):
         product = self.get_object(pk)
         if not product:
             return Response(
-                {"error": True, "message": "Product not found"},
+                {"error": True, "message": _("Product not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         return Response(ProductSerializer(product).data)
@@ -1386,7 +1391,9 @@ class ProductDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Only an administrator can change the product catalog.",
+                    "message": _(
+                        "Only an administrator can change the product catalog."
+                    ),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -1402,7 +1409,7 @@ class ProductDetailView(APIView):
         product = self.get_object(pk)
         if not product:
             return Response(
-                {"error": True, "message": "Product not found"},
+                {"error": True, "message": _("Product not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1437,7 +1444,7 @@ class ProductDetailView(APIView):
         product = self.get_object(pk)
         if not product:
             return Response(
-                {"error": True, "message": "Product not found"},
+                {"error": True, "message": _("Product not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1707,7 +1714,7 @@ class EstimateConvertView(APIView):
 
         if estimate.converted_to_invoice:
             return Response(
-                {"error": True, "message": "Estimate already converted to invoice"},
+                {"error": True, "message": _("Estimate already converted to invoice")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -1828,7 +1835,8 @@ class EstimateSendView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": f"Cannot send a {estimate.status.lower()} estimate",
+                    "message": _("Cannot send a %(lower)s estimate")
+                    % {"lower": estimate.status.lower()},
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -1845,9 +1853,10 @@ class EstimateSendView(APIView):
                 {
                     "error": True,
                     "message": (
-                        f"This estimate expired on {estimate.expiry_date}. "
-                        "Update the expiry date or raise a new quote before "
-                        "sending it."
+                        _(
+                            "This estimate expired on %(expiry_date)s. Update the expiry date or raise a new quote before sending it."
+                        )
+                        % {"expiry_date": estimate.expiry_date}
                     ),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -2123,7 +2132,7 @@ class RecurringInvoicePauseView(APIView):
 
 
 def _forbid_non_admin_template(
-    request, message="Only an administrator can change invoice templates."
+    request, message=gettext_lazy("Only an administrator can change invoice templates.")
 ):
     """Return a 403 Response for non-admins, or None to allow.
 
@@ -2231,7 +2240,7 @@ class InvoiceTemplateDetailView(APIView):
         template = self.get_object(pk)
         if not template:
             return Response(
-                {"error": True, "message": "Template not found"},
+                {"error": True, "message": _("Template not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         # Safe serializer only, never returns the raw template_html/css.
@@ -2251,7 +2260,7 @@ class InvoiceTemplateDetailView(APIView):
         template = self.get_object(pk)
         if not template:
             return Response(
-                {"error": True, "message": "Template not found"},
+                {"error": True, "message": _("Template not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -2286,7 +2295,7 @@ class InvoiceTemplateDetailView(APIView):
         template = self.get_object(pk)
         if not template:
             return Response(
-                {"error": True, "message": "Template not found"},
+                {"error": True, "message": _("Template not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -2325,7 +2334,7 @@ class InvoiceTemplateEditorView(APIView):
         # Role first, so the 403 does not depend on whether the id exists.
         denied = _forbid_non_admin_template(
             request,
-            "Only an administrator can view invoice template markup.",
+            _("Only an administrator can view invoice template markup."),
         )
         if denied:
             return denied
@@ -2335,7 +2344,7 @@ class InvoiceTemplateEditorView(APIView):
         ).first()
         if not template:
             return Response(
-                {"error": True, "message": "Template not found"},
+                {"error": True, "message": _("Template not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -2368,7 +2377,7 @@ class InvoiceCommentView(APIView):
         comment_text = request.data.get("comment")
         if not comment_text:
             return Response(
-                {"error": True, "message": "Comment text required"},
+                {"error": True, "message": _("Comment text required")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -2417,7 +2426,7 @@ class InvoiceCommentDetailView(APIView):
             request.profile
         ):
             return None, Response(
-                {"error": True, "message": "Permission denied"},
+                {"error": True, "message": _("Permission denied")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         return comment, None
@@ -2440,7 +2449,7 @@ class InvoiceCommentDetailView(APIView):
         text = request.data.get("comment", comment.comment)
         if not text:
             return Response(
-                {"error": True, "message": "Comment text required"},
+                {"error": True, "message": _("Comment text required")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         comment.comment = text
@@ -2495,7 +2504,7 @@ class InvoiceAttachmentView(APIView):
 
         if not request.FILES.get("file"):
             return Response(
-                {"error": True, "message": "File required"},
+                {"error": True, "message": _("File required")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -2546,7 +2555,7 @@ class InvoiceAttachmentDetailView(APIView):
             request.profile
         ):
             return Response(
-                {"error": True, "message": "Permission denied"},
+                {"error": True, "message": _("Permission denied")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -2562,7 +2571,9 @@ class InvoiceAttachmentDetailView(APIView):
 # =============================================================================
 
 
-def _forbid_non_admin_reports(request, subject="invoice reports"):
+def _forbid_non_admin_reports(
+    request, message=gettext_lazy("Only an administrator can view invoice reports.")
+):
     """Return a 403 Response for non-admins, or None to allow.
 
     The invoice reports are org-wide financial roll-ups -- total invoiced and
@@ -2582,7 +2593,7 @@ def _forbid_non_admin_reports(request, subject="invoice reports"):
         return Response(
             {
                 "error": True,
-                "message": f"Only an administrator can view {subject}.",
+                "message": message,
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -2943,7 +2954,9 @@ def _statement_or_error(request, account_id):
     accounts exist. Then the account, in the caller's org or a 404. A bad
     period raises the ValidationError DRF answers with a 400.
     """
-    denied = _forbid_non_admin_reports(request, "account statements")
+    denied = _forbid_non_admin_reports(
+        request, _("Only an administrator can view account statements.")
+    )
     if denied:
         return None, None, denied
     account = Account.objects.filter(id=account_id, org=request.profile.org).first()
@@ -2952,7 +2965,7 @@ def _statement_or_error(request, account_id):
             None,
             None,
             Response(
-                {"error": True, "message": "Account not found"},
+                {"error": True, "message": _("Account not found")},
                 status=status.HTTP_404_NOT_FOUND,
             ),
         )
@@ -3059,7 +3072,7 @@ class InvoiceFromOpportunityView(APIView):
 
         if not opportunity:
             return Response(
-                {"error": True, "message": "Opportunity not found"},
+                {"error": True, "message": _("Opportunity not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -3069,7 +3082,7 @@ class InvoiceFromOpportunityView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Invoice can only be created from won opportunities",
+                    "message": _("Invoice can only be created from won opportunities"),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -3080,7 +3093,7 @@ class InvoiceFromOpportunityView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Opportunity has no products/line items to invoice",
+                    "message": _("Opportunity has no products/line items to invoice"),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -3090,7 +3103,9 @@ class InvoiceFromOpportunityView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Opportunity must have an account to create an invoice",
+                    "message": _(
+                        "Opportunity must have an account to create an invoice"
+                    ),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -3112,8 +3127,10 @@ class InvoiceFromOpportunityView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Opportunity must have at least one contact you can "
-                    "open to create an invoice",
+                    "message": _(
+                        "Opportunity must have at least one contact you can "
+                        "open to create an invoice"
+                    ),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -3241,7 +3258,7 @@ class InvoiceFromTimeEntriesView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": "Only admins can create invoices from time entries.",
+                    "message": _("Only admins can create invoices from time entries."),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -3251,7 +3268,7 @@ class InvoiceFromTimeEntriesView(APIView):
         project_id = request.data.get("project_id")
         if bool(account_id) == bool(project_id):
             return Response(
-                {"error": True, "message": "Send either account_id or project_id."},
+                {"error": True, "message": _("Send either account_id or project_id.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         group_by = request.data.get("group_by") or "entry"
@@ -3259,7 +3276,8 @@ class InvoiceFromTimeEntriesView(APIView):
             return Response(
                 {
                     "error": True,
-                    "message": f"group_by must be one of {', '.join(GROUPINGS)}.",
+                    "message": _("group_by must be one of %(choices)s.")
+                    % {"choices": ", ".join(GROUPINGS)},
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -3285,7 +3303,7 @@ class InvoiceFromTimeEntriesView(APIView):
             project = Project.objects.filter(id=project_id, org=org).first()
             if project is None:
                 return Response(
-                    {"error": True, "message": "Project not found."},
+                    {"error": True, "message": _("Project not found.")},
                     status=status.HTTP_404_NOT_FOUND,
                 )
             account = project.account
@@ -3294,13 +3312,16 @@ class InvoiceFromTimeEntriesView(APIView):
                 return module_off_response(org, "tickets")
             if not entry_ids:
                 return Response(
-                    {"error": True, "message": "entry_ids must be a non-empty list."},
+                    {
+                        "error": True,
+                        "message": _("entry_ids must be a non-empty list."),
+                    },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             account = Account.objects.filter(id=account_id, org=org).first()
             if account is None:
                 return Response(
-                    {"error": True, "message": "Account not found."},
+                    {"error": True, "message": _("Account not found.")},
                     status=status.HTTP_404_NOT_FOUND,
                 )
 
@@ -3320,7 +3341,7 @@ class InvoiceFromTimeEntriesView(APIView):
                 return Response(
                     {
                         "error": True,
-                        "message": "One or more time entries were not found.",
+                        "message": _("One or more time entries were not found."),
                     },
                     status=status.HTTP_404_NOT_FOUND,
                 )
@@ -3328,20 +3349,22 @@ class InvoiceFromTimeEntriesView(APIView):
                 return Response(
                     {
                         "error": True,
-                        "message": "This project has no unbilled time to bill.",
+                        "message": _("This project has no unbilled time to bill."),
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
             for entry in entries:
                 if project is not None and entry.project_id != project.id:
-                    message = f"Time entry {entry.id} is not on this project."
+                    message = _("Time entry %(entry_id)s is not on this project.") % {
+                        "entry_id": entry.id
+                    }
                 elif project is None and (
                     entry.case_id is None or entry.case.account_id != account.id
                 ):
-                    message = (
-                        f"Time entry {entry.id} is not on a ticket for this account."
-                    )
+                    message = _(
+                        "Time entry %(entry_id)s is not on a ticket for this account."
+                    ) % {"entry_id": entry.id}
                 else:
                     continue
                 return Response(

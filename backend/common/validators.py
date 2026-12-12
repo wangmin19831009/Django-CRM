@@ -53,7 +53,9 @@ def validate_uuid(value, field: str) -> str:
     try:
         uuid_module.UUID(str(value))
     except (AttributeError, TypeError, ValueError):
-        raise DRFValidationError({field: [f"'{value}' is not a valid id."]}) from None
+        raise DRFValidationError(
+            {field: [_("'%(value)s' is not a valid id.") % {"value": value}]}
+        ) from None
     return value
 
 
@@ -102,12 +104,14 @@ def payload_id_list(value, field: str) -> list:
                 value = json.loads(text)
             except json.JSONDecodeError:
                 raise DRFValidationError(
-                    {field: [f"{field} must be a list of ids."]}
+                    {field: [_("%(field)s must be a list of ids.") % {"field": field}]}
                 ) from None
         else:
             value = [text]
     if not isinstance(value, (list, tuple)):
-        raise DRFValidationError({field: [f"{field} must be a list of ids."]})
+        raise DRFValidationError(
+            {field: [_("%(field)s must be a list of ids.") % {"field": field}]}
+        )
     ids = [item.get("id") if isinstance(item, dict) else item for item in value]
     return validate_uuid_list(ids, field)
 
@@ -171,7 +175,12 @@ def validate_date(value, field: str) -> datetime.date:
         day = None
     if day is None:
         raise DRFValidationError(
-            {field: [f"'{value}' is not a valid date. Use YYYY-MM-DD."]}
+            {
+                field: [
+                    _("'%(value)s' is not a valid date. Use YYYY-MM-DD.")
+                    % {"value": value}
+                ]
+            }
         ) from None
     return day
 
@@ -201,7 +210,7 @@ def decimal_param(params, field: str):
             raise ValueError
     except (ArithmeticError, TypeError, ValueError):
         raise DRFValidationError(
-            {field: [f"'{value}' is not a valid number."]}
+            {field: [_("'%(value)s' is not a valid number.") % {"value": value}]}
         ) from None
     return value
 
@@ -252,7 +261,9 @@ def validate_iana_timezone(value: str) -> None:
     ``business_hours.models._validate_iana_tz``, still resolves.
     """
     if value not in available_timezones():
-        raise DjangoValidationError(f"{value!r} is not a valid IANA timezone.")
+        raise DjangoValidationError(
+            _("%(value)s is not a valid IANA timezone.") % {"value": repr(value)}
+        )
 
 
 # Words an org may not claim as its public help center address. Some are the
@@ -305,15 +316,25 @@ def validate_help_center_slug(value: str) -> None:
     """
     if not HELP_CENTER_SLUG_MIN <= len(value) <= HELP_CENTER_SLUG_MAX:
         raise DjangoValidationError(
-            f"Use between {HELP_CENTER_SLUG_MIN} and {HELP_CENTER_SLUG_MAX} characters."
+            _(
+                "Use between %(help_center_slug_min)s and %(help_center_slug_max)s characters."
+            )
+            % {
+                "help_center_slug_min": HELP_CENTER_SLUG_MIN,
+                "help_center_slug_max": HELP_CENTER_SLUG_MAX,
+            }
         )
     if not _HELP_CENTER_SLUG_RE.match(value):
         raise DjangoValidationError(
-            "Use lowercase letters, numbers and single hyphens, "
-            "not starting or ending with a hyphen."
+            _(
+                "Use lowercase letters, numbers and single hyphens, "
+                "not starting or ending with a hyphen."
+            )
         )
     if value in HELP_CENTER_RESERVED_SLUGS:
-        raise DjangoValidationError(f"'{value}' is reserved. Choose another address.")
+        raise DjangoValidationError(
+            _("'%(value)s' is reserved. Choose another address.") % {"value": value}
+        )
 
 
 # The prefix of an invoice or estimate number (`Org.invoice_number_prefix`,

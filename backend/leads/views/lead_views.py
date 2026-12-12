@@ -9,6 +9,7 @@ from django.db.models import Q
 from django.db.models.functions import Coalesce, TruncDate
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -459,7 +460,9 @@ class LeadListView(APIView, CappedLimitOffsetPagination):
                             "error": True,
                             "errors": {
                                 "email": [
-                                    "A lead with this email already exists in your organization."
+                                    _(
+                                        "A lead with this email already exists in your organization."
+                                    )
                                 ]
                             },
                         },
@@ -468,7 +471,7 @@ class LeadListView(APIView, CappedLimitOffsetPagination):
                 return Response(
                     {
                         "error": True,
-                        "errors": "A lead with these details already exists.",
+                        "errors": _("A lead with these details already exists."),
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
@@ -1028,9 +1031,10 @@ class LeadDetailView(APIView):
                     "error": True,
                     "errors": {
                         "status": [
-                            f"This lead is already {self.lead_obj.status}. "
-                            "Converting it again would create a second "
-                            "opportunity against the same account."
+                            _(
+                                "This lead is already %(lead_status)s. Converting it again would create a second opportunity against the same account."
+                            )
+                            % {"lead_status": self.lead_obj.status}
                         ]
                     },
                 },
@@ -1055,8 +1059,10 @@ class LeadDetailView(APIView):
                         "error": True,
                         "errors": {
                             "email": [
-                                "This lead needs an email address before it can be "
-                                "converted. The contact record is created from it."
+                                _(
+                                    "This lead needs an email address before it can be "
+                                    "converted. The contact record is created from it."
+                                )
                             ]
                         },
                     },
@@ -1177,6 +1183,9 @@ class LeadDetailView(APIView):
                 status=status.HTTP_200_OK,
             )
         return Response(
-            {"error": True, "errors": "you don't have permission to delete this lead"},
+            {
+                "error": True,
+                "errors": _("you don't have permission to delete this lead"),
+            },
             status=status.HTTP_403_FORBIDDEN,
         )

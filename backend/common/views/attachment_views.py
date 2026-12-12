@@ -24,6 +24,7 @@ the failure mode of the other default is handing out somebody's file.
 """
 
 from django.http import FileResponse, Http404
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import IsAuthenticated
@@ -49,7 +50,10 @@ def get_readable_attachment_or_404(request, pk):
     found = get_scoped_or_404(Attachments, pk, org)
     entry = object_for_record(org, found.content_type, found.object_id)
     if entry is None or not entry.attachments:
-        raise Http404(f"No such {Attachments._meta.verbose_name}.")
+        raise Http404(
+            _("No such %(verbose_name)s.")
+            % {"verbose_name": Attachments._meta.verbose_name}
+        )
     return get_on_visible_record_or_404(
         Attachments, pk, org, entry.readable(request.profile)
     )
@@ -69,7 +73,7 @@ class AttachmentDownloadView(APIView):
     def get(self, request, pk, format=None):
         attachment = get_readable_attachment_or_404(request, pk)
         if not attachment.attachment:
-            raise Http404("That attachment has no file.")
+            raise Http404(_("That attachment has no file."))
         attachment.attachment.open("rb")
         return FileResponse(
             attachment.attachment,

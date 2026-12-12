@@ -47,6 +47,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator
 from django.db import IntegrityError, transaction
 from django.db.models.functions import Lower
+from django.utils.translation import gettext as _
 
 from accounts.access import visible_accounts_qs
 from automation.capture import suppress_rules
@@ -381,7 +382,9 @@ def parse_and_validate(file_bytes: bytes, org, profile) -> ImportResult:
         return ImportResult(
             valid=[],
             errors=[],
-            header_error="File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again.",
+            header_error=_(
+                "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
+            ),
         )
     # Python's csv module accepts NUL since 3.11, and Postgres refuses it in
     # any string parameter, so one would 500 the insert.
@@ -389,7 +392,7 @@ def parse_and_validate(file_bytes: bytes, org, profile) -> ImportResult:
         return ImportResult(
             valid=[],
             errors=[],
-            header_error="CSV could not be read: it contains NUL characters",
+            header_error=_("CSV could not be read: it contains NUL characters"),
         )
     try:
         rows = list(csv.reader(io.StringIO(text)))
@@ -397,10 +400,12 @@ def parse_and_validate(file_bytes: bytes, org, profile) -> ImportResult:
         # A single field over the csv module's 128 KB limit raises here, which
         # used to reach the view as a 500.
         return ImportResult(
-            valid=[], errors=[], header_error=f"CSV could not be read: {exc}"
+            valid=[],
+            errors=[],
+            header_error=_("CSV could not be read: %(exc)s") % {"exc": exc},
         )
     if not rows:
-        return ImportResult(valid=[], errors=[], header_error="CSV is empty")
+        return ImportResult(valid=[], errors=[], header_error=_("CSV is empty"))
 
     headers = _normalize_headers(rows[0])
     missing = [h for h in REQUIRED_HEADERS if h not in headers]
@@ -408,14 +413,16 @@ def parse_and_validate(file_bytes: bytes, org, profile) -> ImportResult:
         return ImportResult(
             valid=[],
             errors=[],
-            header_error=f"Missing required header(s): {', '.join(missing)}",
+            header_error=_("Missing required header(s): %(choices)s")
+            % {"choices": ", ".join(missing)},
         )
     unknown = [h for h in headers if h and h not in KNOWN_HEADERS]
     if unknown:
         return ImportResult(
             valid=[],
             errors=[],
-            header_error=f"Unknown header(s): {', '.join(unknown)}",
+            header_error=_("Unknown header(s): %(choices)s")
+            % {"choices": ", ".join(unknown)},
         )
 
     data_rows = rows[1:]
@@ -423,7 +430,8 @@ def parse_and_validate(file_bytes: bytes, org, profile) -> ImportResult:
         return ImportResult(
             valid=[],
             errors=[],
-            header_error=f"Too many rows ({len(data_rows)}); limit is {MAX_ROWS}",
+            header_error=_("Too many rows (%(len)s); limit is %(max_rows)s")
+            % {"len": len(data_rows), "max_rows": MAX_ROWS},
         )
 
     # First pass: parse each row into a dict and skip blank rows.
@@ -626,24 +634,30 @@ def _validate_and_build(
     first_name = record.get("first_name", "")
     last_name = record.get("last_name", "")
     if not first_name:
-        errors.append(RowError(idx, "first_name", "First name is required", kind="row"))
+        errors.append(
+            RowError(idx, "first_name", _("First name is required"), kind="row")
+        )
     elif len(first_name) > NAME_MAX_LEN:
         errors.append(
             RowError(
                 idx,
                 "first_name",
-                f"First name exceeds {NAME_MAX_LEN} characters",
+                _("First name exceeds %(name_max_len)s characters")
+                % {"name_max_len": NAME_MAX_LEN},
                 kind="row",
             )
         )
     if not last_name:
-        errors.append(RowError(idx, "last_name", "Last name is required", kind="row"))
+        errors.append(
+            RowError(idx, "last_name", _("Last name is required"), kind="row")
+        )
     elif len(last_name) > NAME_MAX_LEN:
         errors.append(
             RowError(
                 idx,
                 "last_name",
-                f"Last name exceeds {NAME_MAX_LEN} characters",
+                _("Last name exceeds %(name_max_len)s characters")
+                % {"name_max_len": NAME_MAX_LEN},
                 kind="row",
             )
         )
@@ -652,10 +666,21 @@ def _validate_and_build(
     if email:
         if len(email) > EMAIL_MAX_LEN:
             errors.append(
-                RowError(idx, "email", f"Email exceeds {EMAIL_MAX_LEN} characters")
+                RowError(
+                    idx,
+                    "email",
+                    _("Email exceeds %(email_max_len)s characters")
+                    % {"email_max_len": EMAIL_MAX_LEN},
+                )
             )
         elif not EMAIL_RE.match(email):
-            errors.append(RowError(idx, "email", f"'{email}' is not a valid email"))
+            errors.append(
+                RowError(
+                    idx,
+                    "email",
+                    _("'%(email)s' is not a valid email") % {"email": email},
+                )
+            )
         else:
             email_lower = email.lower()
             prior = seen_emails.get(email_lower)
@@ -664,7 +689,8 @@ def _validate_and_build(
                     RowError(
                         idx,
                         "email",
-                        f"Duplicate email also used by row {prior} in this file",
+                        _("Duplicate email also used by row %(prior)s in this file")
+                        % {"prior": prior},
                         kind="duplicate",
                     )
                 )
@@ -673,7 +699,9 @@ def _validate_and_build(
                     RowError(
                         idx,
                         "email",
-                        "A contact with this email already exists in your organization",
+                        _(
+                            "A contact with this email already exists in your organization"
+                        ),
                         kind="duplicate",
                     )
                 )
@@ -686,7 +714,9 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "phone",
-                    "Phone must be 7-25 characters of digits and separators (+ - ( ) . space)",
+                    _(
+                        "Phone must be 7-25 characters of digits and separators (+ - ( ) . space)"
+                    ),
                 )
             )
         else:
@@ -698,7 +728,10 @@ def _validate_and_build(
                         RowError(
                             idx,
                             "phone",
-                            f"Duplicate phone number also used by row {prior} in this file",
+                            _(
+                                "Duplicate phone number also used by row %(prior)s in this file"
+                            )
+                            % {"prior": prior},
                             kind="duplicate",
                         )
                     )
@@ -707,7 +740,9 @@ def _validate_and_build(
                         RowError(
                             idx,
                             "phone",
-                            "A contact with this phone number already exists in your organization",
+                            _(
+                                "A contact with this phone number already exists in your organization"
+                            ),
                             kind="duplicate",
                         )
                     )
@@ -723,7 +758,10 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "first_name",
-                    f"Same name as row {prior} in this file; add an email or phone to either row to confirm they're different people",
+                    _(
+                        "Same name as row %(prior)s in this file; add an email or phone to either row to confirm they're different people"
+                    )
+                    % {"prior": prior},
                     kind="duplicate",
                 )
             )
@@ -732,7 +770,9 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "first_name",
-                    "A contact with this name already exists; add an email or phone to confirm it's a different person",
+                    _(
+                        "A contact with this name already exists; add an email or phone to confirm it's a different person"
+                    ),
                     kind="duplicate",
                 )
             )
@@ -743,7 +783,8 @@ def _validate_and_build(
             RowError(
                 idx,
                 "linkedin_url",
-                f"Exceeds {LINKEDIN_URL_MAX_LEN} characters",
+                _("Exceeds %(linkedin_url_max_len)s characters")
+                % {"linkedin_url_max_len": LINKEDIN_URL_MAX_LEN},
             )
         )
     elif linkedin_url:
@@ -754,7 +795,7 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "linkedin_url",
-                    "Must be a valid URL starting with http:// or https://",
+                    _("Must be a valid URL starting with http:// or https://"),
                 )
             )
 
@@ -764,14 +805,19 @@ def _validate_and_build(
         country = country_raw.strip().upper()
         if country not in COUNTRY_CODES:
             errors.append(
-                RowError(idx, "country", f"'{country_raw}' is not a known country code")
+                RowError(
+                    idx,
+                    "country",
+                    _("'%(country_raw)s' is not a known country code")
+                    % {"country_raw": country_raw},
+                )
             )
             country = None
 
     do_not_call_raw = record.get("do_not_call", "")
     do_not_call = _parse_bool(do_not_call_raw)
     if do_not_call is None:
-        errors.append(RowError(idx, "do_not_call", "Use yes/no, true/false, or 1/0"))
+        errors.append(RowError(idx, "do_not_call", _("Use yes/no, true/false, or 1/0")))
         do_not_call = False
 
     account_id: str | None = None
@@ -783,7 +829,8 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "account_name",
-                    f"No account you can open is named '{account_name}'",
+                    _("No account you can open is named '%(account_name)s'")
+                    % {"account_name": account_name},
                 )
             )
 
@@ -794,7 +841,8 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "assigned_emails",
-                    f"'{assigned_email}' is not a valid email",
+                    _("'%(assigned_email)s' is not a valid email")
+                    % {"assigned_email": assigned_email},
                 )
             )
             continue
@@ -804,7 +852,8 @@ def _validate_and_build(
                 RowError(
                     idx,
                     "assigned_emails",
-                    f"No active member with email '{assigned_email}'",
+                    _("No active member with email '%(assigned_email)s'")
+                    % {"assigned_email": assigned_email},
                 )
             )
         else:
@@ -814,7 +863,13 @@ def _validate_and_build(
     for team_name in _split_multi(record.get("team_names", "")):
         resolved = refs.teams.get(team_name.lower())
         if resolved is None:
-            errors.append(RowError(idx, "team_names", f"No team named '{team_name}'"))
+            errors.append(
+                RowError(
+                    idx,
+                    "team_names",
+                    _("No team named '%(team_name)s'") % {"team_name": team_name},
+                )
+            )
         else:
             team_ids.append(resolved)
 
@@ -829,18 +884,30 @@ def _validate_and_build(
         val = record.get(length_field, "")
         if val and len(val) > NAME_MAX_LEN:
             errors.append(
-                RowError(idx, length_field, f"Exceeds {NAME_MAX_LEN} characters")
+                RowError(
+                    idx,
+                    length_field,
+                    _("Exceeds %(name_max_len)s characters")
+                    % {"name_max_len": NAME_MAX_LEN},
+                )
             )
 
     postcode = record.get("postcode", "")
     if postcode and len(postcode) > 64:
-        errors.append(RowError(idx, "postcode", "Exceeds 64 characters"))
+        errors.append(RowError(idx, "postcode", _("Exceeds 64 characters")))
 
     tag_names = _split_multi(record.get("tags", ""))
     for tag_name in tag_names:
         name_error = Tags.name_error(tag_name)
         if name_error:
-            errors.append(RowError(idx, "tags", f"Tag '{tag_name}': {name_error}"))
+            errors.append(
+                RowError(
+                    idx,
+                    "tags",
+                    _("Tag '%(tag_name)s': %(name_error)s")
+                    % {"tag_name": tag_name, "name_error": name_error},
+                )
+            )
         elif archived_error := refs.archived_tags.get(Tags.slug_for(tag_name)):
             errors.append(RowError(idx, "tags", archived_error))
 
@@ -897,7 +964,7 @@ def commit_rows(file_bytes: bytes, org, profile) -> dict[str, Any]:
         # Refuse to write anything if any row failed; users fix the file first.
         return {
             "error": True,
-            "message": "Fix the invalid rows before importing",
+            "message": _("Fix the invalid rows before importing"),
             "errors": [e.to_dict() for e in result.errors],
             "created": 0,
         }
@@ -1059,7 +1126,7 @@ def commit_mapped(
     if not preview.valid:
         return {
             "error": True,
-            "message": "Nothing in this file can be imported.",
+            "message": _("Nothing in this file can be imported."),
             "skipped": report["skipped"],
             "created": 0,
         }

@@ -15,6 +15,7 @@ from typing import Optional
 from uuid import UUID
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
@@ -67,8 +68,10 @@ def _parse_dt(
         raise ValidationError(
             {
                 field: [
-                    f"'{value}' is not a valid date. "
-                    "Use YYYY-MM-DD or an ISO-8601 timestamp."
+                    _(
+                        "'%(value)s' is not a valid date. Use YYYY-MM-DD or an ISO-8601 timestamp."
+                    )
+                    % {"value": value}
                 ]
             }
         ) from None
@@ -89,7 +92,11 @@ def _parse_days(value) -> int:
         return int(value)
     except (TypeError, ValueError):
         raise ValidationError(
-            {"days": [f"'{value}' is not a whole number of days."]}
+            {
+                "days": [
+                    _("'%(value)s' is not a whole number of days.") % {"value": value}
+                ]
+            }
         ) from None
 
 
@@ -415,7 +422,7 @@ class AnalyticsServiceView(_AnalyticsBaseView):
     def get(self, request):
         if not is_org_admin(request.profile):
             return Response(
-                {"error": True, "errors": "Admin access required"}, status=403
+                {"error": True, "errors": _("Admin access required")}, status=403
             )
         days = _parse_days(request.query_params.get("days"))
         qs = (
@@ -502,7 +509,7 @@ class AnalyticsExportView(_AnalyticsBaseView):
         bucket = request.query_params.get("bucket")
         fmt = request.query_params.get("fmt", "csv")
         if fmt != "csv":
-            return Response({"error": "only fmt=csv is supported"}, status=400)
+            return Response({"error": _("only fmt=csv is supported")}, status=400)
 
         qs, from_dt, to_dt = _filtered_qs(request)
         try:

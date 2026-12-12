@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, Q
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -703,7 +704,7 @@ class TaskCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have Permission to perform this action",
+                "errors": _("You don't have Permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -742,7 +743,7 @@ class TaskCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have Permission to perform this action",
+                "errors": _("You don't have Permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -771,7 +772,7 @@ class TaskCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have Permission to perform this action",
+                "errors": _("You don't have Permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -817,7 +818,7 @@ class TaskAttachmentView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "You don't have Permission to perform this action",
+                    "errors": _("You don't have Permission to perform this action"),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )

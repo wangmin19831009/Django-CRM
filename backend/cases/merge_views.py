@@ -12,6 +12,7 @@ from __future__ import annotations
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -88,8 +89,10 @@ class CaseMergeTargetsView(APIView):
                 {
                     "error": True,
                     "errors": (
-                        "You must be an admin, or the creator of this ticket, "
-                        "to merge it."
+                        _(
+                            "You must be an admin, or the creator of this ticket, "
+                            "to merge it."
+                        )
                     ),
                 },
                 status=status.HTTP_403_FORBIDDEN,
@@ -154,7 +157,7 @@ class CaseMergeView(APIView):
 
         if pk == into_id:
             return Response(
-                {"error": True, "errors": "Cannot merge a ticket into itself."},
+                {"error": True, "errors": _("Cannot merge a ticket into itself.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -178,7 +181,7 @@ class CaseMergeView(APIView):
                 or not has_case_read_access(request.profile, target)
             ):
                 return Response(
-                    {"error": True, "errors": "Ticket not found."},
+                    {"error": True, "errors": _("Ticket not found.")},
                     status=status.HTTP_404_NOT_FOUND,
                 )
 
@@ -187,8 +190,10 @@ class CaseMergeView(APIView):
                     {
                         "error": True,
                         "errors": (
-                            "You must be an admin, or the creator of both "
-                            "tickets, to merge them."
+                            _(
+                                "You must be an admin, or the creator of both "
+                                "tickets, to merge them."
+                            )
                         ),
                     },
                     status=status.HTTP_403_FORBIDDEN,
@@ -216,7 +221,9 @@ class CaseMergeView(APIView):
                 return Response(
                     {
                         "error": True,
-                        "errors": "Source ticket is already merged into a different ticket.",
+                        "errors": _(
+                            "Source ticket is already merged into a different ticket."
+                        ),
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
@@ -226,7 +233,7 @@ class CaseMergeView(APIView):
                 return Response(
                     {
                         "error": True,
-                        "errors": "Target ticket has already been merged elsewhere.",
+                        "errors": _("Target ticket has already been merged elsewhere."),
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )

@@ -27,6 +27,7 @@ from decimal import Decimal
 from django.db.models import Exists, F, OuterRef, Q, Sum
 from django.db.models.functions import Coalesce, TruncDate
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from common.money import group_by_currency
@@ -54,11 +55,16 @@ def statement_period(params):
     end = date_param(params, "end_date") or today
     if end < start:
         raise ValidationError(
-            {"end_date": ["The end date must be on or after the start date."]}
+            {"end_date": [_("The end date must be on or after the start date.")]}
         )
     if (end - start).days + 1 > MAX_STATEMENT_DAYS:
         raise ValidationError(
-            {"end_date": [f"A statement can cover at most {MAX_STATEMENT_DAYS} days."]}
+            {
+                "end_date": [
+                    _("A statement can cover at most %(max_statement_days)s days.")
+                    % {"max_statement_days": MAX_STATEMENT_DAYS}
+                ]
+            }
         )
     return start, end
 
@@ -172,7 +178,7 @@ def build_statement(account, start, end):
         entries = []
         totals = {"invoice": ZERO, "payment": ZERO, "cancellation": ZERO}
         balance = opening
-        for _, currency, invoice, entry in dated:
+        for _date, currency, invoice, entry in dated:
             if currency != code:
                 continue
             balance += entry["amount"]

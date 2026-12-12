@@ -21,6 +21,7 @@ import datetime
 
 from django.db.models import Count
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -70,7 +71,7 @@ def _may_write(request):
 
 def _admin_required():
     return Response(
-        {"error": True, "errors": "Admin access required"},
+        {"error": True, "errors": _("Admin access required")},
         status=status.HTTP_403_FORBIDDEN,
     )
 
@@ -218,7 +219,7 @@ class WebFormPublishView(WebFormBaseView):
 
         if form.is_published:
             return Response(
-                {"error": True, "errors": "This form is already published."},
+                {"error": True, "errors": _("This form is already published.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -245,7 +246,7 @@ class WebFormPublishView(WebFormBaseView):
                 {
                     "error": True,
                     "errors": (
-                        "This form redirects on success but has no redirect URL set."
+                        _("This form redirects on success but has no redirect URL set.")
                     ),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -257,8 +258,14 @@ class WebFormPublishView(WebFormBaseView):
                 {
                     "error": True,
                     "errors": (
-                        f"{module_off_message(org, form.target_module)} "
-                        "Switch it on before publishing this form."
+                        _(
+                            "%(module_off_message)s Switch it on before publishing this form."
+                        )
+                        % {
+                            "module_off_message": module_off_message(
+                                org, form.target_module
+                            )
+                        }
                     ),
                 },
                 status=status.HTTP_400_BAD_REQUEST,
@@ -278,7 +285,7 @@ class WebFormUnpublishView(WebFormBaseView):
 
         if not form.is_published:
             return Response(
-                {"error": True, "errors": "This form is not published."},
+                {"error": True, "errors": _("This form is not published.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

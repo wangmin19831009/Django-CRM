@@ -1,5 +1,7 @@
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Manager, Max, Q, Sum
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from drf_spectacular.utils import extend_schema_field, inline_serializer
 from rest_framework import serializers
 
@@ -28,7 +30,7 @@ from cases.models import (
 from cases.parent_guards import check_parent_link
 from cases.routing import compile_pattern
 from cases.workflow import (
-    DUPLICATE_BY_MERGE_ONLY,
+    duplicate_by_merge_message,
     duplicate_refusal,
     merged_status_refusal,
 )
@@ -51,7 +53,7 @@ from leads.source_rules import check_source
 
 
 # The refusal `/link/` gives, so the two doors into a tree answer alike.
-PARENT_NOT_FOUND = "Parent case not found in this organization."
+PARENT_NOT_FOUND = gettext_lazy("Parent case not found in this organization.")
 
 
 def parent_access_context(profile, cases):
@@ -342,7 +344,9 @@ class CaseCreateSerializer(serializers.ModelSerializer):
         else:
             # An id that matches no account at all reads the same as one the
             # caller may not open; see `validate_account`.
-            self.fields["account"].error_messages["does_not_exist"] = "No such account."
+            self.fields["account"].error_messages["does_not_exist"] = _(
+                "No such account."
+            )
         # An id that matches no case reads the same as one in another org or
         # one the caller may not open; see `validate_parent`.
         self.fields["parent"].error_messages["does_not_exist"] = PARENT_NOT_FOUND
@@ -372,7 +376,7 @@ class CaseCreateSerializer(serializers.ModelSerializer):
         if account.org_id != self.org.id or not has_account_access(
             self.profile, account
         ):
-            raise serializers.ValidationError("No such account.")
+            raise serializers.ValidationError(_("No such account."))
         return account
 
     def validate(self, attrs):
@@ -456,7 +460,7 @@ class CaseCreateSerializer(serializers.ModelSerializer):
         if self.instance:
             clash = clash.exclude(id=self.instance.id)
         if clash.exists():
-            raise serializers.ValidationError("Case already exists with this name")
+            raise serializers.ValidationError(_("Case already exists with this name"))
         return name
 
     def validate_parent(self, parent):
@@ -579,7 +583,7 @@ class CaseStageSerializer(serializers.ModelSerializer):
     def validate_maps_to_status(self, value):
         # A board move into this stage would set Duplicate without a merge.
         if value == "Duplicate":
-            raise serializers.ValidationError(DUPLICATE_BY_MERGE_ONLY)
+            raise serializers.ValidationError(duplicate_by_merge_message())
         return value
 
     def get_case_count(self, obj) -> int:
@@ -743,14 +747,15 @@ class ReopenPolicySerializer(serializers.ModelSerializer):
     def validate_reopen_to_status(self, value):
         if value not in self.NON_TERMINAL_STATUSES:
             raise serializers.ValidationError(
-                f"reopen_to_status must be one of {self.NON_TERMINAL_STATUSES}"
+                _("reopen_to_status must be one of %(non_terminal_statuses)s")
+                % {"non_terminal_statuses": self.NON_TERMINAL_STATUSES}
             )
         return value
 
     def validate_reopen_window_days(self, value):
         if value < 1 or value > 365:
             raise serializers.ValidationError(
-                "reopen_window_days must be between 1 and 365"
+                _("reopen_window_days must be between 1 and 365")
             )
         return value
 
@@ -850,7 +855,12 @@ class EscalationPolicySerializer(serializers.ModelSerializer):
                 and EscalationPolicy.objects.filter(org=org, priority=priority).exists()
             ):
                 raise serializers.ValidationError(
-                    {"priority": f"Policy already exists for priority {priority}."}
+                    {
+                        "priority": _(
+                            "Policy already exists for priority %(priority)s."
+                        )
+                        % {"priority": priority}
+                    }
                 )
         return attrs
 
@@ -950,7 +960,7 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
         stored = getattr(self.instance, "default_assignee_id", None)
         if value is not None and not value.is_active and value.id != stored:
             raise serializers.ValidationError(
-                "This user is deactivated. Choose an active member."
+                _("This user is deactivated. Choose an active member.")
             )
         return value
 
@@ -964,15 +974,17 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
         if instance is not None and instance.is_generated:
             if value.strip().lower() != instance.address.lower():
                 raise serializers.ValidationError(
-                    "A generated address cannot be changed."
+                    _("A generated address cannot be changed.")
                 )
             return instance.address
         # The catch-all routes the inbound domain's mail to generated mailboxes
         # only, so a typed address there would silently receive nothing.
         if on_generated_domain(value):
             raise serializers.ValidationError(
-                f"Addresses at {generated_domain()} can only be generated. "
-                'Choose "Generate an address" instead.'
+                _(
+                    'Addresses at %(generated_domain)s can only be generated. Choose "Generate an address" instead.'
+                )
+                % {"generated_domain": generated_domain()}
             )
         if org:
             clash = InboundMailbox.objects.filter(org=org, address__iexact=value)
@@ -980,7 +992,8 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
                 clash = clash.exclude(pk=self.instance.pk)
             if clash.exists():
                 raise serializers.ValidationError(
-                    f"A mailbox with address {value!r} already exists for this org."
+                    _("A mailbox with address %(value)s already exists for this org.")
+                    % {"value": repr(value)}
                 )
         return value
 
@@ -990,8 +1003,10 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
         refuse every delivery without a word."""
         if value and topic_account_id(value) is None:
             raise serializers.ValidationError(
-                "Enter an SNS topic ARN, like "
-                "arn:aws:sns:us-east-1:123456789012:inbound-mail."
+                _(
+                    "Enter an SNS topic ARN, like "
+                    "arn:aws:sns:us-east-1:123456789012:inbound-mail."
+                )
             )
         return value
 
@@ -1009,24 +1024,27 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
             if instance is not None:
                 raise serializers.ValidationError(
                     {
-                        "generate_address": "An address is generated only when "
-                        "the mailbox is created."
+                        "generate_address": _(
+                            "An address is generated only when the mailbox is created."
+                        )
                     }
                 )
             if not generated_domain():
                 raise serializers.ValidationError(
                     {
-                        "generate_address": "This server has no inbound email "
-                        "domain, so it cannot make an address. Type one instead."
+                        "generate_address": _(
+                            "This server has no inbound email "
+                            "domain, so it cannot make an address. Type one instead."
+                        )
                     }
                 )
             if attrs.get("address"):
                 raise serializers.ValidationError(
-                    {"address": "Leave the address empty to have one generated."}
+                    {"address": _("Leave the address empty to have one generated.")}
                 )
             attrs["is_generated"] = True
         elif instance is None and not attrs.get("address"):
-            raise serializers.ValidationError({"address": "This field is required."})
+            raise serializers.ValidationError({"address": _("This field is required.")})
 
         generated = attrs.get("is_generated") or getattr(
             instance, "is_generated", False
@@ -1060,7 +1078,7 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
             return super().create(validated_data)
         org = validated_data["org"]
         # The random part makes a clash rare; the unique index decides it.
-        for _ in range(5):
+        for _attempt in range(5):
             validated_data["address"] = new_address(org)
             try:
                 with transaction.atomic():
@@ -1068,7 +1086,7 @@ class InboundMailboxSerializer(serializers.ModelSerializer):
             except IntegrityError:
                 continue
         raise serializers.ValidationError(
-            {"generate_address": "No free address was found. Try again."}
+            {"generate_address": _("No free address was found. Try again.")}
         )
 
     def get_has_webhook_secret(self, instance) -> bool:
@@ -1215,32 +1233,42 @@ class RoutingRuleSerializer(serializers.ModelSerializer):
         if value in (None, ""):
             return []
         if not isinstance(value, list):
-            raise serializers.ValidationError("conditions must be a list of objects.")
+            raise serializers.ValidationError(
+                _("conditions must be a list of objects.")
+            )
         for i, cond in enumerate(value):
             if not isinstance(cond, dict):
-                raise serializers.ValidationError(f"conditions[{i}] must be an object.")
+                raise serializers.ValidationError(
+                    _("conditions[%(i)s] must be an object.") % {"i": i}
+                )
             field = cond.get("field")
             op = cond.get("op", "eq")
             if not isinstance(field, str) or not field:
-                raise serializers.ValidationError(f"conditions[{i}].field is required.")
+                raise serializers.ValidationError(
+                    _("conditions[%(i)s].field is required.") % {"i": i}
+                )
             if not (
                 field in self.SUPPORTED_FIELDS or field.startswith("custom_fields.")
             ):
                 raise serializers.ValidationError(
-                    f"conditions[{i}].field {field!r} is not supported."
+                    _("conditions[%(i)s].field %(field)s is not supported.")
+                    % {"i": i, "field": repr(field)}
                 )
             if op not in self.SUPPORTED_OPS:
                 raise serializers.ValidationError(
-                    f"conditions[{i}].op {op!r} is not supported."
+                    _("conditions[%(i)s].op %(op)s is not supported.")
+                    % {"i": i, "op": repr(op)}
                 )
             if "value" not in cond:
-                raise serializers.ValidationError(f"conditions[{i}].value is required.")
+                raise serializers.ValidationError(
+                    _("conditions[%(i)s].value is required.") % {"i": i}
+                )
             if op == "regex":
                 try:
                     compile_pattern(cond["value"])
                 except ValueError as exc:
                     raise serializers.ValidationError(
-                        f"conditions[{i}].value {exc}."
+                        _("conditions[%(i)s].value %(exc)s.") % {"i": i, "exc": exc}
                     ) from None
         return value
 
@@ -1252,7 +1280,7 @@ class RoutingRuleSerializer(serializers.ModelSerializer):
             )
             if target_team is None:
                 raise serializers.ValidationError(
-                    {"target_team_id": "by_team strategy requires target_team_id."}
+                    {"target_team_id": _("by_team strategy requires target_team_id.")}
                 )
         if strategy in ("round_robin", "least_busy", "direct"):
             assignees = attrs.get("target_assignees")
@@ -1260,7 +1288,10 @@ class RoutingRuleSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {
                         "target_assignee_ids": (
-                            f"{strategy} strategy requires at least one target assignee."
+                            _(
+                                "%(strategy)s strategy requires at least one target assignee."
+                            )
+                            % {"strategy": strategy}
                         )
                     }
                 )
@@ -1355,7 +1386,7 @@ class TimeEntryCreateSerializer(serializers.ModelSerializer):
     def validate_description(self, value):
         if not value or not value.strip():
             raise serializers.ValidationError(
-                "Description is required when logging time manually."
+                _("Description is required when logging time manually.")
             )
         return value.strip()
 
@@ -1364,12 +1395,12 @@ class TimeEntryCreateSerializer(serializers.ModelSerializer):
         ended = attrs.get("ended_at")
         if started and ended and ended < started:
             raise serializers.ValidationError(
-                {"ended_at": "ended_at must be on or after started_at."}
+                {"ended_at": _("ended_at must be on or after started_at.")}
             )
         rate = attrs.get("hourly_rate")
         if rate is not None and rate < 0:
             raise serializers.ValidationError(
-                {"hourly_rate": "hourly_rate cannot be negative."}
+                {"hourly_rate": _("hourly_rate cannot be negative.")}
             )
         return attrs
 
@@ -1398,7 +1429,7 @@ class TimeEntryUpdateSerializer(serializers.ModelSerializer):
         # Only blocks explicit attempts to clear the field; PATCH bodies that
         # omit `description` (e.g., toggling billable) skip this entirely.
         if value is not None and not value.strip():
-            raise serializers.ValidationError("Description cannot be empty.")
+            raise serializers.ValidationError(_("Description cannot be empty."))
         return value.strip() if value else value
 
     def validate(self, attrs):
@@ -1408,12 +1439,12 @@ class TimeEntryUpdateSerializer(serializers.ModelSerializer):
         ended = attrs.get("ended_at", self.instance.ended_at if self.instance else None)
         if started and ended and ended < started:
             raise serializers.ValidationError(
-                {"ended_at": "ended_at must be on or after started_at."}
+                {"ended_at": _("ended_at must be on or after started_at.")}
             )
         rate = attrs.get("hourly_rate")
         if rate is not None and rate < 0:
             raise serializers.ValidationError(
-                {"hourly_rate": "hourly_rate cannot be negative."}
+                {"hourly_rate": _("hourly_rate cannot be negative.")}
             )
         return attrs
 
@@ -1433,13 +1464,13 @@ class CaseMoveSerializer(serializers.Serializer):
         # The stage path, where the status comes from the stage's mapping, is
         # refused in `CaseMoveView.patch`, which is where the stage is loaded.
         if value == "Duplicate":
-            raise serializers.ValidationError(DUPLICATE_BY_MERGE_ONLY)
+            raise serializers.ValidationError(duplicate_by_merge_message())
         return value
 
     def validate(self, attrs):
         if not attrs.get("stage_id") and not attrs.get("status"):
             raise serializers.ValidationError(
-                "Either stage_id or status must be provided"
+                _("Either stage_id or status must be provided")
             )
         return attrs
 

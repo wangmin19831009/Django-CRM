@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 from django.db.models import Count, Max, Q
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -204,18 +205,18 @@ def _record_or_404(org, rule, data):
     try:
         pk = uuid.UUID(str(value))
     except ValueError:
-        raise Http404("No such record.") from None
+        raise Http404(_("No such record.")) from None
     adapter = adapter_for(org, rule.object_key)
     record = adapter.load(org, pk) if adapter is not None else None
     if record is None:
-        raise Http404("No such record.")
+        raise Http404(_("No such record."))
     return record
 
 
 def _reordered(rules, ids):
     """`rules` in the order `ids` names them, the rest after; or an error."""
     if not isinstance(ids, list):
-        return None, "Send a list of rule ids."
+        return None, _("Send a list of rule ids.")
     by_id = {rule.id: rule for rule in rules}
     named = []
     for value in ids:
@@ -224,10 +225,10 @@ def _reordered(rules, ids):
         except ValueError:
             pk = None
         if pk not in by_id:
-            return None, "Each id must be one of this org's rules."
+            return None, _("Each id must be one of this org's rules.")
         named.append(pk)
     if len(set(named)) != len(named):
-        return None, "Name each rule once."
+        return None, _("Name each rule once.")
     rest = [rule for rule in rules if rule.id not in set(named)]
     return [by_id[pk] for pk in named] + rest, None
 

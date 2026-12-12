@@ -404,10 +404,9 @@ class Task(AssignableMixin, BaseModel):
             raise ValidationError(
                 {
                     "account": _(
-                        "A task can only be linked to one parent entity "
-                        "(Account, Opportunity, Case, Lead, or Project). "
-                        f"Currently linked to: {', '.join(set_parents)}"
+                        "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently linked to: %(choices)s"
                     )
+                    % {"choices": ", ".join(set_parents)}
                 }
             )
 

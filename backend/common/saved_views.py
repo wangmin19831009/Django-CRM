@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from django.db import IntegrityError, transaction
 from django.db.models import QuerySet
 from django.http import QueryDict
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -229,7 +230,7 @@ def _unavailable_list_message(org, module):
     off = _built_in_list_modules().get(module)
     if off is not None:
         return module_off_message(org, off)
-    return f'"{module}" is not a valid choice.'
+    return _('"%(module)s" is not a valid choice.') % {"module": module}
 
 
 def _clean_filters(spec, value):
@@ -239,10 +240,11 @@ def _clean_filters(spec, value):
     a parameter left with nothing is dropped with them.
     """
     if not isinstance(value, dict):
-        raise serializers.ValidationError("Send the filters as an object.")
+        raise serializers.ValidationError(_("Send the filters as an object."))
     if len(value) > MAX_PARAMS:
         raise serializers.ValidationError(
-            f"A view can hold at most {MAX_PARAMS} filters."
+            _("A view can hold at most %(max_params)s filters.")
+            % {"max_params": MAX_PARAMS}
         )
     accepted = spec.params
     unknown = sorted(
@@ -253,21 +255,26 @@ def _clean_filters(spec, value):
     )
     if unknown:
         raise serializers.ValidationError(
-            f"This list does not filter by: {', '.join(unknown[:5])}."
+            _("This list does not filter by: %(choices)s.")
+            % {"choices": ", ".join(unknown[:5])}
         )
     cleaned = {}
     for key, raw in value.items():
         values = raw if isinstance(raw, list) else [raw]
         if not all(isinstance(v, str) for v in values):
-            raise serializers.ValidationError(f"{key}: every value must be text.")
+            raise serializers.ValidationError(
+                _("%(key)s: every value must be text.") % {"key": key}
+            )
         values = [v.strip() for v in values if v.strip()]
         if len(values) > MAX_VALUES_PER_PARAM:
             raise serializers.ValidationError(
-                f"{key}: at most {MAX_VALUES_PER_PARAM} values."
+                _("%(key)s: at most %(max_values_per_param)s values.")
+                % {"key": key, "max_values_per_param": MAX_VALUES_PER_PARAM}
             )
         if any(len(v) > MAX_VALUE_LENGTH for v in values):
             raise serializers.ValidationError(
-                f"{key}: a value can be at most {MAX_VALUE_LENGTH} characters."
+                _("%(key)s: a value can be at most %(max_value_length)s characters.")
+                % {"key": key, "max_value_length": MAX_VALUE_LENGTH}
             )
         if values:
             cleaned[key] = values
@@ -326,13 +333,15 @@ class SavedViewSerializer(serializers.ModelSerializer):
     def validate_name(self, value):
         value = value.strip()
         if not value:
-            raise serializers.ValidationError("Give the view a name.")
+            raise serializers.ValidationError(_("Give the view a name."))
         return value
 
     def validate(self, attrs):
         for field in ("org", "profile"):
             if field in self.initial_data:
-                raise serializers.ValidationError({field: "This is set by the server."})
+                raise serializers.ValidationError(
+                    {field: _("This is set by the server.")}
+                )
         instance = self.instance
         if instance is not None and attrs.get("module", instance.module) != (
             instance.module
@@ -359,12 +368,13 @@ class SavedViewSerializer(serializers.ModelSerializer):
             mine = mine.exclude(pk=instance.pk)
         elif mine.count() >= MAX_VIEWS_PER_LIST:
             raise serializers.ValidationError(
-                f"You can save at most {MAX_VIEWS_PER_LIST} views for one list."
+                _("You can save at most %(max_views_per_list)s views for one list.")
+                % {"max_views_per_list": MAX_VIEWS_PER_LIST}
             )
         name = attrs.get("name")
         if name is not None and mine.filter(name__iexact=name).exists():
             raise serializers.ValidationError(
-                {"name": "You already have a view with this name for this list."}
+                {"name": _("You already have a view with this name for this list.")}
             )
         return attrs
 
@@ -376,5 +386,5 @@ class SavedViewSerializer(serializers.ModelSerializer):
                 return super().save(**kwargs)
         except IntegrityError:
             raise serializers.ValidationError(
-                {"name": "You already have a view with this name for this list."}
+                {"name": _("You already have a view with this name for this list.")}
             ) from None

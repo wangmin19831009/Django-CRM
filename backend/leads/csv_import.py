@@ -31,6 +31,8 @@ from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models.functions import Lower
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from automation.capture import suppress_rules
 from common.custom_fields import validate_payload as validate_custom_fields_payload
@@ -263,18 +265,20 @@ def parse_and_validate(file_bytes: bytes, request, legacy=False) -> ImportResult
     text = _decode(file_bytes)
     if text is None:
         return _header_error(
-            "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
+            _(
+                "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
+            )
         )
     # Python's csv module accepts NUL since 3.11, and Postgres refuses it in
     # any string parameter, so one would 500 the reference lookups below.
     if "\x00" in text:
-        return _header_error("CSV could not be read: it contains NUL characters")
+        return _header_error(_("CSV could not be read: it contains NUL characters"))
     try:
         rows = list(csv.reader(io.StringIO(text)))
     except csv.Error as exc:
-        return _header_error(f"CSV could not be read: {exc}")
+        return _header_error(_("CSV could not be read: %(exc)s") % {"exc": exc})
     if not rows:
-        return _header_error("CSV is empty")
+        return _header_error(_("CSV is empty"))
 
     headers = [(h or "").strip().lower() for h in rows[0]]
     headers = [HEADER_ALIASES.get(h, h) for h in headers]
@@ -282,18 +286,29 @@ def parse_and_validate(file_bytes: bytes, request, legacy=False) -> ImportResult
         {h for h in headers if h in KNOWN_HEADERS and headers.count(h) > 1}
     )
     if repeated:
-        return _header_error(f"Header(s) given more than once: {', '.join(repeated)}")
+        return _header_error(
+            _("Header(s) given more than once: %(choices)s")
+            % {"choices": ", ".join(repeated)}
+        )
     if not legacy:
         missing = [h for h in REQUIRED_HEADERS if h not in headers]
         if missing:
-            return _header_error(f"Missing required header(s): {', '.join(missing)}")
+            return _header_error(
+                _("Missing required header(s): %(choices)s")
+                % {"choices": ", ".join(missing)}
+            )
         unknown = [h for h in headers if h and h not in KNOWN_HEADERS]
         if unknown:
-            return _header_error(f"Unknown header(s): {', '.join(unknown)}")
+            return _header_error(
+                _("Unknown header(s): %(choices)s") % {"choices": ", ".join(unknown)}
+            )
 
     data_rows = rows[1:]
     if len(data_rows) > MAX_ROWS:
-        return _header_error(f"Too many rows ({len(data_rows)}); limit is {MAX_ROWS}")
+        return _header_error(
+            _("Too many rows (%(len)s); limit is %(max_rows)s")
+            % {"len": len(data_rows), "max_rows": MAX_ROWS}
+        )
 
     refusal = _custom_field_refusal(org)
     if refusal:
@@ -309,7 +324,9 @@ def parse_and_validate(file_bytes: bytes, request, legacy=False) -> ImportResult
                 RowError(
                     idx,
                     "",
-                    "Row has more cells than the header; quote values that contain commas",
+                    _(
+                        "Row has more cells than the header; quote values that contain commas"
+                    ),
                 )
             )
             continue
@@ -393,8 +410,8 @@ def _reference_maps(parsed, org) -> tuple[dict[str, str], ...]:
     return profiles, teams, Tags.archived_errors(org, tag_names)
 
 
-_NEEDS_NAME = "A lead needs a first or last name"
-_EMAIL_EXISTS = "A lead with this email already exists"
+_NEEDS_NAME = gettext_lazy("A lead needs a first or last name")
+_EMAIL_EXISTS = gettext_lazy("A lead with this email already exists")
 
 
 def _source_lookup(request) -> dict[str, str]:
@@ -418,7 +435,9 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
         if not any(record.get(h) for h in ("first_name", "last_name", "title")):
             errors.append(
                 RowError(
-                    idx, "first_name", "A lead needs a first name, last name or title"
+                    idx,
+                    "first_name",
+                    _("A lead needs a first name, last name or title"),
                 )
             )
     elif not record.get("first_name") and not record.get("last_name"):
@@ -441,8 +460,10 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
             RowError(
                 idx,
                 "status",
-                f"A lead cannot be imported as {data['status']}. Import it, "
-                "then convert it so its account, contact and deal are created.",
+                _(
+                    "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
+                )
+                % {"status": data["status"]},
             )
         )
 
@@ -450,7 +471,11 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
     prior = seen_emails.get(email.lower()) if email else None
     if prior:
         errors.append(
-            RowError(idx, "email", f"Duplicate email also used by row {prior}")
+            RowError(
+                idx,
+                "email",
+                _("Duplicate email also used by row %(prior)s") % {"prior": prior},
+            )
         )
 
     serializer = LeadCreateSerializer(
@@ -468,7 +493,8 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
                 RowError(
                     idx,
                     "assigned_emails",
-                    f"No active user '{email_ref}' in your organisation",
+                    _("No active user '%(email_ref)s' in your organisation")
+                    % {"email_ref": email_ref},
                 )
             )
         elif pk not in assigned_ids:
@@ -479,7 +505,11 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
         pk = teams.get(name.lower())
         if pk is None:
             errors.append(
-                RowError(idx, "team_names", f"No team '{name}' in your organisation")
+                RowError(
+                    idx,
+                    "team_names",
+                    _("No team '%(name)s' in your organisation") % {"name": name},
+                )
             )
         elif pk not in team_ids:
             team_ids.append(pk)
@@ -488,7 +518,14 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
     for name in tag_names:
         name_error = Tags.name_error(name)
         if name_error:
-            errors.append(RowError(idx, "tags", f"Tag '{name}': {name_error}"))
+            errors.append(
+                RowError(
+                    idx,
+                    "tags",
+                    _("Tag '%(name)s': %(name_error)s")
+                    % {"name": name, "name_error": name_error},
+                )
+            )
         elif archived_error := archived.get(Tags.slug_for(name)):
             errors.append(RowError(idx, "tags", archived_error))
 
@@ -517,7 +554,7 @@ def commit_rows(file_bytes: bytes, request, legacy=False) -> dict[str, Any]:
     if result.errors:
         return {
             "error": True,
-            "message": "Fix the invalid rows before importing",
+            "message": _("Fix the invalid rows before importing"),
             "errors": [e.to_dict() for e in result.errors],
             "created": 0,
         }
@@ -615,7 +652,9 @@ def preview_mapped(table: Table, mapping: list[str | None], request) -> MappedPr
             )
             continue
         if email in seen_emails:
-            message = f"Duplicate email also used by row {seen_emails[email]}"
+            message = _("Duplicate email also used by row %(seen_emails)s") % {
+                "seen_emails": seen_emails[email]
+            }
             skipped.append(SkippedRow(row, "email", message, cells, SKIP_DUPLICATE))
             continue
 
@@ -667,8 +706,10 @@ def preview_mapped(table: Table, mapping: list[str | None], request) -> MappedPr
     )
 
 
-_PHONE_EXISTS = "A lead with this phone number already exists in your organization"
-_NAME_EXISTS = (
+_PHONE_EXISTS = gettext_lazy(
+    "A lead with this phone number already exists in your organization"
+)
+_NAME_EXISTS = gettext_lazy(
     "A lead with this name already exists; add an email or phone to confirm "
     "it's a different person"
 )
@@ -766,7 +807,7 @@ def commit_mapped(table: Table, mapping: list[str | None], request) -> dict[str,
     if not preview.valid:
         return {
             "error": True,
-            "message": "Nothing in this file can be imported.",
+            "message": _("Nothing in this file can be imported."),
             "skipped": report["skipped"],
             "created": 0,
         }

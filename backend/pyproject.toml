@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-crm"
-version = "1.46.0"
+version = "1.47.0"
 # The one-line summary PyPI shows under the project title and in search results,
 # so it carries the terms people actually search for ("open source CRM",
 # "self-hosted CRM", "Django CRM") and names the modules rather than the
@@ -123,6 +123,7 @@ Changelog = "https://github.com/Django-CRM/Django-CRM/releases"
 
 [dependency-groups]
 dev = [
+    "babel==2.18.0",
     "pytest>=9.1.1",
     "pytest-django>=4.14.0",
     "pytest-cov>=7.1.0",
@@ -161,6 +162,9 @@ packages = [
     "webhooks",
 ]
 
+[tool.hatch.build.targets.wheel.force-include]
+"locale" = "locale"
+
 [tool.hatch.build.targets.sdist]
 include = [
     "accounts/",
@@ -182,6 +186,8 @@ include = [
     "tasks/",
     "webforms/",
     "webhooks/",
+    "locale/",
+    "scripts/localize.py",
     "static/",
     "manage.py",
     ".env.example",

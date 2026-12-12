@@ -2,6 +2,7 @@ import json
 import uuid
 
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -24,7 +25,7 @@ from common.validators import payload_id_list
 
 def _admin_required():
     return Response(
-        {"error": True, "errors": "Admin access required"},
+        {"error": True, "errors": _("Admin access required")},
         status=status.HTTP_403_FORBIDDEN,
     )
 
@@ -49,7 +50,7 @@ def _tag_names(value):
             except json.JSONDecodeError:
                 value = None
     if not isinstance(value, list) or not all(isinstance(n, str) for n in value):
-        raise DRFValidationError({"tags": ["tags must be a list of tag names."]})
+        raise DRFValidationError({"tags": [_("tags must be a list of tag names.")]})
     names = [name.strip() for name in value]
     for name in names:
         error = Tags.name_error(name)
@@ -73,7 +74,7 @@ def _active_members(value, org):
         raise DRFValidationError(
             {
                 "lead_assigned_to": [
-                    "Each assignee must be an active member of this organization."
+                    _("Each assignee must be an active member of this organization.")
                 ]
             }
         )

@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound
@@ -40,7 +41,7 @@ class OrgSettingsView(APIView):
         """Get current organization settings."""
         if not request.profile:
             return Response(
-                {"error": "Organization context required"},
+                {"error": _("Organization context required")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         org = request.profile.org
@@ -56,12 +57,12 @@ class OrgSettingsView(APIView):
         """Update organization settings (admin only)."""
         if not request.profile:
             return Response(
-                {"error": "Organization context required"},
+                {"error": _("Organization context required")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if not may_configure(request.profile):
             return Response(
-                {"error": "Only admins can update organization settings"},
+                {"error": _("Only admins can update organization settings")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -121,7 +122,7 @@ class HelpCenterSettingsView(APIView):
     def patch(self, request):
         if not self._can_edit(request):
             return Response(
-                {"error": True, "errors": "Only admins can change the help center."},
+                {"error": True, "errors": _("Only admins can change the help center.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         org = request.profile.org

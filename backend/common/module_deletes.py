@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from django.apps import apps
 from django.db import models
+from django.utils.translation import gettext as _
 
 from common.modules import (
     Requires,
@@ -105,15 +106,13 @@ def _refusal(org, available, label, parent, subject):
 def _body(org, key, subject, guard, count):
     label = module_label(org, key)
     if count == 1:
-        message = (
-            f"{subject} has 1 {guard.noun}. {label} is switched off, so switch it "
-            "on to review it before deleting."
-        )
+        message = _(
+            "%(subject)s has 1 %(noun)s. %(label)s is switched off, so switch it on to review it before deleting."
+        ) % {"subject": subject, "noun": guard.noun, "label": label}
     else:
-        message = (
-            f"{subject} has {count} {guard.plural}. {label} is switched off, so "
-            "switch it on to review them before deleting."
-        )
+        message = _(
+            "%(subject)s has %(count)s %(plural)s. %(label)s is switched off, so switch it on to review them before deleting."
+        ) % {"subject": subject, "count": count, "plural": guard.plural, "label": label}
     return {"error": True, "errors": message, "code": "module_off", "module": key}
 
 

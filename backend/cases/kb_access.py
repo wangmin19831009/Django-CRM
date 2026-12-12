@@ -34,12 +34,14 @@ rule here. Approving is the moment an article stops being an internal note.
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework.exceptions import PermissionDenied
 
 from cases.access import is_org_admin
 from cases.models import Solution
 
-_DENIED = "You do not have Permission to perform this action"
+_DENIED = gettext_lazy("You do not have Permission to perform this action")
 
 
 def get_solution_or_404(profile, pk):
@@ -54,9 +56,9 @@ def get_solution_or_404(profile, pk):
     try:
         solution = Solution.objects.filter(pk=pk, org=profile.org).first()
     except (DjangoValidationError, ValueError):
-        raise Http404("No such solution.")
+        raise Http404(_("No such solution."))
     if solution is None:
-        raise Http404("No such solution.")
+        raise Http404(_("No such solution."))
     return solution
 
 
@@ -81,7 +83,7 @@ def assert_solution_release_access(profile):
     """
     if not is_org_admin(profile):
         raise PermissionDenied(
-            "Only an admin can approve or publish a knowledge-base article."
+            _("Only an admin can approve or publish a knowledge-base article.")
         )
 
 

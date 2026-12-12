@@ -30,6 +30,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.negotiation import BaseContentNegotiation
@@ -68,7 +69,7 @@ TOUCH_INTERVAL = timedelta(hours=1)
 # disabled one, one whose member, user or org is no longer active, and one in
 # an org with Tasks switched off. Telling any two apart would tell a stranger
 # holding an old URL something about the account behind it.
-NOT_FOUND = {"error": "Not found"}
+NOT_FOUND = {"error": gettext_lazy("Not found")}
 
 
 def _state(feed):

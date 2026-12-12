@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from common.base import BaseModel
 from common.models import Org, Profile, Teams
@@ -204,7 +205,10 @@ def close_refusal(case, *, status, priority, case_type):
         return None
     return {
         "status": (
-            f"An approval is required before this case can be closed (rule: {rule.name})."
+            _(
+                "An approval is required before this case can be closed (rule: %(rule_name)s)."
+            )
+            % {"rule_name": rule.name}
         )
     }
 

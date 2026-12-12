@@ -18,6 +18,7 @@ from django.db.models.deletion import ProtectedError
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -720,7 +721,7 @@ class AccountDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "You do not have Permission to perform this action",
+                    "errors": _("You do not have Permission to perform this action"),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -737,9 +738,11 @@ class AccountDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "This account can't be deleted while it still has "
-                    "projects, invoices, estimates or recurring invoices linked "
-                    "to it.",
+                    "errors": _(
+                        "This account can't be deleted while it still has "
+                        "projects, invoices, estimates or recurring invoices linked "
+                        "to it."
+                    ),
                 },
                 status=status.HTTP_409_CONFLICT,
             )
@@ -1069,7 +1072,7 @@ class AccountCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to edit this Comment",
+                "errors": _("You don't have permission to edit this Comment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -1100,7 +1103,7 @@ class AccountCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to edit this Comment",
+                "errors": _("You don't have permission to edit this Comment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -1121,7 +1124,7 @@ class AccountCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to perform this action",
+                "errors": _("You don't have permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -1169,7 +1172,7 @@ class AccountAttachmentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to delete this Attachment",
+                "errors": _("You don't have permission to delete this Attachment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -1225,7 +1228,7 @@ class AccountCreateMailView(APIView):
         account = access.visible_accounts_qs(request.profile).filter(id=pk).first()
         if account is None:
             return Response(
-                {"error": True, "errors": "Account not found"},
+                {"error": True, "errors": _("Account not found")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -1247,7 +1250,7 @@ class AccountCreateMailView(APIView):
                     "error": True,
                     "errors": {
                         "scheduled_date_time": [
-                            "A scheduled email needs a date and time."
+                            _("A scheduled email needs a date and time.")
                         ]
                     },
                 },
@@ -1288,7 +1291,8 @@ class AccountCreateMailView(APIView):
                         "error": True,
                         "errors": {
                             "recipients": [
-                                "Not a contact of this account: " + ", ".join(refused)
+                                _("Not a contact of this account: %(contacts)s")
+                                % {"contacts": ", ".join(refused)}
                             ]
                         },
                     },

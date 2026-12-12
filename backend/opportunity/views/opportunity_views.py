@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import F, Q, Sum
 from django.db.models.functions import Round
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -434,7 +435,7 @@ class OpportunityDetailView(APIView):
         opportunity_object = self.get_object(pk=pk)
         if not opportunity_object:
             return Response(
-                {"error": True, "errors": "Opportunity not found."},
+                {"error": True, "errors": _("Opportunity not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -548,7 +549,7 @@ class OpportunityDetailView(APIView):
         self.object = self.get_object(pk)
         if not self.object:
             return Response(
-                {"error": True, "errors": "Opportunity not found."},
+                {"error": True, "errors": _("Opportunity not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         # Narrower than reading: an assignee may open and edit the deal but not
@@ -557,7 +558,7 @@ class OpportunityDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "You do not have Permission to perform this action",
+                    "errors": _("You do not have Permission to perform this action"),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -601,7 +602,7 @@ class OpportunityDetailView(APIView):
         self.opportunity = self.get_object(pk=pk)
         if not self.opportunity:
             return Response(
-                {"error": True, "errors": "Opportunity not found."},
+                {"error": True, "errors": _("Opportunity not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -710,7 +711,7 @@ class OpportunityDetailView(APIView):
         self.opportunity_obj = self.get_object(pk=pk)
         if not self.opportunity_obj:
             return Response(
-                {"error": True, "errors": "Opportunity not found."},
+                {"error": True, "errors": _("Opportunity not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         # Before the comment is saved, so a refused file does not leave it posted.
@@ -784,7 +785,7 @@ class OpportunityDetailView(APIView):
         opportunity_object = self.get_object(pk=pk)
         if not opportunity_object:
             return Response(
-                {"error": True, "errors": "Opportunity not found."},
+                {"error": True, "errors": _("Opportunity not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         errors = update_deal(request, opportunity_object, request.data)

@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 from rest_framework.renderers import JSONRenderer
 from rest_framework.views import APIView
@@ -10,7 +11,7 @@ from common.models import Org
 
 
 class NativeSignupAllowed(BasePermission):
-    message = "Sign in and manage your subscription through EduPlus."
+    message = _("Sign in and manage your subscription through EduPlus.")
 
     def has_permission(self, request, view):
         return request.method != "POST" or not settings.EDUPLUS_ENABLED
@@ -46,7 +47,7 @@ def subscription_blocked(org_id):
 
 def access_denial(org):
     if not org.is_active:
-        return "This organization is inactive."
+        return _("This organization is inactive.")
     if subscription_blocked(org.pk):
-        return "This organization needs an active EduPlus subscription."
+        return _("This organization needs an active EduPlus subscription.")
     return None

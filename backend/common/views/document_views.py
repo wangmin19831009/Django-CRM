@@ -1,6 +1,7 @@
 from django.db.models import Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -296,7 +297,7 @@ class DocumentDetailView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You do not have Permission to perform this action",
+                "errors": _("You do not have Permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -497,12 +498,12 @@ class DocumentDownloadView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "You do not have Permission to perform this action",
+                    "errors": _("You do not have Permission to perform this action"),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
         if not document.document_file:
-            raise Http404("That document has no file.")
+            raise Http404(_("That document has no file."))
         document.document_file.open("rb")
         return FileResponse(
             document.document_file,

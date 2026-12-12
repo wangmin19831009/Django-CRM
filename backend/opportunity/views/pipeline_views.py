@@ -11,6 +11,7 @@ import re
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
@@ -23,7 +24,7 @@ from opportunity.models import DealPipeline, DealStage, Opportunity
 from opportunity.serializer import DealPipelineSerializer, DealStageSerializer
 from opportunity.workflow import STAGE_KINDS
 
-_ADMIN_ONLY = "Only admins can change deal pipelines."
+_ADMIN_ONLY = _("Only admins can change deal pipelines.")
 
 
 def _require_admin(request):

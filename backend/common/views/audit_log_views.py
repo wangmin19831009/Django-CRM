@@ -35,6 +35,7 @@ Admins only. `/api/org/audit-log/` is on the credential deny-list in
 before it gets here, the same way `/api/webhooks/` is.
 """
 
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
@@ -188,7 +189,7 @@ class SecurityAuditLogListView(APIView):
         event_type = params.get("event_type")
         if event_type:
             if event_type not in EVENT_LABELS:
-                raise ValidationError({"event_type": ["Unknown event type."]})
+                raise ValidationError({"event_type": [_("Unknown event type.")]})
             rows = rows.filter(event_type=event_type)
         elif params.get("include_token_refresh") != "true":
             rows = rows.exclude(event_type=TOKEN_REFRESH)
@@ -198,7 +199,7 @@ class SecurityAuditLogListView(APIView):
         start = date_param(params, "from")
         end = date_param(params, "to")
         if start and end and start > end:
-            raise ValidationError({"from": ["Must be on or before 'to'."]})
+            raise ValidationError({"from": [_("Must be on or before 'to'.")]})
         if start:
             rows = rows.filter(created_at__date__gte=start)
         if end:

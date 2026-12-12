@@ -94,8 +94,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "common.middleware.locale.HeaderLocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",  # CSRF protection
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -229,6 +230,15 @@ AUTH_PASSWORD_VALIDATORS = [
 # live tenant's boundaries move.
 TIME_ZONE = "UTC"
 
+LANGUAGE_CODE = "en"
+LANGUAGES = [
+    ("en", "English"),
+    ("zh-hans", "Simplified Chinese"),
+    ("zh-hant", "Traditional Chinese"),
+    ("ja", "Japanese"),
+    ("ko", "Korean"),
+]
+LOCALE_PATHS = [os.path.join(BASE_DIR, "locale")]
 USE_I18N = True
 
 USE_TZ = True

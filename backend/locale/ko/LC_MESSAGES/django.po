@@ -1,0 +1,4837 @@
+# Korean translations for BottleCRM.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the BottleCRM project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BottleCRM VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-12 14:05-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ko\n"
+"Language-Team: ko <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: common/saved_views.py:233
+#, python-format
+msgid "\"%(module)s\" is not a valid choice."
+msgstr "올바르지 않은 선택입니다: \"%(module)s\""
+
+#: cases/parent_views.py:417
+#, python-format
+msgid "%(count)s linked ticket under this one is not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
+msgid_plural "%(count)s linked tickets under this one are not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
+msgstr[0] "이 티켓 하위에 연결된 티켓 %(count)s건은 직접 종료할 수 없으므로 아무것도 종료되지 않았습니다. 이 티켓만 종료하거나 관리자에게 모두 종료해 달라고 요청하세요."
+
+#: cases/parent_views.py:444
+#, python-format
+msgid "%(count)s linked ticket under this one need an approval before closing (%(names)s), so nothing was closed."
+msgid_plural "%(count)s linked tickets under this one need an approval before closing (%(names)s), so nothing was closed."
+msgstr[0] "이 티켓 하위에 연결된 티켓 %(count)s건은 종료 전에 승인이 필요하므로(%(names)s) 아무것도 종료되지 않았습니다."
+
+#: common/validators.py:107 common/validators.py:113
+#, python-format
+msgid "%(field)s must be a list of ids."
+msgstr "%(field)s 값은 ID 목록이어야 합니다."
+
+#: common/views/tags_views.py:144
+#, python-format
+msgid "%(field)s must be text."
+msgstr "%(field)s 값은 텍스트여야 합니다."
+
+#: common/serializer.py:609
+#, python-format
+msgid "%(frozen)s cannot be changed after creation"
+msgstr "%(frozen)s 값은 생성 후에 변경할 수 없습니다."
+
+#: common/saved_views.py:276
+#, python-format
+msgid "%(key)s: a value can be at most %(max_value_length)s characters."
+msgstr "%(key)s: 값은 최대 %(max_value_length)s자까지 입력할 수 있습니다."
+
+#: common/saved_views.py:271
+#, python-format
+msgid "%(key)s: at most %(max_values_per_param)s values."
+msgstr "%(key)s: 값은 최대 %(max_values_per_param)s개까지 지정할 수 있습니다."
+
+#: common/saved_views.py:266
+#, python-format
+msgid "%(key)s: every value must be text."
+msgstr "%(key)s: 모든 값은 텍스트여야 합니다."
+
+#: invoices/serializer.py:642
+#, python-format
+msgid "%(label)s not found, or you do not have access to it."
+msgstr "%(label)s 항목을 찾을 수 없거나 접근 권한이 없습니다."
+
+#: common/module_settings.py:176
+#, python-format
+msgid "%(module)s needs %(dependency)s. Switch %(dependency)s on first."
+msgstr "%(module)s 모듈을 사용하려면 %(dependency)s 모듈이 필요합니다. 먼저 %(dependency)s 모듈을 켜 주세요."
+
+#: common/module_settings.py:122
+#, python-format
+msgid "%(module)s still receives email at %(address)s. Switch that mailbox off first, so no email is lost."
+msgstr "%(module)s 모듈이 아직 %(address)s 주소로 이메일을 수신하고 있습니다. 이메일이 유실되지 않도록 먼저 해당 메일함을 꺼 주세요."
+
+#: common/module_settings.py:137
+#, python-format
+msgid "%(module)s still receives email at %(count)s mailboxes: %(addresses)s. Switch them off first, so no email is lost."
+msgstr "%(module)s 모듈이 아직 메일함 %(count)s개에서 이메일을 수신하고 있습니다: %(addresses)s. 이메일이 유실되지 않도록 먼저 해당 메일함을 꺼 주세요."
+
+#: common/module_settings.py:105
+#, python-format
+msgid "%(module)s still receives submissions from %(count)s published web forms: %(names)s. Unpublish them first, so no submission is lost."
+msgstr "%(module)s 모듈이 아직 게시된 웹 양식 %(count)s개에서 제출을 받고 있습니다: %(names)s. 제출 내용이 유실되지 않도록 먼저 게시를 중지해 주세요."
+
+#: common/module_settings.py:97
+#, python-format
+msgid "%(module)s still receives submissions from the published web form \"%(name)s\". Unpublish it first, so no submission is lost."
+msgstr "%(module)s 모듈이 아직 게시된 웹 양식 \"%(name)s\"에서 제출을 받고 있습니다. 제출 내용이 유실되지 않도록 먼저 게시를 중지해 주세요."
+
+#: common/modules.py:230
+#, python-format
+msgid "%(module_label)s is switched off for this organization."
+msgstr "이 조직에서는 %(module_label)s 모듈이 꺼져 있습니다."
+
+#: webforms/views.py:261
+#, python-format
+msgid "%(module_off_message)s Switch it on before publishing this form."
+msgstr "%(module_off_message)s 이 양식을 게시하기 전에 켜 주세요."
+
+#: common/module_settings.py:75 common/module_settings.py:132
+#, python-format
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s 외 %(count)s건"
+
+#: cases/serializer.py:1291
+#, python-format
+msgid "%(strategy)s strategy requires at least one target assignee."
+msgstr "%(strategy)s 방식에는 대상 담당자가 한 명 이상 필요합니다."
+
+#: common/module_deletes.py:113
+#, python-format
+msgid "%(subject)s has %(count)s %(plural)s. %(label)s is switched off, so switch it on to review them before deleting."
+msgstr "%(subject)s에 %(plural)s %(count)s건이 있습니다. %(label)s 모듈이 꺼져 있으므로, 삭제하기 전에 켜서 내용을 확인해 주세요."
+
+#: common/module_deletes.py:109
+#, python-format
+msgid "%(subject)s has 1 %(noun)s. %(label)s is switched off, so switch it on to review it before deleting."
+msgstr "%(subject)s에 %(noun)s 1건이 있습니다. %(label)s 모듈이 꺼져 있으므로, 삭제하기 전에 켜서 내용을 확인해 주세요."
+
+#: common/validators.py:265
+#, python-format
+msgid "%(value)s is not a valid IANA timezone."
+msgstr "%(value)s은(는) 올바른 IANA 시간대가 아닙니다."
+
+#: contacts/services/csv_import.py:844
+#, python-format
+msgid "'%(assigned_email)s' is not a valid email"
+msgstr "\"%(assigned_email)s\"은(는) 올바른 이메일 주소가 아닙니다."
+
+#: contacts/services/csv_import.py:811
+#, python-format
+msgid "'%(country_raw)s' is not a known country code"
+msgstr "\"%(country_raw)s\"은(는) 알 수 없는 국가 코드입니다."
+
+#: opportunity/serializer.py:923
+#, python-format
+msgid "'%(deal_type)s' is not a deal type. Choose from: %(choices)s."
+msgstr "\"%(deal_type)s\"은(는) 거래 유형이 아닙니다. 다음 중에서 선택하세요: %(choices)s."
+
+#: cases/services/csv_import.py:489 cases/services/csv_import.py:513
+#: contacts/services/csv_import.py:681
+#, python-format
+msgid "'%(email)s' is not a valid email"
+msgstr "\"%(email)s\"은(는) 올바른 이메일 주소가 아닙니다."
+
+#: webforms/serializers.py:442
+#, python-format
+msgid "'%(entry)s' has a path. An origin is only a scheme, host and optional port."
+msgstr "\"%(entry)s\"에 경로가 포함되어 있습니다. 오리진은 스킴, 호스트, 그리고 선택 사항인 포트로만 지정합니다."
+
+#: webforms/serializers.py:432
+#, python-format
+msgid "'%(entry)s' is not a valid origin. Use a scheme and a host, for example https://example.com."
+msgstr "\"%(entry)s\"은(는) 올바른 오리진이 아닙니다. 스킴과 호스트를 지정하세요(예: https://example.com)."
+
+#: common/views/team_views.py:56
+#, python-format
+msgid "'%(i)s' is not a member of this organization."
+msgstr "\"%(i)s\"은(는) 이 조직의 멤버가 아닙니다."
+
+#: webforms/serializers.py:75
+#, python-format
+msgid "'%(value)s' is not a field a web form may collect."
+msgstr "\"%(value)s\"은(는) 웹 양식에서 수집할 수 있는 필드가 아닙니다."
+
+#: cases/analytics_views.py:71
+#, python-format
+msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD or an ISO-8601 timestamp."
+msgstr "\"%(value)s\"은(는) 올바른 날짜가 아닙니다. YYYY-MM-DD 형식 또는 ISO-8601 타임스탬프를 사용하세요."
+
+#: common/validators.py:180
+#, python-format
+msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD."
+msgstr "\"%(value)s\"은(는) 올바른 날짜가 아닙니다. YYYY-MM-DD 형식을 사용하세요."
+
+#: common/validators.py:57
+#, python-format
+msgid "'%(value)s' is not a valid id."
+msgstr "\"%(value)s\"은(는) 올바른 ID가 아닙니다."
+
+#: common/validators.py:213
+#, python-format
+msgid "'%(value)s' is not a valid number."
+msgstr "\"%(value)s\"은(는) 올바른 숫자가 아닙니다."
+
+#: cases/analytics_views.py:97
+#, python-format
+msgid "'%(value)s' is not a whole number of days."
+msgstr "\"%(value)s\"은(는) 정수 일수가 아닙니다."
+
+#: common/validators.py:336
+#, python-format
+msgid "'%(value)s' is reserved. Choose another address."
+msgstr "\"%(value)s\"은(는) 예약된 주소입니다. 다른 주소를 선택하세요."
+
+#: leads/serializer.py:249
+#, python-format
+msgid "A %(current)s lead cannot be changed back to '%(value)s'. The account, contact and opportunity created by the conversion are not removed, so the lead would reopen with duplicates already downstream of it."
+msgstr "%(current)s 상태의 리드는 \"%(value)s\" 상태로 되돌릴 수 없습니다. 전환으로 생성된 거래처, 연락처, 거래는 삭제되지 않으므로, 리드를 다시 열면 이미 하위에 있는 정보와 중복됩니다."
+
+#: leads/views/kanban_views.py:340
+#, python-format
+msgid "A %(lead_status)s lead cannot be moved."
+msgstr "%(lead_status)s 상태의 리드는 이동할 수 없습니다."
+
+#: webforms/serializers.py:519
+#, python-format
+msgid "A %(target)s form cannot collect a %(source)s field."
+msgstr "%(target)s 양식에서는 %(source)s 필드를 수집할 수 없습니다."
+
+#: cases/models.py:224 cases/parent_guards.py:54
+msgid "A case cannot be its own parent."
+msgstr "티켓을 자기 자신의 상위 티켓으로 지정할 수 없습니다."
+
+#: automation/validation.py:282
+msgid "A change of people cannot set off a rule."
+msgstr "담당자 변경으로는 규칙을 실행할 수 없습니다."
+
+#: tasks/views/board_views.py:416
+msgid "A column with this name already exists on this board."
+msgstr "이 이름의 열이 이 보드에 이미 있습니다."
+
+#: contacts/services/csv_import.py:702
+msgid "A contact with this email already exists in your organization"
+msgstr "이 이메일 주소의 연락처가 조직에 이미 있습니다."
+
+#: contacts/services/csv_import.py:773
+msgid "A contact with this name already exists; add an email or phone to confirm it's a different person"
+msgstr "이 이름의 연락처가 이미 있습니다. 다른 사람이라면 이메일 또는 전화번호를 추가하여 확인해 주세요."
+
+#: contacts/services/csv_import.py:743
+msgid "A contact with this phone number already exists in your organization"
+msgstr "이 전화번호의 연락처가 조직에 이미 있습니다."
+
+#: leads/views/duplicate_views.py:58
+msgid "A converted lead cannot be merged."
+msgstr "전환된 리드는 병합할 수 없습니다."
+
+#: automation/validation.py:270
+msgid "A created trigger takes no field."
+msgstr "\"생성 시\" 트리거에는 필드를 지정할 수 없습니다."
+
+#: automation/validation.py:272
+msgid "A created trigger takes no value."
+msgstr "\"생성 시\" 트리거에는 값을 지정할 수 없습니다."
+
+#: invoices/serializer.py:1717
+msgid "A custom frequency needs an interval in days. Without one the schedule would bill monthly."
+msgstr "사용자 지정 주기에는 일수 간격이 필요합니다. 지정하지 않으면 일정이 매월 청구로 설정됩니다."
+
+#: opportunity/serializer.py:450
+msgid "A deal cannot be closed without the date it closed on."
+msgstr "거래를 종료하려면 종료일이 필요합니다."
+
+#: invoices/models.py:108
+msgid "A deposit must be more than 0% and at most 100%."
+msgstr "보증금은 0%를 초과하고 100% 이하여야 합니다."
+
+#: invoices/serializer.py:395 invoices/serializer.py:592
+msgid "A discount cannot be negative."
+msgstr "할인 금액은 음수일 수 없습니다."
+
+#: invoices/serializer.py:406
+msgid "A discount cannot exceed the line's amount."
+msgstr "할인 금액은 항목 금액을 초과할 수 없습니다."
+
+#: invoices/serializer.py:615
+msgid "A discount cannot exceed the subtotal."
+msgstr "할인 금액은 소계를 초과할 수 없습니다."
+
+#: webforms/serializers.py:94
+msgid "A field must name exactly one of a lead field, a ticket field or a custom field."
+msgstr "필드에는 리드 필드, 티켓 필드, 사용자 지정 필드 중 정확히 하나를 지정해야 합니다."
+
+#: cases/serializer.py:977
+msgid "A generated address cannot be changed."
+msgstr "자동 생성된 주소는 변경할 수 없습니다."
+
+#: opportunity/serializer.py:978
+msgid "A goal belongs to a person or to a team, not to both."
+msgstr "목표는 개인 또는 팀 중 한쪽에만 설정할 수 있습니다. 둘 다에는 설정할 수 없습니다."
+
+#: leads/csv_import.py:463
+#, python-format
+msgid "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
+msgstr "리드를 %(status)s 상태로 가져올 수 없습니다. 가져온 뒤 전환하여 거래처, 연락처, 거래를 생성하세요."
+
+#: leads/updates.py:26
+msgid "A lead is converted from its page, not by an edit."
+msgstr "리드 전환은 편집이 아니라 리드 페이지에서 진행합니다."
+
+#: leads/csv_import.py:440
+msgid "A lead needs a first name, last name or title"
+msgstr "리드에는 이름, 성 또는 제목이 필요합니다."
+
+#: leads/csv_import.py:413
+msgid "A lead needs a first or last name"
+msgstr "리드에는 이름 또는 성이 필요합니다."
+
+#: leads/views/lead_views.py:474
+msgid "A lead with these details already exists."
+msgstr "같은 정보의 리드가 이미 있습니다."
+
+#: leads/csv_import.py:414
+msgid "A lead with this email already exists"
+msgstr "이 이메일 주소의 리드가 이미 있습니다."
+
+#: leads/views/lead_views.py:463
+msgid "A lead with this email already exists in your organization."
+msgstr "이 이메일 주소의 리드가 조직에 이미 있습니다."
+
+#: leads/csv_import.py:712
+msgid "A lead with this name already exists; add an email or phone to confirm it's a different person"
+msgstr "이 이름의 리드가 이미 있습니다. 다른 사람이라면 이메일 또는 전화번호를 추가하여 확인해 주세요."
+
+#: leads/csv_import.py:709
+msgid "A lead with this phone number already exists in your organization"
+msgstr "이 전화번호의 리드가 조직에 이미 있습니다."
+
+#: invoices/serializer.py:511
+msgid "A line item references a product from another organization."
+msgstr "항목에 다른 조직의 제품이 포함되어 있습니다."
+
+#: macros/serializers.py:152
+msgid "A macro needs a body, an action, or both."
+msgstr "매크로에는 본문, 작업 또는 둘 다 필요합니다."
+
+#: cases/serializer.py:995
+#, python-format
+msgid "A mailbox with address %(value)s already exists for this org."
+msgstr "%(value)s 주소의 메일함이 이 조직에 이미 있습니다."
+
+#: cases/models.py:249
+msgid "A merged case cannot be linked under a parent."
+msgstr "병합된 티켓은 상위 티켓 아래에 연결할 수 없습니다."
+
+#: invoices/serializer.py:400 invoices/serializer.py:597
+msgid "A percentage discount cannot exceed 100."
+msgstr "비율 할인은 100을 초과할 수 없습니다."
+
+#: opportunity/serializer.py:759
+msgid "A pipeline needs a name."
+msgstr "파이프라인에는 이름이 필요합니다."
+
+#: opportunity/serializer.py:765
+msgid "A pipeline with this name exists."
+msgstr "이 이름의 파이프라인이 이미 있습니다."
+
+#: projects/serializer.py:395
+msgid "A project needs a name."
+msgstr "프로젝트에는 이름이 필요합니다."
+
+#: common/views/duplicate_views.py:211
+msgid "A record cannot be merged into itself."
+msgstr "레코드를 자기 자신에 병합할 수 없습니다."
+
+#: automation/validation.py:401
+msgid "A rule cannot set this field."
+msgstr "규칙으로 이 필드를 설정할 수 없습니다."
+
+#: automation/validation.py:251
+msgid "A rule cannot set this option."
+msgstr "규칙으로 이 옵션을 설정할 수 없습니다."
+
+#: accounts/views.py:1253
+msgid "A scheduled email needs a date and time."
+msgstr "예약 이메일에는 날짜와 시간이 필요합니다."
+
+#: common/scopes.py:247
+msgid "A scope cannot be empty."
+msgstr "스코프는 비워 둘 수 없습니다."
+
+#: leads/views/source_views.py:24
+msgid "A source with this name already exists."
+msgstr "이 이름의 소스가 이미 있습니다."
+
+#: leads/serializer.py:455
+msgid "A stage cannot convert a lead. Convert it from the lead's own page."
+msgstr "단계에서는 리드를 전환할 수 없습니다. 리드 페이지에서 전환하세요."
+
+#: opportunity/serializer.py:723
+msgid "A stage needs a name."
+msgstr "단계에는 이름이 필요합니다."
+
+#: common/serializer.py:239
+msgid "A starting number only applies to numbers without a date. A dated number's counter restarts at 1 each period."
+msgstr "시작 번호는 날짜가 없는 번호에만 적용됩니다. 날짜가 있는 번호는 기간마다 카운터가 1부터 다시 시작됩니다."
+
+#: invoices/statements.py:64
+#, python-format
+msgid "A statement can cover at most %(max_statement_days)s days."
+msgstr "명세서는 최대 %(max_statement_days)s일까지만 포함할 수 있습니다."
+
+#: common/views/tags_views.py:611
+msgid "A tag cannot merge into itself."
+msgstr "태그를 자기 자신에 병합할 수 없습니다."
+
+#: common/models.py:394
+#, python-format
+msgid "A tag name can be at most %(name_max)s characters."
+msgstr "태그 이름은 최대 %(name_max)s자까지 입력할 수 있습니다."
+
+#: common/models.py:403
+#, python-format
+msgid "A tag name is too long once normalised: it becomes %(len)s characters and the limit is %(slug_max)s."
+msgstr "태그 이름이 정규화 후 너무 깁니다. %(len)s자가 되며 제한은 %(slug_max)s자입니다."
+
+#: common/models.py:399
+msgid "A tag name needs at least one letter or digit."
+msgstr "태그 이름에는 문자 또는 숫자가 하나 이상 있어야 합니다."
+
+#: common/views/tags_views.py:298 common/views/tags_views.py:420
+msgid "A tag with this name already exists."
+msgstr "이 이름의 태그가 이미 있습니다."
+
+#: tasks/models.py:406
+#, python-format
+msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently linked to: %(choices)s"
+msgstr "작업에는 상위 항목을 하나만 연결할 수 있습니다(거래처, 거래, 티켓, 리드, 프로젝트). 현재 연결된 항목: %(choices)s"
+
+#: tasks/serializer.py:451
+#, python-format
+msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently set: %(choices)s"
+msgstr "작업에는 상위 항목을 하나만 연결할 수 있습니다(거래처, 거래, 티켓, 리드, 프로젝트). 현재 설정된 항목: %(choices)s"
+
+#: cases/workflow.py:107
+msgid "A ticket becomes Duplicate only by merging it into another ticket."
+msgstr "티켓은 다른 티켓에 병합할 때만 중복 상태가 됩니다."
+
+#: cases/services/csv_import.py:409
+msgid "A ticket with this name already exists"
+msgstr "이 이름의 티켓이 이미 있습니다."
+
+#: common/saved_views.py:246
+#, python-format
+msgid "A view can hold at most %(max_params)s filters."
+msgstr "보기에는 필터를 최대 %(max_params)s개까지 설정할 수 있습니다."
+
+#: opportunity/serializer.py:454 opportunity/views/kanban_views.py:261
+msgid "A won deal has to record what it was worth."
+msgstr "수주한 거래에는 금액을 기록해야 합니다."
+
+#: common/utils.py:403
+msgid "AED, Dirham"
+msgstr "AED, 디르함"
+
+#: common/scopes.py:352
+msgid "API tokens and organization API keys cannot read or manage other credentials. Sign in to manage them."
+msgstr "API 토큰과 조직 API 키로는 다른 자격 증명을 조회하거나 관리할 수 없습니다. 로그인하여 관리하세요."
+
+#: common/utils.py:398
+msgid "AUD, Dollar"
+msgstr "AUD, 달러"
+
+#: invoices/models.py:996
+msgid "Accepted At"
+msgstr "수락 일시"
+
+#: invoices/models.py:1006
+msgid "Accepted By Email"
+msgstr "수락자 이메일"
+
+#: invoices/models.py:1003
+msgid "Accepted By Name"
+msgstr "수락자 이름"
+
+#: invoices/models.py:1009
+msgid "Accepted From IP"
+msgstr "수락 IP"
+
+#: invoices/models.py:1012
+msgid "Accepted User Agent"
+msgstr "수락 시 User Agent"
+
+#: accounts/models.py:25
+msgid "Account Name"
+msgstr "거래처 이름"
+
+#: accounts/serializer.py:323 accounts/serializer.py:328
+msgid "Account already exists with this name"
+msgstr "이 이름의 거래처가 이미 있습니다."
+
+#: accounts/views.py:1231 invoices/api_views.py:2968
+msgid "Account not found"
+msgstr "거래처를 찾을 수 없습니다."
+
+#: invoices/api_views.py:3324
+msgid "Account not found."
+msgstr "거래처를 찾을 수 없습니다."
+
+#: automation/validation.py:343
+msgid "Actions must be a list."
+msgstr "작업은 목록 형식이어야 합니다."
+
+#: orders/models.py:80
+msgid "Activated Date"
+msgstr "활성화일"
+
+#: automation/validation.py:346
+msgid "Add at least one action."
+msgstr "작업을 하나 이상 추가하세요."
+
+#: invoices/serializer.py:1769
+msgid "Add at least one line before turning on auto-send."
+msgstr "자동 발송을 켜기 전에 항목을 한 줄 이상 추가하세요."
+
+#: accounts/models.py:51 common/models.py:82 contacts/models.py:44
+#: leads/models.py:107
+msgid "Address"
+msgstr "주소"
+
+#: cases/serializer.py:984
+#, python-format
+msgid "Addresses at %(generated_domain)s can only be generated. Choose \"Generate an address\" instead."
+msgstr "%(generated_domain)s 도메인의 주소는 자동 생성만 가능합니다. 대신 \"주소 생성\"을 선택하세요."
+
+#: cases/analytics_views.py:425 cases/approval_views.py:99
+#: cases/escalation_views.py:110 cases/inbound_views.py:206
+#: cases/routing_views.py:63 cases/views.py:1366 cases/views.py:1383
+#: common/views/custom_field_views.py:34 common/views/settings_views.py:28
+#: leads/views/import_views.py:279 leads/views/intake_views.py:38
+#: webforms/views.py:74
+msgid "Admin access required"
+msgstr "관리자 권한이 필요합니다."
+
+#: common/utils.py:132
+msgid "Afghanistan"
+msgstr "아프가니스탄"
+
+#: common/utils.py:133
+msgid "Aland Islands"
+msgstr "올란드 제도"
+
+#: common/utils.py:134
+msgid "Albania"
+msgstr "알바니아"
+
+#: common/utils.py:135
+msgid "Algeria"
+msgstr "알제리"
+
+#: common/utils.py:136
+msgid "American Samoa"
+msgstr "아메리칸사모아"
+
+#: invoices/models.py:805 opportunity/models.py:215
+msgid "Amount"
+msgstr "금액"
+
+#: invoices/models.py:463 invoices/models.py:1495
+msgid "Amount Due"
+msgstr "미지급 금액"
+
+#: invoices/models.py:460
+msgid "Amount Paid"
+msgstr "결제 금액"
+
+#: opportunity/models.py:218
+msgid "Amount Source"
+msgstr "금액 출처"
+
+#: opportunity/models.py:337
+msgid "Amount is required for a won deal"
+msgstr "수주한 거래에는 금액이 필요합니다."
+
+#: leads/services.py:44
+#, python-format
+msgid "An account named '%(name)s' already exists and you don't have access to it. Ask an admin to convert this lead or give you access."
+msgstr "\"%(name)s\" 거래처가 이미 있지만 접근 권한이 없습니다. 관리자에게 이 리드를 전환하거나 접근 권한을 부여해 달라고 요청하세요."
+
+#: opportunity/serializer.py:989
+msgid "An activities goal counts logged activity, which has no deal type to weigh."
+msgstr "활동 목표는 기록된 활동을 집계하므로 가중치를 적용할 거래 유형이 없습니다."
+
+#: cases/serializer.py:1027
+msgid "An address is generated only when the mailbox is created."
+msgstr "주소는 메일함을 만들 때만 자동 생성됩니다."
+
+#: common/views/organization_views.py:94
+msgid "An app member cannot create an org."
+msgstr "앱 멤버는 조직을 만들 수 없습니다."
+
+#: cases/watcher_views.py:59
+msgid "An app member cannot watch a ticket."
+msgstr "앱 멤버는 티켓을 팔로우할 수 없습니다."
+
+#: cases/approval_views.py:354
+msgid "An approval is already pending for this case."
+msgstr "이 티켓에는 이미 대기 중인 승인 요청이 있습니다."
+
+#: cases/approvals.py:208
+#, python-format
+msgid "An approval is required before this case can be closed (rule: %(rule_name)s)."
+msgstr "이 티켓을 종료하려면 승인이 필요합니다(규칙: %(rule_name)s)."
+
+#: invoices/serializer.py:1446
+msgid "An estimate cannot expire before it is issued."
+msgstr "견적서 만료일은 발행일보다 앞설 수 없습니다."
+
+#: webhooks/views.py:127
+#, python-format
+msgid "An organization can have at most %(max_endpoints_per_org)s webhooks."
+msgstr "조직당 웹훅은 최대 %(max_endpoints_per_org)s개까지 만들 수 있습니다."
+
+#: common/utils.py:137
+msgid "Andorra"
+msgstr "안도라"
+
+#: common/utils.py:138
+msgid "Angola"
+msgstr "앙골라"
+
+#: common/utils.py:139
+msgid "Anguilla"
+msgstr "앵귈라"
+
+#: accounts/models.py:44
+msgid "Annual Revenue"
+msgstr "연간 매출"
+
+#: accounts/serializer.py:341
+msgid "Annual revenue cannot be negative."
+msgstr "연간 매출은 음수일 수 없습니다."
+
+#: leads/serializer.py:207
+msgid "Another lead in this organisation already uses that email address."
+msgstr "이 조직의 다른 리드가 이미 해당 이메일 주소를 사용하고 있습니다."
+
+#: common/utils.py:140
+msgid "Antarctica"
+msgstr "남극"
+
+#: common/utils.py:141
+msgid "Antigua and Barbuda"
+msgstr "앤티가 바부다"
+
+#: cases/approval_views.py:505 cases/approval_views.py:577
+#: cases/approval_views.py:644
+#, python-format
+msgid "Approval already %(approval_state)s."
+msgstr "승인이 이미 %(approval_state)s 상태입니다."
+
+#: cases/approval_views.py:498 cases/approval_views.py:570
+#: cases/approval_views.py:637
+msgid "Approval not found"
+msgstr "승인을 찾을 수 없습니다."
+
+#: cases/approval_views.py:190
+msgid "Approver is outside this org."
+msgstr "승인자가 이 조직 소속이 아닙니다."
+
+#: common/utils.py:142
+msgid "Argentina"
+msgstr "아르헨티나"
+
+#: common/utils.py:143
+msgid "Armenia"
+msgstr "아르메니아"
+
+#: cases/portal_views.py:254
+msgid "Article not found"
+msgstr "문서를 찾을 수 없습니다."
+
+#: common/utils.py:144
+msgid "Aruba"
+msgstr "아루바"
+
+#: automation/validation.py:351
+#, python-format
+msgid "At most %(max_actions)s actions."
+msgstr "작업은 최대 %(max_actions)s개까지 가능합니다."
+
+#: automation/validation.py:296
+#, python-format
+msgid "At most %(max_conditions)s conditions."
+msgstr "조건은 최대 %(max_conditions)s개까지 가능합니다."
+
+#: projects/serializer.py:336
+msgid "At most 744 hours, the hours in a month."
+msgstr "최대 744시간(한 달의 시간 수)까지 가능합니다."
+
+#: common/models.py:717
+msgid "Attachment organization must match the referenced object's organization."
+msgstr "첨부 파일의 조직은 참조 대상 개체의 조직과 일치해야 합니다."
+
+#: common/utils.py:145
+msgid "Australia"
+msgstr "오스트레일리아"
+
+#: common/utils.py:146
+msgid "Austria"
+msgstr "오스트리아"
+
+#: invoices/models.py:1307
+msgid "Auto Send"
+msgstr "자동 발송"
+
+#: common/utils.py:147
+msgid "Azerbaijan"
+msgstr "아제르바이잔"
+
+#: common/utils.py:404
+msgid "BRL, Real"
+msgstr "BRL, 레알"
+
+#: common/utils.py:148
+msgid "Bahamas"
+msgstr "바하마"
+
+#: common/utils.py:149
+msgid "Bahrain"
+msgstr "바레인"
+
+#: common/utils.py:150
+msgid "Bangladesh"
+msgstr "방글라데시"
+
+#: common/utils.py:151
+msgid "Barbados"
+msgstr "바베이도스"
+
+#: common/utils.py:152
+msgid "Belarus"
+msgstr "벨라루스"
+
+#: common/utils.py:153
+msgid "Belgium"
+msgstr "벨기에"
+
+#: common/utils.py:154
+msgid "Belize"
+msgstr "벨리즈"
+
+#: common/utils.py:155
+msgid "Benin"
+msgstr "베냉"
+
+#: common/utils.py:156
+msgid "Bermuda"
+msgstr "버뮤다"
+
+#: common/utils.py:157
+msgid "Bhutan"
+msgstr "부탄"
+
+#: invoices/models.py:397 orders/models.py:85
+msgid "Billing Address"
+msgstr "청구 주소"
+
+#: invoices/models.py:399 orders/models.py:88
+msgid "Billing City"
+msgstr "청구 도시"
+
+#: invoices/models.py:405 orders/models.py:97
+msgid "Billing Country"
+msgstr "청구 국가"
+
+#: invoices/models.py:520
+msgid "Billing Period"
+msgstr "청구 기간"
+
+#: invoices/models.py:402 orders/models.py:94
+msgid "Billing Postal Code"
+msgstr "청구 우편번호"
+
+#: invoices/models.py:400 orders/models.py:91
+msgid "Billing State"
+msgstr "청구 시/도"
+
+#: common/utils.py:158
+msgid "Bolivia"
+msgstr "볼리비아"
+
+#: common/utils.py:159
+msgid "Bosnia and Herzegovina"
+msgstr "보스니아 헤르체고비나"
+
+#: common/utils.py:160
+msgid "Botswana"
+msgstr "보츠와나"
+
+#: common/utils.py:161
+msgid "Bouvet Island"
+msgstr "부베섬"
+
+#: accounts/serializer.py:290 accounts/serializer.py:294
+msgid "Brackets do not match, Enter valid tags."
+msgstr "괄호가 맞지 않습니다. 올바른 태그를 입력하세요."
+
+#: common/utils.py:162
+msgid "Brazil"
+msgstr "브라질"
+
+#: common/utils.py:163
+msgid "British Indian Ocean Territory"
+msgstr "영국령 인도양 지역"
+
+#: common/utils.py:164
+msgid "Brunei Darussalam"
+msgstr "브루나이"
+
+#: common/utils.py:165
+msgid "Bulgaria"
+msgstr "불가리아"
+
+#: common/utils.py:166
+msgid "Burkina Faso"
+msgstr "부르키나파소"
+
+#: common/utils.py:167
+msgid "Burundi"
+msgstr "부룬디"
+
+#: common/utils.py:397
+msgid "CAD, Dollar"
+msgstr "CAD, 달러"
+
+#: common/utils.py:401
+msgid "CHF, Franc"
+msgstr "CHF, 프랑"
+
+#: common/utils.py:400
+msgid "CNY, Yuan"
+msgstr "CNY, 위안"
+
+#: cases/services/csv_import.py:211 contacts/services/csv_import.py:405
+#: leads/csv_import.py:279
+#, python-format
+msgid "CSV could not be read: %(exc)s"
+msgstr "CSV를 읽을 수 없습니다: %(exc)s"
+
+#: cases/services/csv_import.py:201 contacts/services/csv_import.py:395
+#: leads/csv_import.py:275
+msgid "CSV could not be read: it contains NUL characters"
+msgstr "CSV를 읽을 수 없습니다: NUL 문자가 포함되어 있습니다."
+
+#: cases/services/csv_import.py:214 contacts/services/csv_import.py:408
+#: leads/csv_import.py:281
+msgid "CSV is empty"
+msgstr "CSV가 비어 있습니다."
+
+#: common/utils.py:168
+msgid "Cambodia"
+msgstr "캄보디아"
+
+#: common/utils.py:169
+msgid "Cameroon"
+msgstr "카메룬"
+
+#: common/utils.py:170
+msgid "Canada"
+msgstr "캐나다"
+
+#: invoices/models.py:477
+msgid "Cancelled At"
+msgstr "취소 일시"
+
+#: common/views/organization_views.py:194
+#, python-format
+msgid "Cannot %(verb)s a different organization"
+msgstr "다른 조직은 %(verb)s할 수 없습니다."
+
+#: invoices/api_views.py:928
+msgid "Cannot cancel a paid invoice"
+msgstr "결제 완료된 청구서는 취소할 수 없습니다."
+
+#: cases/parent_views.py:385
+msgid "Cannot close a merged case."
+msgstr "병합된 티켓은 종료할 수 없습니다."
+
+#: cases/time_views.py:526
+msgid "Cannot delete an entry that has been invoiced."
+msgstr "청구된 항목은 삭제할 수 없습니다."
+
+#: cases/kanban_views.py:609
+#, python-format
+msgid "Cannot delete pipeline with %(case_count)s cases. Move cases first."
+msgstr "티켓이 %(case_count)s건 있는 파이프라인은 삭제할 수 없습니다. 먼저 티켓을 이동하세요."
+
+#: tasks/views/kanban_views.py:600
+#, python-format
+msgid "Cannot delete pipeline with %(task_count)s tasks. Move tasks first."
+msgstr "작업이 %(task_count)s건 있는 파이프라인은 삭제할 수 없습니다. 먼저 작업을 이동하세요."
+
+#: cases/kanban_views.py:704
+#, python-format
+msgid "Cannot delete stage with %(case_count)s cases. Move cases first."
+msgstr "티켓이 %(case_count)s건 있는 단계는 삭제할 수 없습니다. 먼저 티켓을 이동하세요."
+
+#: tasks/views/kanban_views.py:699
+#, python-format
+msgid "Cannot delete stage with %(task_count)s tasks. Move tasks first."
+msgstr "작업이 %(task_count)s건 있는 단계는 삭제할 수 없습니다. 먼저 작업을 이동하세요."
+
+#: cases/time_views.py:480
+msgid "Cannot edit an entry that has been invoiced."
+msgstr "청구된 항목은 편집할 수 없습니다."
+
+#: automation/objects.py:220
+#, python-format
+msgid "Cannot edit this %(lower)s."
+msgstr "이 %(lower)s은(는) 편집할 수 없습니다."
+
+#: cases/services/billing.py:74
+#, python-format
+msgid "Cannot invoice entries in multiple currencies: %(sorted)s."
+msgstr "여러 통화의 항목은 함께 청구할 수 없습니다: %(sorted)s."
+
+#: cases/models.py:247
+msgid "Cannot link to a case that has been merged."
+msgstr "병합된 티켓에는 연결할 수 없습니다."
+
+#: cases/parent_guards.py:58
+msgid "Cannot link to or from a merged case."
+msgstr "병합된 티켓으로 또는 병합된 티켓에서 연결할 수 없습니다."
+
+#: cases/merge_views.py:160
+msgid "Cannot merge a ticket into itself."
+msgstr "티켓을 자기 자신에 병합할 수 없습니다."
+
+#: invoices/serializer.py:760
+msgid "Cannot record a payment against a cancelled invoice."
+msgstr "취소된 청구서에는 입금을 기록할 수 없습니다."
+
+#: invoices/api_views.py:1838
+#, python-format
+msgid "Cannot send a %(lower)s estimate"
+msgstr "%(lower)s 상태의 견적서는 발송할 수 없습니다."
+
+#: invoices/api_views.py:736
+#, python-format
+msgid "Cannot send a %(lower)s invoice"
+msgstr "%(lower)s 상태의 청구서는 발송할 수 없습니다."
+
+#: common/utils.py:171
+msgid "Cape Verde"
+msgstr "카보베르데"
+
+#: cases/serializer.py:463
+msgid "Case already exists with this name"
+msgstr "이 이름의 티켓이 이미 있습니다."
+
+#: cases/parent_views.py:219
+msgid "Case is not linked to a parent."
+msgstr "이 티켓은 상위 티켓에 연결되어 있지 않습니다."
+
+#: cases/portal_views.py:130 cases/routing_views.py:281
+msgid "Case not found"
+msgstr "티켓을 찾을 수 없습니다."
+
+#: cases/models.py:242
+#, python-format
+msgid "Case tree is limited to %(max)d levels."
+msgstr "티켓 트리는 최대 %(max)d단계까지 가능합니다."
+
+#: cases/parent_guards.py:84
+#, python-format
+msgid "Case tree is limited to %(max_depth)s levels."
+msgstr "티켓 트리는 최대 %(max_depth)s단계까지 가능합니다."
+
+#: cases/services/csv_import.py:448
+#, python-format
+msgid "Case type must be one of: %(valid_values)s"
+msgstr "티켓 유형은 다음 중 하나여야 합니다: %(valid_values)s"
+
+#: invoices/models.py:261
+msgid "Category"
+msgstr "카테고리"
+
+#: common/utils.py:172
+msgid "Cayman Islands"
+msgstr "케이맨 제도"
+
+#: common/utils.py:173
+msgid "Central African Republic"
+msgstr "중앙아프리카공화국"
+
+#: common/utils.py:174
+msgid "Chad"
+msgstr "차드"
+
+#: invoices/models.py:1509
+msgid "Change Details"
+msgstr "변경 내용"
+
+#: common/utils.py:175
+msgid "Chile"
+msgstr "칠레"
+
+#: common/utils.py:176
+msgid "China"
+msgstr "중국"
+
+#: automation/validation.py:450
+msgid "Choose Low, Medium or High."
+msgstr "낮음, 보통, 높음 중에서 선택하세요."
+
+#: automation/validation.py:276
+msgid "Choose a field for this value."
+msgstr "이 값에 해당하는 필드를 선택하세요."
+
+#: automation/validation.py:456
+msgid "Choose a person."
+msgstr "사람을 선택하세요."
+
+#: opportunity/serializer.py:421
+msgid "Choose a stage of the pipeline the deal is moving to."
+msgstr "거래가 이동할 파이프라인의 단계를 선택하세요."
+
+#: projects/entries.py:40
+msgid "Choose a task on this project."
+msgstr "이 프로젝트의 작업을 선택하세요."
+
+#: leads/views/response_views.py:32
+#, python-format
+msgid "Choose a whole number of days from %(min_days)s to %(max_days)s."
+msgstr "%(min_days)s~%(max_days)s 사이의 정수 일수를 선택하세요."
+
+#: automation/validation.py:172
+msgid "Choose all or any."
+msgstr "\"모두\" 또는 \"하나라도\"를 선택하세요."
+
+#: invoices/serializer.py:1453
+msgid "Choose an account to start a project for."
+msgstr "프로젝트를 시작할 거래처를 선택하세요."
+
+#: automation/validation.py:495
+msgid "Choose an active JSON endpoint of this org."
+msgstr "이 조직의 활성 JSON 엔드포인트를 선택하세요."
+
+#: common/serializer.py:337
+msgid "Choose an address before turning the help center on."
+msgstr "도움말 센터를 켜기 전에 주소를 선택하세요."
+
+#: webhooks/serializers.py:94
+msgid "Choose at least one event."
+msgstr "이벤트를 하나 이상 선택하세요."
+
+#: webforms/serializers.py:345
+msgid "Choose at least one member to rotate between."
+msgstr "순환 배정할 멤버를 한 명 이상 선택하세요."
+
+#: automation/validation.py:335
+msgid "Choose at least one option."
+msgstr "옵션을 하나 이상 선택하세요."
+
+#: automation/validation.py:225
+msgid "Choose at least one person."
+msgstr "한 명 이상 선택하세요."
+
+#: automation/validation.py:227
+#, python-format
+msgid "Choose at most %(at_most)s people."
+msgstr "최대 %(at_most)s명까지 선택할 수 있습니다."
+
+#: automation/validation.py:266
+msgid "Choose created or updated."
+msgstr "\"생성 시\" 또는 \"업데이트 시\"를 선택하세요."
+
+#: automation/validation.py:232
+msgid "Choose each person once."
+msgstr "같은 사람을 중복해서 선택할 수 없습니다."
+
+#: automation/validation.py:249
+msgid "Choose one of the options."
+msgstr "옵션 중에서 선택하세요."
+
+#: leads/source_rules.py:44
+msgid "Choose one of your lead sources."
+msgstr "등록된 리드 소스 중에서 선택하세요."
+
+#: common/views/saved_view_views.py:66
+#, python-format
+msgid "Choose one of: %(choices)s."
+msgstr "다음 중에서 선택하세요: %(choices)s."
+
+#: automation/validation.py:468
+msgid "Choose recipients from the list."
+msgstr "목록에서 수신자를 선택하세요."
+
+#: automation/validation.py:418
+msgid "Choose replace or rotate."
+msgstr "\"바꾸기\" 또는 \"순환\"을 선택하세요."
+
+#: automation/validation.py:387
+msgid "Choose the record, its parent or a link."
+msgstr "레코드, 그 상위 항목 또는 링크를 선택하세요."
+
+#: automation/validation.py:261
+msgid "Choose what sets the rule off."
+msgstr "규칙을 실행할 조건을 선택하세요."
+
+#: automation/validation.py:453
+msgid "Choose who gets the task."
+msgstr "작업을 받을 사람을 선택하세요."
+
+#: automation/validation.py:470
+msgid "Choose who to notify."
+msgstr "알릴 대상을 선택하세요."
+
+#: common/utils.py:177
+msgid "Christmas Island"
+msgstr "크리스마스섬"
+
+#: accounts/models.py:52 common/models.py:85 contacts/models.py:45
+#: leads/models.py:108
+msgid "City"
+msgstr "도시"
+
+#: invoices/models.py:410 invoices/models.py:948
+msgid "Client Address"
+msgstr "고객 주소"
+
+#: invoices/models.py:412 invoices/models.py:950
+msgid "Client City"
+msgstr "고객 도시"
+
+#: invoices/models.py:418 invoices/models.py:956
+msgid "Client Country"
+msgstr "고객 국가"
+
+#: invoices/models.py:392 invoices/models.py:943 invoices/models.py:1288
+#: invoices/models.py:1490
+msgid "Client Email"
+msgstr "고객 이메일"
+
+#: invoices/models.py:391 invoices/models.py:942 invoices/models.py:1287
+#: invoices/models.py:1489
+msgid "Client Name"
+msgstr "고객 이름"
+
+#: invoices/models.py:393 invoices/models.py:944
+msgid "Client Phone"
+msgstr "고객 전화번호"
+
+#: invoices/models.py:415 invoices/models.py:953
+msgid "Client Postal Code"
+msgstr "고객 우편번호"
+
+#: invoices/models.py:413 invoices/models.py:951
+msgid "Client State"
+msgstr "고객 시/도"
+
+#: opportunity/models.py:335
+msgid "Close date is required when a deal is closed"
+msgstr "거래를 종료할 때는 종료일이 필요합니다."
+
+#: business_hours/serializers.py:74
+msgid "Close time must be after open time."
+msgstr "종료 시간은 시작 시간보다 이후여야 합니다."
+
+#: cases/models.py:202
+msgid "Closed date is required when closing a case"
+msgstr "티켓을 종료할 때는 종료일이 필요합니다."
+
+#: common/utils.py:178
+msgid "Cocos (Keeling) Islands"
+msgstr "코코스(킬링) 제도"
+
+#: opportunity/models.py:139
+msgid "Code"
+msgstr "코드"
+
+#: common/utils.py:179
+msgid "Colombia"
+msgstr "콜롬비아"
+
+#: common/models.py:612
+msgid "Comment organization must match the referenced object's organization."
+msgstr "댓글의 조직은 참조 대상 개체의 조직과 일치해야 합니다."
+
+#: invoices/api_views.py:2380 invoices/api_views.py:2452
+msgid "Comment text required"
+msgstr "댓글 내용을 입력하세요."
+
+#: common/utils.py:180
+msgid "Comoros"
+msgstr "코모로"
+
+#: contacts/models.py:33
+msgid "Company"
+msgstr "회사"
+
+#: leads/models.py:131
+msgid "Company Name"
+msgstr "회사 이름"
+
+#: automation/validation.py:291
+msgid "Conditions must be a list."
+msgstr "조건은 목록 형식이어야 합니다."
+
+#: common/utils.py:181
+msgid "Congo"
+msgstr "콩고"
+
+#: common/utils.py:182
+msgid "Congo, The Democratic Republic of the"
+msgstr "콩고 민주 공화국"
+
+#: contacts/serializer.py:216 contacts/serializer.py:221
+msgid "Contact already exists with this email"
+msgstr "이 이메일 주소의 연락처가 이미 있습니다."
+
+#: invoices/serializer.py:1068 invoices/serializer.py:1437
+#: invoices/serializer.py:1690
+msgid "Contact does not belong to the selected account"
+msgstr "연락처가 선택한 거래처에 속해 있지 않습니다."
+
+#: leads/views/kanban_views.py:349
+msgid "Convert a lead from its own page, not from the board."
+msgstr "리드 전환은 보드가 아니라 리드 페이지에서 진행하세요."
+
+#: common/utils.py:183
+msgid "Cook Islands"
+msgstr "쿡 제도"
+
+#: common/utils.py:184
+msgid "Costa Rica"
+msgstr "코스타리카"
+
+#: common/utils.py:185
+msgid "Cote d'Ivoire"
+msgstr "코트디부아르"
+
+#: webforms/public_views.py:219
+msgid "Could not verify that you are human. Please try again."
+msgstr "사람임을 확인하지 못했습니다. 다시 시도해 주세요."
+
+#: accounts/models.py:56 contacts/models.py:49 leads/models.py:112
+msgid "Country"
+msgstr "국가"
+
+#: common/utils.py:186
+msgid "Croatia"
+msgstr "크로아티아"
+
+#: common/utils.py:187
+msgid "Cuba"
+msgstr "쿠바"
+
+#: accounts/models.py:47 invoices/models.py:259 invoices/models.py:455
+#: invoices/models.py:986 invoices/models.py:1309 invoices/models.py:1498
+#: leads/models.py:99 opportunity/models.py:212 opportunity/models.py:607
+#: orders/models.py:64
+msgid "Currency"
+msgstr "통화"
+
+#: invoices/models.py:211
+msgid "Custom CSS"
+msgstr "사용자 지정 CSS"
+
+#: invoices/models.py:1295
+msgid "Custom Days Interval"
+msgstr "사용자 지정 간격(일)"
+
+#: invoices/models.py:210
+msgid "Custom HTML"
+msgstr "사용자 지정 HTML"
+
+#: common/views/custom_field_views.py:192
+#: common/views/custom_field_views.py:208
+#: common/views/custom_field_views.py:243
+msgid "Custom field not found"
+msgstr "사용자 지정 필드를 찾을 수 없습니다."
+
+#: common/utils.py:188
+msgid "Cyprus"
+msgstr "키프로스"
+
+#: common/utils.py:189
+msgid "Czech Republic"
+msgstr "체코"
+
+#: cases/services/csv_import.py:464
+msgid "Date must be a real date in YYYY-MM-DD format"
+msgstr "날짜는 YYYY-MM-DD 형식의 실제 날짜여야 합니다."
+
+#: opportunity/models.py:629
+msgid "Deal Type Weights"
+msgstr "거래 유형 가중치"
+
+#: leads/models.py:96
+msgid "Deal Value"
+msgstr "거래 금액"
+
+#: opportunity/serializer.py:914
+msgid "Deal type weights must be an object mapping a deal type to a number."
+msgstr "거래 유형 가중치는 거래 유형과 숫자를 짝지은 객체여야 합니다."
+
+#: invoices/models.py:997
+msgid "Declined At"
+msgstr "거절 일시"
+
+#: invoices/models.py:212
+msgid "Default Notes"
+msgstr "기본 비고"
+
+#: invoices/models.py:213
+msgid "Default Terms"
+msgstr "기본 약관"
+
+#: leads/models.py:370
+msgid "Default Win Probability %"
+msgstr "기본 수주 확률(%)"
+
+#: common/utils.py:190
+msgid "Denmark"
+msgstr "덴마크"
+
+#: contacts/models.py:36
+msgid "Department"
+msgstr "부서"
+
+#: invoices/models.py:1030
+msgid "Deposit (%)"
+msgstr "보증금(%)"
+
+#: cases/models.py:548 invoices/models.py:255 invoices/models.py:706
+#: invoices/models.py:1183 invoices/models.py:1426 leads/models.py:303
+#: opportunity/models.py:495 orders/models.py:118 orders/models.py:159
+#: tasks/models.py:203
+msgid "Description"
+msgstr "설명"
+
+#: cases/serializer.py:1432
+msgid "Description cannot be empty."
+msgstr "설명은 비워 둘 수 없습니다."
+
+#: cases/serializer.py:1389
+msgid "Description is required when logging time manually."
+msgstr "시간을 수동으로 기록할 때는 설명이 필요합니다."
+
+#: invoices/models.py:432 invoices/models.py:722 invoices/models.py:970
+#: invoices/models.py:1198 opportunity/models.py:513 orders/models.py:69
+#: orders/models.py:167
+msgid "Discount Amount"
+msgstr "할인 금액"
+
+#: invoices/models.py:426 invoices/models.py:716 invoices/models.py:964
+#: invoices/models.py:1192 invoices/models.py:1317 invoices/models.py:1435
+#: opportunity/models.py:507
+msgid "Discount Type"
+msgstr "할인 유형"
+
+#: invoices/models.py:429 invoices/models.py:719 invoices/models.py:967
+#: invoices/models.py:1195 invoices/models.py:1320 invoices/models.py:1438
+#: opportunity/models.py:510
+msgid "Discount Value"
+msgstr "할인 값"
+
+#: common/serializer.py:1304 webforms/dynamic_serializer.py:129
+msgid "Disposable email addresses are not allowed."
+msgstr "일회용 이메일 주소는 사용할 수 없습니다."
+
+#: common/utils.py:191
+msgid "Djibouti"
+msgstr "지부티"
+
+#: contacts/models.py:40
+msgid "Do Not Call"
+msgstr "전화 금지"
+
+#: common/serializer.py:1108 common/serializer.py:1113
+msgid "Document with this Title already exists"
+msgstr "이 제목의 문서가 이미 있습니다."
+
+#: common/utils.py:192
+msgid "Dominica"
+msgstr "도미니카 연방"
+
+#: common/utils.py:193
+msgid "Dominican Republic"
+msgstr "도미니카 공화국"
+
+#: common/custom_fields.py:44
+#, python-brace-format
+msgid "Dropdown fields require a non-empty list of {value, label} pairs"
+msgstr "드롭다운 필드에는 {value, label} 쌍이 하나 이상 들어 있는 목록이 필요합니다."
+
+#: invoices/models.py:468 invoices/models.py:1500
+msgid "Due Date"
+msgstr "기한"
+
+#: common/custom_fields.py:78
+#, python-format
+msgid "Duplicate dropdown value: %(value)s"
+msgstr "드롭다운 값이 중복되었습니다: %(value)s"
+
+#: leads/csv_import.py:477
+#, python-format
+msgid "Duplicate email also used by row %(prior)s"
+msgstr "이메일 주소가 %(prior)s행과 중복됩니다."
+
+#: contacts/services/csv_import.py:692
+#, python-format
+msgid "Duplicate email also used by row %(prior)s in this file"
+msgstr "이 파일의 %(prior)s행과 이메일 주소가 중복됩니다."
+
+#: leads/csv_import.py:655
+#, python-format
+msgid "Duplicate email also used by row %(seen_emails)s"
+msgstr "이메일 주소가 %(seen_emails)s행과 중복됩니다."
+
+#: cases/services/csv_import.py:404
+#, python-format
+msgid "Duplicate of row %(prior)s within this file"
+msgstr "이 파일 안의 %(prior)s행과 중복됩니다."
+
+#: contacts/services/csv_import.py:731
+#, python-format
+msgid "Duplicate phone number also used by row %(prior)s in this file"
+msgstr "이 파일의 %(prior)s행과 전화번호가 중복됩니다."
+
+#: common/utils.py:394
+msgid "EUR, Euro"
+msgstr "EUR, 유로"
+
+#: automation/validation.py:364
+msgid "Each action must be an object."
+msgstr "각 작업은 객체여야 합니다."
+
+#: common/views/settings_views.py:77
+msgid "Each assignee must be an active member of this organization."
+msgstr "각 담당자는 이 조직의 활성 멤버여야 합니다."
+
+#: automation/validation.py:305
+msgid "Each condition must be an object."
+msgstr "각 조건은 객체여야 합니다."
+
+#: automation/views.py:228
+msgid "Each id must be one of this org's rules."
+msgstr "각 ID는 이 조직의 규칙 ID여야 합니다."
+
+#: webforms/serializers.py:426
+msgid "Each origin must be a non-empty string."
+msgstr "각 오리진은 비어 있지 않은 문자열이어야 합니다."
+
+#: automation/validation.py:51
+msgid "Each person must be an active member of this org."
+msgstr "각 사용자는 이 조직의 활성 멤버여야 합니다."
+
+#: projects/serializer.py:547
+msgid "Each rate needs a profile and an hourly_rate."
+msgstr "각 요율에는 프로필과 hourly_rate가 필요합니다."
+
+#: common/utils.py:194
+msgid "Ecuador"
+msgstr "에콰도르"
+
+#: common/utils.py:195
+msgid "Egypt"
+msgstr "이집트"
+
+#: cases/serializer.py:1473 leads/serializer.py:597 tasks/serializer.py:738
+msgid "Either stage_id or status must be provided"
+msgstr "stage_id 또는 status 중 하나를 지정해야 합니다."
+
+#: common/utils.py:196
+msgid "El Salvador"
+msgstr "엘살바도르"
+
+#: accounts/models.py:26 contacts/models.py:22
+msgid "Email"
+msgstr "이메일"
+
+#: common/serializer.py:794
+msgid "Email cannot be changed here."
+msgstr "이메일은 여기서 변경할 수 없습니다."
+
+#: contacts/services/csv_import.py:672
+#, python-format
+msgid "Email exceeds %(email_max_len)s characters"
+msgstr "이메일은 %(email_max_len)s자를 초과할 수 없습니다."
+
+#: leads/models.py:260
+msgid "Email is required to convert lead"
+msgstr "리드를 전환하려면 이메일이 필요합니다."
+
+#: invoices/models.py:1298
+msgid "End Date"
+msgstr "종료일"
+
+#: interactions/serializers.py:21
+msgid "Enquiries are recorded when a lead arrives; they cannot be logged."
+msgstr "문의는 리드가 들어올 때 기록되므로 직접 기록할 수 없습니다."
+
+#: interactions/views.py:48
+msgid "Enquiries, and interactions written by an integration, cannot be changed."
+msgstr "문의와 연결된 앱이 작성한 상호작용은 변경할 수 없습니다."
+
+#: automation/validation.py:243
+msgid "Enter a date as YYYY-MM-DD."
+msgstr "날짜를 YYYY-MM-DD 형식으로 입력하세요."
+
+#: automation/validation.py:477
+#, python-format
+msgid "Enter a message of 1 to %(max_message)s characters."
+msgstr "메시지는 1~%(max_message)s자로 입력하세요."
+
+#: automation/validation.py:241
+msgid "Enter a number."
+msgstr "숫자를 입력하세요."
+
+#: automation/validation.py:435
+#, python-format
+msgid "Enter a title of 1 to %(max_title)s characters."
+msgstr "제목은 1~%(max_title)s자로 입력하세요."
+
+#: webhooks/ssrf.py:59 webhooks/ssrf.py:67
+msgid "Enter a valid URL."
+msgstr "유효한 URL을 입력하세요."
+
+#: webhooks/ssrf.py:74 webhooks/ssrf.py:76
+msgid "Enter a valid host name."
+msgstr "올바른 호스트 이름을 입력하세요."
+
+#: common/validators.py:31
+msgid "Enter a valid phone number (7-25 characters, digits and separators only)"
+msgstr "올바른 전화번호를 입력하세요(7~25자, 숫자와 구분 기호만 가능)."
+
+#: automation/validation.py:404
+msgid "Enter a value, or null to clear the field."
+msgstr "값을 입력하세요. 필드를 비우려면 null을 지정하세요."
+
+#: automation/validation.py:52
+msgid "Enter a value."
+msgstr "값을 입력하세요."
+
+#: automation/validation.py:446
+#, python-format
+msgid "Enter a whole number of days from 0 to %(max_due_in_days)s."
+msgstr "0~%(max_due_in_days)s 사이의 정수 일수를 입력하세요."
+
+#: cases/serializer.py:1006
+msgid "Enter an SNS topic ARN, like arn:aws:sns:us-east-1:123456789012:inbound-mail."
+msgstr "SNS 토픽 ARN을 입력하세요(예: arn:aws:sns:us-east-1:123456789012:inbound-mail)."
+
+#: webforms/serializers.py:413
+msgid "Enter an http or https URL. Other schemes are not allowed."
+msgstr "http 또는 https URL을 입력하세요. 다른 스킴은 사용할 수 없습니다."
+
+#: automation/validation.py:239
+msgid "Enter text."
+msgstr "텍스트를 입력하세요."
+
+#: automation/validation.py:245
+msgid "Enter true or false."
+msgstr "true 또는 false를 입력하세요."
+
+#: common/custom_fields.py:71
+#, python-format
+msgid "Entry %(idx)s is missing a non-empty string label"
+msgstr "항목 %(idx)s에 비어 있지 않은 문자열 레이블이 없습니다."
+
+#: common/custom_fields.py:64
+#, python-format
+msgid "Entry %(idx)s is missing a non-empty string value"
+msgstr "항목 %(idx)s에 비어 있지 않은 문자열 값이 없습니다."
+
+#: common/custom_fields.py:55
+#, python-format
+msgid "Entry %(idx)s must be an object with value and label"
+msgstr "항목 %(idx)s은(는) value와 label을 가진 객체여야 합니다."
+
+#: common/utils.py:197
+msgid "Equatorial Guinea"
+msgstr "적도 기니"
+
+#: common/utils.py:198
+msgid "Eritrea"
+msgstr "에리트레아"
+
+#: cases/escalation_views.py:190 cases/escalation_views.py:211
+#: cases/escalation_views.py:249
+msgid "Escalation policy not found"
+msgstr "에스컬레이션 정책을 찾을 수 없습니다."
+
+#: invoices/models.py:910
+msgid "Estimate Number"
+msgstr "견적 번호"
+
+#: invoices/api_views.py:1717
+msgid "Estimate already converted to invoice"
+msgstr "이 견적서는 이미 청구서로 변환되었습니다."
+
+#: invoices/public_views.py:505
+msgid "Estimate cannot be accepted in current state"
+msgstr "견적서는 현재 상태에서는 수락할 수 없습니다."
+
+#: invoices/public_views.py:604
+msgid "Estimate cannot be declined in current state"
+msgstr "견적서는 현재 상태에서는 거절할 수 없습니다."
+
+#: invoices/permissions.py:33
+msgid "Estimate not found"
+msgstr "견적서를 찾을 수 없습니다."
+
+#: invoices/public_views.py:325 invoices/public_views.py:430
+#: invoices/public_views.py:497 invoices/public_views.py:596
+msgid "Estimate not found or link expired"
+msgstr "견적서를 찾을 수 없거나 링크가 만료되었습니다."
+
+#: common/utils.py:199
+msgid "Estonia"
+msgstr "에스토니아"
+
+#: common/utils.py:200
+msgid "Ethiopia"
+msgstr "에티오피아"
+
+#: macros/views.py:474
+msgid "Every tag this macro adds is archived, so no tags were added."
+msgstr "이 매크로가 추가하는 태그가 모두 보관 처리되어 있어 태그가 추가되지 않았습니다."
+
+#: macros/views.py:455
+msgid "Everyone this macro assigns is deactivated, so the assignees were left as they were."
+msgstr "이 매크로가 할당하는 담당자가 모두 비활성화되어 있어 담당자는 그대로 유지되었습니다."
+
+#: contacts/services/csv_import.py:786
+#, python-format
+msgid "Exceeds %(linkedin_url_max_len)s characters"
+msgstr "%(linkedin_url_max_len)s자를 초과했습니다."
+
+#: contacts/services/csv_import.py:890
+#, python-format
+msgid "Exceeds %(name_max_len)s characters"
+msgstr "%(name_max_len)s자를 초과했습니다."
+
+#: contacts/services/csv_import.py:897
+msgid "Exceeds 64 characters"
+msgstr "64자를 초과했습니다."
+
+#: leads/models.py:104 opportunity/models.py:226
+msgid "Expected Close Date"
+msgstr "예상 종료일"
+
+#: opportunity/models.py:144
+msgid "Expected Days"
+msgstr "예상 일수"
+
+#: opportunity/views/aging_views.py:98
+msgid "Expected a list of stage configs"
+msgstr "단계 설정 목록이 필요합니다."
+
+#: invoices/models.py:991
+msgid "Expiry Date"
+msgstr "만료일"
+
+#: common/views/auth_views.py:193
+msgid "Failed to communicate with Google"
+msgstr "Google과 통신하지 못했습니다."
+
+#: invoices/api_views.py:985 invoices/public_views.py:301
+#: invoices/public_views.py:450
+msgid "Failed to generate PDF"
+msgstr "PDF를 생성하지 못했습니다."
+
+#: common/utils.py:201
+msgid "Falkland Islands (Malvinas)"
+msgstr "포클랜드 제도(말비나스)"
+
+#: common/utils.py:202
+msgid "Faroe Islands"
+msgstr "페로 제도"
+
+#: common/utils.py:203
+msgid "Fiji"
+msgstr "피지"
+
+#: cases/services/csv_import.py:191 contacts/services/csv_import.py:385
+#: leads/csv_import.py:268
+msgid "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
+msgstr "파일을 UTF-8로 디코딩할 수 없습니다. CSV를 UTF-8로 저장한 뒤 다시 시도해 주세요."
+
+#: cases/import_views.py:48 common/spreadsheet.py:234
+#: contacts/import_views.py:73 leads/views/import_views.py:96
+msgid "File exceeds the 5 MB upload limit"
+msgstr "파일이 5 MB 업로드 제한을 초과했습니다."
+
+#: cases/import_views.py:42 contacts/import_views.py:67
+#: leads/views/import_views.py:93
+msgid "File must have a .csv extension"
+msgstr "파일 확장자는 .csv여야 합니다."
+
+#: invoices/api_views.py:2507
+msgid "File required"
+msgstr "파일이 필요합니다."
+
+#: common/utils.py:576
+#, python-format
+msgid "Files must be %(max_mb)s MB or smaller."
+msgstr "파일은 %(max_mb)s MB 이하여야 합니다."
+
+#: common/utils.py:204
+msgid "Finland"
+msgstr "핀란드"
+
+#: cases/models.py:55
+msgid "First Response At"
+msgstr "최초 응답 일시"
+
+#: cases/models.py:65
+msgid "First Response SLA (hours)"
+msgstr "최초 응답 SLA(시간)"
+
+#: contacts/models.py:20 leads/models.py:50
+msgid "First name"
+msgstr "이름"
+
+#: contacts/services/csv_import.py:645
+#, python-format
+msgid "First name exceeds %(name_max_len)s characters"
+msgstr "이름은 %(name_max_len)s자를 초과할 수 없습니다."
+
+#: contacts/services/csv_import.py:638
+msgid "First name is required"
+msgstr "이름을 입력하세요."
+
+#: cases/services/csv_import.py:596 contacts/services/csv_import.py:967
+#: leads/csv_import.py:557
+msgid "Fix the invalid rows before importing"
+msgstr "가져오기 전에 올바르지 않은 행을 수정하세요."
+
+#: invoices/models.py:214
+msgid "Footer Text"
+msgstr "바닥글 텍스트"
+
+#: webforms/public_views.py:171 webforms/public_views.py:286
+msgid "Form not found."
+msgstr "양식을 찾을 수 없습니다."
+
+#: common/utils.py:205
+msgid "France"
+msgstr "프랑스"
+
+#: common/utils.py:206
+msgid "French Guiana"
+msgstr "프랑스령 기아나"
+
+#: common/utils.py:207
+msgid "French Polynesia"
+msgstr "프랑스령 폴리네시아"
+
+#: common/utils.py:208
+msgid "French Southern Territories"
+msgstr "프랑스령 남방 및 남극 지역"
+
+#: invoices/models.py:1292
+msgid "Frequency"
+msgstr "주기"
+
+#: common/utils.py:395
+msgid "GBP, Pound"
+msgstr "GBP, 파운드"
+
+#: common/utils.py:209
+msgid "Gabon"
+msgstr "가봉"
+
+#: common/utils.py:210
+msgid "Gambia"
+msgstr "감비아"
+
+#: common/utils.py:211
+msgid "Georgia"
+msgstr "조지아"
+
+#: common/utils.py:212
+msgid "Germany"
+msgstr "독일"
+
+#: common/utils.py:213
+msgid "Ghana"
+msgstr "가나"
+
+#: common/utils.py:214
+msgid "Gibraltar"
+msgstr "지브롤터"
+
+#: webforms/serializers.py:103
+msgid "Give the field a label."
+msgstr "필드에 레이블을 지정하세요."
+
+#: cases/portal_serializers.py:118
+msgid "Give the request a short summary."
+msgstr "요청 내용을 간단히 요약해 입력하세요."
+
+#: common/saved_views.py:336
+msgid "Give the view a name."
+msgstr "보기에 이름을 지정하세요."
+
+#: common/serializer.py:802
+msgid "Given Email id already exists"
+msgstr "입력한 이메일 주소는 이미 사용 중입니다."
+
+#: opportunity/models.py:597
+msgid "Goal Name"
+msgstr "목표 이름"
+
+#: opportunity/models.py:598
+msgid "Goal Type"
+msgstr "목표 유형"
+
+#: opportunity/views/goal_views.py:155
+msgid "Goal not found."
+msgstr "목표를 찾을 수 없습니다."
+
+#: common/views/auth_views.py:247 common/views/auth_views.py:376
+msgid "Google account email is not verified"
+msgstr "Google 계정의 이메일이 인증되지 않았습니다."
+
+#: common/utils.py:215
+msgid "Greece"
+msgstr "그리스"
+
+#: common/utils.py:216
+msgid "Greenland"
+msgstr "그린란드"
+
+#: common/utils.py:217
+msgid "Grenada"
+msgstr "그레나다"
+
+#: common/utils.py:218
+msgid "Guadeloupe"
+msgstr "과들루프"
+
+#: common/utils.py:219
+msgid "Guam"
+msgstr "괌"
+
+#: common/utils.py:220
+msgid "Guatemala"
+msgstr "과테말라"
+
+#: common/utils.py:221
+msgid "Guernsey"
+msgstr "건지섬"
+
+#: common/utils.py:222
+msgid "Guinea"
+msgstr "기니"
+
+#: common/utils.py:223
+msgid "Guinea-Bissau"
+msgstr "기니비사우"
+
+#: common/utils.py:224
+msgid "Guyana"
+msgstr "가이아나"
+
+#: common/utils.py:225
+msgid "Haiti"
+msgstr "아이티"
+
+#: leads/csv_import.py:290
+#, python-format
+msgid "Header(s) given more than once: %(choices)s"
+msgstr "헤더가 두 번 이상 지정되었습니다: %(choices)s"
+
+#: common/utils.py:226
+msgid "Heard Island and McDonald Islands"
+msgstr "허드 맥도널드 제도"
+
+#: common/utils.py:227
+msgid "Holy See (Vatican City State)"
+msgstr "바티칸 시국"
+
+#: common/utils.py:228
+msgid "Honduras"
+msgstr "온두라스"
+
+#: common/utils.py:229
+msgid "Hong Kong"
+msgstr "홍콩"
+
+#: common/utils.py:230
+msgid "Hungary"
+msgstr "헝가리"
+
+#: common/utils.py:396
+msgid "INR, Rupee"
+msgstr "INR, 루피"
+
+#: common/utils.py:231
+msgid "Iceland"
+msgstr "아이슬란드"
+
+#: cases/models.py:786
+msgid "Inbound Address"
+msgstr "수신 주소"
+
+#: common/utils.py:232
+msgid "India"
+msgstr "인도"
+
+#: common/utils.py:233
+msgid "Indonesia"
+msgstr "인도네시아"
+
+#: accounts/models.py:38 leads/models.py:86
+msgid "Industry"
+msgstr "업종"
+
+#: invoices/models.py:516
+msgid "Internal Details"
+msgstr "내부 상세 정보"
+
+#: invoices/models.py:1027
+msgid "Introduction"
+msgstr "소개"
+
+#: common/external_auth.py:78
+msgid "Invalid API Key"
+msgstr "API 키가 올바르지 않습니다."
+
+#: common/external_auth.py:66
+msgid "Invalid API Key configuration"
+msgstr "API 키 설정이 올바르지 않습니다."
+
+#: common/views/auth_views.py:231
+msgid "Invalid ID token format"
+msgstr "ID 토큰 형식이 올바르지 않습니다."
+
+#: tasks/views/board_views.py:549
+msgid "Invalid column for this board."
+msgstr "이 보드에서 사용할 수 없는 열입니다."
+
+#: common/serializer.py:481 common/serializer.py:1031
+#, python-format
+msgid "Invalid content type: %(content_type_str)s"
+msgstr "콘텐츠 유형이 올바르지 않습니다: %(content_type_str)s"
+
+#: leads/views/lead_interactions.py:315
+msgid "Invalid data"
+msgstr "데이터가 올바르지 않습니다."
+
+#: cases/time_views.py:191
+#, python-format
+msgid "Invalid date %(value)s; expected YYYY-MM-DD."
+msgstr "날짜 %(value)s이(가) 올바르지 않습니다. YYYY-MM-DD 형식이어야 합니다."
+
+#: common/views/auth_views.py:1039
+msgid "Invalid or expired code"
+msgstr "코드가 올바르지 않거나 만료되었습니다."
+
+#: common/views/auth_views.py:927
+msgid "Invalid or expired link"
+msgstr "링크가 올바르지 않거나 만료되었습니다."
+
+#: common/views/auth_views.py:554
+msgid "Invalid or expired token"
+msgstr "토큰이 올바르지 않거나 만료되었습니다."
+
+#: common/views/auth_views.py:901 common/views/auth_views.py:1025
+#: common/views/user_views.py:190
+msgid "Invalid request"
+msgstr "요청이 올바르지 않습니다."
+
+#: cases/csat_views.py:68
+msgid "Invalid survey link."
+msgstr "설문 링크가 올바르지 않습니다."
+
+#: common/pat_auth.py:43 common/views/auth_views.py:360
+msgid "Invalid token"
+msgstr "토큰이 올바르지 않습니다."
+
+#: cases/bulk_views.py:187
+#, python-format
+msgid "Invalid value for '%(field_name)s'"
+msgstr "\"%(field_name)s\"의 값이 올바르지 않습니다."
+
+#: cases/bulk_views.py:206
+msgid "Invalid value for 'closed_on'"
+msgstr "\"closed_on\"의 값이 올바르지 않습니다."
+
+#: invoices/models.py:352 invoices/models.py:1483
+msgid "Invoice Number"
+msgstr "청구서 번호"
+
+#: invoices/models.py:351 invoices/models.py:1482
+msgid "Invoice Title"
+msgstr "청구서 제목"
+
+#: invoices/api_views.py:3085
+msgid "Invoice can only be created from won opportunities"
+msgstr "청구서는 수주한 거래에서만 만들 수 있습니다."
+
+#: invoices/api_views.py:921
+msgid "Invoice is already cancelled"
+msgstr "이 청구서는 이미 취소되었습니다."
+
+#: invoices/permissions.py:32
+msgid "Invoice not found"
+msgstr "청구서를 찾을 수 없습니다."
+
+#: invoices/public_views.py:166 invoices/public_views.py:281
+msgid "Invoice not found or link expired"
+msgstr "청구서를 찾을 수 없거나 링크가 만료되었습니다."
+
+#: invoices/models.py:1344
+msgid "Invoices Generated"
+msgstr "생성된 청구서"
+
+#: common/utils.py:234
+msgid "Iran, Islamic Republic of"
+msgstr "이란"
+
+#: common/utils.py:235
+msgid "Iraq"
+msgstr "이라크"
+
+#: common/utils.py:236
+msgid "Ireland"
+msgstr "아일랜드"
+
+#: invoices/models.py:262 invoices/models.py:1261
+msgid "Is Active"
+msgstr "활성 여부"
+
+#: invoices/models.py:215
+msgid "Is Default"
+msgstr "기본값 여부"
+
+#: common/utils.py:237
+msgid "Isle of Man"
+msgstr "맨섬"
+
+#: common/utils.py:238
+msgid "Israel"
+msgstr "이스라엘"
+
+#: invoices/models.py:467 invoices/models.py:990
+msgid "Issue Date"
+msgstr "발행일"
+
+#: common/utils.py:239
+msgid "Italy"
+msgstr "이탈리아"
+
+#: invoices/models.py:705 invoices/models.py:1182 invoices/models.py:1425
+#: opportunity/models.py:494 orders/models.py:158
+msgid "Item Name"
+msgstr "항목 이름"
+
+#: common/utils.py:399
+msgid "JPY, Yen"
+msgstr "JPY, 엔"
+
+#: common/utils.py:240
+msgid "Jamaica"
+msgstr "자메이카"
+
+#: common/utils.py:241
+msgid "Japan"
+msgstr "일본"
+
+#: common/utils.py:242
+msgid "Jersey"
+msgstr "저지섬"
+
+#: contacts/models.py:34 leads/models.py:62
+msgid "Job Title"
+msgstr "직함"
+
+#: common/utils.py:243
+msgid "Jordan"
+msgstr "요르단"
+
+#: cases/models.py:89 leads/models.py:144 opportunity/models.py:278
+#: tasks/models.py:364
+msgid "Kanban Order"
+msgstr "칸반 순서"
+
+#: common/utils.py:244
+msgid "Kazakhstan"
+msgstr "카자흐스탄"
+
+#: common/utils.py:245
+msgid "Kenya"
+msgstr "케냐"
+
+#: common/utils.py:246
+msgid "Kiribati"
+msgstr "키리바시"
+
+#: common/utils.py:247
+msgid "Korea, Democratic People's Republic of"
+msgstr "북한"
+
+#: common/utils.py:248
+msgid "Korea, Republic of"
+msgstr "대한민국"
+
+#: common/utils.py:249
+msgid "Kuwait"
+msgstr "쿠웨이트"
+
+#: common/utils.py:250
+msgid "Kyrgyzstan"
+msgstr "키르기스스탄"
+
+#: opportunity/models.py:140
+msgid "Label"
+msgstr "레이블"
+
+#: common/utils.py:251
+msgid "Lao People's Democratic Republic"
+msgstr "라오스"
+
+#: leads/models.py:120
+msgid "Last Contacted"
+msgstr "최종 연락일"
+
+#: cases/models.py:111
+msgid "Last Escalation Fired At"
+msgstr "마지막 에스컬레이션 일시"
+
+#: invoices/models.py:494
+msgid "Last Reminder Sent"
+msgstr "마지막 리마인더 발송일"
+
+#: contacts/models.py:21 leads/models.py:51
+msgid "Last name"
+msgstr "성"
+
+#: contacts/services/csv_import.py:659
+#, python-format
+msgid "Last name exceeds %(name_max_len)s characters"
+msgstr "성은 %(name_max_len)s자를 초과할 수 없습니다."
+
+#: contacts/services/csv_import.py:652
+msgid "Last name is required"
+msgstr "성을 입력하세요."
+
+#: common/utils.py:252
+msgid "Latvia"
+msgstr "라트비아"
+
+#: opportunity/models.py:232
+msgid "Lead Source"
+msgstr "리드 소스"
+
+#: cases/serializer.py:1043
+msgid "Leave the address empty to have one generated."
+msgstr "주소를 자동 생성하려면 주소를 비워 두세요."
+
+#: common/utils.py:253
+msgid "Lebanon"
+msgstr "레바논"
+
+#: common/utils.py:254
+msgid "Lesotho"
+msgstr "레소토"
+
+#: common/utils.py:255
+msgid "Liberia"
+msgstr "라이베리아"
+
+#: common/utils.py:256
+msgid "Libyan Arab Jamahiriya"
+msgstr "리비아"
+
+#: common/utils.py:257
+msgid "Liechtenstein"
+msgstr "리히텐슈타인"
+
+#: invoices/api_views.py:1107 invoices/api_views.py:1155
+#: opportunity/views/line_item_views.py:164
+#: opportunity/views/line_item_views.py:195
+#: opportunity/views/line_item_views.py:246
+msgid "Line item not found"
+msgstr "항목 행을 찾을 수 없습니다."
+
+#: contacts/models.py:41 leads/models.py:70
+msgid "LinkedIn URL"
+msgstr "LinkedIn URL"
+
+#: cases/models.py:233
+msgid "Linking would create a cycle in the case tree."
+msgstr "연결하면 티켓 트리에 순환이 생깁니다."
+
+#: cases/parent_guards.py:69
+msgid "Linking would create a cycle."
+msgstr "연결하면 순환이 생깁니다."
+
+#: common/utils.py:258
+msgid "Lithuania"
+msgstr "리투아니아"
+
+#: invoices/models.py:199
+msgid "Logo"
+msgstr "로고"
+
+#: common/utils.py:259
+msgid "Luxembourg"
+msgstr "룩셈부르크"
+
+#: common/utils.py:405
+msgid "MXN, Peso"
+msgstr "MXN, 페소"
+
+#: common/utils.py:260
+msgid "Macao"
+msgstr "마카오"
+
+#: common/utils.py:261
+msgid "Macedonia, The Former Yugoslav Republic of"
+msgstr "북마케도니아"
+
+#: macros/views.py:87
+msgid "Macro is inactive."
+msgstr "이 매크로는 비활성 상태입니다."
+
+#: common/utils.py:262
+msgid "Madagascar"
+msgstr "마다가스카르"
+
+#: cases/inbound_views.py:850 cases/inbound_views.py:869
+#: cases/inbound_views.py:904
+msgid "Mailbox not found"
+msgstr "메일함을 찾을 수 없습니다."
+
+#: common/utils.py:263
+msgid "Malawi"
+msgstr "말라위"
+
+#: common/utils.py:264
+msgid "Malaysia"
+msgstr "말레이시아"
+
+#: common/utils.py:265
+msgid "Maldives"
+msgstr "몰디브"
+
+#: common/utils.py:266
+msgid "Mali"
+msgstr "말리"
+
+#: common/utils.py:267
+msgid "Malta"
+msgstr "몰타"
+
+#: cases/models.py:606 leads/models.py:362 tasks/models.py:262
+msgid "Maps to Status"
+msgstr "상태 매핑"
+
+#: common/utils.py:268
+msgid "Marshall Islands"
+msgstr "마셜 제도"
+
+#: common/utils.py:269
+msgid "Martinique"
+msgstr "마르티니크"
+
+#: common/utils.py:270
+msgid "Mauritania"
+msgstr "모리타니"
+
+#: common/utils.py:271
+msgid "Mauritius"
+msgstr "모리셔스"
+
+#: common/utils.py:272
+msgid "Mayotte"
+msgstr "마요트"
+
+#: common/utils.py:273
+msgid "Mexico"
+msgstr "멕시코"
+
+#: common/utils.py:274
+msgid "Micronesia, Federated States of"
+msgstr "미크로네시아 연방"
+
+#: common/views/auth_views.py:342
+msgid "Missing idToken"
+msgstr "idToken이 없습니다."
+
+#: cases/services/csv_import.py:222 contacts/services/csv_import.py:416
+#: leads/csv_import.py:297
+#, python-format
+msgid "Missing required header(s): %(choices)s"
+msgstr "필수 헤더가 없습니다: %(choices)s"
+
+#: common/views/auth_views.py:172
+msgid "Missing required parameters"
+msgstr "필수 매개변수가 없습니다."
+
+#: common/utils.py:275
+msgid "Moldova"
+msgstr "몰도바"
+
+#: common/utils.py:276
+msgid "Monaco"
+msgstr "모나코"
+
+#: common/utils.py:277
+msgid "Mongolia"
+msgstr "몽골"
+
+#: common/utils.py:278
+msgid "Montenegro"
+msgstr "몬테네그로"
+
+#: common/utils.py:279
+msgid "Montserrat"
+msgstr "몬트세랫"
+
+#: common/utils.py:280
+msgid "Morocco"
+msgstr "모로코"
+
+#: common/utils.py:281
+msgid "Mozambique"
+msgstr "모잠비크"
+
+#: contacts/services/csv_import.py:798
+msgid "Must be a valid URL starting with http:// or https://"
+msgstr "http:// 또는 https://로 시작하는 올바른 URL이어야 합니다."
+
+#: common/views/audit_log_views.py:202
+msgid "Must be on or before 'to'."
+msgstr "'to'와 같거나 그 이전이어야 합니다."
+
+#: common/utils.py:282
+msgid "Myanmar"
+msgstr "미얀마"
+
+#: projects/models.py:38
+msgid "Name"
+msgstr "이름"
+
+#: cases/models.py:24
+msgctxt "Name of the case"
+msgid "Name"
+msgstr "이름"
+
+#: common/module_settings.py:157
+msgid "Name each module once."
+msgstr "각 모듈은 한 번만 지정하세요."
+
+#: automation/views.py:231
+msgid "Name each rule once."
+msgstr "각 규칙은 한 번만 지정하세요."
+
+#: interactions/serializers.py:26
+msgid "Name exactly one record: lead, contact, account, opportunity or case."
+msgstr "레코드를 정확히 하나만 지정하세요(리드, 연락처, 거래처, 거래, 티켓 중 하나)."
+
+#: cases/services/csv_import.py:392
+#, python-format
+msgid "Name exceeds %(name_max_len)s characters"
+msgstr "이름은 %(name_max_len)s자를 초과할 수 없습니다."
+
+#: cases/services/csv_import.py:386
+msgid "Name is required"
+msgstr "이름을 입력하세요."
+
+#: common/serializer.py:1565
+msgid "Name is required."
+msgstr "이름을 입력하세요."
+
+#: common/serializer.py:1567
+msgid "Name too long (max 255)."
+msgstr "이름이 너무 깁니다(최대 255자)."
+
+#: common/utils.py:283
+msgid "Namibia"
+msgstr "나미비아"
+
+#: common/utils.py:284
+msgid "Nauru"
+msgstr "나우루"
+
+#: common/utils.py:285
+msgid "Nepal"
+msgstr "네팔"
+
+#: common/utils.py:286
+msgid "Netherlands"
+msgstr "네덜란드"
+
+#: common/utils.py:287
+msgid "Netherlands Antilles"
+msgstr "네덜란드령 안틸레스"
+
+#: common/utils.py:288
+msgid "New Caledonia"
+msgstr "뉴칼레도니아"
+
+#: common/utils.py:289
+msgid "New Zealand"
+msgstr "뉴질랜드"
+
+#: leads/models.py:121
+msgid "Next Follow-up"
+msgstr "다음 후속 조치"
+
+#: invoices/models.py:1300
+msgid "Next Generation Date"
+msgstr "다음 생성일"
+
+#: common/utils.py:290
+msgid "Nicaragua"
+msgstr "니카라과"
+
+#: common/utils.py:291
+msgid "Niger"
+msgstr "니제르"
+
+#: common/utils.py:292
+msgid "Nigeria"
+msgstr "나이지리아"
+
+#: common/utils.py:293
+msgid "Niue"
+msgstr "니우에"
+
+#: common/views/auth_views.py:213
+msgid "No ID token received"
+msgstr "ID 토큰을 받지 못했습니다."
+
+#: cases/services/csv_import.py:477 contacts/services/csv_import.py:832
+#, python-format
+msgid "No account you can open is named '%(account_name)s'"
+msgstr "\"%(account_name)s\"라는 이름의, 열 수 있는 거래처가 없습니다."
+
+#: cases/approval_views.py:339
+msgid "No active approval rule matches this case."
+msgstr "이 티켓에 해당하는 활성 승인 규칙이 없습니다."
+
+#: contacts/services/csv_import.py:855
+#, python-format
+msgid "No active member with email '%(assigned_email)s'"
+msgstr "이메일 \"%(assigned_email)s\"의 활성 멤버가 없습니다."
+
+#: cases/services/csv_import.py:523
+#, python-format
+msgid "No active member with email '%(email)s'"
+msgstr "이메일 \"%(email)s\"의 활성 멤버가 없습니다."
+
+#: leads/csv_import.py:496
+#, python-format
+msgid "No active user '%(email_ref)s' in your organisation"
+msgstr "조직에 활성 사용자 \"%(email_ref)s\"가 없습니다."
+
+#: cases/services/csv_import.py:499
+#, python-format
+msgid "No contact you can open has the email '%(email)s'"
+msgstr "이메일 \"%(email)s\"의 열 수 있는 연락처가 없습니다."
+
+#: common/views/auth_views.py:238 common/views/auth_views.py:367
+msgid "No email in token"
+msgstr "토큰에 이메일이 없습니다."
+
+#: leads/views/import_views.py:89
+#, python-format
+msgid "No file uploaded (expected field '%(field)s')"
+msgstr "파일이 업로드되지 않았습니다(\"%(field)s\" 필드가 필요합니다)."
+
+#: cases/import_views.py:36 common/spreadsheet.py:230
+#: contacts/import_views.py:61
+msgid "No file uploaded (expected field 'file')"
+msgstr "파일이 업로드되지 않았습니다(\"file\" 필드가 필요합니다)."
+
+#: cases/serializer.py:1089
+msgid "No free address was found. Try again."
+msgstr "사용 가능한 주소를 찾지 못했습니다. 다시 시도해 주세요."
+
+#: common/lookups.py:41 common/lookups.py:45
+#: common/views/attachment_views.py:54
+#, python-format
+msgid "No such %(verbose_name)s."
+msgstr "해당하는 %(verbose_name)s 항목이 없습니다."
+
+#: cases/serializer.py:347 cases/serializer.py:379 contacts/serializer.py:159
+#: contacts/serializer.py:204 opportunity/serializer.py:327
+#: opportunity/serializer.py:378 projects/serializer.py:378
+#: projects/serializer.py:404
+msgid "No such account."
+msgstr "해당하는 거래처가 없습니다."
+
+#: cases/access.py:77
+msgid "No such case."
+msgstr "해당하는 티켓이 없습니다."
+
+#: webforms/serializers.py:45
+msgid "No such custom field for this form."
+msgstr "이 양식에 해당하는 사용자 지정 필드가 없습니다."
+
+#: projects/serializer.py:380 projects/serializer.py:417
+msgid "No such deal."
+msgstr "해당하는 거래가 없습니다."
+
+#: tasks/serializer.py:406
+msgid "No such project."
+msgstr "해당하는 프로젝트가 없습니다."
+
+#: automation/views.py:208 automation/views.py:212 interactions/views.py:52
+msgid "No such record."
+msgstr "해당하는 레코드가 없습니다."
+
+#: common/views/saved_view_views.py:103
+msgid "No such saved view."
+msgstr "해당하는 저장된 보기가 없습니다."
+
+#: cases/kb_access.py:59 cases/kb_access.py:61
+msgid "No such solution."
+msgstr "해당하는 지식 문서가 없습니다."
+
+#: tasks/access.py:64 tasks/access.py:66
+msgid "No such task."
+msgstr "해당하는 작업이 없습니다."
+
+#: webhooks/views.py:164
+msgid "No such webhook endpoint."
+msgstr "해당하는 웹훅 엔드포인트가 없습니다."
+
+#: leads/csv_import.py:511
+#, python-format
+msgid "No team '%(name)s' in your organisation"
+msgstr "조직에 \"%(name)s\" 팀이 없습니다."
+
+#: cases/services/csv_import.py:537 contacts/services/csv_import.py:870
+#, python-format
+msgid "No team named '%(team_name)s'"
+msgstr "\"%(team_name)s\"라는 팀이 없습니다."
+
+#: cases/services/billing.py:69
+msgid "No time entries supplied."
+msgstr "시간 기록이 제공되지 않았습니다."
+
+#: macros/views.py:415
+msgid "None of the chosen actions are on this macro."
+msgstr "선택한 작업이 이 매크로에 없습니다."
+
+#: common/utils.py:294
+msgid "Norfolk Island"
+msgstr "노퍽섬"
+
+#: common/utils.py:295
+msgid "Northern Mariana Islands"
+msgstr "북마리아나 제도"
+
+#: common/utils.py:296
+msgid "Norway"
+msgstr "노르웨이"
+
+#: accounts/views.py:1294
+#, python-format
+msgid "Not a contact of this account: %(contacts)s"
+msgstr "이 거래처의 연락처가 아닙니다: %(contacts)s"
+
+#: common/portal_auth.py:134
+msgid "Not a portal token."
+msgstr "포털 토큰이 아닙니다."
+
+#: business_hours/serializers.py:53
+msgid "Not a valid IANA timezone."
+msgstr "올바른 IANA 시간대가 아닙니다."
+
+#: cases/time_views.py:521
+msgid "Not authorized to delete this entry."
+msgstr "이 항목을 삭제할 권한이 없습니다."
+
+#: cases/time_views.py:475
+msgid "Not authorized to edit this entry."
+msgstr "이 항목을 편집할 권한이 없습니다."
+
+#: cases/time_views.py:552
+msgid "Not authorized to stop this entry."
+msgstr "이 항목을 중지할 권한이 없습니다."
+
+#: cases/help_center_views.py:52 common/views/calendar_feed_views.py:72
+msgid "Not found"
+msgstr "찾을 수 없습니다."
+
+#: cases/time_views.py:471 cases/time_views.py:517 cases/time_views.py:548
+#: macros/views.py:84 macros/views.py:228 macros/views.py:239
+msgid "Not found."
+msgstr "찾을 수 없습니다."
+
+#: accounts/models.py:70 contacts/models.py:60 invoices/models.py:514
+#: invoices/models.py:813 invoices/models.py:1068 invoices/models.py:1334
+#: leads/models.py:122 opportunity/models.py:261 tasks/models.py:312
+msgid "Notes"
+msgstr "메모"
+
+#: contacts/services/csv_import.py:1129 leads/csv_import.py:810
+msgid "Nothing in this file can be imported."
+msgstr "이 파일에는 가져올 수 있는 항목이 없습니다."
+
+#: accounts/models.py:41
+msgid "Number of Employees"
+msgstr "직원 수"
+
+#: common/utils.py:297
+msgid "Oman"
+msgstr "오만"
+
+#: invoices/api_views.py:3344
+msgid "One or more time entries were not found."
+msgstr "찾을 수 없는 시간 기록이 하나 이상 있습니다."
+
+#: interactions/serializers.py:28
+msgid "Only a call has an outcome."
+msgstr "결과는 통화에만 설정할 수 있습니다."
+
+#: automation/validation.py:461
+msgid "Only a task for a chosen person takes one."
+msgstr "선택한 담당자를 위한 작업에만 지정할 수 있습니다."
+
+#: common/views/tags_views.py:470
+msgid "Only admins can archive tags"
+msgstr "태그는 관리자만 보관할 수 있습니다."
+
+#: projects/views.py:445
+msgid "Only admins can bill a project."
+msgstr "프로젝트는 관리자만 청구할 수 있습니다."
+
+#: opportunity/views/pipeline_views.py:27
+msgid "Only admins can change deal pipelines."
+msgstr "거래 파이프라인은 관리자만 변경할 수 있습니다."
+
+#: leads/views/source_views.py:23
+msgid "Only admins can change lead sources"
+msgstr "리드 소스는 관리자만 변경할 수 있습니다."
+
+#: common/views/org_settings_views.py:125
+msgid "Only admins can change the help center."
+msgstr "도움말 센터는 관리자만 변경할 수 있습니다."
+
+#: opportunity/views/goal_views.py:114
+msgid "Only admins can create goals."
+msgstr "목표는 관리자만 만들 수 있습니다."
+
+#: invoices/api_views.py:3261
+msgid "Only admins can create invoices from time entries."
+msgstr "시간 기록으로 청구서를 만드는 것은 관리자만 할 수 있습니다."
+
+#: cases/kanban_views.py:479 leads/views/kanban_views.py:527
+#: tasks/views/kanban_views.py:477
+msgid "Only admins can create pipelines"
+msgstr "파이프라인은 관리자만 만들 수 있습니다."
+
+#: common/views/tags_views.py:250
+msgid "Only admins can create tags"
+msgstr "태그는 관리자만 만들 수 있습니다."
+
+#: opportunity/views/goal_views.py:198
+msgid "Only admins can delete goals."
+msgstr "목표는 관리자만 삭제할 수 있습니다."
+
+#: macros/views.py:219
+msgid "Only admins can edit org-scope macros."
+msgstr "조직 범위 매크로는 관리자만 편집할 수 있습니다."
+
+#: macros/views.py:147
+msgid "Only admins can manage org-scope macros."
+msgstr "조직 범위 매크로는 관리자만 관리할 수 있습니다."
+
+#: common/views/tags_views.py:586
+msgid "Only admins can merge tags"
+msgstr "태그는 관리자만 병합할 수 있습니다."
+
+#: cases/time_views.py:215
+msgid "Only admins can report on another profile's time."
+msgstr "다른 프로필의 시간을 보고하는 것은 관리자만 할 수 있습니다."
+
+#: common/views/tags_views.py:519
+msgid "Only admins can restore tags"
+msgstr "태그는 관리자만 복원할 수 있습니다."
+
+#: common/views/module_views.py:59
+msgid "Only admins can switch modules on or off."
+msgstr "모듈을 켜거나 끄는 것은 관리자만 할 수 있습니다."
+
+#: opportunity/views/aging_views.py:91
+msgid "Only admins can update aging config"
+msgstr "에이징 설정은 관리자만 업데이트할 수 있습니다."
+
+#: business_hours/views.py:88 business_hours/views.py:117
+#: business_hours/views.py:152
+msgid "Only admins can update business hours."
+msgstr "영업 시간은 관리자만 업데이트할 수 있습니다."
+
+#: opportunity/views/goal_views.py:174
+msgid "Only admins can update goals."
+msgstr "목표는 관리자만 업데이트할 수 있습니다."
+
+#: common/views/org_settings_views.py:65
+msgid "Only admins can update organization settings"
+msgstr "조직 설정은 관리자만 업데이트할 수 있습니다."
+
+#: common/views/tags_views.py:379
+msgid "Only admins can update tags"
+msgstr "태그는 관리자만 업데이트할 수 있습니다."
+
+#: cases/time_views.py:605
+msgid "Only admins can view another profile's timesheet."
+msgstr "다른 프로필의 타임시트는 관리자만 볼 수 있습니다."
+
+#: cases/kb_access.py:86
+msgid "Only an admin can approve or publish a knowledge-base article."
+msgstr "지식 문서는 관리자만 승인하거나 게시할 수 있습니다."
+
+#: invoices/serializer.py:1481
+msgid "Only an admin can start a project from an estimate."
+msgstr "견적서에서 프로젝트를 시작하는 것은 관리자만 할 수 있습니다."
+
+#: invoices/api_views.py:2135
+msgid "Only an administrator can change invoice templates."
+msgstr "청구서 템플릿은 관리자만 변경할 수 있습니다."
+
+#: invoices/api_views.py:1339 invoices/api_views.py:1394
+msgid "Only an administrator can change the product catalog."
+msgstr "제품 카탈로그는 관리자만 변경할 수 있습니다."
+
+#: invoices/api_views.py:2958
+msgid "Only an administrator can view account statements."
+msgstr "거래처 명세서는 관리자만 볼 수 있습니다."
+
+#: invoices/api_views.py:2575
+msgid "Only an administrator can view invoice reports."
+msgstr "청구서 보고서는 관리자만 볼 수 있습니다."
+
+#: invoices/api_views.py:2337
+msgid "Only an administrator can view invoice template markup."
+msgstr "청구서 템플릿 마크업은 관리자만 볼 수 있습니다."
+
+#: common/views/app_views.py:36 common/views/pack_views.py:58
+msgid "Only an organization admin can do this."
+msgstr "이 작업은 조직 관리자만 할 수 있습니다."
+
+#: automation/validation.py:315
+msgid "Only an updated trigger has an old value."
+msgstr "이전 값이 있는 것은 \"업데이트 시\" 트리거뿐입니다."
+
+#: cases/solution_views.py:315
+msgid "Only approved solutions can be published. Please approve it first."
+msgstr "승인된 지식 문서만 게시할 수 있습니다. 먼저 승인하세요."
+
+#: cases/solution_serializers.py:155
+msgid "Only approved solutions can be published. Please set status to 'approved' first."
+msgstr "승인된 지식 문서만 게시할 수 있습니다. 먼저 상태를 \"승인됨\"으로 설정하세요."
+
+#: tasks/views/board_views.py:334
+msgid "Only board owner can delete the board"
+msgstr "보드는 보드 소유자만 삭제할 수 있습니다."
+
+#: common/views/organization_views.py:326
+msgid "Only organization admins can access the API key"
+msgstr "API 키는 조직 관리자만 접근할 수 있습니다."
+
+#: common/views/organization_views.py:204
+msgid "Only organization admins can update organization details"
+msgstr "조직 상세 정보는 조직 관리자만 업데이트할 수 있습니다."
+
+#: common/serializer.py:817
+msgid "Only the account's owner can change their picture."
+msgstr "계정의 사진은 해당 계정의 소유자만 변경할 수 있습니다."
+
+#: interactions/views.py:51
+msgid "Only the person who logged this, or an admin, can change it."
+msgstr "이 항목을 기록한 본인 또는 관리자만 변경할 수 있습니다."
+
+#: cases/approval_views.py:652
+msgid "Only the requester can cancel."
+msgstr "요청한 사람만 취소할 수 있습니다."
+
+#: webhooks/ssrf.py:79
+msgid "Only the standard HTTPS port (443) is allowed."
+msgstr "표준 HTTPS 포트(443)만 사용할 수 있습니다."
+
+#: cases/time_views.py:490
+msgid "Only time on a project can name a task."
+msgstr "작업을 지정할 수 있는 것은 프로젝트의 시간 기록뿐입니다."
+
+#: business_hours/serializers.py:67
+msgid "Open and close must be both set or both null."
+msgstr "시작과 종료는 둘 다 설정하거나 둘 다 null이어야 합니다."
+
+#: opportunity/models.py:187
+msgid "Opportunity Name"
+msgstr "거래 이름"
+
+#: opportunity/serializer.py:355 opportunity/serializer.py:360
+msgid "Opportunity already exists with this name"
+msgstr "이 이름의 거래가 이미 있습니다."
+
+#: invoices/api_views.py:3096
+msgid "Opportunity has no products/line items to invoice"
+msgstr "이 거래에는 청구할 제품이나 항목이 없습니다."
+
+#: invoices/api_views.py:3106
+msgid "Opportunity must have an account to create an invoice"
+msgstr "청구서를 만들려면 거래에 거래처가 있어야 합니다."
+
+#: invoices/api_views.py:3130
+msgid "Opportunity must have at least one contact you can open to create an invoice"
+msgstr "청구서를 만들려면 거래에 열 수 있는 연락처가 하나 이상 있어야 합니다."
+
+#: invoices/api_views.py:3075 opportunity/views/line_item_views.py:25
+msgid "Opportunity not found"
+msgstr "거래를 찾을 수 없습니다."
+
+#: opportunity/views/opportunity_views.py:438
+#: opportunity/views/opportunity_views.py:552
+#: opportunity/views/opportunity_views.py:605
+#: opportunity/views/opportunity_views.py:714
+#: opportunity/views/opportunity_views.py:788 projects/views.py:352
+msgid "Opportunity not found."
+msgstr "거래를 찾을 수 없습니다."
+
+#: invoices/models.py:744 invoices/models.py:1217 invoices/models.py:1448
+#: opportunity/models.py:523
+msgid "Order"
+msgstr "순서"
+
+#: orders/models.py:79
+msgid "Order Date"
+msgstr "주문일"
+
+#: orders/models.py:31
+msgid "Order Name"
+msgstr "주문 이름"
+
+#: orders/models.py:33
+msgid "Order Number"
+msgstr "주문 번호"
+
+#: common/external_auth.py:42 common/middleware/get_company.py:335
+msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
+msgstr "이 배포 환경에서는 조직 API 키 인증이 비활성화되어 있습니다. 개인 액세스 토큰을 사용하세요."
+
+#: common/serializer.py:705
+msgid "Organization already exists with this name"
+msgstr "이 이름의 조직이 이미 있습니다."
+
+#: common/middleware/get_company.py:183
+msgid "Organization context is required."
+msgstr "조직 컨텍스트가 필요합니다."
+
+#: common/middleware/rls_context.py:210 common/permissions.py:111
+msgid "Organization context is required. Please login again."
+msgstr "조직 컨텍스트가 필요합니다. 다시 로그인하세요."
+
+#: common/views/org_settings_views.py:44 common/views/org_settings_views.py:60
+#: common/views/organization_views.py:186
+#: common/views/organization_views.py:318
+#: common/views/organization_views.py:431
+#: common/views/organization_views.py:455
+#: common/views/organization_views.py:519 common/views/user_views.py:233
+#: invoices/serializer.py:1023 invoices/serializer.py:1029
+#: invoices/serializer.py:1037 invoices/serializer.py:1050
+#: invoices/serializer.py:1410 invoices/serializer.py:1416
+#: invoices/serializer.py:1424 invoices/serializer.py:1664
+#: invoices/serializer.py:1670 invoices/serializer.py:1678
+msgid "Organization context required"
+msgstr "조직 컨텍스트가 필요합니다."
+
+#: common/views/auth_views.py:527
+msgid "Organization membership revoked. Please login again."
+msgstr "조직 멤버십이 해지되었습니다. 다시 로그인하세요."
+
+#: common/views/organization_views.py:214
+msgid "Organization not found"
+msgstr "조직을 찾을 수 없습니다."
+
+#: invoices/api_views.py:979 invoices/public_views.py:295
+#: invoices/public_views.py:444
+msgid "PDF generation unavailable"
+msgstr "PDF를 생성할 수 없습니다."
+
+#: invoices/models.py:522
+msgid "PO Number"
+msgstr "구매 주문 번호"
+
+#: invoices/models.py:476
+msgid "Paid At"
+msgstr "결제 일시"
+
+#: common/utils.py:298
+msgid "Pakistan"
+msgstr "파키스탄"
+
+#: common/utils.py:299
+msgid "Palau"
+msgstr "팔라우"
+
+#: common/utils.py:300
+msgid "Palestinian Territory, Occupied"
+msgstr "팔레스타인"
+
+#: common/utils.py:301
+msgid "Panama"
+msgstr "파나마"
+
+#: common/utils.py:302
+msgid "Papua New Guinea"
+msgstr "파푸아뉴기니"
+
+#: common/utils.py:303
+msgid "Paraguay"
+msgstr "파라과이"
+
+#: cases/parent_views.py:248 cases/serializer.py:56
+msgid "Parent case not found in this organization."
+msgstr "이 조직에서 상위 티켓을 찾을 수 없습니다."
+
+#: invoices/models.py:806
+msgid "Payment Date"
+msgstr "결제일"
+
+#: invoices/models.py:808
+msgid "Payment Method"
+msgstr "결제 수단"
+
+#: invoices/models.py:470 invoices/models.py:1305
+msgid "Payment Terms"
+msgstr "결제 조건"
+
+#: invoices/serializer.py:775
+#, python-format
+msgid "Payment amount exceeds the amount due (%(amount_due)s)."
+msgstr "결제 금액이 미결제 금액(%(amount_due)s)을 초과합니다."
+
+#: invoices/serializer.py:769
+msgid "Payment amount must be greater than zero."
+msgstr "결제 금액은 0보다 커야 합니다."
+
+#: invoices/api_views.py:1258
+msgid "Payment not found"
+msgstr "결제를 찾을 수 없습니다."
+
+#: automation/validation.py:319
+msgid "People have no old value to compare."
+msgstr "사람 항목에는 비교할 이전 값이 없습니다."
+
+#: opportunity/models.py:613
+msgid "Period End"
+msgstr "기간 종료일"
+
+#: opportunity/models.py:612
+msgid "Period Start"
+msgstr "기간 시작일"
+
+#: opportunity/models.py:610
+msgid "Period Type"
+msgstr "기간 유형"
+
+#: opportunity/serializer.py:958
+msgid "Period end must be after period start."
+msgstr "기간 종료일은 시작일보다 이후여야 합니다."
+
+#: common/views/user_views.py:128 common/views/user_views.py:239
+#: common/views/user_views.py:384 common/views/user_views.py:445
+#: common/views/user_views.py:525 common/views/user_views.py:585
+#: common/views/user_views.py:591
+msgid "Permission Denied"
+msgstr "권한이 없습니다."
+
+#: cases/import_views.py:119 cases/import_views.py:153
+#: cases/kanban_views.py:572 cases/kanban_views.py:600
+#: cases/kanban_views.py:637 cases/kanban_views.py:672
+#: cases/kanban_views.py:693 cases/kanban_views.py:739
+#: contacts/import_views.py:190 contacts/import_views.py:224
+#: invoices/api_views.py:2429 invoices/api_views.py:2558
+#: leads/views/import_views.py:119 leads/views/kanban_views.py:629
+#: leads/views/kanban_views.py:656 leads/views/kanban_views.py:696
+#: leads/views/kanban_views.py:741 leads/views/kanban_views.py:765
+#: leads/views/kanban_views.py:812 tasks/views/board_views.py:271
+#: tasks/views/board_views.py:305 tasks/views/board_views.py:395
+#: tasks/views/kanban_views.py:561 tasks/views/kanban_views.py:590
+#: tasks/views/kanban_views.py:629 tasks/views/kanban_views.py:665
+#: tasks/views/kanban_views.py:687 tasks/views/kanban_views.py:735
+msgid "Permission denied"
+msgstr "권한이 없습니다."
+
+#: common/utils.py:304
+msgid "Peru"
+msgstr "페루"
+
+#: common/utils.py:305
+msgid "Philippines"
+msgstr "필리핀"
+
+#: accounts/models.py:28 contacts/models.py:24 leads/models.py:54
+msgid "Phone"
+msgstr "전화번호"
+
+#: contacts/services/csv_import.py:717
+msgid "Phone must be 7-25 characters of digits and separators (+ - ( ) . space)"
+msgstr "전화번호는 숫자와 구분 기호(+ - ( ) . 공백)로 된 7~25자여야 합니다."
+
+#: common/validators.py:23
+msgid "Phone must be in E.164 format (e.g., +12025551234)"
+msgstr "전화번호는 E.164 형식이어야 합니다(예: +12025551234)."
+
+#: cases/models.py:547 leads/models.py:302 opportunity/models.py:60
+#: tasks/models.py:202
+msgid "Pipeline Name"
+msgstr "파이프라인 이름"
+
+#: common/utils.py:306
+msgid "Pitcairn"
+msgstr "핏케언 제도"
+
+#: common/views/user_views.py:683
+msgid "Please enter Valid Status for user"
+msgstr "사용자의 올바른 상태를 입력하세요."
+
+#: invoices/public_views.py:545
+msgid "Please enter a valid email address."
+msgstr "올바른 이메일 주소를 입력하세요."
+
+#: common/serializer.py:1155
+msgid "Please provide a valid URL with schema and without trailing slash - Example: http://google.com"
+msgstr "스킴이 있고 끝에 슬래시가 없는 올바른 URL을 입력하세요(예: http://google.com)."
+
+#: common/serializer.py:1152
+msgid "Please provide valid schema"
+msgstr "올바른 스킴을 지정하세요."
+
+#: common/utils.py:307
+msgid "Poland"
+msgstr "폴란드"
+
+#: cases/serializer.py:859
+#, python-format
+msgid "Policy already exists for priority %(priority)s."
+msgstr "우선순위 %(priority)s의 정책이 이미 있습니다."
+
+#: common/portal_auth.py:140
+msgid "Portal access has been withdrawn."
+msgstr "포털 접근 권한이 해지되었습니다."
+
+#: common/utils.py:308
+msgid "Portugal"
+msgstr "포르투갈"
+
+#: common/models.py:88
+msgid "Post/Zip-code"
+msgstr "우편번호"
+
+#: accounts/models.py:54 contacts/models.py:47 leads/models.py:110
+msgid "Postal Code"
+msgstr "우편번호"
+
+#: invoices/models.py:257
+msgid "Price"
+msgstr "가격"
+
+#: invoices/models.py:205
+msgid "Primary Color"
+msgstr "기본 색상"
+
+#: cases/services/csv_import.py:433
+#, python-format
+msgid "Priority must be one of: %(valid_values)s"
+msgstr "우선순위는 다음 중 하나여야 합니다: %(valid_values)s"
+
+#: opportunity/models.py:224
+msgid "Probability (%)"
+msgstr "확률(%)"
+
+#: invoices/models.py:254
+msgid "Product Name"
+msgstr "제품 이름"
+
+#: invoices/api_views.py:1383 invoices/api_views.py:1412
+#: invoices/api_views.py:1447
+msgid "Product not found"
+msgstr "제품을 찾을 수 없습니다."
+
+#: invoices/serializer.py:446 opportunity/serializer.py:133
+msgid "Product not found or does not belong to your organization"
+msgstr "제품을 찾을 수 없거나 조직에 속해 있지 않습니다."
+
+#: invoices/models.py:1041
+msgid "Project billing type"
+msgstr "프로젝트 청구 유형"
+
+#: invoices/api_views.py:3306 projects/views.py:48
+msgid "Project not found."
+msgstr "프로젝트를 찾을 수 없습니다."
+
+#: webforms/serializers.py:420
+msgid "Provide a list of origins, for example [\"https://example.com\"]."
+msgstr "오리진 목록을 지정하세요(예: [\"https://example.com\"])."
+
+#: invoices/models.py:502 invoices/models.py:1065
+msgid "Public Link Enabled"
+msgstr "공개 링크 사용"
+
+#: invoices/models.py:500 invoices/models.py:1063
+msgid "Public Token"
+msgstr "공개 토큰"
+
+#: common/utils.py:309
+msgid "Puerto Rico"
+msgstr "푸에르토리코"
+
+#: common/utils.py:310
+msgid "Qatar"
+msgstr "카타르"
+
+#: invoices/models.py:708 invoices/models.py:1185 invoices/models.py:1428
+#: opportunity/models.py:499 orders/models.py:161
+msgid "Quantity"
+msgstr "수량"
+
+#: invoices/serializer.py:368
+msgid "Quantity must be more than zero."
+msgstr "수량은 0보다 커야 합니다."
+
+#: leads/models.py:89
+msgid "Rating"
+msgstr "평점"
+
+#: invoices/permissions.py:34
+msgid "Recurring invoice not found"
+msgstr "정기 청구서를 찾을 수 없습니다."
+
+#: contacts/models.py:69 leads/models.py:83 opportunity/models.py:238
+msgid "Reference"
+msgstr "참조"
+
+#: invoices/models.py:811
+msgid "Reference Number"
+msgstr "참조 번호"
+
+#: common/views/auth_views.py:490 common/views/auth_views.py:622
+msgid "Refresh token is required"
+msgstr "리프레시 토큰이 필요합니다."
+
+#: cases/approval_views.py:564
+msgid "Rejection reason is required."
+msgstr "거부 사유를 입력하세요."
+
+#: invoices/models.py:485
+msgid "Remind Days After Due"
+msgstr "기한 후 리마인더 일수"
+
+#: invoices/models.py:482
+msgid "Remind Days Before Due"
+msgstr "기한 전 리마인더 일수"
+
+#: invoices/models.py:488
+msgid "Reminder Frequency"
+msgstr "리마인더 주기"
+
+#: invoices/models.py:480
+msgid "Reminders Enabled"
+msgstr "리마인더 사용"
+
+#: invoices/models.py:496
+msgid "Reminders Sent"
+msgstr "발송된 리마인더"
+
+#: automation/validation.py:422
+msgid "Replace takes exactly one person."
+msgstr "\"바꾸기\"에는 정확히 한 명만 지정할 수 있습니다."
+
+#: cases/models.py:72
+msgid "Resolution SLA (hours)"
+msgstr "해결 SLA(시간)"
+
+#: cases/models.py:57
+msgid "Resolved At"
+msgstr "해결 일시"
+
+#: common/views/tags_views.py:623
+msgid "Restore that tag before merging records onto it."
+msgstr "해당 태그로 레코드를 병합하기 전에 그 태그를 복원하세요."
+
+#: common/utils.py:311
+msgid "Reunion"
+msgstr "레위니옹"
+
+#: common/utils.py:312
+msgid "Romania"
+msgstr "루마니아"
+
+#: automation/validation.py:424
+#, python-format
+msgid "Rotate takes %(rotate_min)s to %(rotate_max)s people."
+msgstr "\"순환\"에는 %(rotate_min)s~%(rotate_max)s명을 지정할 수 있습니다."
+
+#: webforms/serializers.py:330
+msgid "Rotation is for lead forms only. Tickets from a ticket form are assigned by your routing rules."
+msgstr "순환은 리드 양식에만 사용할 수 있습니다. 티켓 양식으로 들어온 티켓은 라우팅 규칙에 따라 할당됩니다."
+
+#: cases/routing_views.py:174 cases/routing_views.py:195
+#: cases/routing_views.py:230
+msgid "Routing rule not found"
+msgstr "라우팅 규칙을 찾을 수 없습니다."
+
+#: leads/intake_presets.py:204
+#, python-format
+msgid "Row %(number)s is not a from, to pair."
+msgstr "%(number)s행이 from, to 쌍이 아닙니다."
+
+#: leads/intake_presets.py:226
+#, python-format
+msgid "Row %(number)s: choose a lead field or one of your lead custom fields."
+msgstr "%(number)s행: 리드 필드 또는 리드 사용자 지정 필드 중 하나를 선택하세요."
+
+#: leads/intake_presets.py:213
+#, python-format
+msgid "Row %(number)s: name the field in the post, up to %(path_max_length)s characters."
+msgstr "%(number)s행: 게시 데이터의 필드 이름을 %(path_max_length)s자 이내로 지정하세요."
+
+#: leads/csv_import.py:327
+msgid "Row has more cells than the header; quote values that contain commas"
+msgstr "행의 셀 수가 헤더보다 많습니다. 쉼표가 포함된 값은 따옴표로 묶으세요."
+
+#: cases/approval_views.py:330
+msgid "Rule does not match this case."
+msgstr "이 규칙은 이 티켓에 해당하지 않습니다."
+
+#: cases/approval_views.py:216 cases/approval_views.py:232
+#: cases/approval_views.py:269
+msgid "Rule not found"
+msgstr "규칙을 찾을 수 없습니다."
+
+#: cases/approval_views.py:325
+msgid "Rule not found or inactive."
+msgstr "규칙을 찾을 수 없거나 비활성 상태입니다."
+
+#: automation/validation.py:165
+msgid "Rules cannot be built on this object."
+msgstr "이 개체에는 규칙을 만들 수 없습니다."
+
+#: common/utils.py:313
+msgid "Russian Federation"
+msgstr "러시아"
+
+#: common/utils.py:314
+msgid "Rwanda"
+msgstr "르완다"
+
+#: common/utils.py:402
+msgid "SGD, Dollar"
+msgstr "SGD, 달러"
+
+#: invoices/models.py:256
+msgid "SKU"
+msgstr "SKU"
+
+#: common/utils.py:315
+msgid "Saint Barthelemy"
+msgstr "생바르텔레미"
+
+#: common/utils.py:316
+msgid "Saint Helena"
+msgstr "세인트헬레나"
+
+#: common/utils.py:317
+msgid "Saint Kitts and Nevis"
+msgstr "세인트키츠 네비스"
+
+#: common/utils.py:318
+msgid "Saint Lucia"
+msgstr "세인트루시아"
+
+#: common/utils.py:319
+msgid "Saint Martin"
+msgstr "생마르탱"
+
+#: common/utils.py:320
+msgid "Saint Pierre and Miquelon"
+msgstr "생피에르 미클롱"
+
+#: common/utils.py:321
+msgid "Saint Vincent and the Grenadines"
+msgstr "세인트빈센트 그레나딘"
+
+#: leads/models.py:44
+msgid "Salutation"
+msgstr "경칭"
+
+#: contacts/services/csv_import.py:761
+#, python-format
+msgid "Same name as row %(prior)s in this file; add an email or phone to either row to confirm they're different people"
+msgstr "이 파일의 %(prior)s행과 이름이 같습니다. 다른 사람이라면 어느 한쪽 행에 이메일 또는 전화번호를 추가하여 확인해 주세요."
+
+#: common/utils.py:322
+msgid "Samoa"
+msgstr "사모아"
+
+#: common/utils.py:323
+msgid "San Marino"
+msgstr "산마리노"
+
+#: common/utils.py:324
+msgid "Sao Tome and Principe"
+msgstr "상투메 프린시페"
+
+#: common/utils.py:325
+msgid "Saudi Arabia"
+msgstr "사우디아라비아"
+
+#: common/spreadsheet.py:219
+msgid "Save it as .xlsx or .csv and try again."
+msgstr ".xlsx 또는 .csv로 저장한 뒤 다시 시도해 주세요."
+
+#: common/scopes.py:251
+#, python-format
+msgid "Scope %(raw)s is not in <resource>:<action> form."
+msgstr "스코프 %(raw)s이(가) <resource>:<action> 형식이 아닙니다."
+
+#: invoices/models.py:208
+msgid "Secondary Color"
+msgstr "보조 색상"
+
+#: cases/bulk_views.py:47
+#, python-format
+msgid "Select at most %(max_bulk_ids)s tickets at a time."
+msgstr "한 번에 최대 %(max_bulk_ids)s건의 티켓까지 선택할 수 있습니다."
+
+#: opportunity/serializer.py:887
+msgid "Selected assignee is not a member of this organization."
+msgstr "선택한 담당자는 이 조직의 멤버가 아닙니다."
+
+#: opportunity/serializer.py:897
+msgid "Selected team does not belong to this organization."
+msgstr "선택한 팀은 이 조직에 속해 있지 않습니다."
+
+#: common/module_settings.py:60
+msgid "Send a list of module keys."
+msgstr "모듈 키 목록을 보내세요."
+
+#: projects/serializer.py:542
+msgid "Send a list of rates."
+msgstr "요율 목록을 보내세요."
+
+#: automation/views.py:219
+msgid "Send a list of rule ids."
+msgstr "규칙 ID 목록을 보내세요."
+
+#: leads/intake_presets.py:182
+#, python-brace-format
+msgid "Send a list of {from, to} rows."
+msgstr "{from, to} 행 목록을 보내세요."
+
+#: projects/views.py:589
+msgid "Send a month as YYYY-MM."
+msgstr "월은 YYYY-MM 형식으로 보내세요."
+
+#: projects/views.py:80
+msgid "Send a number of 0 or more."
+msgstr "0 이상의 숫자를 보내세요."
+
+#: projects/views.py:78
+msgid "Send a whole number."
+msgstr "정수를 보내세요."
+
+#: common/views/app_views.py:123
+msgid "Send action=install, upgrade or remove."
+msgstr "action에는 install, upgrade, remove 중 하나를 지정하세요."
+
+#: projects/serializer.py:556
+msgid "Send at most one rate per person."
+msgstr "요율은 한 사람당 최대 하나만 보낼 수 있습니다."
+
+#: invoices/api_views.py:3271
+msgid "Send either account_id or project_id."
+msgstr "account_id 또는 project_id 중 하나를 보내세요."
+
+#: projects/views.py:496
+msgid "Send either an amount or a percent."
+msgstr "금액 또는 비율 중 하나를 보내세요."
+
+#: cases/kanban_views.py:762 leads/views/kanban_views.py:835
+#: tasks/views/kanban_views.py:758
+msgid "Send every stage of this pipeline exactly once, in the new order."
+msgstr "이 파이프라인의 모든 단계를 새 순서대로 한 번씩 보내세요."
+
+#: common/views/team_views.py:47
+msgid "Send member ids, or an empty list to remove every member."
+msgstr "멤버 ID를 보내세요. 모든 멤버를 제거하려면 빈 목록을 보내세요."
+
+#: common/saved_views.py:243
+msgid "Send the filters as an object."
+msgstr "필터는 객체로 보내세요."
+
+#: webforms/serializers.py:503
+msgid "Send the new field list with the target change. The current fields were chosen for the old target."
+msgstr "대상 변경과 함께 새 필드 목록을 보내세요. 현재 필드는 이전 대상에 맞게 선택된 것입니다."
+
+#: cases/time_views.py:274
+msgid "Send true or false."
+msgstr "true 또는 false를 보내세요."
+
+#: common/utils.py:326
+msgid "Senegal"
+msgstr "세네갈"
+
+#: invoices/models.py:474 invoices/models.py:994
+msgid "Sent At"
+msgstr "발송 일시"
+
+#: common/utils.py:327
+msgid "Serbia"
+msgstr "세르비아"
+
+#: projects/serializer.py:463
+msgid "Set the monthly fee."
+msgstr "월 요금을 설정하세요."
+
+#: projects/views.py:548
+msgid "Set the project's budget amount first."
+msgstr "먼저 프로젝트의 예산 금액을 설정하세요."
+
+#: projects/serializer.py:469
+msgid "Set the rate for hours over the allowance."
+msgstr "포함 시간을 초과한 시간의 요율을 설정하세요."
+
+#: common/utils.py:328
+msgid "Seychelles"
+msgstr "세이셸"
+
+#: orders/models.py:81
+msgid "Shipped Date"
+msgstr "배송일"
+
+#: invoices/models.py:445
+msgid "Shipping"
+msgstr "배송비"
+
+#: orders/models.py:102
+msgid "Shipping Address"
+msgstr "배송지 주소"
+
+#: orders/models.py:105
+msgid "Shipping City"
+msgstr "배송지 도시"
+
+#: orders/models.py:114
+msgid "Shipping Country"
+msgstr "배송지 국가"
+
+#: orders/models.py:111
+msgid "Shipping Postal Code"
+msgstr "배송지 우편번호"
+
+#: orders/models.py:108
+msgid "Shipping State"
+msgstr "배송지 시/도"
+
+#: invoices/models.py:103
+msgid "Shipping cannot be negative."
+msgstr "배송비는 음수일 수 없습니다."
+
+#: common/utils.py:329
+msgid "Sierra Leone"
+msgstr "시에라리온"
+
+#: eduplus/access.py:14
+msgid "Sign in and manage your subscription through EduPlus."
+msgstr "로그인하여 EduPlus에서 구독을 관리하세요."
+
+#: common/utils.py:330
+msgid "Singapore"
+msgstr "싱가포르"
+
+#: common/utils.py:331
+msgid "Slovakia"
+msgstr "슬로바키아"
+
+#: common/utils.py:332
+msgid "Slovenia"
+msgstr "슬로베니아"
+
+#: common/utils.py:333
+msgid "Solomon Islands"
+msgstr "솔로몬 제도"
+
+#: cases/views.py:1187 cases/views.py:1213
+msgid "Solution not found"
+msgstr "지식 문서를 찾을 수 없습니다."
+
+#: common/utils.py:334
+msgid "Somalia"
+msgstr "소말리아"
+
+#: orders/models.py:170
+msgid "Sort Order"
+msgstr "정렬 순서"
+
+#: contacts/models.py:64 leads/models.py:78
+msgid "Source"
+msgstr "소스"
+
+#: cases/merge_views.py:224
+msgid "Source ticket is already merged into a different ticket."
+msgstr "원본 티켓은 이미 다른 티켓에 병합되어 있습니다."
+
+#: common/utils.py:335
+msgid "South Africa"
+msgstr "남아프리카공화국"
+
+#: common/utils.py:336
+msgid "South Georgia and the South Sandwich Islands"
+msgstr "사우스조지아 사우스샌드위치 제도"
+
+#: common/utils.py:337
+msgid "Spain"
+msgstr "스페인"
+
+#: common/utils.py:338
+msgid "Sri Lanka"
+msgstr "스리랑카"
+
+#: opportunity/models.py:198
+msgid "Stage"
+msgstr "단계"
+
+#: leads/views/kanban_views.py:393
+#, python-format
+msgid "Stage '%(stage_name)s' converts the lead. Convert it from its own page instead."
+msgstr "단계 \"%(stage_name)s\"은(는) 리드를 전환합니다. 대신 리드 페이지에서 전환하세요."
+
+#: cases/kanban_views.py:355 leads/views/kanban_views.py:419
+#: tasks/views/kanban_views.py:371
+#, python-format
+msgid "Stage '%(stage_name)s' has reached its WIP limit of %(wip_limit)s"
+msgstr "단계 \"%(stage_name)s\"이(가) WIP 제한 %(wip_limit)s에 도달했습니다."
+
+#: opportunity/models.py:271
+msgid "Stage Changed At"
+msgstr "단계 변경 일시"
+
+#: cases/models.py:597 leads/models.py:353 tasks/models.py:253
+msgid "Stage Name"
+msgstr "단계 이름"
+
+#: invoices/models.py:1297
+msgid "Start Date"
+msgstr "시작일"
+
+#: invoices/models.py:1038
+msgid "Start a project when accepted"
+msgstr "수락 시 프로젝트 시작"
+
+#: accounts/models.py:53 common/models.py:86 contacts/models.py:46
+#: leads/models.py:109
+msgid "State"
+msgstr "시/도"
+
+#: invoices/models.py:354 invoices/models.py:913 invoices/models.py:1485
+#: leads/models.py:75 orders/models.py:36
+msgid "Status"
+msgstr "상태"
+
+#: cases/services/csv_import.py:421
+#, python-format
+msgid "Status must be one of: %(valid_values)s"
+msgstr "상태는 다음 중 하나여야 합니다: %(valid_values)s"
+
+#: common/models.py:84
+msgid "Street"
+msgstr "도로명"
+
+#: contacts/models.py:66 leads/models.py:80 opportunity/models.py:235
+msgid "Sub-source"
+msgstr "하위 소스"
+
+#: invoices/models.py:423 invoices/models.py:739 invoices/models.py:961
+#: invoices/models.py:1213 invoices/models.py:1314 opportunity/models.py:518
+#: orders/models.py:66
+msgid "Subtotal"
+msgstr "소계"
+
+#: common/utils.py:339
+msgid "Sudan"
+msgstr "수단"
+
+#: common/permissions.py:160
+msgid "Super admin access required."
+msgstr "슈퍼 관리자 권한이 필요합니다."
+
+#: common/utils.py:340
+msgid "Suriname"
+msgstr "수리남"
+
+#: cases/csat_views.py:185
+msgid "Survey is locked. Edit window has closed."
+msgstr "설문이 잠겨 있습니다. 편집 가능 기간이 종료되었습니다."
+
+#: cases/csat_views.py:66 cases/csat_views.py:85
+msgid "Survey link has expired."
+msgstr "설문 링크가 만료되었습니다."
+
+#: cases/csat_views.py:73 cases/csat_views.py:83
+msgid "Survey link is no longer valid."
+msgstr "설문 링크가 더 이상 유효하지 않습니다."
+
+#: common/utils.py:341
+msgid "Svalbard and Jan Mayen"
+msgstr "스발바르 얀마웬"
+
+#: common/utils.py:342
+msgid "Swaziland"
+msgstr "에스와티니"
+
+#: common/utils.py:343
+msgid "Sweden"
+msgstr "스웨덴"
+
+#: leads/views/intake_views.py:381
+msgid "Switch the webhook on first."
+msgstr "먼저 웹훅을 켜 주세요."
+
+#: common/utils.py:344
+msgid "Switzerland"
+msgstr "스위스"
+
+#: common/utils.py:345
+msgid "Syrian Arab Republic"
+msgstr "시리아"
+
+#: common/models.py:421
+#, python-format
+msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
+msgstr "태그 \"%(name)s\"은(는) 보관 처리되었습니다. 관리자는 설정 > 태그에서 복원할 수 있습니다."
+
+#: leads/csv_import.py:525
+#, python-format
+msgid "Tag '%(name)s': %(name_error)s"
+msgstr "태그 \"%(name)s\": %(name_error)s"
+
+#: cases/services/csv_import.py:551 contacts/services/csv_import.py:907
+#, python-format
+msgid "Tag '%(tag_name)s': %(name_error)s"
+msgstr "태그 \"%(tag_name)s\": %(name_error)s"
+
+#: common/views/tags_views.py:353 common/views/tags_views.py:387
+#: common/views/tags_views.py:478 common/views/tags_views.py:527
+msgid "Tag not found."
+msgstr "태그를 찾을 수 없습니다."
+
+#: common/utils.py:346
+msgid "Taiwan, Province of China"
+msgstr "대만"
+
+#: common/utils.py:347
+msgid "Tajikistan"
+msgstr "타지키스탄"
+
+#: common/utils.py:348
+msgid "Tanzania, United Republic of"
+msgstr "탄자니아"
+
+#: opportunity/models.py:600
+msgid "Target Value"
+msgstr "목표 값"
+
+#: cases/merge_views.py:236
+msgid "Target ticket has already been merged elsewhere."
+msgstr "대상 티켓은 이미 다른 곳에 병합되어 있습니다."
+
+#: cases/unmerge_views.py:97
+msgid "Target ticket no longer exists; cannot unmerge."
+msgstr "대상 티켓이 더 이상 없으므로 병합을 해제할 수 없습니다."
+
+#: opportunity/serializer.py:965
+msgid "Target value must be greater than 0."
+msgstr "목표 값은 0보다 커야 합니다."
+
+#: invoices/models.py:442 invoices/models.py:734 invoices/models.py:980
+#: invoices/models.py:1209 orders/models.py:72
+msgid "Tax Amount"
+msgstr "세액"
+
+#: invoices/models.py:435 invoices/models.py:727 invoices/models.py:973
+#: invoices/models.py:1202 invoices/models.py:1323 invoices/models.py:1441
+msgid "Tax Rate (%)"
+msgstr "세율(%)"
+
+#: invoices/models.py:95
+msgid "Tax rate cannot be negative."
+msgstr "세율은 음수일 수 없습니다."
+
+#: invoices/models.py:97
+msgid "Tax rate cannot exceed 100."
+msgstr "세율은 100을 초과할 수 없습니다."
+
+#: common/serializer.py:1501 common/serializer.py:1506
+msgid "Team already exists with this name"
+msgstr "이 이름의 팀이 이미 있습니다."
+
+#: cases/approval_views.py:196
+msgid "Team is outside this org."
+msgstr "이 팀은 이 조직 소속이 아닙니다."
+
+#: invoices/models.py:197
+msgid "Template Name"
+msgstr "템플릿 이름"
+
+#: invoices/api_views.py:2243 invoices/api_views.py:2263
+#: invoices/api_views.py:2298 invoices/api_views.py:2347
+msgid "Template not found"
+msgstr "템플릿을 찾을 수 없습니다."
+
+#: invoices/serializer.py:1053
+msgid "Template not found or does not belong to your organization"
+msgstr "템플릿을 찾을 수 없거나 조직에 속해 있지 않습니다."
+
+#: invoices/models.py:515 invoices/models.py:1069 invoices/models.py:1335
+msgid "Terms & Conditions"
+msgstr "약관"
+
+#: common/utils.py:349
+msgid "Thailand"
+msgstr "태국"
+
+#: common/spreadsheet.py:31
+msgid "That .xlsx file could not be opened. Save it again, or export it as .csv."
+msgstr "해당 .xlsx 파일을 열 수 없습니다. 다시 저장하거나 .csv로 내보내세요."
+
+#: common/spreadsheet.py:34
+msgid "That .xlsx file is too large to read."
+msgstr "해당 .xlsx 파일은 너무 커서 읽을 수 없습니다."
+
+#: common/serializer.py:275
+msgid "That address is already taken. Choose another."
+msgstr "해당 주소는 이미 사용 중입니다. 다른 주소를 선택하세요."
+
+#: common/views/attachment_views.py:76
+msgid "That attachment has no file."
+msgstr "해당 첨부 파일에 파일이 없습니다."
+
+#: common/views/portal_auth_views.py:217
+msgid "That code is not valid any more. Request a new one."
+msgstr "해당 코드는 더 이상 유효하지 않습니다. 새 코드를 요청하세요."
+
+#: common/views/document_views.py:506
+msgid "That document has no file."
+msgstr "해당 문서에 파일이 없습니다."
+
+#: opportunity/serializer.py:416 opportunity/views/kanban_views.py:243
+msgid "That is not a stage of this deal's pipeline."
+msgstr "이 거래 파이프라인에 속한 단계가 아닙니다."
+
+#: webhooks/ssrf.py:64
+msgid "The URL must not contain a username or password."
+msgstr "URL에 사용자 이름이나 비밀번호를 포함할 수 없습니다."
+
+#: webhooks/ssrf.py:62
+msgid "The URL must start with https://."
+msgstr "URL은 https://로 시작해야 합니다."
+
+#: webhooks/ssrf.py:119 webhooks/ssrf.py:137
+msgid "The URL points at a private or reserved network address."
+msgstr "URL이 비공개 또는 예약된 네트워크 주소를 가리킵니다."
+
+#: projects/views.py:500
+msgid "The amount must be more than 0."
+msgstr "금액은 0보다 커야 합니다."
+
+#: common/import_mapping.py:25
+msgid "The column choices could not be read."
+msgstr "열 선택 내용을 읽을 수 없습니다."
+
+#: common/import_mapping.py:27
+msgid "The column choices include a field that cannot be imported."
+msgstr "열 선택 내용에 가져올 수 없는 필드가 포함되어 있습니다."
+
+#: common/import_mapping.py:26
+msgid "The column choices name a column the file does not have."
+msgstr "열 선택 내용에 파일에 없는 열이 지정되어 있습니다."
+
+#: projects/serializer.py:446
+msgid "The currency cannot change once the project has time or invoices."
+msgstr "프로젝트에 시간 기록 또는 청구서가 있으면 통화를 변경할 수 없습니다."
+
+#: projects/serializer.py:428
+msgid "The due date cannot be before the start date."
+msgstr "기한은 시작일보다 앞설 수 없습니다."
+
+#: invoices/statements.py:58
+msgid "The end date must be on or after the start date."
+msgstr "종료일은 시작일과 같거나 그 이후여야 합니다."
+
+#: common/spreadsheet.py:173
+msgid "The file could not be read."
+msgstr "파일을 읽을 수 없습니다."
+
+#: common/spreadsheet.py:163
+msgid "The file could not be read: it contains NUL characters."
+msgstr "파일을 읽을 수 없습니다: NUL 문자가 포함되어 있습니다."
+
+#: common/spreadsheet.py:140 common/spreadsheet.py:221
+msgid "The file is empty."
+msgstr "파일이 비어 있습니다."
+
+#: webhooks/ssrf.py:125 webhooks/ssrf.py:134
+msgid "The host name could not be resolved."
+msgstr "호스트 이름을 확인할 수 없습니다."
+
+#: interactions/serializers.py:24
+msgid "The kind of an interaction cannot be changed."
+msgstr "상호작용의 유형은 변경할 수 없습니다."
+
+#: invoices/serializer.py:1745
+msgid "The next generation date cannot be before the start date."
+msgstr "다음 생성일은 시작일보다 앞설 수 없습니다."
+
+#: common/views/user_views.py:674
+msgid "The organization must keep at least one active admin."
+msgstr "조직에는 활성 관리자가 한 명 이상 있어야 합니다."
+
+#: projects/views.py:504
+msgid "The percent must be more than 0 and at most 100."
+msgstr "비율은 0보다 크고 100 이하여야 합니다."
+
+#: interactions/serializers.py:25
+msgid "The record an interaction is on cannot be changed."
+msgstr "상호작용이 연결된 레코드는 변경할 수 없습니다."
+
+#: webhooks/serializers.py:63
+msgid "The signing secret is generated by the server."
+msgstr "서명 시크릿은 서버에서 생성됩니다."
+
+#: opportunity/serializer.py:940
+#, python-format
+msgid "The weight for '%(deal_type)s' cannot be above %(max_deal_type_weight)s."
+msgstr "\"%(deal_type)s\"의 가중치는 %(max_deal_type_weight)s을(를) 초과할 수 없습니다."
+
+#: opportunity/serializer.py:935
+#, python-format
+msgid "The weight for '%(deal_type)s' cannot be negative."
+msgstr "\"%(deal_type)s\"의 가중치는 음수일 수 없습니다."
+
+#: opportunity/serializer.py:930
+#, python-format
+msgid "The weight for '%(deal_type)s' must be a number."
+msgstr "\"%(deal_type)s\"의 가중치는 숫자여야 합니다."
+
+#: invoices/serializer.py:545
+#, python-format
+msgid "This %(kind)s is %(get_status_display)s. Its lines and amounts can only be changed while it is a Draft."
+msgstr "이 %(kind)s의 상태는 %(get_status_display)s입니다. 항목과 금액은 초안 상태일 때만 변경할 수 있습니다."
+
+#: accounts/views.py:741
+msgid "This account can't be deleted while it still has projects, invoices, estimates or recurring invoices linked to it."
+msgstr "프로젝트, 청구서, 견적서 또는 정기 청구서가 연결되어 있는 동안에는 이 거래처를 삭제할 수 없습니다."
+
+#: common/serializer.py:797
+msgid "This address cannot be invited."
+msgstr "이 주소는 초대할 수 없습니다."
+
+#: cases/solution_serializers.py:145
+#, python-format
+msgid "This article is published, so it cannot be moved back to '%(new_status)s'. Unpublish it first."
+msgstr "이 문서는 게시된 상태이므로 \"%(new_status)s\" 상태로 되돌릴 수 없습니다. 먼저 게시를 중지하세요."
+
+#: cases/parent_guards.py:71
+msgid "This case's parent chain already contains a cycle, so nothing can be linked under it."
+msgstr "이 티켓의 상위 티켓 체인에 이미 순환이 있어 그 아래에는 연결할 수 없습니다."
+
+#: common/middleware/get_company.py:179
+msgid "This credential is not valid for this endpoint."
+msgstr "이 자격 증명은 이 엔드포인트에서 사용할 수 없습니다."
+
+#: opportunity/serializer.py:473
+msgid "This deal's amount is the sum of its line items. Edit the line items to change it."
+msgstr "이 거래의 금액은 항목 합계입니다. 금액을 변경하려면 항목을 편집하세요."
+
+#: webhooks/views.py:283
+msgid "This delivery is still being attempted."
+msgstr "이 전송은 아직 시도 중입니다."
+
+#: webforms/serializers.py:106
+msgid "This does not match the field the row names."
+msgstr "행에서 지정한 필드와 일치하지 않습니다."
+
+#: invoices/public_views.py:518
+#, python-format
+msgid "This estimate expired on %(expiry_date)s and can no longer be accepted. Please request an updated quote."
+msgstr "이 견적서는 %(expiry_date)s에 만료되어 더 이상 수락할 수 없습니다. 업데이트된 견적서를 요청하세요."
+
+#: invoices/api_views.py:1856
+#, python-format
+msgid "This estimate expired on %(expiry_date)s. Update the expiry date or raise a new quote before sending it."
+msgstr "이 견적서는 %(expiry_date)s에 만료되었습니다. 발송하기 전에 만료일을 업데이트하거나 새 견적서를 작성하세요."
+
+#: automation/validation.py:257
+msgid "This field cannot be used in rules."
+msgstr "이 필드는 규칙에서 사용할 수 없습니다."
+
+#: automation/validation.py:49
+msgid "This field is not available."
+msgstr "이 필드는 사용할 수 없습니다."
+
+#: cases/serializer.py:1047 common/module_settings.py:56
+#: common/views/tags_views.py:262 common/views/tags_views.py:399
+#: common/views/tags_views.py:602
+msgid "This field is required."
+msgstr "이 필드는 필수 항목입니다."
+
+#: leads/views/intake_views.py:154 leads/views/source_views.py:65
+#: leads/views/source_views.py:75
+msgid "This field may not be blank."
+msgstr "이 필드는 blank일 수 없습니다."
+
+#: webforms/serializers.py:483
+msgid "This form already has submissions, so what it creates cannot change. Create a new form instead."
+msgstr "이 양식에는 이미 제출 내역이 있으므로 생성 대상을 변경할 수 없습니다. 새 양식을 만드세요."
+
+#: webforms/serializers.py:472
+msgid "This form backs a legacy web-to-lead API key, so it can only create leads."
+msgstr "이 양식은 기존 웹 투 리드 API 키에 연결되어 있어 리드만 만들 수 있습니다."
+
+#: webforms/public_views.py:176
+msgid "This form cannot be submitted from this site."
+msgstr "이 양식은 이 사이트에서 제출할 수 없습니다."
+
+#: webforms/views.py:222
+msgid "This form is already published."
+msgstr "이 양식은 이미 게시되어 있습니다."
+
+#: webforms/views.py:288
+msgid "This form is not published."
+msgstr "이 양식은 게시되어 있지 않습니다."
+
+#: webforms/views.py:249
+msgid "This form redirects on success but has no redirect URL set."
+msgstr "이 양식은 성공 시 리디렉션하지만 리디렉션 URL이 설정되어 있지 않습니다."
+
+#: interactions/serializers.py:27
+msgid "This is more than five minutes in the future."
+msgstr "5분보다 더 먼 미래입니다."
+
+#: common/saved_views.py:343
+msgid "This is set by the server."
+msgstr "이 값은 서버에서 설정합니다."
+
+#: leads/serializer.py:243
+#, python-format
+msgid "This lead is already %(current)s. Converting it again would create a second opportunity against the same account."
+msgstr "이 리드는 이미 %(current)s 상태입니다. 다시 전환하면 같은 거래처에 두 번째 거래가 생성됩니다."
+
+#: leads/views/lead_views.py:1034
+#, python-format
+msgid "This lead is already %(lead_status)s. Converting it again would create a second opportunity against the same account."
+msgstr "이 리드는 이미 %(lead_status)s 상태입니다. 다시 전환하면 같은 거래처에 두 번째 거래가 생성됩니다."
+
+#: leads/views/kanban_views.py:381
+#, python-format
+msgid "This lead is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "이 리드는 %(pipeline_name)s 파이프라인에 있습니다. 해당 파이프라인의 단계 중 하나로 이동하세요."
+
+#: leads/views/lead_views.py:1062
+msgid "This lead needs an email address before it can be converted. The contact record is created from it."
+msgstr "리드를 전환하려면 이메일 주소가 필요합니다. 연락처 레코드가 이를 바탕으로 생성됩니다."
+
+#: common/saved_views.py:258
+#, python-format
+msgid "This list does not filter by: %(choices)s."
+msgstr "이 목록은 다음 조건으로 필터링할 수 없습니다: %(choices)s."
+
+#: macros/views.py:397
+msgid "This macro has no actions to apply."
+msgstr "이 매크로에는 적용할 작업이 없습니다."
+
+#: projects/retainers.py:34
+msgid "This month is already billed."
+msgstr "이 달은 이미 청구되었습니다."
+
+#: automation/validation.py:414
+msgid "This object has no assignees a rule can set."
+msgstr "이 개체에는 규칙으로 설정할 수 있는 담당자가 없습니다."
+
+#: automation/validation.py:381
+msgid "This object has no parent a rule can set."
+msgstr "이 개체에는 규칙으로 설정할 수 있는 상위 항목이 없습니다."
+
+#: automation/validation.py:322
+msgid "This operator does not apply to this field."
+msgstr "이 연산자는 이 필드에 사용할 수 없습니다."
+
+#: automation/validation.py:330
+msgid "This operator takes no value."
+msgstr "이 연산자에는 값을 지정할 수 없습니다."
+
+#: eduplus/access.py:50
+msgid "This organization is inactive."
+msgstr "이 조직은 비활성 상태입니다."
+
+#: eduplus/access.py:52
+msgid "This organization needs an active EduPlus subscription."
+msgstr "이 조직에는 활성 EduPlus 구독이 필요합니다."
+
+#: automation/validation.py:50
+msgid "This person is not an active member of this org."
+msgstr "이 사람은 이 조직의 활성 멤버가 아닙니다."
+
+#: leads/serializer.py:439
+msgid "This pipeline already has a stage with that name."
+msgstr "이 파이프라인에는 해당 이름의 단계가 이미 있습니다."
+
+#: opportunity/serializer.py:731
+msgid "This pipeline already has a stage with this name."
+msgstr "이 파이프라인에는 이 이름의 단계가 이미 있습니다."
+
+#: opportunity/models.py:434
+msgid "This pipeline has no open stage for the deal."
+msgstr "이 파이프라인에는 거래에 사용할 열린 단계가 없습니다."
+
+#: leads/views/kanban_views.py:667
+#, python-format
+msgid "This pipeline still has %(lead_count)s lead(s). Move them out of its stages first."
+msgstr "이 파이프라인에는 아직 리드가 %(lead_count)s건 있습니다. 먼저 해당 리드를 단계에서 옮겨 주세요."
+
+#: invoices/api_views.py:3352
+msgid "This project has no unbilled time to bill."
+msgstr "이 프로젝트에는 청구할 수 있는 미청구 시간이 없습니다."
+
+#: projects/retainers.py:35
+msgid "This retainer has ended."
+msgstr "이 리테이너 계약은 종료되었습니다."
+
+#: projects/retainers.py:36
+msgid "This retainer is not running. Make the project active to bill it."
+msgstr "이 리테이너 계약은 진행 중이 아닙니다. 청구하려면 프로젝트를 활성화하세요."
+
+#: projects/retainers.py:123
+#, python-format
+msgid "This retainer starts in %(month)s."
+msgstr "이 리테이너 계약은 %(month)s에 시작됩니다."
+
+#: cases/serializer.py:1035
+msgid "This server has no inbound email domain, so it cannot make an address. Type one instead."
+msgstr "이 서버에는 수신 이메일 도메인이 없어 주소를 생성할 수 없습니다. 대신 주소를 직접 입력하세요."
+
+#: leads/views/kanban_views.py:777
+#, python-format
+msgid "This stage still has %(lead_count)s lead(s). Move them to another stage first."
+msgstr "이 단계에는 아직 리드가 %(lead_count)s건 있습니다. 먼저 해당 리드를 다른 단계로 옮겨 주세요."
+
+#: macros/serializers.py:129
+msgid "This tag is archived. Choose an active tag."
+msgstr "이 태그는 보관 처리되었습니다. 활성 태그를 선택하세요."
+
+#: tasks/views/kanban_views.py:355
+#, python-format
+msgid "This task is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "이 작업은 %(pipeline_name)s 파이프라인에 있습니다. 해당 파이프라인의 단계 중 하나로 이동하세요."
+
+#: cases/kanban_views.py:339
+#, python-format
+msgid "This ticket is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "이 티켓은 %(pipeline_name)s 파이프라인에 있습니다. 해당 파이프라인의 단계 중 하나로 이동하세요."
+
+#: cases/workflow.py:133
+msgid "This ticket is merged into another. Unmerge it first to change its status."
+msgstr "이 티켓은 다른 티켓에 병합되어 있습니다. 상태를 변경하려면 먼저 병합을 해제하세요."
+
+#: cases/unmerge_views.py:68
+msgid "This ticket is not currently merged."
+msgstr "이 티켓은 현재 병합되어 있지 않습니다."
+
+#: common/scopes.py:378
+#, python-format
+msgid "This token is not scoped for %(action)s access to %(resource)s. It needs the %(scope)s scope."
+msgstr "이 토큰에는 %(resource)s에 대한 %(action)s 접근 스코프가 없습니다. %(scope)s 스코프가 필요합니다."
+
+#: common/scopes.py:371
+#, python-format
+msgid "This token is not scoped for %(action)s access to this endpoint."
+msgstr "이 토큰에는 이 엔드포인트에 대한 %(action)s 접근 스코프가 없습니다."
+
+#: common/views/user_views.py:610
+msgid "This user can't be deleted while they still have time entries or approvals linked to them."
+msgstr "시간 기록 또는 승인이 연결되어 있는 동안에는 이 사용자를 삭제할 수 없습니다."
+
+#: cases/serializer.py:963 leads/views/intake_views.py:172
+#: macros/serializers.py:118 webforms/serializers.py:286
+#: webforms/serializers.py:306
+msgid "This user is deactivated. Choose an active member."
+msgstr "이 사용자는 비활성화되었습니다. 활성 멤버를 선택하세요."
+
+#: cases/merge_views.py:184 cases/unmerge_views.py:60
+msgid "Ticket not found."
+msgstr "티켓을 찾을 수 없습니다."
+
+#: cases/services/billing.py:82
+#, python-format
+msgid "Time entry %(entry_id)s has already been invoiced."
+msgstr "시간 기록 %(entry_id)s은(는) 이미 청구되었습니다."
+
+#: cases/services/billing.py:92
+#, python-format
+msgid "Time entry %(entry_id)s is not marked billable."
+msgstr "시간 기록 %(entry_id)s은(는) 청구 가능으로 표시되어 있지 않습니다."
+
+#: invoices/api_views.py:3365
+#, python-format
+msgid "Time entry %(entry_id)s is not on a ticket for this account."
+msgstr "시간 기록 %(entry_id)s은(는) 이 거래처의 티켓에 속해 있지 않습니다."
+
+#: invoices/api_views.py:3359
+#, python-format
+msgid "Time entry %(entry_id)s is not on this project."
+msgstr "시간 기록 %(entry_id)s은(는) 이 프로젝트에 속해 있지 않습니다."
+
+#: cases/services/billing.py:87
+#, python-format
+msgid "Time entry %(entry_id)s is still running and cannot be invoiced."
+msgstr "시간 기록 %(entry_id)s은(는) 진행 중이므로 청구할 수 없습니다."
+
+#: cases/time_views.py:557
+msgid "Timer is already stopped."
+msgstr "타이머가 이미 중지되었습니다."
+
+#: common/utils.py:350
+msgid "Timor-Leste"
+msgstr "동티모르"
+
+#: invoices/models.py:911 invoices/models.py:1260 leads/models.py:37
+msgid "Title"
+msgstr "제목"
+
+#: common/utils.py:351
+msgid "Togo"
+msgstr "토고"
+
+#: common/utils.py:352
+msgid "Tokelau"
+msgstr "토켈라우"
+
+#: common/views/auth_views.py:203
+msgid "Token exchange failed"
+msgstr "토큰 교환에 실패했습니다."
+
+#: common/pat_auth.py:47
+msgid "Token owner or org is inactive"
+msgstr "토큰 소유자 또는 조직이 비활성 상태입니다."
+
+#: common/pat_auth.py:45
+msgid "Token revoked or expired"
+msgstr "토큰이 해지되었거나 만료되었습니다."
+
+#: common/utils.py:353
+msgid "Tonga"
+msgstr "통가"
+
+#: common/spreadsheet.py:87
+#, python-format
+msgid "Too many columns (more than %(max_columns)s); the limit is %(max_columns)s."
+msgstr "열이 너무 많습니다(%(max_columns)s개 초과). 제한은 %(max_columns)s개입니다."
+
+#: common/middleware/get_company.py:44
+msgid "Too many requests. Try again later."
+msgstr "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
+
+#: cases/services/csv_import.py:239 contacts/services/csv_import.py:433
+#: leads/csv_import.py:309
+#, python-format
+msgid "Too many rows (%(len)s); limit is %(max_rows)s"
+msgstr "행이 너무 많습니다(%(len)s행). 제한은 %(max_rows)s행입니다."
+
+#: common/spreadsheet.py:143
+#, python-format
+msgid "Too many rows (%(len)s); the limit is %(max_rows)s."
+msgstr "행이 너무 많습니다(%(len)s행). 제한은 %(max_rows)s행입니다."
+
+#: common/spreadsheet.py:84
+#, python-format
+msgid "Too many rows (more than %(max_rows)s); the limit is %(max_rows)s."
+msgstr "행이 너무 많습니다(%(max_rows)s행 초과). 제한은 %(max_rows)s행입니다."
+
+#: common/serializer.py:1589
+msgid "Too many scopes (max 32)."
+msgstr "스코프가 너무 많습니다(최대 32개)."
+
+#: invoices/models.py:741 invoices/models.py:1215 opportunity/models.py:520
+#: orders/models.py:169
+msgid "Total"
+msgstr "합계"
+
+#: invoices/models.py:452 invoices/models.py:983 invoices/models.py:1330
+#: invoices/models.py:1492 orders/models.py:75
+msgid "Total Amount"
+msgstr "총액"
+
+#: common/utils.py:354
+msgid "Trinidad and Tobago"
+msgstr "트리니다드 토바고"
+
+#: common/utils.py:355
+msgid "Tunisia"
+msgstr "튀니지"
+
+#: common/utils.py:356
+msgid "Turkey"
+msgstr "튀르키예"
+
+#: common/utils.py:357
+msgid "Turkmenistan"
+msgstr "투르크메니스탄"
+
+#: common/utils.py:358
+msgid "Turks and Caicos Islands"
+msgstr "터크스 케이커스 제도"
+
+#: webhooks/views.py:286
+msgid "Turn the webhook on before redelivering."
+msgstr "다시 전송하기 전에 웹훅을 켜 주세요."
+
+#: webhooks/views.py:207
+msgid "Turn the webhook on before sending a test."
+msgstr "테스트를 보내기 전에 웹훅을 켜 주세요."
+
+#: webforms/serializers.py:545
+msgid "Turnstile needs both a site key and a secret. Verification fails closed, so a half-configured captcha rejects every submission."
+msgstr "Turnstile에는 사이트 키와 시크릿이 모두 필요합니다. 검증은 실패 시 차단되므로, 한쪽만 설정된 캡차는 모든 제출을 거부합니다."
+
+#: common/utils.py:359
+msgid "Tuvalu"
+msgstr "투발루"
+
+#: common/import_mapping.py:108
+#, python-format
+msgid "Two columns are set to %(value)s; choose one."
+msgstr "열 두 개가 %(value)s(으)로 설정되어 있습니다. 하나만 선택하세요."
+
+#: opportunity/models.py:207
+msgid "Type"
+msgstr "유형"
+
+#: common/utils.py:393
+msgid "USD, Dollar"
+msgstr "USD, 달러"
+
+#: common/utils.py:360
+msgid "Uganda"
+msgstr "우간다"
+
+#: common/utils.py:361
+msgid "Ukraine"
+msgstr "우크라이나"
+
+#: invoices/models.py:711 invoices/models.py:1188 invoices/models.py:1431
+#: opportunity/models.py:502 orders/models.py:164
+msgid "Unit Price"
+msgstr "단가"
+
+#: invoices/serializer.py:373
+msgid "Unit price cannot be negative."
+msgstr "단가는 음수일 수 없습니다."
+
+#: common/utils.py:362
+msgid "United Arab Emirates"
+msgstr "아랍에미리트"
+
+#: common/utils.py:131
+msgid "United Kingdom"
+msgstr "영국"
+
+#: common/utils.py:363
+msgid "United States"
+msgstr "미국"
+
+#: common/utils.py:364
+msgid "United States Minor Outlying Islands"
+msgstr "미국령 군소 제도"
+
+#: automation/validation.py:203
+#, python-format
+msgid "Unknown %(noun)s: %(choices)s."
+msgstr "알 수 없는 %(noun)s: %(choices)s."
+
+#: automation/validation.py:368
+msgid "Unknown action."
+msgstr "알 수 없는 작업입니다."
+
+#: common/views/app_views.py:42
+msgid "Unknown app."
+msgstr "알 수 없는 앱입니다."
+
+#: common/views/audit_log_views.py:192
+msgid "Unknown event type."
+msgstr "알 수 없는 이벤트 유형입니다."
+
+#: webhooks/serializers.py:102
+#, python-format
+msgid "Unknown event: %(choices)s."
+msgstr "알 수 없는 이벤트: %(choices)s."
+
+#: cases/services/csv_import.py:230 contacts/services/csv_import.py:424
+#: leads/csv_import.py:303
+#, python-format
+msgid "Unknown header(s): %(choices)s"
+msgstr "알 수 없는 헤더: %(choices)s"
+
+#: common/module_settings.py:63
+#, python-format
+msgid "Unknown module: \"%(key)s\"."
+msgstr "알 수 없는 모듈: \"%(key)s\"."
+
+#: common/views/pack_views.py:128
+msgid "Unknown pack."
+msgstr "알 수 없는 팩입니다."
+
+#: automation/objects.py:197
+#, python-format
+msgid "Unknown people: %(who)s"
+msgstr "알 수 없는 사람: %(who)s"
+
+#: common/scopes.py:264
+#, python-format
+msgid "Unknown scope action %(action)s. Use 'read' or 'write'."
+msgstr "알 수 없는 스코프 작업 %(action)s입니다. 'read' 또는 'write'를 사용하세요."
+
+#: common/scopes.py:260
+#, python-format
+msgid "Unknown scope resource %(resource)s."
+msgstr "알 수 없는 스코프 리소스 %(resource)s입니다."
+
+#: cases/portal_views.py:157
+msgid "Unknown status."
+msgstr "알 수 없는 상태입니다."
+
+#: cases/unmerge_views.py:79
+msgid "Unmerge metadata is missing for this ticket (it was merged before unmerge tracking was added). Please restore manually."
+msgstr "이 티켓에는 병합 해제 메타데이터가 없습니다(병합 해제 추적이 추가되기 전에 병합되었습니다). 수동으로 복원해 주세요."
+
+#: cases/bulk_views.py:164
+#, python-format
+msgid "Unsupported fields: %(sorted)s"
+msgstr "지원되지 않는 필드: %(sorted)s"
+
+#: common/utils.py:365
+msgid "Uruguay"
+msgstr "우루과이"
+
+#: invoices/serializer.py:264
+msgid "Use a six digit hex colour, for example #3B82F6."
+msgstr "6자리 16진수 색상 코드를 사용하세요(예: #3B82F6)."
+
+#: leads/intake_presets.py:185
+#, python-format
+msgid "Use at most %(mapping_max_rows)s rows."
+msgstr "최대 %(mapping_max_rows)s행까지만 사용할 수 있습니다."
+
+#: common/validators.py:319
+#, python-format
+msgid "Use between %(help_center_slug_min)s and %(help_center_slug_max)s characters."
+msgstr "%(help_center_slug_min)s~%(help_center_slug_max)s자로 입력하세요."
+
+#: common/validators.py:348
+msgid "Use letters, numbers, hyphens and underscores only."
+msgstr "영문자, 숫자, 하이픈, 밑줄만 사용할 수 있습니다."
+
+#: common/validators.py:329
+msgid "Use lowercase letters, numbers and single hyphens, not starting or ending with a hyphen."
+msgstr "영문 소문자, 숫자, 하이픈 하나만 사용할 수 있으며 하이픈으로 시작하거나 끝날 수 없습니다."
+
+#: contacts/services/csv_import.py:820
+msgid "Use yes/no, true/false, or 1/0"
+msgstr "yes/no, true/false 또는 1/0을 사용하세요."
+
+#: common/views/auth_views.py:119 common/views/auth_views.py:505
+msgid "User account is disabled"
+msgstr "사용자 계정이 비활성화되었습니다."
+
+#: common/views/user_views.py:182
+msgid "User already in organization"
+msgstr "이 사용자는 이미 조직에 속해 있습니다."
+
+#: common/views/user_views.py:533
+msgid "User company does not match with header...."
+msgstr "사용자의 회사가 헤더와 일치하지 않습니다."
+
+#: common/views/user_views.py:453
+msgid "User company doesnot match with header...."
+msgstr "사용자의 회사가 헤더와 일치하지 않습니다."
+
+#: common/views/auth_views.py:758
+msgid "User does not have access to this organization"
+msgstr "이 사용자에게는 이 조직에 대한 접근 권한이 없습니다."
+
+#: common/views/auth_views.py:559
+msgid "User not found"
+msgstr "사용자를 찾을 수 없습니다."
+
+#: common/utils.py:366
+msgid "Uzbekistan"
+msgstr "우즈베키스탄"
+
+#: common/utils.py:367
+msgid "Vanuatu"
+msgstr "바누아투"
+
+#: common/utils.py:368
+msgid "Venezuela"
+msgstr "베네수엘라"
+
+#: common/utils.py:369
+msgid "Viet Nam"
+msgstr "베트남"
+
+#: invoices/models.py:475 invoices/models.py:995
+msgid "Viewed At"
+msgstr "열람 일시"
+
+#: common/utils.py:370
+msgid "Virgin Islands, British"
+msgstr "영국령 버진아일랜드"
+
+#: common/utils.py:371
+msgid "Virgin Islands, U.S."
+msgstr "미국령 버진아일랜드"
+
+#: cases/models.py:616 leads/models.py:377 tasks/models.py:271
+msgid "WIP Limit"
+msgstr "WIP 제한"
+
+#: common/utils.py:372
+msgid "Wallis and Futuna"
+msgstr "왈리스 푸투나"
+
+#: opportunity/models.py:146
+msgid "Warning Days"
+msgstr "경고 일수"
+
+#: accounts/models.py:34 leads/models.py:68
+msgid "Website"
+msgstr "웹사이트"
+
+#: common/utils.py:373
+msgid "Western Sahara"
+msgstr "서사하라"
+
+#: leads/models.py:102
+msgid "Win Probability %"
+msgstr "수주 확률(%)"
+
+#: cases/portal_serializers.py:140
+msgid "Write a message before sending."
+msgstr "발송하기 전에 메시지를 작성하세요."
+
+#: common/utils.py:374
+msgid "Yemen"
+msgstr "예멘"
+
+#: cases/time_views.py:327
+msgid "You already have a running timer."
+msgstr "이미 실행 중인 타이머가 있습니다."
+
+#: common/saved_views.py:377 common/saved_views.py:389
+msgid "You already have a view with this name for this list."
+msgstr "이 목록에 같은 이름의 보기가 이미 있습니다."
+
+#: cases/approval_views.py:512 cases/approval_views.py:584
+msgid "You are not an approver for this rule."
+msgstr "이 규칙의 승인자가 아닙니다."
+
+#: common/saved_views.py:371
+#, python-format
+msgid "You can save at most %(max_views_per_list)s views for one list."
+msgstr "하나의 목록에는 보기를 최대 %(max_views_per_list)s개까지 저장할 수 있습니다."
+
+#: cases/approval_views.py:522
+msgid "You cannot approve your own request; another approver must decide it."
+msgstr "본인의 요청은 승인할 수 없습니다. 다른 승인자가 결정해야 합니다."
+
+#: cases/approval_views.py:593
+msgid "You cannot reject your own request; another approver must decide it."
+msgstr "본인의 요청은 거부할 수 없습니다. 다른 승인자가 결정해야 합니다."
+
+#: accounts/views.py:724 cases/access.py:43 cases/kb_access.py:44
+#: common/portal_auth.py:152 common/views/document_views.py:300
+#: common/views/document_views.py:501
+#: opportunity/views/opportunity_views.py:561 projects/views.py:317
+#: tasks/access.py:42
+msgid "You do not have Permission to perform this action"
+msgstr "이 작업을 수행할 권한이 없습니다."
+
+#: cases/views.py:1068 common/views/user_views.py:644
+#: leads/views/lead_interactions.py:146
+#: opportunity/views/opportunity_interactions.py:135
+msgid "You do not have permission to perform this action"
+msgstr "이 작업을 수행할 권한이 없습니다."
+
+#: tasks/views/task_views.py:707 tasks/views/task_views.py:746
+#: tasks/views/task_views.py:775 tasks/views/task_views.py:821
+msgid "You don't have Permission to perform this action"
+msgstr "이 작업을 수행할 권한이 없습니다."
+
+#: accounts/views.py:1175 contacts/views.py:1054
+msgid "You don't have permission to delete this Attachment"
+msgstr "이 첨부 파일을 삭제할 권한이 없습니다."
+
+#: accounts/views.py:1075 accounts/views.py:1106 contacts/views.py:928
+#: contacts/views.py:967
+msgid "You don't have permission to edit this Comment"
+msgstr "이 댓글을 편집할 권한이 없습니다."
+
+#: accounts/views.py:1127 contacts/views.py:996
+#: leads/views/lead_interactions.py:77 leads/views/lead_interactions.py:116
+#: leads/views/lead_interactions.py:194
+msgid "You don't have permission to perform this action"
+msgstr "이 작업을 수행할 권한이 없습니다."
+
+#: cases/views.py:1000 cases/views.py:1039 cases/views.py:1130
+#: common/views/team_views.py:144 common/views/team_views.py:171
+#: common/views/team_views.py:214 common/views/team_views.py:243
+#: common/views/team_views.py:287 common/views/team_views.py:329
+#: contacts/views.py:754 opportunity/views/opportunity_interactions.py:67
+#: opportunity/views/opportunity_interactions.py:106
+#: opportunity/views/opportunity_interactions.py:192
+msgid "You don't have permission to perform this action."
+msgstr "이 작업을 수행할 권한이 없습니다."
+
+#: leads/views/lead_interactions.py:290
+msgid "You don't have permission, please contact the admin!."
+msgstr "권한이 없습니다. 관리자에게 문의하세요."
+
+#: common/views/duplicate_views.py:248
+msgid "You may not delete the record being merged away, so you cannot merge it."
+msgstr "병합으로 제거될 레코드를 삭제할 권한이 없으므로 병합할 수 없습니다."
+
+#: cases/merge_views.py:193
+msgid "You must be an admin, or the creator of both tickets, to merge them."
+msgstr "티켓을 병합하려면 관리자이거나 두 티켓의 작성자여야 합니다."
+
+#: cases/unmerge_views.py:107
+msgid "You must be an admin, or the creator of both tickets, to unmerge them."
+msgstr "티켓 병합을 해제하려면 관리자이거나 두 티켓의 작성자여야 합니다."
+
+#: cases/merge_views.py:92
+msgid "You must be an admin, or the creator of this ticket, to merge it."
+msgstr "이 티켓을 병합하려면 관리자이거나 이 티켓의 작성자여야 합니다."
+
+#: common/permissions.py:140
+msgid "You must be an organization administrator to perform this action."
+msgstr "이 작업을 수행하려면 조직 관리자여야 합니다."
+
+#: common/middleware/get_company.py:292
+msgid "You no longer have access to this organization. Please login again."
+msgstr "더 이상 이 조직에 접근할 수 없습니다. 다시 로그인하세요."
+
+#: invoices/public_views.py:535
+msgid "Your name and email are required to accept this estimate."
+msgstr "이 견적서를 수락하려면 이름과 이메일이 필요합니다."
+
+#: common/utils.py:406
+msgid "ZAR, Rand"
+msgstr "ZAR, 랜드"
+
+#: common/utils.py:375
+msgid "Zambia"
+msgstr "잠비아"
+
+#: common/utils.py:376
+msgid "Zimbabwe"
+msgstr "짐바브웨"
+
+#: common/serializer.py:634
+#, python-format
+msgid "a %(target_model)s field with key %(key)s already exists"
+msgstr "키가 %(key)s인 %(target_model)s 필드가 이미 있습니다."
+
+#: cases/analytics.py:765
+msgid "agents drilldown requires a bucket=<profile_id>"
+msgstr "에이전트 드릴다운에는 bucket=<profile_id>가 필요합니다."
+
+#: cases/analytics.py:754
+msgid "backlog drilldown requires a bucket=YYYY-MM-DD"
+msgstr "백로그 드릴다운에는 bucket=YYYY-MM-DD가 필요합니다."
+
+#: cases/time_views.py:233
+msgid "billable must be 'true' or 'false'."
+msgstr "billable은 'true' 또는 'false'여야 합니다."
+
+#: cases/serializer.py:1283
+msgid "by_team strategy requires target_team_id."
+msgstr "by_team 방식에는 target_team_id가 필요합니다."
+
+#: cases/routing_views.py:275
+msgid "case_id is required"
+msgstr "case_id가 필요합니다."
+
+#: macros/views.py:326 macros/views.py:422
+msgid "case_id is required."
+msgstr "case_id가 필요합니다."
+
+#: cases/serializer.py:1237
+msgid "conditions must be a list of objects."
+msgstr "conditions는 객체 목록이어야 합니다."
+
+#: cases/serializer.py:1242
+#, python-format
+msgid "conditions[%(i)s] must be an object."
+msgstr "conditions[%(i)s]는 객체여야 합니다."
+
+#: cases/serializer.py:1254
+#, python-format
+msgid "conditions[%(i)s].field %(field)s is not supported."
+msgstr "conditions[%(i)s].field %(field)s은(는) 지원되지 않습니다."
+
+#: cases/serializer.py:1248
+#, python-format
+msgid "conditions[%(i)s].field is required."
+msgstr "conditions[%(i)s].field가 필요합니다."
+
+#: cases/serializer.py:1259
+#, python-format
+msgid "conditions[%(i)s].op %(op)s is not supported."
+msgstr "conditions[%(i)s].op %(op)s은(는) 지원되지 않습니다."
+
+#: cases/serializer.py:1271
+#, python-format
+msgid "conditions[%(i)s].value %(exc)s."
+msgstr "conditions[%(i)s].value %(exc)s."
+
+#: cases/serializer.py:1264
+#, python-format
+msgid "conditions[%(i)s].value is required."
+msgstr "conditions[%(i)s].value가 필요합니다."
+
+#: common/models.py:49
+msgid "email address"
+msgstr "이메일 주소"
+
+#: cases/time_views.py:248 cases/time_views.py:622
+msgid "end must be on or after start."
+msgstr "end는 start와 같거나 그 이후여야 합니다."
+
+#: cases/serializer.py:1398 cases/serializer.py:1442
+msgid "ended_at must be on or after started_at."
+msgstr "ended_at은 started_at과 같거나 그 이후여야 합니다."
+
+#: invoices/api_views.py:3317
+msgid "entry_ids must be a non-empty list."
+msgstr "entry_ids는 비어 있지 않은 목록이어야 합니다."
+
+#: common/serializer.py:1605
+msgid "expires_at must be in the future."
+msgstr "expires_at은 미래 시점이어야 합니다."
+
+#: cases/bulk_views.py:155
+msgid "fields required"
+msgstr "fields가 필요합니다."
+
+#: cases/time_reports.py:130
+#, python-format
+msgid "group_by must be one of %(choices)s, not %(group_by)s."
+msgstr "group_by는 %(choices)s 중 하나여야 합니다(%(group_by)s은(는) 사용할 수 없습니다)."
+
+#: cases/services/billing.py:64 invoices/api_views.py:3279
+#, python-format
+msgid "group_by must be one of %(choices)s."
+msgstr "group_by는 %(choices)s 중 하나여야 합니다."
+
+#: cases/serializer.py:1403 cases/serializer.py:1447
+msgid "hourly_rate cannot be negative."
+msgstr "hourly_rate는 음수일 수 없습니다."
+
+#: cases/bulk_views.py:150 cases/bulk_views.py:298
+msgid "ids required"
+msgstr "ids가 필요합니다."
+
+#: cases/routing.py:74
+#, python-format
+msgid "is not a supported pattern: %(detail)s"
+msgstr "지원되지 않는 패턴입니다: %(detail)s"
+
+#: common/custom_fields.py:236
+msgid "is required"
+msgstr "필수입니다."
+
+#: common/serializer.py:596
+msgid "key is required"
+msgstr "key가 필요합니다."
+
+#: common/serializer.py:599
+msgid "key must be a lowercase slug starting with a letter (a-z, 0-9, _)"
+msgstr "key는 영문 소문자로 시작하는 슬러그(a-z, 0-9, _)여야 합니다."
+
+#: tasks/serializer.py:574
+#, python-format
+msgid "maps_to_status must be one of %(choices)s, or empty."
+msgstr "maps_to_status는 %(choices)s 중 하나이거나 비어 있어야 합니다."
+
+#: common/custom_fields.py:130 common/custom_fields.py:131
+msgid "must be a YYYY-MM-DD date"
+msgstr "YYYY-MM-DD 형식의 날짜여야 합니다."
+
+#: common/custom_fields.py:121
+msgid "must be a boolean"
+msgstr "불리언 값이어야 합니다."
+
+#: common/custom_fields.py:106 common/custom_fields.py:109
+msgid "must be a number"
+msgstr "숫자여야 합니다."
+
+#: common/custom_fields.py:179
+msgid "must be an object"
+msgstr "객체여야 합니다."
+
+#: cases/routing.py:64
+#, python-format
+msgid "must be at most %(max_pattern_length)s characters"
+msgstr "최대 %(max_pattern_length)s자까지 가능합니다."
+
+#: common/custom_fields.py:224
+#, python-format
+msgid "must be one of %(sorted)s"
+msgstr "다음 중 하나여야 합니다: %(sorted)s"
+
+#: cases/routing.py:61
+msgid "must be text"
+msgstr "텍스트여야 합니다."
+
+#: common/custom_fields.py:86
+msgid "must not contain null characters"
+msgstr "null 문자를 포함할 수 없습니다."
+
+#: common/models.py:50
+msgid "name"
+msgstr "이름"
+
+#: cases/analytics_views.py:512
+msgid "only fmt=csv is supported"
+msgstr "fmt=csv만 지원됩니다."
+
+#: macros/views.py:406
+#, python-format
+msgid "only must be a list of: %(actions)s."
+msgstr "only는 다음 중 하나로 이루어진 목록이어야 합니다: %(actions)s."
+
+#: common/custom_fields.py:37
+msgid "options is only valid for dropdown fields"
+msgstr "options는 드롭다운 필드에서만 사용할 수 있습니다."
+
+#: common/views/auth_views.py:734
+msgid "org_id is required"
+msgstr "org_id가 필요합니다."
+
+#: common/views/auth_views.py:741
+msgid "org_id must be a valid UUID"
+msgstr "org_id는 올바른 UUID여야 합니다."
+
+#: common/serializer.py:701
+msgid "organization name should not contain any special characters"
+msgstr "조직 이름에는 특수 문자를 사용할 수 없습니다."
+
+#: tasks/models.py:310
+msgid "priority"
+msgstr "우선순위"
+
+#: cases/csat_views.py:209
+#, python-format
+msgid "rating must be %(csat_rating_min)s..%(csat_rating_max)s"
+msgstr "rating은 %(csat_rating_min)s~%(csat_rating_max)s이어야 합니다."
+
+#: cases/csat_views.py:196
+#, python-format
+msgid "rating must be an integer %(csat_rating_min)s-%(csat_rating_max)s"
+msgstr "rating은 %(csat_rating_min)s~%(csat_rating_max)s 사이의 정수여야 합니다."
+
+#: cases/serializer.py:750
+#, python-format
+msgid "reopen_to_status must be one of %(non_terminal_statuses)s"
+msgstr "reopen_to_status는 %(non_terminal_statuses)s 중 하나여야 합니다."
+
+#: cases/serializer.py:758
+msgid "reopen_window_days must be between 1 and 365"
+msgstr "reopen_window_days는 1에서 365 사이여야 합니다."
+
+#: macros/views.py:143
+msgid "scope must be 'org' or 'personal'."
+msgstr "scope는 'org' 또는 'personal'이어야 합니다."
+
+#: common/serializer.py:1587
+msgid "scopes must be a list of strings."
+msgstr "scopes는 문자열 목록이어야 합니다."
+
+#: cases/views.py:1180
+msgid "solution_id required"
+msgstr "solution_id가 필요합니다."
+
+#: common/models.py:55
+msgid "staff status"
+msgstr "스태프 권한"
+
+#: tasks/models.py:309
+msgid "status"
+msgstr "상태"
+
+#: common/views/settings_views.py:53
+msgid "tags must be a list of tag names."
+msgstr "tags는 태그 이름 목록이어야 합니다."
+
+#: tasks/models.py:308
+msgid "title"
+msgstr "제목"
+
+#: cases/analytics.py:721
+#, python-format
+msgid "unknown frt bucket: %(bucket)s"
+msgstr "알 수 없는 frt 버킷: %(bucket)s"
+
+#: cases/analytics.py:777
+#, python-format
+msgid "unknown metric: %(metric)s"
+msgstr "알 수 없는 지표: %(metric)s"
+
+#: cases/analytics.py:746
+#, python-format
+msgid "unknown sla bucket: %(bucket)s"
+msgstr "알 수 없는 sla 버킷: %(bucket)s"
+
+#: common/custom_fields.py:139
+#, python-format
+msgid "unsupported field_type %(field_type)s"
+msgstr "지원되지 않는 field_type %(field_type)s입니다."
+
+#: leads/views/lead_views.py:1188
+msgid "you don't have permission to delete this lead"
+msgstr "이 리드를 삭제할 권한이 없습니다."
+

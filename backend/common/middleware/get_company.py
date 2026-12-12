@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from common import ratelimit, scopes
 from common.models import Org, Profile
@@ -40,7 +41,7 @@ def _over_allowance(org, credential_key):
     if wait is None:
         return None
     response = JsonResponse(
-        {"detail": "Too many requests. Try again later."}, status=429
+        {"detail": _("Too many requests. Try again later.")}, status=429
     )
     response["Retry-After"] = str(max(1, wait))
     return response
@@ -175,11 +176,11 @@ class GetProfileAndOrg:
         # /api/portal/, and refusing it here is what makes that something a
         # future view cannot opt out of by accident.
         if not request.path.startswith("/api/portal/"):
-            return False, _denied("This credential is not valid for this endpoint.")
+            return False, _denied(_("This credential is not valid for this endpoint."))
 
         org = Org.objects.filter(id=claims["org_id"], is_active=True).first()
         if org is None:
-            return False, _denied("Organization context is required.")
+            return False, _denied(_("Organization context is required."))
 
         request.org = org
         return True, None
@@ -288,8 +289,10 @@ class GetProfileAndOrg:
                     org_id,
                 )
                 raise PermissionDenied(
-                    "You no longer have access to this organization. "
-                    "Please login again."
+                    _(
+                        "You no longer have access to this organization. "
+                        "Please login again."
+                    )
                 ) from exc
 
         except (IndexError, KeyError) as e:
@@ -329,8 +332,10 @@ class GetProfileAndOrg:
         if not getattr(settings, "ORG_API_KEY_AUTH_ENABLED", True):
             logger.warning("Organization API key auth is disabled; refusing request")
             return _denied(
-                "Organization API key authentication is disabled on this "
-                "deployment. Use a personal access token."
+                _(
+                    "Organization API key authentication is disabled on this "
+                    "deployment. Use a personal access token."
+                )
             )
 
         try:

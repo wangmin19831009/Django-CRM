@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -63,7 +64,7 @@ class OpportunityCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to perform this action.",
+                "errors": _("You don't have permission to perform this action."),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -102,7 +103,7 @@ class OpportunityCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to perform this action.",
+                "errors": _("You don't have permission to perform this action."),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -131,7 +132,7 @@ class OpportunityCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You do not have permission to perform this action",
+                "errors": _("You do not have permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -188,7 +189,7 @@ class OpportunityAttachmentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to perform this action.",
+                "errors": _("You don't have permission to perform this action."),
             },
             status=status.HTTP_403_FORBIDDEN,
         )

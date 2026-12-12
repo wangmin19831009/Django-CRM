@@ -3,6 +3,7 @@ import json
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import (
     extend_schema,
     inline_serializer,
@@ -750,7 +751,7 @@ class ContactDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": "You don't have permission to perform this action.",
+                    "errors": _("You don't have permission to perform this action."),
                 },
                 status=status.HTTP_403_FORBIDDEN,
             )
@@ -924,7 +925,7 @@ class ContactCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to edit this Comment",
+                "errors": _("You don't have permission to edit this Comment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -963,7 +964,7 @@ class ContactCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to edit this Comment",
+                "errors": _("You don't have permission to edit this Comment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -992,7 +993,7 @@ class ContactCommentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to perform this action",
+                "errors": _("You don't have permission to perform this action"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )
@@ -1050,7 +1051,7 @@ class ContactAttachmentView(APIView):
         return Response(
             {
                 "error": True,
-                "errors": "You don't have permission to delete this Attachment",
+                "errors": _("You don't have permission to delete this Attachment"),
             },
             status=status.HTTP_403_FORBIDDEN,
         )

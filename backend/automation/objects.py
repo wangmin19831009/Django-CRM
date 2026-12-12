@@ -15,6 +15,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from common.models import CustomFieldDefinition, Profile
@@ -193,7 +194,7 @@ class Adapter:
                     is_active=True,
                 )[:1]
             )
-        raise ValueError(f"Unknown people: {who!r}")
+        raise ValueError(_("Unknown people: %(who)s") % {"who": repr(who)})
 
     def task_parent(self, record) -> dict:
         return {}
@@ -214,7 +215,11 @@ class Adapter:
         field keys asked for, which it merges over that row, so a value
         changed since `record` was loaded stands.
         """
-        cannot_edit = {"detail": [f"Cannot edit this {self.entry.label.lower()}."]}
+        cannot_edit = {
+            "detail": [
+                _("Cannot edit this %(lower)s.") % {"lower": self.entry.label.lower()}
+            ]
+        }
         if (
             not actor.is_active
             or record.org_id != actor.org_id

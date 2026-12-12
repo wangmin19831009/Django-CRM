@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.db.models import Case, CharField, F, Q, Value, When
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -110,7 +111,7 @@ class SalesGoalListView(APIView, CappedLimitOffsetPagination):
     def post(self, request, *args, **kwargs):
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can create goals."},
+                {"error": True, "errors": _("Only admins can create goals.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -151,7 +152,7 @@ class SalesGoalDetailView(APIView):
     @staticmethod
     def _not_found():
         return Response(
-            {"error": True, "errors": "Goal not found."},
+            {"error": True, "errors": _("Goal not found.")},
             status=status.HTTP_404_NOT_FOUND,
         )
 
@@ -170,7 +171,7 @@ class SalesGoalDetailView(APIView):
             return self._not_found()
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can update goals."},
+                {"error": True, "errors": _("Only admins can update goals.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         serializer = SalesGoalCreateSerializer(
@@ -194,7 +195,7 @@ class SalesGoalDetailView(APIView):
             return self._not_found()
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can delete goals."},
+                {"error": True, "errors": _("Only admins can delete goals.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
         goal.delete()

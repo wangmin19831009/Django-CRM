@@ -3,6 +3,7 @@ from unittest.mock import patch
 import pytest
 from django.db import connection
 from django.http import JsonResponse
+from django.utils import translation
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
 from rest_framework_simplejwt.tokens import AccessToken
 
@@ -188,6 +189,13 @@ def test_drf_errors_and_server_error(call):
         return_value=JsonResponse({"detail": "internal data"}, status=500),
     ):
         assert error(call("crm_list_leads")) == "CRM request failed."
+
+
+def test_internal_request_uses_english(member):
+    with translation.override("zh-hans"):
+        with pytest.raises(api.ApiError) as failure:
+            api.request(member, "POST", "tasks/", {"status": "New", "priority": "Low"})
+        assert str(failure.value) == "title: This field is required."
 
 
 @pytest.mark.postgres_only

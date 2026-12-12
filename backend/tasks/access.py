@@ -28,6 +28,8 @@ creator and grant itself delete.
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from django.http import Http404
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework.exceptions import PermissionDenied
 
 # Re-exported, not redefined, the same arrangement `cases.access` uses. This
@@ -37,7 +39,7 @@ from rest_framework.exceptions import PermissionDenied
 from common.permissions import is_org_admin  # noqa: F401
 from tasks.models import Task
 
-_DENIED = "You do not have Permission to perform this action"
+_DENIED = gettext_lazy("You do not have Permission to perform this action")
 
 
 def visible_tasks_qs(profile):
@@ -59,9 +61,9 @@ def get_task_or_404(profile, pk):
     try:
         task = Task.objects.filter(pk=pk, org=profile.org).first()
     except (DjangoValidationError, ValueError):
-        raise Http404("No such task.")
+        raise Http404(_("No such task."))
     if task is None:
-        raise Http404("No such task.")
+        raise Http404(_("No such task."))
     return task
 
 

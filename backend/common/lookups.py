@@ -25,6 +25,7 @@ is generic so the next detail view can use it without a fourteenth copy.
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
+from django.utils.translation import gettext as _
 
 
 def get_scoped_or_404(model, pk, org, **extra):
@@ -36,9 +37,13 @@ def get_scoped_or_404(model, pk, org, **extra):
     try:
         obj = model.objects.filter(pk=pk, org=org, **extra).first()
     except (DjangoValidationError, ValueError, TypeError):
-        raise Http404(f"No such {model._meta.verbose_name}.") from None
+        raise Http404(
+            _("No such %(verbose_name)s.") % {"verbose_name": model._meta.verbose_name}
+        ) from None
     if obj is None:
-        raise Http404(f"No such {model._meta.verbose_name}.")
+        raise Http404(
+            _("No such %(verbose_name)s.") % {"verbose_name": model._meta.verbose_name}
+        )
     return obj
 
 

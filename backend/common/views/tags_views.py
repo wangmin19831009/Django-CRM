@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.db.models import Count, IntegerField, OuterRef, QuerySet, Subquery
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -137,7 +138,12 @@ def _non_text_error(params):
     for field in ("name", "color", "description"):
         if field in params and not isinstance(params[field], str):
             return Response(
-                {"error": True, "errors": {field: [f"{field} must be text."]}},
+                {
+                    "error": True,
+                    "errors": {
+                        field: [_("%(field)s must be text.") % {"field": field}]
+                    },
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
     return None
@@ -241,7 +247,7 @@ class TagsListView(APIView, CappedLimitOffsetPagination):
         # Admin only for create
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can create tags"},
+                {"error": True, "errors": _("Only admins can create tags")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -253,7 +259,7 @@ class TagsListView(APIView, CappedLimitOffsetPagination):
 
         if not name:
             return Response(
-                {"error": True, "errors": {"name": ["This field is required."]}},
+                {"error": True, "errors": {"name": [_("This field is required.")]}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         name_error = Tags.name_error(name)
@@ -289,7 +295,7 @@ class TagsListView(APIView, CappedLimitOffsetPagination):
             return Response(
                 {
                     "error": True,
-                    "errors": {"name": ["A tag with this name already exists."]},
+                    "errors": {"name": [_("A tag with this name already exists.")]},
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -344,7 +350,7 @@ class TagsDetailView(APIView):
             tag_obj = self.get_object(pk)
         except Tags.DoesNotExist:
             return Response(
-                {"error": True, "errors": "Tag not found."},
+                {"error": True, "errors": _("Tag not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
         return Response({"tag": TagsSerializer(tag_obj).data})
@@ -370,7 +376,7 @@ class TagsDetailView(APIView):
         # Admin only
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can update tags"},
+                {"error": True, "errors": _("Only admins can update tags")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -378,7 +384,7 @@ class TagsDetailView(APIView):
             tag_obj = self.get_object(pk)
         except Tags.DoesNotExist:
             return Response(
-                {"error": True, "errors": "Tag not found."},
+                {"error": True, "errors": _("Tag not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -390,7 +396,7 @@ class TagsDetailView(APIView):
 
         if not name:
             return Response(
-                {"error": True, "errors": {"name": ["This field is required."]}},
+                {"error": True, "errors": {"name": [_("This field is required.")]}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         name_error = Tags.name_error(name)
@@ -411,7 +417,7 @@ class TagsDetailView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": {"name": ["A tag with this name already exists."]},
+                    "errors": {"name": [_("A tag with this name already exists.")]},
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -461,7 +467,7 @@ class TagsDetailView(APIView):
         # Admin only
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can archive tags"},
+                {"error": True, "errors": _("Only admins can archive tags")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -469,7 +475,7 @@ class TagsDetailView(APIView):
             tag_obj = self.get_object(pk)
         except Tags.DoesNotExist:
             return Response(
-                {"error": True, "errors": "Tag not found."},
+                {"error": True, "errors": _("Tag not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -510,7 +516,7 @@ class TagsRestoreView(APIView):
         # Admin only
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can restore tags"},
+                {"error": True, "errors": _("Only admins can restore tags")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -518,7 +524,7 @@ class TagsRestoreView(APIView):
             tag_obj = Tags.objects.get(pk=pk, org=request.profile.org)
         except Tags.DoesNotExist:
             return Response(
-                {"error": True, "errors": "Tag not found."},
+                {"error": True, "errors": _("Tag not found.")},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
@@ -577,7 +583,7 @@ class TagsMergeView(APIView):
         """Merge the tag at `pk` into the tag named by `into` (admin only)."""
         if not may_configure(request.profile):
             return Response(
-                {"error": True, "errors": "Only admins can merge tags"},
+                {"error": True, "errors": _("Only admins can merge tags")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -593,7 +599,7 @@ class TagsMergeView(APIView):
         into = request.data.get("into")
         if not into:
             return Response(
-                {"error": True, "errors": {"into": ["This field is required."]}},
+                {"error": True, "errors": {"into": [_("This field is required.")]}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         target = get_scoped_or_404(Tags, into, org)
@@ -602,7 +608,7 @@ class TagsMergeView(APIView):
             return Response(
                 {
                     "error": True,
-                    "errors": {"into": ["A tag cannot merge into itself."]},
+                    "errors": {"into": [_("A tag cannot merge into itself.")]},
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -614,7 +620,7 @@ class TagsMergeView(APIView):
                 {
                     "error": True,
                     "errors": {
-                        "into": ["Restore that tag before merging records onto it."]
+                        "into": [_("Restore that tag before merging records onto it.")]
                     },
                 },
                 status=status.HTTP_400_BAD_REQUEST,

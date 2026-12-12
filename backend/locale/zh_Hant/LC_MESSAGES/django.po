@@ -1,0 +1,4837 @@
+# Chinese (Traditional) translations for BottleCRM.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the BottleCRM project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BottleCRM VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-12 14:05-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: zh_Hant\n"
+"Language-Team: zh_Hant <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: common/saved_views.py:233
+#, python-format
+msgid "\"%(module)s\" is not a valid choice."
+msgstr "「%(module)s」不是有效的選項。"
+
+#: cases/parent_views.py:417
+#, python-format
+msgid "%(count)s linked ticket under this one is not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
+msgid_plural "%(count)s linked tickets under this one are not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
+msgstr[0] "此工單下有 %(count)s 張關聯工單您無權關閉，因此未關閉任何工單。請單獨關閉此工單，或請管理員全部關閉。"
+
+#: cases/parent_views.py:444
+#, python-format
+msgid "%(count)s linked ticket under this one need an approval before closing (%(names)s), so nothing was closed."
+msgid_plural "%(count)s linked tickets under this one need an approval before closing (%(names)s), so nothing was closed."
+msgstr[0] "此工單下有 %(count)s 張關聯工單需要簽核後才能關閉（%(names)s），因此未關閉任何工單。"
+
+#: common/validators.py:107 common/validators.py:113
+#, python-format
+msgid "%(field)s must be a list of ids."
+msgstr "%(field)s必須是 ID 清單。"
+
+#: common/views/tags_views.py:144
+#, python-format
+msgid "%(field)s must be text."
+msgstr "%(field)s必須是文字。"
+
+#: common/serializer.py:609
+#, python-format
+msgid "%(frozen)s cannot be changed after creation"
+msgstr "%(frozen)s建立後無法修改"
+
+#: common/saved_views.py:276
+#, python-format
+msgid "%(key)s: a value can be at most %(max_value_length)s characters."
+msgstr "%(key)s：值最多 %(max_value_length)s 個字元。"
+
+#: common/saved_views.py:271
+#, python-format
+msgid "%(key)s: at most %(max_values_per_param)s values."
+msgstr "%(key)s：最多 %(max_values_per_param)s 個值。"
+
+#: common/saved_views.py:266
+#, python-format
+msgid "%(key)s: every value must be text."
+msgstr "%(key)s：每個值都必須是文字。"
+
+#: invoices/serializer.py:642
+#, python-format
+msgid "%(label)s not found, or you do not have access to it."
+msgstr "找不到%(label)s，或您沒有存取權限。"
+
+#: common/module_settings.py:176
+#, python-format
+msgid "%(module)s needs %(dependency)s. Switch %(dependency)s on first."
+msgstr "%(module)s需要%(dependency)s，請先啟用%(dependency)s。"
+
+#: common/module_settings.py:122
+#, python-format
+msgid "%(module)s still receives email at %(address)s. Switch that mailbox off first, so no email is lost."
+msgstr "%(module)s仍在透過 %(address)s 接收郵件。請先停用該信箱，以免遺失郵件。"
+
+#: common/module_settings.py:137
+#, python-format
+msgid "%(module)s still receives email at %(count)s mailboxes: %(addresses)s. Switch them off first, so no email is lost."
+msgstr "%(module)s仍在透過 %(count)s 個信箱接收郵件：%(addresses)s。請先將它們停用，以免遺失郵件。"
+
+#: common/module_settings.py:105
+#, python-format
+msgid "%(module)s still receives submissions from %(count)s published web forms: %(names)s. Unpublish them first, so no submission is lost."
+msgstr "%(module)s仍在接收來自 %(count)s 個已發布網頁表單的提交：%(names)s。請先取消發布，以免遺失提交內容。"
+
+#: common/module_settings.py:97
+#, python-format
+msgid "%(module)s still receives submissions from the published web form \"%(name)s\". Unpublish it first, so no submission is lost."
+msgstr "%(module)s仍在接收已發布網頁表單「%(name)s」的提交。請先取消發布，以免遺失提交內容。"
+
+#: common/modules.py:230
+#, python-format
+msgid "%(module_label)s is switched off for this organization."
+msgstr "目前組織已停用%(module_label)s。"
+
+#: webforms/views.py:261
+#, python-format
+msgid "%(module_off_message)s Switch it on before publishing this form."
+msgstr "%(module_off_message)s發布此表單前請先啟用。"
+
+#: common/module_settings.py:75 common/module_settings.py:132
+#, python-format
+msgid "%(names)s and %(count)s more"
+msgstr "%(names)s及其他 %(count)s 項"
+
+#: cases/serializer.py:1291
+#, python-format
+msgid "%(strategy)s strategy requires at least one target assignee."
+msgstr "「%(strategy)s」策略至少需要一位目標負責人。"
+
+#: common/module_deletes.py:113
+#, python-format
+msgid "%(subject)s has %(count)s %(plural)s. %(label)s is switched off, so switch it on to review them before deleting."
+msgstr "%(subject)s有 %(count)s 個%(plural)s。%(label)s已停用，請先啟用以便檢視，然後再刪除。"
+
+#: common/module_deletes.py:109
+#, python-format
+msgid "%(subject)s has 1 %(noun)s. %(label)s is switched off, so switch it on to review it before deleting."
+msgstr "%(subject)s有 1 個%(noun)s。%(label)s已停用，請先啟用以便檢視，然後再刪除。"
+
+#: common/validators.py:265
+#, python-format
+msgid "%(value)s is not a valid IANA timezone."
+msgstr "%(value)s不是有效的 IANA 時區。"
+
+#: contacts/services/csv_import.py:844
+#, python-format
+msgid "'%(assigned_email)s' is not a valid email"
+msgstr "「%(assigned_email)s」不是有效的電子郵件地址"
+
+#: contacts/services/csv_import.py:811
+#, python-format
+msgid "'%(country_raw)s' is not a known country code"
+msgstr "「%(country_raw)s」不是已知的國家代碼"
+
+#: opportunity/serializer.py:923
+#, python-format
+msgid "'%(deal_type)s' is not a deal type. Choose from: %(choices)s."
+msgstr "「%(deal_type)s」不是商機類型。請從以下選項中選擇：%(choices)s。"
+
+#: cases/services/csv_import.py:489 cases/services/csv_import.py:513
+#: contacts/services/csv_import.py:681
+#, python-format
+msgid "'%(email)s' is not a valid email"
+msgstr "「%(email)s」不是有效的電子郵件地址"
+
+#: webforms/serializers.py:442
+#, python-format
+msgid "'%(entry)s' has a path. An origin is only a scheme, host and optional port."
+msgstr "「%(entry)s」包含路徑。來源只能由通訊協定、主機和選填的連接埠組成。"
+
+#: webforms/serializers.py:432
+#, python-format
+msgid "'%(entry)s' is not a valid origin. Use a scheme and a host, for example https://example.com."
+msgstr "「%(entry)s」不是有效的來源。請使用通訊協定加主機，例如 https://example.com。"
+
+#: common/views/team_views.py:56
+#, python-format
+msgid "'%(i)s' is not a member of this organization."
+msgstr "「%(i)s」不是此組織的成員。"
+
+#: webforms/serializers.py:75
+#, python-format
+msgid "'%(value)s' is not a field a web form may collect."
+msgstr "「%(value)s」不是網頁表單可以收集的欄位。"
+
+#: cases/analytics_views.py:71
+#, python-format
+msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD or an ISO-8601 timestamp."
+msgstr "「%(value)s」不是有效的日期。請使用 YYYY-MM-DD 或 ISO-8601 時間戳記。"
+
+#: common/validators.py:180
+#, python-format
+msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD."
+msgstr "「%(value)s」不是有效的日期。請使用 YYYY-MM-DD。"
+
+#: common/validators.py:57
+#, python-format
+msgid "'%(value)s' is not a valid id."
+msgstr "「%(value)s」不是有效的 ID。"
+
+#: common/validators.py:213
+#, python-format
+msgid "'%(value)s' is not a valid number."
+msgstr "「%(value)s」不是有效的數字。"
+
+#: cases/analytics_views.py:97
+#, python-format
+msgid "'%(value)s' is not a whole number of days."
+msgstr "「%(value)s」不是整數天數。"
+
+#: common/validators.py:336
+#, python-format
+msgid "'%(value)s' is reserved. Choose another address."
+msgstr "「%(value)s」為保留位址，請選擇其他位址。"
+
+#: leads/serializer.py:249
+#, python-format
+msgid "A %(current)s lead cannot be changed back to '%(value)s'. The account, contact and opportunity created by the conversion are not removed, so the lead would reopen with duplicates already downstream of it."
+msgstr "狀態為%(current)s的潛在客戶不能改回「%(value)s」。轉換時建立的客戶、聯絡人和商機不會被刪除，潛在客戶重新開啟後會產生重複資料。"
+
+#: leads/views/kanban_views.py:340
+#, python-format
+msgid "A %(lead_status)s lead cannot be moved."
+msgstr "狀態為%(lead_status)s的潛在客戶無法移動。"
+
+#: webforms/serializers.py:519
+#, python-format
+msgid "A %(target)s form cannot collect a %(source)s field."
+msgstr "%(target)s表單無法收集%(source)s欄位。"
+
+#: cases/models.py:224 cases/parent_guards.py:54
+msgid "A case cannot be its own parent."
+msgstr "工單不能作為自己的上層。"
+
+#: automation/validation.py:282
+msgid "A change of people cannot set off a rule."
+msgstr "人員異動不能觸發規則。"
+
+#: tasks/views/board_views.py:416
+msgid "A column with this name already exists on this board."
+msgstr "此看板上已存在同名的欄。"
+
+#: contacts/services/csv_import.py:702
+msgid "A contact with this email already exists in your organization"
+msgstr "您的組織中已存在使用此電子郵件的聯絡人"
+
+#: contacts/services/csv_import.py:773
+msgid "A contact with this name already exists; add an email or phone to confirm it's a different person"
+msgstr "已存在同名的聯絡人；請新增電子郵件或電話，以確認是不同的人"
+
+#: contacts/services/csv_import.py:743
+msgid "A contact with this phone number already exists in your organization"
+msgstr "您的組織中已存在使用此電話號碼的聯絡人"
+
+#: leads/views/duplicate_views.py:58
+msgid "A converted lead cannot be merged."
+msgstr "已轉換的潛在客戶不能合併。"
+
+#: automation/validation.py:270
+msgid "A created trigger takes no field."
+msgstr "「已建立」觸發條件不需要欄位。"
+
+#: automation/validation.py:272
+msgid "A created trigger takes no value."
+msgstr "「已建立」觸發條件不需要值。"
+
+#: invoices/serializer.py:1717
+msgid "A custom frequency needs an interval in days. Without one the schedule would bill monthly."
+msgstr "自訂頻率需要設定以天為單位的間隔，否則排程將按月開立發票。"
+
+#: opportunity/serializer.py:450
+msgid "A deal cannot be closed without the date it closed on."
+msgstr "關閉商機時必須填寫成交日期。"
+
+#: invoices/models.py:108
+msgid "A deposit must be more than 0% and at most 100%."
+msgstr "訂金必須大於 0% 且不超過 100%。"
+
+#: invoices/serializer.py:395 invoices/serializer.py:592
+msgid "A discount cannot be negative."
+msgstr "折扣不能為負數。"
+
+#: invoices/serializer.py:406
+msgid "A discount cannot exceed the line's amount."
+msgstr "折扣不能超過該行金額。"
+
+#: invoices/serializer.py:615
+msgid "A discount cannot exceed the subtotal."
+msgstr "折扣不能超過小計。"
+
+#: webforms/serializers.py:94
+msgid "A field must name exactly one of a lead field, a ticket field or a custom field."
+msgstr "欄位必須且只能指定潛在客戶欄位、工單欄位或自訂欄位其中之一。"
+
+#: cases/serializer.py:977
+msgid "A generated address cannot be changed."
+msgstr "自動產生的位址無法修改。"
+
+#: opportunity/serializer.py:978
+msgid "A goal belongs to a person or to a team, not to both."
+msgstr "目標只能屬於個人或團隊，不能同時屬於兩者。"
+
+#: leads/csv_import.py:463
+#, python-format
+msgid "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
+msgstr "潛在客戶不能以「%(status)s」狀態匯入。請先匯入，再轉換，系統會一併建立客戶、聯絡人和商機。"
+
+#: leads/updates.py:26
+msgid "A lead is converted from its page, not by an edit."
+msgstr "潛在客戶須在其頁面中轉換，無法透過編輯轉換。"
+
+#: leads/csv_import.py:440
+msgid "A lead needs a first name, last name or title"
+msgstr "潛在客戶需要名字、姓氏或標題"
+
+#: leads/csv_import.py:413
+msgid "A lead needs a first or last name"
+msgstr "潛在客戶需要名字或姓氏"
+
+#: leads/views/lead_views.py:474
+msgid "A lead with these details already exists."
+msgstr "已存在具有這些資訊的潛在客戶。"
+
+#: leads/csv_import.py:414
+msgid "A lead with this email already exists"
+msgstr "已存在使用此電子郵件的潛在客戶"
+
+#: leads/views/lead_views.py:463
+msgid "A lead with this email already exists in your organization."
+msgstr "您的組織中已存在使用此電子郵件的潛在客戶。"
+
+#: leads/csv_import.py:712
+msgid "A lead with this name already exists; add an email or phone to confirm it's a different person"
+msgstr "已存在同名的潛在客戶；請新增電子郵件或電話，以確認是不同的人"
+
+#: leads/csv_import.py:709
+msgid "A lead with this phone number already exists in your organization"
+msgstr "您的組織中已存在使用此電話號碼的潛在客戶"
+
+#: invoices/serializer.py:511
+msgid "A line item references a product from another organization."
+msgstr "明細行引用了其他組織的產品。"
+
+#: macros/serializers.py:152
+msgid "A macro needs a body, an action, or both."
+msgstr "巨集需要內文、動作，或兩者兼具。"
+
+#: cases/serializer.py:995
+#, python-format
+msgid "A mailbox with address %(value)s already exists for this org."
+msgstr "此組織中已存在位址為 %(value)s 的信箱。"
+
+#: cases/models.py:249
+msgid "A merged case cannot be linked under a parent."
+msgstr "已合併的工單不能連結到上層工單之下。"
+
+#: invoices/serializer.py:400 invoices/serializer.py:597
+msgid "A percentage discount cannot exceed 100."
+msgstr "百分比折扣不能超過 100。"
+
+#: opportunity/serializer.py:759
+msgid "A pipeline needs a name."
+msgstr "銷售管道需要名稱。"
+
+#: opportunity/serializer.py:765
+msgid "A pipeline with this name exists."
+msgstr "已存在同名的銷售管道。"
+
+#: projects/serializer.py:395
+msgid "A project needs a name."
+msgstr "專案需要名稱。"
+
+#: common/views/duplicate_views.py:211
+msgid "A record cannot be merged into itself."
+msgstr "記錄不能合併到自身。"
+
+#: automation/validation.py:401
+msgid "A rule cannot set this field."
+msgstr "規則無法設定此欄位。"
+
+#: automation/validation.py:251
+msgid "A rule cannot set this option."
+msgstr "規則無法設定此選項。"
+
+#: accounts/views.py:1253
+msgid "A scheduled email needs a date and time."
+msgstr "排程郵件需要設定日期和時間。"
+
+#: common/scopes.py:247
+msgid "A scope cannot be empty."
+msgstr "範圍不能為空。"
+
+#: leads/views/source_views.py:24
+msgid "A source with this name already exists."
+msgstr "已存在同名的來源。"
+
+#: leads/serializer.py:455
+msgid "A stage cannot convert a lead. Convert it from the lead's own page."
+msgstr "階段無法轉換潛在客戶。請在潛在客戶自己的頁面中轉換。"
+
+#: opportunity/serializer.py:723
+msgid "A stage needs a name."
+msgstr "階段需要名稱。"
+
+#: common/serializer.py:239
+msgid "A starting number only applies to numbers without a date. A dated number's counter restarts at 1 each period."
+msgstr "起始編號僅適用於不含日期的編號。含日期的編號，其計數器每個週期都會從 1 重新開始。"
+
+#: invoices/statements.py:64
+#, python-format
+msgid "A statement can cover at most %(max_statement_days)s days."
+msgstr "對帳單最多涵蓋 %(max_statement_days)s 天。"
+
+#: common/views/tags_views.py:611
+msgid "A tag cannot merge into itself."
+msgstr "標籤不能合併到自身。"
+
+#: common/models.py:394
+#, python-format
+msgid "A tag name can be at most %(name_max)s characters."
+msgstr "標籤名稱最多 %(name_max)s 個字元。"
+
+#: common/models.py:403
+#, python-format
+msgid "A tag name is too long once normalised: it becomes %(len)s characters and the limit is %(slug_max)s."
+msgstr "標籤名稱正規化後過長：變為 %(len)s 個字元，上限為 %(slug_max)s。"
+
+#: common/models.py:399
+msgid "A tag name needs at least one letter or digit."
+msgstr "標籤名稱至少需要包含一個字母或數字。"
+
+#: common/views/tags_views.py:298 common/views/tags_views.py:420
+msgid "A tag with this name already exists."
+msgstr "已存在同名的標籤。"
+
+#: tasks/models.py:406
+#, python-format
+msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently linked to: %(choices)s"
+msgstr "任務只能連結一個上層物件（客戶、商機、工單、潛在客戶或專案）。目前已連結：%(choices)s"
+
+#: tasks/serializer.py:451
+#, python-format
+msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently set: %(choices)s"
+msgstr "任務只能連結一個上層物件（客戶、商機、工單、潛在客戶或專案）。目前已設定：%(choices)s"
+
+#: cases/workflow.py:107
+msgid "A ticket becomes Duplicate only by merging it into another ticket."
+msgstr "工單只有合併到另一張工單後才會變為「重複」。"
+
+#: cases/services/csv_import.py:409
+msgid "A ticket with this name already exists"
+msgstr "已存在同名的工單"
+
+#: common/saved_views.py:246
+#, python-format
+msgid "A view can hold at most %(max_params)s filters."
+msgstr "檢視最多可包含 %(max_params)s 個篩選條件。"
+
+#: opportunity/serializer.py:454 opportunity/views/kanban_views.py:261
+msgid "A won deal has to record what it was worth."
+msgstr "贏單的商機必須記錄其價值。"
+
+#: common/utils.py:403
+msgid "AED, Dirham"
+msgstr "AED，迪拉姆"
+
+#: common/scopes.py:352
+msgid "API tokens and organization API keys cannot read or manage other credentials. Sign in to manage them."
+msgstr "API 權杖和組織 API 金鑰無法讀取或管理其他憑證。請登入後再管理。"
+
+#: common/utils.py:398
+msgid "AUD, Dollar"
+msgstr "AUD，澳幣"
+
+#: invoices/models.py:996
+msgid "Accepted At"
+msgstr "接受時間"
+
+#: invoices/models.py:1006
+msgid "Accepted By Email"
+msgstr "接受人電子郵件"
+
+#: invoices/models.py:1003
+msgid "Accepted By Name"
+msgstr "接受人姓名"
+
+#: invoices/models.py:1009
+msgid "Accepted From IP"
+msgstr "接受來源 IP"
+
+#: invoices/models.py:1012
+msgid "Accepted User Agent"
+msgstr "接受時的 User Agent"
+
+#: accounts/models.py:25
+msgid "Account Name"
+msgstr "客戶名稱"
+
+#: accounts/serializer.py:323 accounts/serializer.py:328
+msgid "Account already exists with this name"
+msgstr "已存在同名的客戶"
+
+#: accounts/views.py:1231 invoices/api_views.py:2968
+msgid "Account not found"
+msgstr "找不到客戶"
+
+#: invoices/api_views.py:3324
+msgid "Account not found."
+msgstr "找不到客戶。"
+
+#: automation/validation.py:343
+msgid "Actions must be a list."
+msgstr "動作必須是清單。"
+
+#: orders/models.py:80
+msgid "Activated Date"
+msgstr "啟用日期"
+
+#: automation/validation.py:346
+msgid "Add at least one action."
+msgstr "請至少新增一項動作。"
+
+#: invoices/serializer.py:1769
+msgid "Add at least one line before turning on auto-send."
+msgstr "開啟自動寄送前，請至少新增一行明細。"
+
+#: accounts/models.py:51 common/models.py:82 contacts/models.py:44
+#: leads/models.py:107
+msgid "Address"
+msgstr "地址"
+
+#: cases/serializer.py:984
+#, python-format
+msgid "Addresses at %(generated_domain)s can only be generated. Choose \"Generate an address\" instead."
+msgstr "%(generated_domain)s 下的位址只能由系統產生。請改選「產生位址」。"
+
+#: cases/analytics_views.py:425 cases/approval_views.py:99
+#: cases/escalation_views.py:110 cases/inbound_views.py:206
+#: cases/routing_views.py:63 cases/views.py:1366 cases/views.py:1383
+#: common/views/custom_field_views.py:34 common/views/settings_views.py:28
+#: leads/views/import_views.py:279 leads/views/intake_views.py:38
+#: webforms/views.py:74
+msgid "Admin access required"
+msgstr "需要管理員權限"
+
+#: common/utils.py:132
+msgid "Afghanistan"
+msgstr "阿富汗"
+
+#: common/utils.py:133
+msgid "Aland Islands"
+msgstr "奧蘭群島"
+
+#: common/utils.py:134
+msgid "Albania"
+msgstr "阿爾巴尼亞"
+
+#: common/utils.py:135
+msgid "Algeria"
+msgstr "阿爾及利亞"
+
+#: common/utils.py:136
+msgid "American Samoa"
+msgstr "美屬薩摩亞"
+
+#: invoices/models.py:805 opportunity/models.py:215
+msgid "Amount"
+msgstr "金額"
+
+#: invoices/models.py:463 invoices/models.py:1495
+msgid "Amount Due"
+msgstr "應付金額"
+
+#: invoices/models.py:460
+msgid "Amount Paid"
+msgstr "已付金額"
+
+#: opportunity/models.py:218
+msgid "Amount Source"
+msgstr "金額來源"
+
+#: opportunity/models.py:337
+msgid "Amount is required for a won deal"
+msgstr "贏單的商機必須填寫金額"
+
+#: leads/services.py:44
+#, python-format
+msgid "An account named '%(name)s' already exists and you don't have access to it. Ask an admin to convert this lead or give you access."
+msgstr "已存在名為「%(name)s」的客戶，但您沒有存取權限。請聯絡管理員轉換此潛在客戶或授予您存取權限。"
+
+#: opportunity/serializer.py:989
+msgid "An activities goal counts logged activity, which has no deal type to weigh."
+msgstr "活動目標統計的是已記錄的活動，活動沒有可用於加權的商機類型。"
+
+#: cases/serializer.py:1027
+msgid "An address is generated only when the mailbox is created."
+msgstr "位址僅在建立信箱時產生。"
+
+#: common/views/organization_views.py:94
+msgid "An app member cannot create an org."
+msgstr "應用程式成員不能建立組織。"
+
+#: cases/watcher_views.py:59
+msgid "An app member cannot watch a ticket."
+msgstr "應用程式成員不能追蹤工單。"
+
+#: cases/approval_views.py:354
+msgid "An approval is already pending for this case."
+msgstr "此工單已有待處理的簽核。"
+
+#: cases/approvals.py:208
+#, python-format
+msgid "An approval is required before this case can be closed (rule: %(rule_name)s)."
+msgstr "關閉此工單前需要先通過簽核（規則：%(rule_name)s）。"
+
+#: invoices/serializer.py:1446
+msgid "An estimate cannot expire before it is issued."
+msgstr "報價單不能在開立日期之前到期。"
+
+#: webhooks/views.py:127
+#, python-format
+msgid "An organization can have at most %(max_endpoints_per_org)s webhooks."
+msgstr "一個組織最多可以有 %(max_endpoints_per_org)s 個 Webhook。"
+
+#: common/utils.py:137
+msgid "Andorra"
+msgstr "安道爾"
+
+#: common/utils.py:138
+msgid "Angola"
+msgstr "安哥拉"
+
+#: common/utils.py:139
+msgid "Anguilla"
+msgstr "安圭拉"
+
+#: accounts/models.py:44
+msgid "Annual Revenue"
+msgstr "年營收"
+
+#: accounts/serializer.py:341
+msgid "Annual revenue cannot be negative."
+msgstr "年營收不能為負數。"
+
+#: leads/serializer.py:207
+msgid "Another lead in this organisation already uses that email address."
+msgstr "本組織中已有另一筆潛在客戶使用該電子郵件地址。"
+
+#: common/utils.py:140
+msgid "Antarctica"
+msgstr "南極洲"
+
+#: common/utils.py:141
+msgid "Antigua and Barbuda"
+msgstr "安地卡及巴布達"
+
+#: cases/approval_views.py:505 cases/approval_views.py:577
+#: cases/approval_views.py:644
+#, python-format
+msgid "Approval already %(approval_state)s."
+msgstr "簽核已處於「%(approval_state)s」狀態。"
+
+#: cases/approval_views.py:498 cases/approval_views.py:570
+#: cases/approval_views.py:637
+msgid "Approval not found"
+msgstr "找不到簽核"
+
+#: cases/approval_views.py:190
+msgid "Approver is outside this org."
+msgstr "簽核人不在此組織內。"
+
+#: common/utils.py:142
+msgid "Argentina"
+msgstr "阿根廷"
+
+#: common/utils.py:143
+msgid "Armenia"
+msgstr "亞美尼亞"
+
+#: cases/portal_views.py:254
+msgid "Article not found"
+msgstr "找不到文章"
+
+#: common/utils.py:144
+msgid "Aruba"
+msgstr "阿魯巴"
+
+#: automation/validation.py:351
+#, python-format
+msgid "At most %(max_actions)s actions."
+msgstr "最多 %(max_actions)s 項動作。"
+
+#: automation/validation.py:296
+#, python-format
+msgid "At most %(max_conditions)s conditions."
+msgstr "最多 %(max_conditions)s 個條件。"
+
+#: projects/serializer.py:336
+msgid "At most 744 hours, the hours in a month."
+msgstr "最多 744 小時，即一個月的小時數。"
+
+#: common/models.py:717
+msgid "Attachment organization must match the referenced object's organization."
+msgstr "附件所屬組織必須與所參照物件所屬的組織一致。"
+
+#: common/utils.py:145
+msgid "Australia"
+msgstr "澳洲"
+
+#: common/utils.py:146
+msgid "Austria"
+msgstr "奧地利"
+
+#: invoices/models.py:1307
+msgid "Auto Send"
+msgstr "自動寄送"
+
+#: common/utils.py:147
+msgid "Azerbaijan"
+msgstr "亞塞拜然"
+
+#: common/utils.py:404
+msgid "BRL, Real"
+msgstr "BRL，巴西里拉"
+
+#: common/utils.py:148
+msgid "Bahamas"
+msgstr "巴哈馬"
+
+#: common/utils.py:149
+msgid "Bahrain"
+msgstr "巴林"
+
+#: common/utils.py:150
+msgid "Bangladesh"
+msgstr "孟加拉"
+
+#: common/utils.py:151
+msgid "Barbados"
+msgstr "巴貝多"
+
+#: common/utils.py:152
+msgid "Belarus"
+msgstr "白俄羅斯"
+
+#: common/utils.py:153
+msgid "Belgium"
+msgstr "比利時"
+
+#: common/utils.py:154
+msgid "Belize"
+msgstr "貝里斯"
+
+#: common/utils.py:155
+msgid "Benin"
+msgstr "貝南"
+
+#: common/utils.py:156
+msgid "Bermuda"
+msgstr "百慕達"
+
+#: common/utils.py:157
+msgid "Bhutan"
+msgstr "不丹"
+
+#: invoices/models.py:397 orders/models.py:85
+msgid "Billing Address"
+msgstr "帳單地址"
+
+#: invoices/models.py:399 orders/models.py:88
+msgid "Billing City"
+msgstr "帳單城市"
+
+#: invoices/models.py:405 orders/models.py:97
+msgid "Billing Country"
+msgstr "帳單國家/地區"
+
+#: invoices/models.py:520
+msgid "Billing Period"
+msgstr "帳單週期"
+
+#: invoices/models.py:402 orders/models.py:94
+msgid "Billing Postal Code"
+msgstr "帳單郵遞區號"
+
+#: invoices/models.py:400 orders/models.py:91
+msgid "Billing State"
+msgstr "帳單州/省"
+
+#: common/utils.py:158
+msgid "Bolivia"
+msgstr "玻利維亞"
+
+#: common/utils.py:159
+msgid "Bosnia and Herzegovina"
+msgstr "波士尼亞與赫塞哥維納"
+
+#: common/utils.py:160
+msgid "Botswana"
+msgstr "波札那"
+
+#: common/utils.py:161
+msgid "Bouvet Island"
+msgstr "布威島"
+
+#: accounts/serializer.py:290 accounts/serializer.py:294
+msgid "Brackets do not match, Enter valid tags."
+msgstr "括號不成對，請輸入有效的標籤。"
+
+#: common/utils.py:162
+msgid "Brazil"
+msgstr "巴西"
+
+#: common/utils.py:163
+msgid "British Indian Ocean Territory"
+msgstr "英屬印度洋領地"
+
+#: common/utils.py:164
+msgid "Brunei Darussalam"
+msgstr "汶萊"
+
+#: common/utils.py:165
+msgid "Bulgaria"
+msgstr "保加利亞"
+
+#: common/utils.py:166
+msgid "Burkina Faso"
+msgstr "布吉納法索"
+
+#: common/utils.py:167
+msgid "Burundi"
+msgstr "蒲隆地"
+
+#: common/utils.py:397
+msgid "CAD, Dollar"
+msgstr "CAD，加幣"
+
+#: common/utils.py:401
+msgid "CHF, Franc"
+msgstr "CHF，瑞士法郎"
+
+#: common/utils.py:400
+msgid "CNY, Yuan"
+msgstr "CNY，人民幣"
+
+#: cases/services/csv_import.py:211 contacts/services/csv_import.py:405
+#: leads/csv_import.py:279
+#, python-format
+msgid "CSV could not be read: %(exc)s"
+msgstr "無法讀取 CSV：%(exc)s"
+
+#: cases/services/csv_import.py:201 contacts/services/csv_import.py:395
+#: leads/csv_import.py:275
+msgid "CSV could not be read: it contains NUL characters"
+msgstr "無法讀取 CSV：其中包含 NUL 字元"
+
+#: cases/services/csv_import.py:214 contacts/services/csv_import.py:408
+#: leads/csv_import.py:281
+msgid "CSV is empty"
+msgstr "CSV 是空的"
+
+#: common/utils.py:168
+msgid "Cambodia"
+msgstr "柬埔寨"
+
+#: common/utils.py:169
+msgid "Cameroon"
+msgstr "喀麥隆"
+
+#: common/utils.py:170
+msgid "Canada"
+msgstr "加拿大"
+
+#: invoices/models.py:477
+msgid "Cancelled At"
+msgstr "取消時間"
+
+#: common/views/organization_views.py:194
+#, python-format
+msgid "Cannot %(verb)s a different organization"
+msgstr "無法%(verb)s其他組織"
+
+#: invoices/api_views.py:928
+msgid "Cannot cancel a paid invoice"
+msgstr "已付款的發票無法取消"
+
+#: cases/parent_views.py:385
+msgid "Cannot close a merged case."
+msgstr "已合併的工單無法關閉。"
+
+#: cases/time_views.py:526
+msgid "Cannot delete an entry that has been invoiced."
+msgstr "已開立發票的項目無法刪除。"
+
+#: cases/kanban_views.py:609
+#, python-format
+msgid "Cannot delete pipeline with %(case_count)s cases. Move cases first."
+msgstr "無法刪除含有 %(case_count)s 張工單的管道。請先移走這些工單。"
+
+#: tasks/views/kanban_views.py:600
+#, python-format
+msgid "Cannot delete pipeline with %(task_count)s tasks. Move tasks first."
+msgstr "無法刪除含有 %(task_count)s 項任務的管道。請先移走這些任務。"
+
+#: cases/kanban_views.py:704
+#, python-format
+msgid "Cannot delete stage with %(case_count)s cases. Move cases first."
+msgstr "無法刪除含有 %(case_count)s 張工單的階段。請先移走這些工單。"
+
+#: tasks/views/kanban_views.py:699
+#, python-format
+msgid "Cannot delete stage with %(task_count)s tasks. Move tasks first."
+msgstr "無法刪除含有 %(task_count)s 項任務的階段。請先移走這些任務。"
+
+#: cases/time_views.py:480
+msgid "Cannot edit an entry that has been invoiced."
+msgstr "已開立發票的項目無法編輯。"
+
+#: automation/objects.py:220
+#, python-format
+msgid "Cannot edit this %(lower)s."
+msgstr "無法編輯此%(lower)s。"
+
+#: cases/services/billing.py:74
+#, python-format
+msgid "Cannot invoice entries in multiple currencies: %(sorted)s."
+msgstr "無法為多種幣別的項目開立發票：%(sorted)s。"
+
+#: cases/models.py:247
+msgid "Cannot link to a case that has been merged."
+msgstr "不能連結到已合併的工單。"
+
+#: cases/parent_guards.py:58
+msgid "Cannot link to or from a merged case."
+msgstr "不能連結到已合併的工單，也不能從已合併的工單發起連結。"
+
+#: cases/merge_views.py:160
+msgid "Cannot merge a ticket into itself."
+msgstr "工單不能合併到自身。"
+
+#: invoices/serializer.py:760
+msgid "Cannot record a payment against a cancelled invoice."
+msgstr "已取消的發票無法登記付款。"
+
+#: invoices/api_views.py:1838
+#, python-format
+msgid "Cannot send a %(lower)s estimate"
+msgstr "無法寄送%(lower)s的報價單"
+
+#: invoices/api_views.py:736
+#, python-format
+msgid "Cannot send a %(lower)s invoice"
+msgstr "無法寄送%(lower)s的發票"
+
+#: common/utils.py:171
+msgid "Cape Verde"
+msgstr "維德角"
+
+#: cases/serializer.py:463
+msgid "Case already exists with this name"
+msgstr "已存在同名的工單"
+
+#: cases/parent_views.py:219
+msgid "Case is not linked to a parent."
+msgstr "此工單未連結上層工單。"
+
+#: cases/portal_views.py:130 cases/routing_views.py:281
+msgid "Case not found"
+msgstr "找不到工單"
+
+#: cases/models.py:242
+#, python-format
+msgid "Case tree is limited to %(max)d levels."
+msgstr "工單層級最多 %(max)d 層。"
+
+#: cases/parent_guards.py:84
+#, python-format
+msgid "Case tree is limited to %(max_depth)s levels."
+msgstr "工單層級最多 %(max_depth)s 層。"
+
+#: cases/services/csv_import.py:448
+#, python-format
+msgid "Case type must be one of: %(valid_values)s"
+msgstr "工單類型必須是以下其中之一：%(valid_values)s"
+
+#: invoices/models.py:261
+msgid "Category"
+msgstr "類別"
+
+#: common/utils.py:172
+msgid "Cayman Islands"
+msgstr "開曼群島"
+
+#: common/utils.py:173
+msgid "Central African Republic"
+msgstr "中非共和國"
+
+#: common/utils.py:174
+msgid "Chad"
+msgstr "查德"
+
+#: invoices/models.py:1509
+msgid "Change Details"
+msgstr "變更詳情"
+
+#: common/utils.py:175
+msgid "Chile"
+msgstr "智利"
+
+#: common/utils.py:176
+msgid "China"
+msgstr "中國"
+
+#: automation/validation.py:450
+msgid "Choose Low, Medium or High."
+msgstr "請選擇低、中或高。"
+
+#: automation/validation.py:276
+msgid "Choose a field for this value."
+msgstr "請為此值選擇一個欄位。"
+
+#: automation/validation.py:456
+msgid "Choose a person."
+msgstr "請選擇一位人員。"
+
+#: opportunity/serializer.py:421
+msgid "Choose a stage of the pipeline the deal is moving to."
+msgstr "請選擇商機要移入的銷售管道階段。"
+
+#: projects/entries.py:40
+msgid "Choose a task on this project."
+msgstr "請選擇此專案中的一項任務。"
+
+#: leads/views/response_views.py:32
+#, python-format
+msgid "Choose a whole number of days from %(min_days)s to %(max_days)s."
+msgstr "請選擇 %(min_days)s 到 %(max_days)s 之間的整數天數。"
+
+#: automation/validation.py:172
+msgid "Choose all or any."
+msgstr "請選擇「全部」或「任一」。"
+
+#: invoices/serializer.py:1453
+msgid "Choose an account to start a project for."
+msgstr "請選擇要為其建立專案的客戶。"
+
+#: automation/validation.py:495
+msgid "Choose an active JSON endpoint of this org."
+msgstr "請選擇此組織中一個啟用的 JSON 端點。"
+
+#: common/serializer.py:337
+msgid "Choose an address before turning the help center on."
+msgstr "開啟說明中心前，請先選擇一個位址。"
+
+#: webhooks/serializers.py:94
+msgid "Choose at least one event."
+msgstr "請至少選擇一個事件。"
+
+#: webforms/serializers.py:345
+msgid "Choose at least one member to rotate between."
+msgstr "請至少選擇一位參與輪流分派的成員。"
+
+#: automation/validation.py:335
+msgid "Choose at least one option."
+msgstr "請至少選擇一個選項。"
+
+#: automation/validation.py:225
+msgid "Choose at least one person."
+msgstr "請至少選擇一位人員。"
+
+#: automation/validation.py:227
+#, python-format
+msgid "Choose at most %(at_most)s people."
+msgstr "最多選擇 %(at_most)s 位人員。"
+
+#: automation/validation.py:266
+msgid "Choose created or updated."
+msgstr "請選擇「建立時」或「更新時」。"
+
+#: automation/validation.py:232
+msgid "Choose each person once."
+msgstr "每位人員只能選擇一次。"
+
+#: automation/validation.py:249
+msgid "Choose one of the options."
+msgstr "請選擇其中一個選項。"
+
+#: leads/source_rules.py:44
+msgid "Choose one of your lead sources."
+msgstr "請選擇您的潛在客戶來源之一。"
+
+#: common/views/saved_view_views.py:66
+#, python-format
+msgid "Choose one of: %(choices)s."
+msgstr "請選擇以下其中之一：%(choices)s。"
+
+#: automation/validation.py:468
+msgid "Choose recipients from the list."
+msgstr "請從清單中選擇收件者。"
+
+#: automation/validation.py:418
+msgid "Choose replace or rotate."
+msgstr "請選擇「取代」或「輪替」。"
+
+#: automation/validation.py:387
+msgid "Choose the record, its parent or a link."
+msgstr "請選擇記錄、其上層或一個連結。"
+
+#: automation/validation.py:261
+msgid "Choose what sets the rule off."
+msgstr "請選擇觸發規則的條件。"
+
+#: automation/validation.py:453
+msgid "Choose who gets the task."
+msgstr "請選擇任務的接收人。"
+
+#: automation/validation.py:470
+msgid "Choose who to notify."
+msgstr "請選擇要通知的對象。"
+
+#: common/utils.py:177
+msgid "Christmas Island"
+msgstr "聖誕島"
+
+#: accounts/models.py:52 common/models.py:85 contacts/models.py:45
+#: leads/models.py:108
+msgid "City"
+msgstr "城市"
+
+#: invoices/models.py:410 invoices/models.py:948
+msgid "Client Address"
+msgstr "客戶地址"
+
+#: invoices/models.py:412 invoices/models.py:950
+msgid "Client City"
+msgstr "客戶城市"
+
+#: invoices/models.py:418 invoices/models.py:956
+msgid "Client Country"
+msgstr "客戶國家/地區"
+
+#: invoices/models.py:392 invoices/models.py:943 invoices/models.py:1288
+#: invoices/models.py:1490
+msgid "Client Email"
+msgstr "客戶電子郵件"
+
+#: invoices/models.py:391 invoices/models.py:942 invoices/models.py:1287
+#: invoices/models.py:1489
+msgid "Client Name"
+msgstr "客戶名稱"
+
+#: invoices/models.py:393 invoices/models.py:944
+msgid "Client Phone"
+msgstr "客戶電話"
+
+#: invoices/models.py:415 invoices/models.py:953
+msgid "Client Postal Code"
+msgstr "客戶郵遞區號"
+
+#: invoices/models.py:413 invoices/models.py:951
+msgid "Client State"
+msgstr "客戶州/省"
+
+#: opportunity/models.py:335
+msgid "Close date is required when a deal is closed"
+msgstr "關閉商機時必須填寫關閉日期"
+
+#: business_hours/serializers.py:74
+msgid "Close time must be after open time."
+msgstr "結束時間必須晚於開始時間。"
+
+#: cases/models.py:202
+msgid "Closed date is required when closing a case"
+msgstr "關閉工單時必須填寫關閉日期"
+
+#: common/utils.py:178
+msgid "Cocos (Keeling) Islands"
+msgstr "科科斯（基林）群島"
+
+#: opportunity/models.py:139
+msgid "Code"
+msgstr "代碼"
+
+#: common/utils.py:179
+msgid "Colombia"
+msgstr "哥倫比亞"
+
+#: common/models.py:612
+msgid "Comment organization must match the referenced object's organization."
+msgstr "留言所屬組織必須與所參照物件所屬的組織一致。"
+
+#: invoices/api_views.py:2380 invoices/api_views.py:2452
+msgid "Comment text required"
+msgstr "必須填寫留言內容"
+
+#: common/utils.py:180
+msgid "Comoros"
+msgstr "葛摩"
+
+#: contacts/models.py:33
+msgid "Company"
+msgstr "公司"
+
+#: leads/models.py:131
+msgid "Company Name"
+msgstr "公司名稱"
+
+#: automation/validation.py:291
+msgid "Conditions must be a list."
+msgstr "條件必須是清單。"
+
+#: common/utils.py:181
+msgid "Congo"
+msgstr "剛果共和國"
+
+#: common/utils.py:182
+msgid "Congo, The Democratic Republic of the"
+msgstr "剛果民主共和國"
+
+#: contacts/serializer.py:216 contacts/serializer.py:221
+msgid "Contact already exists with this email"
+msgstr "已存在使用此電子郵件的聯絡人"
+
+#: invoices/serializer.py:1068 invoices/serializer.py:1437
+#: invoices/serializer.py:1690
+msgid "Contact does not belong to the selected account"
+msgstr "該聯絡人不屬於所選客戶"
+
+#: leads/views/kanban_views.py:349
+msgid "Convert a lead from its own page, not from the board."
+msgstr "請在潛在客戶自己的頁面中轉換，無法在看板上轉換。"
+
+#: common/utils.py:183
+msgid "Cook Islands"
+msgstr "庫克群島"
+
+#: common/utils.py:184
+msgid "Costa Rica"
+msgstr "哥斯大黎加"
+
+#: common/utils.py:185
+msgid "Cote d'Ivoire"
+msgstr "象牙海岸"
+
+#: webforms/public_views.py:219
+msgid "Could not verify that you are human. Please try again."
+msgstr "無法驗證您是真人，請再試一次。"
+
+#: accounts/models.py:56 contacts/models.py:49 leads/models.py:112
+msgid "Country"
+msgstr "國家/地區"
+
+#: common/utils.py:186
+msgid "Croatia"
+msgstr "克羅埃西亞"
+
+#: common/utils.py:187
+msgid "Cuba"
+msgstr "古巴"
+
+#: accounts/models.py:47 invoices/models.py:259 invoices/models.py:455
+#: invoices/models.py:986 invoices/models.py:1309 invoices/models.py:1498
+#: leads/models.py:99 opportunity/models.py:212 opportunity/models.py:607
+#: orders/models.py:64
+msgid "Currency"
+msgstr "幣別"
+
+#: invoices/models.py:211
+msgid "Custom CSS"
+msgstr "自訂 CSS"
+
+#: invoices/models.py:1295
+msgid "Custom Days Interval"
+msgstr "自訂間隔天數"
+
+#: invoices/models.py:210
+msgid "Custom HTML"
+msgstr "自訂 HTML"
+
+#: common/views/custom_field_views.py:192
+#: common/views/custom_field_views.py:208
+#: common/views/custom_field_views.py:243
+msgid "Custom field not found"
+msgstr "找不到自訂欄位"
+
+#: common/utils.py:188
+msgid "Cyprus"
+msgstr "賽普勒斯"
+
+#: common/utils.py:189
+msgid "Czech Republic"
+msgstr "捷克"
+
+#: cases/services/csv_import.py:464
+msgid "Date must be a real date in YYYY-MM-DD format"
+msgstr "日期必須是真實存在的日期，格式為 YYYY-MM-DD"
+
+#: opportunity/models.py:629
+msgid "Deal Type Weights"
+msgstr "商機類型權重"
+
+#: leads/models.py:96
+msgid "Deal Value"
+msgstr "商機金額"
+
+#: opportunity/serializer.py:914
+msgid "Deal type weights must be an object mapping a deal type to a number."
+msgstr "商機類型權重必須是將商機類型對應到數字的物件。"
+
+#: invoices/models.py:997
+msgid "Declined At"
+msgstr "婉拒時間"
+
+#: invoices/models.py:212
+msgid "Default Notes"
+msgstr "預設備註"
+
+#: invoices/models.py:213
+msgid "Default Terms"
+msgstr "預設條款"
+
+#: leads/models.py:370
+msgid "Default Win Probability %"
+msgstr "預設贏單機率 %"
+
+#: common/utils.py:190
+msgid "Denmark"
+msgstr "丹麥"
+
+#: contacts/models.py:36
+msgid "Department"
+msgstr "部門"
+
+#: invoices/models.py:1030
+msgid "Deposit (%)"
+msgstr "訂金（%）"
+
+#: cases/models.py:548 invoices/models.py:255 invoices/models.py:706
+#: invoices/models.py:1183 invoices/models.py:1426 leads/models.py:303
+#: opportunity/models.py:495 orders/models.py:118 orders/models.py:159
+#: tasks/models.py:203
+msgid "Description"
+msgstr "說明"
+
+#: cases/serializer.py:1432
+msgid "Description cannot be empty."
+msgstr "說明不能為空。"
+
+#: cases/serializer.py:1389
+msgid "Description is required when logging time manually."
+msgstr "手動記錄工時時必須填寫說明。"
+
+#: invoices/models.py:432 invoices/models.py:722 invoices/models.py:970
+#: invoices/models.py:1198 opportunity/models.py:513 orders/models.py:69
+#: orders/models.py:167
+msgid "Discount Amount"
+msgstr "折扣金額"
+
+#: invoices/models.py:426 invoices/models.py:716 invoices/models.py:964
+#: invoices/models.py:1192 invoices/models.py:1317 invoices/models.py:1435
+#: opportunity/models.py:507
+msgid "Discount Type"
+msgstr "折扣類型"
+
+#: invoices/models.py:429 invoices/models.py:719 invoices/models.py:967
+#: invoices/models.py:1195 invoices/models.py:1320 invoices/models.py:1438
+#: opportunity/models.py:510
+msgid "Discount Value"
+msgstr "折扣值"
+
+#: common/serializer.py:1304 webforms/dynamic_serializer.py:129
+msgid "Disposable email addresses are not allowed."
+msgstr "不允許使用拋棄式電子郵件地址。"
+
+#: common/utils.py:191
+msgid "Djibouti"
+msgstr "吉布地"
+
+#: contacts/models.py:40
+msgid "Do Not Call"
+msgstr "拒絕來電"
+
+#: common/serializer.py:1108 common/serializer.py:1113
+msgid "Document with this Title already exists"
+msgstr "已存在相同標題的文件"
+
+#: common/utils.py:192
+msgid "Dominica"
+msgstr "多米尼克"
+
+#: common/utils.py:193
+msgid "Dominican Republic"
+msgstr "多明尼加共和國"
+
+#: common/custom_fields.py:44
+#, python-brace-format
+msgid "Dropdown fields require a non-empty list of {value, label} pairs"
+msgstr "下拉式欄位需要一個非空的 {value, label} 清單"
+
+#: invoices/models.py:468 invoices/models.py:1500
+msgid "Due Date"
+msgstr "截止日期"
+
+#: common/custom_fields.py:78
+#, python-format
+msgid "Duplicate dropdown value: %(value)s"
+msgstr "下拉式選項值重複：%(value)s"
+
+#: leads/csv_import.py:477
+#, python-format
+msgid "Duplicate email also used by row %(prior)s"
+msgstr "重複的電子郵件，第 %(prior)s 列也使用了"
+
+#: contacts/services/csv_import.py:692
+#, python-format
+msgid "Duplicate email also used by row %(prior)s in this file"
+msgstr "重複的電子郵件，此檔案中第 %(prior)s 列也使用了"
+
+#: leads/csv_import.py:655
+#, python-format
+msgid "Duplicate email also used by row %(seen_emails)s"
+msgstr "重複的電子郵件，第 %(seen_emails)s 列也使用了"
+
+#: cases/services/csv_import.py:404
+#, python-format
+msgid "Duplicate of row %(prior)s within this file"
+msgstr "與此檔案中第 %(prior)s 列重複"
+
+#: contacts/services/csv_import.py:731
+#, python-format
+msgid "Duplicate phone number also used by row %(prior)s in this file"
+msgstr "重複的電話號碼，此檔案中第 %(prior)s 列也使用了"
+
+#: common/utils.py:394
+msgid "EUR, Euro"
+msgstr "EUR，歐元"
+
+#: automation/validation.py:364
+msgid "Each action must be an object."
+msgstr "每項動作都必須是物件。"
+
+#: common/views/settings_views.py:77
+msgid "Each assignee must be an active member of this organization."
+msgstr "每位負責人都必須是此組織的啟用中成員。"
+
+#: automation/validation.py:305
+msgid "Each condition must be an object."
+msgstr "每個條件都必須是物件。"
+
+#: automation/views.py:228
+msgid "Each id must be one of this org's rules."
+msgstr "每個 ID 都必須是此組織的規則。"
+
+#: webforms/serializers.py:426
+msgid "Each origin must be a non-empty string."
+msgstr "每個來源都必須是非空字串。"
+
+#: automation/validation.py:51
+msgid "Each person must be an active member of this org."
+msgstr "每位人員都必須是此組織的啟用中成員。"
+
+#: projects/serializer.py:547
+msgid "Each rate needs a profile and an hourly_rate."
+msgstr "每個費率都需要指定成員和 hourly_rate。"
+
+#: common/utils.py:194
+msgid "Ecuador"
+msgstr "厄瓜多"
+
+#: common/utils.py:195
+msgid "Egypt"
+msgstr "埃及"
+
+#: cases/serializer.py:1473 leads/serializer.py:597 tasks/serializer.py:738
+msgid "Either stage_id or status must be provided"
+msgstr "必須提供 stage_id 或 status 其中之一"
+
+#: common/utils.py:196
+msgid "El Salvador"
+msgstr "薩爾瓦多"
+
+#: accounts/models.py:26 contacts/models.py:22
+msgid "Email"
+msgstr "電子郵件"
+
+#: common/serializer.py:794
+msgid "Email cannot be changed here."
+msgstr "無法在此處修改電子郵件。"
+
+#: contacts/services/csv_import.py:672
+#, python-format
+msgid "Email exceeds %(email_max_len)s characters"
+msgstr "電子郵件超過 %(email_max_len)s 個字元"
+
+#: leads/models.py:260
+msgid "Email is required to convert lead"
+msgstr "轉換潛在客戶需要填寫電子郵件"
+
+#: invoices/models.py:1298
+msgid "End Date"
+msgstr "結束日期"
+
+#: interactions/serializers.py:21
+msgid "Enquiries are recorded when a lead arrives; they cannot be logged."
+msgstr "諮詢會在潛在客戶進入時自動記錄，無法手動記錄。"
+
+#: interactions/views.py:48
+msgid "Enquiries, and interactions written by an integration, cannot be changed."
+msgstr "諮詢以及由整合服務寫入的互動記錄無法修改。"
+
+#: automation/validation.py:243
+msgid "Enter a date as YYYY-MM-DD."
+msgstr "請以 YYYY-MM-DD 格式輸入日期。"
+
+#: automation/validation.py:477
+#, python-format
+msgid "Enter a message of 1 to %(max_message)s characters."
+msgstr "請輸入 1 到 %(max_message)s 個字元的訊息。"
+
+#: automation/validation.py:241
+msgid "Enter a number."
+msgstr "輸入一個數字"
+
+#: automation/validation.py:435
+#, python-format
+msgid "Enter a title of 1 to %(max_title)s characters."
+msgstr "請輸入 1 到 %(max_title)s 個字元的標題。"
+
+#: webhooks/ssrf.py:59 webhooks/ssrf.py:67
+msgid "Enter a valid URL."
+msgstr "請輸入有效的URL。"
+
+#: webhooks/ssrf.py:74 webhooks/ssrf.py:76
+msgid "Enter a valid host name."
+msgstr "請輸入有效的主機名稱。"
+
+#: common/validators.py:31
+msgid "Enter a valid phone number (7-25 characters, digits and separators only)"
+msgstr "請輸入有效的電話號碼（7 到 25 個字元，僅限數字和分隔符號）"
+
+#: automation/validation.py:404
+msgid "Enter a value, or null to clear the field."
+msgstr "請輸入一個值，或輸入 null 以清空該欄位。"
+
+#: automation/validation.py:52
+msgid "Enter a value."
+msgstr "請輸入值。"
+
+#: automation/validation.py:446
+#, python-format
+msgid "Enter a whole number of days from 0 to %(max_due_in_days)s."
+msgstr "請輸入 0 到 %(max_due_in_days)s 之間的整數天數。"
+
+#: cases/serializer.py:1006
+msgid "Enter an SNS topic ARN, like arn:aws:sns:us-east-1:123456789012:inbound-mail."
+msgstr "請輸入 SNS 主題 ARN，例如 arn:aws:sns:us-east-1:123456789012:inbound-mail。"
+
+#: webforms/serializers.py:413
+msgid "Enter an http or https URL. Other schemes are not allowed."
+msgstr "請輸入 http 或 https URL，不允許其他通訊協定。"
+
+#: automation/validation.py:239
+msgid "Enter text."
+msgstr "請輸入文字。"
+
+#: automation/validation.py:245
+msgid "Enter true or false."
+msgstr "請輸入 true 或 false。"
+
+#: common/custom_fields.py:71
+#, python-format
+msgid "Entry %(idx)s is missing a non-empty string label"
+msgstr "第 %(idx)s 項缺少非空的字串 label"
+
+#: common/custom_fields.py:64
+#, python-format
+msgid "Entry %(idx)s is missing a non-empty string value"
+msgstr "第 %(idx)s 項缺少非空的字串 value"
+
+#: common/custom_fields.py:55
+#, python-format
+msgid "Entry %(idx)s must be an object with value and label"
+msgstr "第 %(idx)s 項必須是包含 value 和 label 的物件"
+
+#: common/utils.py:197
+msgid "Equatorial Guinea"
+msgstr "赤道幾內亞"
+
+#: common/utils.py:198
+msgid "Eritrea"
+msgstr "厄利垂亞"
+
+#: cases/escalation_views.py:190 cases/escalation_views.py:211
+#: cases/escalation_views.py:249
+msgid "Escalation policy not found"
+msgstr "找不到升級策略"
+
+#: invoices/models.py:910
+msgid "Estimate Number"
+msgstr "報價單編號"
+
+#: invoices/api_views.py:1717
+msgid "Estimate already converted to invoice"
+msgstr "報價單已轉為發票"
+
+#: invoices/public_views.py:505
+msgid "Estimate cannot be accepted in current state"
+msgstr "報價單在目前狀態下無法接受"
+
+#: invoices/public_views.py:604
+msgid "Estimate cannot be declined in current state"
+msgstr "報價單在目前狀態下無法婉拒"
+
+#: invoices/permissions.py:33
+msgid "Estimate not found"
+msgstr "找不到報價單"
+
+#: invoices/public_views.py:325 invoices/public_views.py:430
+#: invoices/public_views.py:497 invoices/public_views.py:596
+msgid "Estimate not found or link expired"
+msgstr "找不到報價單，或連結已過期"
+
+#: common/utils.py:199
+msgid "Estonia"
+msgstr "愛沙尼亞"
+
+#: common/utils.py:200
+msgid "Ethiopia"
+msgstr "衣索比亞"
+
+#: macros/views.py:474
+msgid "Every tag this macro adds is archived, so no tags were added."
+msgstr "此巨集新增的標籤均已封存，因此未新增任何標籤。"
+
+#: macros/views.py:455
+msgid "Everyone this macro assigns is deactivated, so the assignees were left as they were."
+msgstr "此巨集指派的人員均已停用，因此負責人保持不變。"
+
+#: contacts/services/csv_import.py:786
+#, python-format
+msgid "Exceeds %(linkedin_url_max_len)s characters"
+msgstr "超過 %(linkedin_url_max_len)s 個字元"
+
+#: contacts/services/csv_import.py:890
+#, python-format
+msgid "Exceeds %(name_max_len)s characters"
+msgstr "超過 %(name_max_len)s 個字元"
+
+#: contacts/services/csv_import.py:897
+msgid "Exceeds 64 characters"
+msgstr "超過 64 個字元"
+
+#: leads/models.py:104 opportunity/models.py:226
+msgid "Expected Close Date"
+msgstr "預計成交日期"
+
+#: opportunity/models.py:144
+msgid "Expected Days"
+msgstr "預計天數"
+
+#: opportunity/views/aging_views.py:98
+msgid "Expected a list of stage configs"
+msgstr "應為階段設定清單"
+
+#: invoices/models.py:991
+msgid "Expiry Date"
+msgstr "有效期限"
+
+#: common/views/auth_views.py:193
+msgid "Failed to communicate with Google"
+msgstr "與 Google 通訊失敗"
+
+#: invoices/api_views.py:985 invoices/public_views.py:301
+#: invoices/public_views.py:450
+msgid "Failed to generate PDF"
+msgstr "產生 PDF 失敗"
+
+#: common/utils.py:201
+msgid "Falkland Islands (Malvinas)"
+msgstr "福克蘭群島（馬爾維納斯）"
+
+#: common/utils.py:202
+msgid "Faroe Islands"
+msgstr "法羅群島"
+
+#: common/utils.py:203
+msgid "Fiji"
+msgstr "斐濟"
+
+#: cases/services/csv_import.py:191 contacts/services/csv_import.py:385
+#: leads/csv_import.py:268
+msgid "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
+msgstr "檔案無法以 UTF-8 解碼。請將 CSV 另存為 UTF-8 後再試一次。"
+
+#: cases/import_views.py:48 common/spreadsheet.py:234
+#: contacts/import_views.py:73 leads/views/import_views.py:96
+msgid "File exceeds the 5 MB upload limit"
+msgstr "檔案超過 5 MB 的上傳上限"
+
+#: cases/import_views.py:42 contacts/import_views.py:67
+#: leads/views/import_views.py:93
+msgid "File must have a .csv extension"
+msgstr "檔案副檔名必須是 .csv"
+
+#: invoices/api_views.py:2507
+msgid "File required"
+msgstr "請上傳檔案"
+
+#: common/utils.py:576
+#, python-format
+msgid "Files must be %(max_mb)s MB or smaller."
+msgstr "檔案大小不能超過 %(max_mb)s MB。"
+
+#: common/utils.py:204
+msgid "Finland"
+msgstr "芬蘭"
+
+#: cases/models.py:55
+msgid "First Response At"
+msgstr "首次回應時間"
+
+#: cases/models.py:65
+msgid "First Response SLA (hours)"
+msgstr "首次回應 SLA（小時）"
+
+#: contacts/models.py:20 leads/models.py:50
+msgid "First name"
+msgstr "名字"
+
+#: contacts/services/csv_import.py:645
+#, python-format
+msgid "First name exceeds %(name_max_len)s characters"
+msgstr "名字超過 %(name_max_len)s 個字元"
+
+#: contacts/services/csv_import.py:638
+msgid "First name is required"
+msgstr "請填寫名字"
+
+#: cases/services/csv_import.py:596 contacts/services/csv_import.py:967
+#: leads/csv_import.py:557
+msgid "Fix the invalid rows before importing"
+msgstr "請先修正無效的列，再匯入"
+
+#: invoices/models.py:214
+msgid "Footer Text"
+msgstr "頁尾文字"
+
+#: webforms/public_views.py:171 webforms/public_views.py:286
+msgid "Form not found."
+msgstr "找不到表單。"
+
+#: common/utils.py:205
+msgid "France"
+msgstr "法國"
+
+#: common/utils.py:206
+msgid "French Guiana"
+msgstr "法屬圭亞那"
+
+#: common/utils.py:207
+msgid "French Polynesia"
+msgstr "法屬玻里尼西亞"
+
+#: common/utils.py:208
+msgid "French Southern Territories"
+msgstr "法屬南方及南極領地"
+
+#: invoices/models.py:1292
+msgid "Frequency"
+msgstr "頻率"
+
+#: common/utils.py:395
+msgid "GBP, Pound"
+msgstr "GBP，英鎊"
+
+#: common/utils.py:209
+msgid "Gabon"
+msgstr "加彭"
+
+#: common/utils.py:210
+msgid "Gambia"
+msgstr "甘比亞"
+
+#: common/utils.py:211
+msgid "Georgia"
+msgstr "喬治亞"
+
+#: common/utils.py:212
+msgid "Germany"
+msgstr "德國"
+
+#: common/utils.py:213
+msgid "Ghana"
+msgstr "迦納"
+
+#: common/utils.py:214
+msgid "Gibraltar"
+msgstr "直布羅陀"
+
+#: webforms/serializers.py:103
+msgid "Give the field a label."
+msgstr "請為該欄位填寫標籤。"
+
+#: cases/portal_serializers.py:118
+msgid "Give the request a short summary."
+msgstr "請為該請求填寫簡短摘要。"
+
+#: common/saved_views.py:336
+msgid "Give the view a name."
+msgstr "請為該檢視命名。"
+
+#: common/serializer.py:802
+msgid "Given Email id already exists"
+msgstr "該電子郵件已存在"
+
+#: opportunity/models.py:597
+msgid "Goal Name"
+msgstr "目標名稱"
+
+#: opportunity/models.py:598
+msgid "Goal Type"
+msgstr "目標類型"
+
+#: opportunity/views/goal_views.py:155
+msgid "Goal not found."
+msgstr "找不到目標。"
+
+#: common/views/auth_views.py:247 common/views/auth_views.py:376
+msgid "Google account email is not verified"
+msgstr "Google 帳號電子郵件未驗證"
+
+#: common/utils.py:215
+msgid "Greece"
+msgstr "希臘"
+
+#: common/utils.py:216
+msgid "Greenland"
+msgstr "格陵蘭"
+
+#: common/utils.py:217
+msgid "Grenada"
+msgstr "格瑞那達"
+
+#: common/utils.py:218
+msgid "Guadeloupe"
+msgstr "瓜地洛普"
+
+#: common/utils.py:219
+msgid "Guam"
+msgstr "關島"
+
+#: common/utils.py:220
+msgid "Guatemala"
+msgstr "瓜地馬拉"
+
+#: common/utils.py:221
+msgid "Guernsey"
+msgstr "根西島"
+
+#: common/utils.py:222
+msgid "Guinea"
+msgstr "幾內亞"
+
+#: common/utils.py:223
+msgid "Guinea-Bissau"
+msgstr "幾內亞比索"
+
+#: common/utils.py:224
+msgid "Guyana"
+msgstr "蓋亞那"
+
+#: common/utils.py:225
+msgid "Haiti"
+msgstr "海地"
+
+#: leads/csv_import.py:290
+#, python-format
+msgid "Header(s) given more than once: %(choices)s"
+msgstr "標題列重複出現：%(choices)s"
+
+#: common/utils.py:226
+msgid "Heard Island and McDonald Islands"
+msgstr "赫德島及麥克唐納群島"
+
+#: common/utils.py:227
+msgid "Holy See (Vatican City State)"
+msgstr "梵蒂岡"
+
+#: common/utils.py:228
+msgid "Honduras"
+msgstr "宏都拉斯"
+
+#: common/utils.py:229
+msgid "Hong Kong"
+msgstr "香港"
+
+#: common/utils.py:230
+msgid "Hungary"
+msgstr "匈牙利"
+
+#: common/utils.py:396
+msgid "INR, Rupee"
+msgstr "INR，印度盧比"
+
+#: common/utils.py:231
+msgid "Iceland"
+msgstr "冰島"
+
+#: cases/models.py:786
+msgid "Inbound Address"
+msgstr "收件地址"
+
+#: common/utils.py:232
+msgid "India"
+msgstr "印度"
+
+#: common/utils.py:233
+msgid "Indonesia"
+msgstr "印尼"
+
+#: accounts/models.py:38 leads/models.py:86
+msgid "Industry"
+msgstr "產業"
+
+#: invoices/models.py:516
+msgid "Internal Details"
+msgstr "內部詳情"
+
+#: invoices/models.py:1027
+msgid "Introduction"
+msgstr "簡介"
+
+#: common/external_auth.py:78
+msgid "Invalid API Key"
+msgstr "API 金鑰無效"
+
+#: common/external_auth.py:66
+msgid "Invalid API Key configuration"
+msgstr "API 金鑰設定無效"
+
+#: common/views/auth_views.py:231
+msgid "Invalid ID token format"
+msgstr "ID 權杖格式無效"
+
+#: tasks/views/board_views.py:549
+msgid "Invalid column for this board."
+msgstr "此看板的欄無效。"
+
+#: common/serializer.py:481 common/serializer.py:1031
+#, python-format
+msgid "Invalid content type: %(content_type_str)s"
+msgstr "內容類型無效：%(content_type_str)s"
+
+#: leads/views/lead_interactions.py:315
+msgid "Invalid data"
+msgstr "資料無效"
+
+#: cases/time_views.py:191
+#, python-format
+msgid "Invalid date %(value)s; expected YYYY-MM-DD."
+msgstr "日期 %(value)s 無效，應為 YYYY-MM-DD。"
+
+#: common/views/auth_views.py:1039
+msgid "Invalid or expired code"
+msgstr "驗證碼無效或已過期"
+
+#: common/views/auth_views.py:927
+msgid "Invalid or expired link"
+msgstr "連結無效或已過期"
+
+#: common/views/auth_views.py:554
+msgid "Invalid or expired token"
+msgstr "權杖無效或已過期"
+
+#: common/views/auth_views.py:901 common/views/auth_views.py:1025
+#: common/views/user_views.py:190
+msgid "Invalid request"
+msgstr "請求無效"
+
+#: cases/csat_views.py:68
+msgid "Invalid survey link."
+msgstr "問卷連結無效。"
+
+#: common/pat_auth.py:43 common/views/auth_views.py:360
+msgid "Invalid token"
+msgstr "權杖無效"
+
+#: cases/bulk_views.py:187
+#, python-format
+msgid "Invalid value for '%(field_name)s'"
+msgstr "「%(field_name)s」的值無效"
+
+#: cases/bulk_views.py:206
+msgid "Invalid value for 'closed_on'"
+msgstr "「closed_on」的值無效"
+
+#: invoices/models.py:352 invoices/models.py:1483
+msgid "Invoice Number"
+msgstr "發票編號"
+
+#: invoices/models.py:351 invoices/models.py:1482
+msgid "Invoice Title"
+msgstr "發票標題"
+
+#: invoices/api_views.py:3085
+msgid "Invoice can only be created from won opportunities"
+msgstr "只能從贏單的商機建立發票"
+
+#: invoices/api_views.py:921
+msgid "Invoice is already cancelled"
+msgstr "發票已取消"
+
+#: invoices/permissions.py:32
+msgid "Invoice not found"
+msgstr "找不到發票"
+
+#: invoices/public_views.py:166 invoices/public_views.py:281
+msgid "Invoice not found or link expired"
+msgstr "找不到發票，或連結已過期"
+
+#: invoices/models.py:1344
+msgid "Invoices Generated"
+msgstr "已產生的發票"
+
+#: common/utils.py:234
+msgid "Iran, Islamic Republic of"
+msgstr "伊朗"
+
+#: common/utils.py:235
+msgid "Iraq"
+msgstr "伊拉克"
+
+#: common/utils.py:236
+msgid "Ireland"
+msgstr "愛爾蘭"
+
+#: invoices/models.py:262 invoices/models.py:1261
+msgid "Is Active"
+msgstr "是否啟用"
+
+#: invoices/models.py:215
+msgid "Is Default"
+msgstr "是否預設"
+
+#: common/utils.py:237
+msgid "Isle of Man"
+msgstr "曼島"
+
+#: common/utils.py:238
+msgid "Israel"
+msgstr "以色列"
+
+#: invoices/models.py:467 invoices/models.py:990
+msgid "Issue Date"
+msgstr "開立日期"
+
+#: common/utils.py:239
+msgid "Italy"
+msgstr "義大利"
+
+#: invoices/models.py:705 invoices/models.py:1182 invoices/models.py:1425
+#: opportunity/models.py:494 orders/models.py:158
+msgid "Item Name"
+msgstr "項目名稱"
+
+#: common/utils.py:399
+msgid "JPY, Yen"
+msgstr "JPY，日圓"
+
+#: common/utils.py:240
+msgid "Jamaica"
+msgstr "牙買加"
+
+#: common/utils.py:241
+msgid "Japan"
+msgstr "日本"
+
+#: common/utils.py:242
+msgid "Jersey"
+msgstr "澤西島"
+
+#: contacts/models.py:34 leads/models.py:62
+msgid "Job Title"
+msgstr "職稱"
+
+#: common/utils.py:243
+msgid "Jordan"
+msgstr "約旦"
+
+#: cases/models.py:89 leads/models.py:144 opportunity/models.py:278
+#: tasks/models.py:364
+msgid "Kanban Order"
+msgstr "看板順序"
+
+#: common/utils.py:244
+msgid "Kazakhstan"
+msgstr "哈薩克"
+
+#: common/utils.py:245
+msgid "Kenya"
+msgstr "肯亞"
+
+#: common/utils.py:246
+msgid "Kiribati"
+msgstr "吉里巴斯"
+
+#: common/utils.py:247
+msgid "Korea, Democratic People's Republic of"
+msgstr "北韓"
+
+#: common/utils.py:248
+msgid "Korea, Republic of"
+msgstr "南韓"
+
+#: common/utils.py:249
+msgid "Kuwait"
+msgstr "科威特"
+
+#: common/utils.py:250
+msgid "Kyrgyzstan"
+msgstr "吉爾吉斯"
+
+#: opportunity/models.py:140
+msgid "Label"
+msgstr "標籤"
+
+#: common/utils.py:251
+msgid "Lao People's Democratic Republic"
+msgstr "寮國"
+
+#: leads/models.py:120
+msgid "Last Contacted"
+msgstr "最近聯絡時間"
+
+#: cases/models.py:111
+msgid "Last Escalation Fired At"
+msgstr "最近一次升級觸發時間"
+
+#: invoices/models.py:494
+msgid "Last Reminder Sent"
+msgstr "最近一次提醒寄送時間"
+
+#: contacts/models.py:21 leads/models.py:51
+msgid "Last name"
+msgstr "姓氏"
+
+#: contacts/services/csv_import.py:659
+#, python-format
+msgid "Last name exceeds %(name_max_len)s characters"
+msgstr "姓氏超過 %(name_max_len)s 個字元"
+
+#: contacts/services/csv_import.py:652
+msgid "Last name is required"
+msgstr "請填寫姓氏"
+
+#: common/utils.py:252
+msgid "Latvia"
+msgstr "拉脫維亞"
+
+#: opportunity/models.py:232
+msgid "Lead Source"
+msgstr "潛在客戶來源"
+
+#: cases/serializer.py:1043
+msgid "Leave the address empty to have one generated."
+msgstr "位址留空即可由系統自動產生。"
+
+#: common/utils.py:253
+msgid "Lebanon"
+msgstr "黎巴嫩"
+
+#: common/utils.py:254
+msgid "Lesotho"
+msgstr "賴索托"
+
+#: common/utils.py:255
+msgid "Liberia"
+msgstr "賴比瑞亞"
+
+#: common/utils.py:256
+msgid "Libyan Arab Jamahiriya"
+msgstr "利比亞"
+
+#: common/utils.py:257
+msgid "Liechtenstein"
+msgstr "列支敦斯登"
+
+#: invoices/api_views.py:1107 invoices/api_views.py:1155
+#: opportunity/views/line_item_views.py:164
+#: opportunity/views/line_item_views.py:195
+#: opportunity/views/line_item_views.py:246
+msgid "Line item not found"
+msgstr "找不到明細行"
+
+#: contacts/models.py:41 leads/models.py:70
+msgid "LinkedIn URL"
+msgstr "LinkedIn URL"
+
+#: cases/models.py:233
+msgid "Linking would create a cycle in the case tree."
+msgstr "建立此連結會使工單樹形成循環。"
+
+#: cases/parent_guards.py:69
+msgid "Linking would create a cycle."
+msgstr "建立此連結會形成循環。"
+
+#: common/utils.py:258
+msgid "Lithuania"
+msgstr "立陶宛"
+
+#: invoices/models.py:199
+msgid "Logo"
+msgstr "標誌"
+
+#: common/utils.py:259
+msgid "Luxembourg"
+msgstr "盧森堡"
+
+#: common/utils.py:405
+msgid "MXN, Peso"
+msgstr "MXN，墨西哥披索"
+
+#: common/utils.py:260
+msgid "Macao"
+msgstr "澳門"
+
+#: common/utils.py:261
+msgid "Macedonia, The Former Yugoslav Republic of"
+msgstr "北馬其頓"
+
+#: macros/views.py:87
+msgid "Macro is inactive."
+msgstr "巨集已停用。"
+
+#: common/utils.py:262
+msgid "Madagascar"
+msgstr "馬達加斯加"
+
+#: cases/inbound_views.py:850 cases/inbound_views.py:869
+#: cases/inbound_views.py:904
+msgid "Mailbox not found"
+msgstr "找不到信箱"
+
+#: common/utils.py:263
+msgid "Malawi"
+msgstr "馬拉威"
+
+#: common/utils.py:264
+msgid "Malaysia"
+msgstr "馬來西亞"
+
+#: common/utils.py:265
+msgid "Maldives"
+msgstr "馬爾地夫"
+
+#: common/utils.py:266
+msgid "Mali"
+msgstr "馬利"
+
+#: common/utils.py:267
+msgid "Malta"
+msgstr "馬爾他"
+
+#: cases/models.py:606 leads/models.py:362 tasks/models.py:262
+msgid "Maps to Status"
+msgstr "對應到狀態"
+
+#: common/utils.py:268
+msgid "Marshall Islands"
+msgstr "馬紹爾群島"
+
+#: common/utils.py:269
+msgid "Martinique"
+msgstr "馬丁尼克"
+
+#: common/utils.py:270
+msgid "Mauritania"
+msgstr "茅利塔尼亞"
+
+#: common/utils.py:271
+msgid "Mauritius"
+msgstr "模里西斯"
+
+#: common/utils.py:272
+msgid "Mayotte"
+msgstr "馬約特"
+
+#: common/utils.py:273
+msgid "Mexico"
+msgstr "墨西哥"
+
+#: common/utils.py:274
+msgid "Micronesia, Federated States of"
+msgstr "密克羅尼西亞聯邦"
+
+#: common/views/auth_views.py:342
+msgid "Missing idToken"
+msgstr "缺少 idToken"
+
+#: cases/services/csv_import.py:222 contacts/services/csv_import.py:416
+#: leads/csv_import.py:297
+#, python-format
+msgid "Missing required header(s): %(choices)s"
+msgstr "缺少必要的標題列：%(choices)s"
+
+#: common/views/auth_views.py:172
+msgid "Missing required parameters"
+msgstr "缺少必要的參數"
+
+#: common/utils.py:275
+msgid "Moldova"
+msgstr "摩爾多瓦"
+
+#: common/utils.py:276
+msgid "Monaco"
+msgstr "摩納哥"
+
+#: common/utils.py:277
+msgid "Mongolia"
+msgstr "蒙古"
+
+#: common/utils.py:278
+msgid "Montenegro"
+msgstr "蒙特內哥羅"
+
+#: common/utils.py:279
+msgid "Montserrat"
+msgstr "蒙哲臘"
+
+#: common/utils.py:280
+msgid "Morocco"
+msgstr "摩洛哥"
+
+#: common/utils.py:281
+msgid "Mozambique"
+msgstr "莫三比克"
+
+#: contacts/services/csv_import.py:798
+msgid "Must be a valid URL starting with http:// or https://"
+msgstr "必須是以 http:// 或 https:// 開頭的有效 URL"
+
+#: common/views/audit_log_views.py:202
+msgid "Must be on or before 'to'."
+msgstr "不得晚於「to」。"
+
+#: common/utils.py:282
+msgid "Myanmar"
+msgstr "緬甸"
+
+#: projects/models.py:38
+msgid "Name"
+msgstr "名稱"
+
+#: cases/models.py:24
+msgctxt "Name of the case"
+msgid "Name"
+msgstr "名稱"
+
+#: common/module_settings.py:157
+msgid "Name each module once."
+msgstr "每個模組只能出現一次。"
+
+#: automation/views.py:231
+msgid "Name each rule once."
+msgstr "每條規則只能出現一次。"
+
+#: interactions/serializers.py:26
+msgid "Name exactly one record: lead, contact, account, opportunity or case."
+msgstr "請指定且僅指定一種記錄：潛在客戶、聯絡人、客戶、商機或工單。"
+
+#: cases/services/csv_import.py:392
+#, python-format
+msgid "Name exceeds %(name_max_len)s characters"
+msgstr "名稱超過 %(name_max_len)s 個字元"
+
+#: cases/services/csv_import.py:386
+msgid "Name is required"
+msgstr "請填寫名稱"
+
+#: common/serializer.py:1565
+msgid "Name is required."
+msgstr "請填寫名稱。"
+
+#: common/serializer.py:1567
+msgid "Name too long (max 255)."
+msgstr "名稱過長（最多 255 個字元）。"
+
+#: common/utils.py:283
+msgid "Namibia"
+msgstr "納米比亞"
+
+#: common/utils.py:284
+msgid "Nauru"
+msgstr "諾魯"
+
+#: common/utils.py:285
+msgid "Nepal"
+msgstr "尼泊爾"
+
+#: common/utils.py:286
+msgid "Netherlands"
+msgstr "荷蘭"
+
+#: common/utils.py:287
+msgid "Netherlands Antilles"
+msgstr "荷屬安地列斯"
+
+#: common/utils.py:288
+msgid "New Caledonia"
+msgstr "新喀里多尼亞"
+
+#: common/utils.py:289
+msgid "New Zealand"
+msgstr "紐西蘭"
+
+#: leads/models.py:121
+msgid "Next Follow-up"
+msgstr "下次跟進"
+
+#: invoices/models.py:1300
+msgid "Next Generation Date"
+msgstr "下次產生日期"
+
+#: common/utils.py:290
+msgid "Nicaragua"
+msgstr "尼加拉瓜"
+
+#: common/utils.py:291
+msgid "Niger"
+msgstr "尼日"
+
+#: common/utils.py:292
+msgid "Nigeria"
+msgstr "奈及利亞"
+
+#: common/utils.py:293
+msgid "Niue"
+msgstr "紐埃"
+
+#: common/views/auth_views.py:213
+msgid "No ID token received"
+msgstr "未收到 ID 權杖"
+
+#: cases/services/csv_import.py:477 contacts/services/csv_import.py:832
+#, python-format
+msgid "No account you can open is named '%(account_name)s'"
+msgstr "沒有您可以開啟的客戶名為「%(account_name)s」"
+
+#: cases/approval_views.py:339
+msgid "No active approval rule matches this case."
+msgstr "沒有符合此工單的有效簽核規則。"
+
+#: contacts/services/csv_import.py:855
+#, python-format
+msgid "No active member with email '%(assigned_email)s'"
+msgstr "沒有電子郵件為「%(assigned_email)s」的啟用中成員"
+
+#: cases/services/csv_import.py:523
+#, python-format
+msgid "No active member with email '%(email)s'"
+msgstr "沒有電子郵件為「%(email)s」的啟用中成員"
+
+#: leads/csv_import.py:496
+#, python-format
+msgid "No active user '%(email_ref)s' in your organisation"
+msgstr "您的組織中沒有啟用中的使用者「%(email_ref)s」"
+
+#: cases/services/csv_import.py:499
+#, python-format
+msgid "No contact you can open has the email '%(email)s'"
+msgstr "沒有您可以開啟的聯絡人使用電子郵件「%(email)s」"
+
+#: common/views/auth_views.py:238 common/views/auth_views.py:367
+msgid "No email in token"
+msgstr "權杖中沒有電子郵件"
+
+#: leads/views/import_views.py:89
+#, python-format
+msgid "No file uploaded (expected field '%(field)s')"
+msgstr "未上傳檔案（應使用欄位「%(field)s」）"
+
+#: cases/import_views.py:36 common/spreadsheet.py:230
+#: contacts/import_views.py:61
+msgid "No file uploaded (expected field 'file')"
+msgstr "未上傳檔案（應使用欄位「file」）"
+
+#: cases/serializer.py:1089
+msgid "No free address was found. Try again."
+msgstr "找不到可用的空閒位址，請再試一次。"
+
+#: common/lookups.py:41 common/lookups.py:45
+#: common/views/attachment_views.py:54
+#, python-format
+msgid "No such %(verbose_name)s."
+msgstr "沒有此%(verbose_name)s。"
+
+#: cases/serializer.py:347 cases/serializer.py:379 contacts/serializer.py:159
+#: contacts/serializer.py:204 opportunity/serializer.py:327
+#: opportunity/serializer.py:378 projects/serializer.py:378
+#: projects/serializer.py:404
+msgid "No such account."
+msgstr "沒有此客戶。"
+
+#: cases/access.py:77
+msgid "No such case."
+msgstr "沒有此工單。"
+
+#: webforms/serializers.py:45
+msgid "No such custom field for this form."
+msgstr "此表單沒有該自訂欄位。"
+
+#: projects/serializer.py:380 projects/serializer.py:417
+msgid "No such deal."
+msgstr "沒有此商機。"
+
+#: tasks/serializer.py:406
+msgid "No such project."
+msgstr "沒有此專案。"
+
+#: automation/views.py:208 automation/views.py:212 interactions/views.py:52
+msgid "No such record."
+msgstr "沒有此記錄。"
+
+#: common/views/saved_view_views.py:103
+msgid "No such saved view."
+msgstr "沒有此已儲存的檢視。"
+
+#: cases/kb_access.py:59 cases/kb_access.py:61
+msgid "No such solution."
+msgstr "沒有此知識庫文章。"
+
+#: tasks/access.py:64 tasks/access.py:66
+msgid "No such task."
+msgstr "沒有此任務。"
+
+#: webhooks/views.py:164
+msgid "No such webhook endpoint."
+msgstr "沒有此 Webhook 端點。"
+
+#: leads/csv_import.py:511
+#, python-format
+msgid "No team '%(name)s' in your organisation"
+msgstr "您的組織中沒有團隊「%(name)s」"
+
+#: cases/services/csv_import.py:537 contacts/services/csv_import.py:870
+#, python-format
+msgid "No team named '%(team_name)s'"
+msgstr "沒有名為「%(team_name)s」的團隊"
+
+#: cases/services/billing.py:69
+msgid "No time entries supplied."
+msgstr "未提供工時記錄。"
+
+#: macros/views.py:415
+msgid "None of the chosen actions are on this macro."
+msgstr "所選動作均不在此巨集中。"
+
+#: common/utils.py:294
+msgid "Norfolk Island"
+msgstr "諾福克島"
+
+#: common/utils.py:295
+msgid "Northern Mariana Islands"
+msgstr "北馬里亞納群島"
+
+#: common/utils.py:296
+msgid "Norway"
+msgstr "挪威"
+
+#: accounts/views.py:1294
+#, python-format
+msgid "Not a contact of this account: %(contacts)s"
+msgstr "不是此客戶的聯絡人：%(contacts)s"
+
+#: common/portal_auth.py:134
+msgid "Not a portal token."
+msgstr "不是入口網站權杖。"
+
+#: business_hours/serializers.py:53
+msgid "Not a valid IANA timezone."
+msgstr "不是有效的 IANA 時區。"
+
+#: cases/time_views.py:521
+msgid "Not authorized to delete this entry."
+msgstr "無權刪除此項目。"
+
+#: cases/time_views.py:475
+msgid "Not authorized to edit this entry."
+msgstr "無權編輯此項目。"
+
+#: cases/time_views.py:552
+msgid "Not authorized to stop this entry."
+msgstr "無權停止此項目。"
+
+#: cases/help_center_views.py:52 common/views/calendar_feed_views.py:72
+msgid "Not found"
+msgstr "找不到"
+
+#: cases/time_views.py:471 cases/time_views.py:517 cases/time_views.py:548
+#: macros/views.py:84 macros/views.py:228 macros/views.py:239
+msgid "Not found."
+msgstr "找不到資源。"
+
+#: accounts/models.py:70 contacts/models.py:60 invoices/models.py:514
+#: invoices/models.py:813 invoices/models.py:1068 invoices/models.py:1334
+#: leads/models.py:122 opportunity/models.py:261 tasks/models.py:312
+msgid "Notes"
+msgstr "備註"
+
+#: contacts/services/csv_import.py:1129 leads/csv_import.py:810
+msgid "Nothing in this file can be imported."
+msgstr "此檔案中沒有可匯入的內容。"
+
+#: accounts/models.py:41
+msgid "Number of Employees"
+msgstr "員工人數"
+
+#: common/utils.py:297
+msgid "Oman"
+msgstr "阿曼"
+
+#: invoices/api_views.py:3344
+msgid "One or more time entries were not found."
+msgstr "有一筆或多筆工時記錄找不到。"
+
+#: interactions/serializers.py:28
+msgid "Only a call has an outcome."
+msgstr "只有通話才有結果。"
+
+#: automation/validation.py:461
+msgid "Only a task for a chosen person takes one."
+msgstr "只有指定了人員的任務才能設定。"
+
+#: common/views/tags_views.py:470
+msgid "Only admins can archive tags"
+msgstr "只有管理員可以封存標籤"
+
+#: projects/views.py:445
+msgid "Only admins can bill a project."
+msgstr "只有管理員可以對專案開立帳單。"
+
+#: opportunity/views/pipeline_views.py:27
+msgid "Only admins can change deal pipelines."
+msgstr "只有管理員可以修改商機銷售管道。"
+
+#: leads/views/source_views.py:23
+msgid "Only admins can change lead sources"
+msgstr "只有管理員可以修改潛在客戶來源"
+
+#: common/views/org_settings_views.py:125
+msgid "Only admins can change the help center."
+msgstr "只有管理員可以修改說明中心。"
+
+#: opportunity/views/goal_views.py:114
+msgid "Only admins can create goals."
+msgstr "只有管理員可以建立目標。"
+
+#: invoices/api_views.py:3261
+msgid "Only admins can create invoices from time entries."
+msgstr "只有管理員可以根據工時記錄建立發票。"
+
+#: cases/kanban_views.py:479 leads/views/kanban_views.py:527
+#: tasks/views/kanban_views.py:477
+msgid "Only admins can create pipelines"
+msgstr "只有管理員可以建立銷售管道"
+
+#: common/views/tags_views.py:250
+msgid "Only admins can create tags"
+msgstr "只有管理員可以建立標籤"
+
+#: opportunity/views/goal_views.py:198
+msgid "Only admins can delete goals."
+msgstr "只有管理員可以刪除目標。"
+
+#: macros/views.py:219
+msgid "Only admins can edit org-scope macros."
+msgstr "只有管理員可以編輯組織層級的巨集。"
+
+#: macros/views.py:147
+msgid "Only admins can manage org-scope macros."
+msgstr "只有管理員可以管理組織層級的巨集。"
+
+#: common/views/tags_views.py:586
+msgid "Only admins can merge tags"
+msgstr "只有管理員可以合併標籤"
+
+#: cases/time_views.py:215
+msgid "Only admins can report on another profile's time."
+msgstr "只有管理員可以檢視其他成員的工時報表。"
+
+#: common/views/tags_views.py:519
+msgid "Only admins can restore tags"
+msgstr "只有管理員可以還原標籤"
+
+#: common/views/module_views.py:59
+msgid "Only admins can switch modules on or off."
+msgstr "只有管理員可以啟用或停用模組。"
+
+#: opportunity/views/aging_views.py:91
+msgid "Only admins can update aging config"
+msgstr "只有管理員可以更新時效設定"
+
+#: business_hours/views.py:88 business_hours/views.py:117
+#: business_hours/views.py:152
+msgid "Only admins can update business hours."
+msgstr "只有管理員可以更新營業時間。"
+
+#: opportunity/views/goal_views.py:174
+msgid "Only admins can update goals."
+msgstr "只有管理員可以更新目標。"
+
+#: common/views/org_settings_views.py:65
+msgid "Only admins can update organization settings"
+msgstr "只有管理員可以更新組織設定"
+
+#: common/views/tags_views.py:379
+msgid "Only admins can update tags"
+msgstr "只有管理員可以更新標籤"
+
+#: cases/time_views.py:605
+msgid "Only admins can view another profile's timesheet."
+msgstr "只有管理員可以檢視其他成員的工時表。"
+
+#: cases/kb_access.py:86
+msgid "Only an admin can approve or publish a knowledge-base article."
+msgstr "只有管理員可以核准或發布知識庫文章。"
+
+#: invoices/serializer.py:1481
+msgid "Only an admin can start a project from an estimate."
+msgstr "只有管理員可以根據報價單建立專案。"
+
+#: invoices/api_views.py:2135
+msgid "Only an administrator can change invoice templates."
+msgstr "只有管理員可以修改發票範本。"
+
+#: invoices/api_views.py:1339 invoices/api_views.py:1394
+msgid "Only an administrator can change the product catalog."
+msgstr "只有管理員可以修改產品目錄。"
+
+#: invoices/api_views.py:2958
+msgid "Only an administrator can view account statements."
+msgstr "只有管理員可以檢視客戶對帳單。"
+
+#: invoices/api_views.py:2575
+msgid "Only an administrator can view invoice reports."
+msgstr "只有管理員可以檢視發票報表。"
+
+#: invoices/api_views.py:2337
+msgid "Only an administrator can view invoice template markup."
+msgstr "只有管理員可以檢視發票範本標記。"
+
+#: common/views/app_views.py:36 common/views/pack_views.py:58
+msgid "Only an organization admin can do this."
+msgstr "只有組織管理員可以執行此操作。"
+
+#: automation/validation.py:315
+msgid "Only an updated trigger has an old value."
+msgstr "只有「更新時」觸發條件才有舊值。"
+
+#: cases/solution_views.py:315
+msgid "Only approved solutions can be published. Please approve it first."
+msgstr "只有已核准的知識庫文章才能發布，請先核准。"
+
+#: cases/solution_serializers.py:155
+msgid "Only approved solutions can be published. Please set status to 'approved' first."
+msgstr "只有已核准的知識庫文章才能發布，請先將狀態設為「已核准」。"
+
+#: tasks/views/board_views.py:334
+msgid "Only board owner can delete the board"
+msgstr "只有看板擁有者可以刪除看板"
+
+#: common/views/organization_views.py:326
+msgid "Only organization admins can access the API key"
+msgstr "只有組織管理員可以存取 API 金鑰"
+
+#: common/views/organization_views.py:204
+msgid "Only organization admins can update organization details"
+msgstr "只有組織管理員可以更新組織詳情"
+
+#: common/serializer.py:817
+msgid "Only the account's owner can change their picture."
+msgstr "只有帳號擁有者可以變更自己的頭像。"
+
+#: interactions/views.py:51
+msgid "Only the person who logged this, or an admin, can change it."
+msgstr "只有記錄者本人或管理員可以修改。"
+
+#: cases/approval_views.py:652
+msgid "Only the requester can cancel."
+msgstr "只有申請人可以取消。"
+
+#: webhooks/ssrf.py:79
+msgid "Only the standard HTTPS port (443) is allowed."
+msgstr "僅允許使用標準 HTTPS 連接埠（443）。"
+
+#: cases/time_views.py:490
+msgid "Only time on a project can name a task."
+msgstr "只有專案下的工時才能指定任務。"
+
+#: business_hours/serializers.py:67
+msgid "Open and close must be both set or both null."
+msgstr "開始時間和結束時間必須同時設定或同時為空。"
+
+#: opportunity/models.py:187
+msgid "Opportunity Name"
+msgstr "商機名稱"
+
+#: opportunity/serializer.py:355 opportunity/serializer.py:360
+msgid "Opportunity already exists with this name"
+msgstr "已存在同名的商機"
+
+#: invoices/api_views.py:3096
+msgid "Opportunity has no products/line items to invoice"
+msgstr "該商機沒有可開立發票的產品或明細行"
+
+#: invoices/api_views.py:3106
+msgid "Opportunity must have an account to create an invoice"
+msgstr "商機必須關聯客戶才能建立發票"
+
+#: invoices/api_views.py:3130
+msgid "Opportunity must have at least one contact you can open to create an invoice"
+msgstr "商機至少需要有一位您可以開啟的聯絡人，才能建立發票"
+
+#: invoices/api_views.py:3075 opportunity/views/line_item_views.py:25
+msgid "Opportunity not found"
+msgstr "找不到商機"
+
+#: opportunity/views/opportunity_views.py:438
+#: opportunity/views/opportunity_views.py:552
+#: opportunity/views/opportunity_views.py:605
+#: opportunity/views/opportunity_views.py:714
+#: opportunity/views/opportunity_views.py:788 projects/views.py:352
+msgid "Opportunity not found."
+msgstr "找不到商機。"
+
+#: invoices/models.py:744 invoices/models.py:1217 invoices/models.py:1448
+#: opportunity/models.py:523
+msgid "Order"
+msgstr "排序"
+
+#: orders/models.py:79
+msgid "Order Date"
+msgstr "訂單日期"
+
+#: orders/models.py:31
+msgid "Order Name"
+msgstr "訂單名稱"
+
+#: orders/models.py:33
+msgid "Order Number"
+msgstr "訂單編號"
+
+#: common/external_auth.py:42 common/middleware/get_company.py:335
+msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
+msgstr "此部署已停用組織 API 金鑰驗證。請使用個人存取權杖。"
+
+#: common/serializer.py:705
+msgid "Organization already exists with this name"
+msgstr "已存在同名的組織"
+
+#: common/middleware/get_company.py:183
+msgid "Organization context is required."
+msgstr "需要組織資訊。"
+
+#: common/middleware/rls_context.py:210 common/permissions.py:111
+msgid "Organization context is required. Please login again."
+msgstr "需要組織資訊，請重新登入。"
+
+#: common/views/org_settings_views.py:44 common/views/org_settings_views.py:60
+#: common/views/organization_views.py:186
+#: common/views/organization_views.py:318
+#: common/views/organization_views.py:431
+#: common/views/organization_views.py:455
+#: common/views/organization_views.py:519 common/views/user_views.py:233
+#: invoices/serializer.py:1023 invoices/serializer.py:1029
+#: invoices/serializer.py:1037 invoices/serializer.py:1050
+#: invoices/serializer.py:1410 invoices/serializer.py:1416
+#: invoices/serializer.py:1424 invoices/serializer.py:1664
+#: invoices/serializer.py:1670 invoices/serializer.py:1678
+msgid "Organization context required"
+msgstr "需要組織資訊"
+
+#: common/views/auth_views.py:527
+msgid "Organization membership revoked. Please login again."
+msgstr "您在該組織的成員資格已被撤銷，請重新登入。"
+
+#: common/views/organization_views.py:214
+msgid "Organization not found"
+msgstr "找不到組織"
+
+#: invoices/api_views.py:979 invoices/public_views.py:295
+#: invoices/public_views.py:444
+msgid "PDF generation unavailable"
+msgstr "PDF 產生功能無法使用"
+
+#: invoices/models.py:522
+msgid "PO Number"
+msgstr "採購單號"
+
+#: invoices/models.py:476
+msgid "Paid At"
+msgstr "付款時間"
+
+#: common/utils.py:298
+msgid "Pakistan"
+msgstr "巴基斯坦"
+
+#: common/utils.py:299
+msgid "Palau"
+msgstr "帛琉"
+
+#: common/utils.py:300
+msgid "Palestinian Territory, Occupied"
+msgstr "巴勒斯坦"
+
+#: common/utils.py:301
+msgid "Panama"
+msgstr "巴拿馬"
+
+#: common/utils.py:302
+msgid "Papua New Guinea"
+msgstr "巴布亞紐幾內亞"
+
+#: common/utils.py:303
+msgid "Paraguay"
+msgstr "巴拉圭"
+
+#: cases/parent_views.py:248 cases/serializer.py:56
+msgid "Parent case not found in this organization."
+msgstr "此組織中找不到上層工單。"
+
+#: invoices/models.py:806
+msgid "Payment Date"
+msgstr "付款日期"
+
+#: invoices/models.py:808
+msgid "Payment Method"
+msgstr "付款方式"
+
+#: invoices/models.py:470 invoices/models.py:1305
+msgid "Payment Terms"
+msgstr "付款條款"
+
+#: invoices/serializer.py:775
+#, python-format
+msgid "Payment amount exceeds the amount due (%(amount_due)s)."
+msgstr "付款金額超過應付金額（%(amount_due)s）。"
+
+#: invoices/serializer.py:769
+msgid "Payment amount must be greater than zero."
+msgstr "付款金額必須大於零。"
+
+#: invoices/api_views.py:1258
+msgid "Payment not found"
+msgstr "找不到付款記錄"
+
+#: automation/validation.py:319
+msgid "People have no old value to compare."
+msgstr "人員沒有可比較的舊值。"
+
+#: opportunity/models.py:613
+msgid "Period End"
+msgstr "週期結束"
+
+#: opportunity/models.py:612
+msgid "Period Start"
+msgstr "週期開始"
+
+#: opportunity/models.py:610
+msgid "Period Type"
+msgstr "週期類型"
+
+#: opportunity/serializer.py:958
+msgid "Period end must be after period start."
+msgstr "週期結束日期必須晚於開始日期。"
+
+#: common/views/user_views.py:128 common/views/user_views.py:239
+#: common/views/user_views.py:384 common/views/user_views.py:445
+#: common/views/user_views.py:525 common/views/user_views.py:585
+#: common/views/user_views.py:591
+msgid "Permission Denied"
+msgstr "權限不足"
+
+#: cases/import_views.py:119 cases/import_views.py:153
+#: cases/kanban_views.py:572 cases/kanban_views.py:600
+#: cases/kanban_views.py:637 cases/kanban_views.py:672
+#: cases/kanban_views.py:693 cases/kanban_views.py:739
+#: contacts/import_views.py:190 contacts/import_views.py:224
+#: invoices/api_views.py:2429 invoices/api_views.py:2558
+#: leads/views/import_views.py:119 leads/views/kanban_views.py:629
+#: leads/views/kanban_views.py:656 leads/views/kanban_views.py:696
+#: leads/views/kanban_views.py:741 leads/views/kanban_views.py:765
+#: leads/views/kanban_views.py:812 tasks/views/board_views.py:271
+#: tasks/views/board_views.py:305 tasks/views/board_views.py:395
+#: tasks/views/kanban_views.py:561 tasks/views/kanban_views.py:590
+#: tasks/views/kanban_views.py:629 tasks/views/kanban_views.py:665
+#: tasks/views/kanban_views.py:687 tasks/views/kanban_views.py:735
+msgid "Permission denied"
+msgstr "權限不足"
+
+#: common/utils.py:304
+msgid "Peru"
+msgstr "秘魯"
+
+#: common/utils.py:305
+msgid "Philippines"
+msgstr "菲律賓"
+
+#: accounts/models.py:28 contacts/models.py:24 leads/models.py:54
+msgid "Phone"
+msgstr "電話"
+
+#: contacts/services/csv_import.py:717
+msgid "Phone must be 7-25 characters of digits and separators (+ - ( ) . space)"
+msgstr "電話號碼必須為 7 到 25 個字元，僅限數字和分隔符號（+ - ( ) . 空格）"
+
+#: common/validators.py:23
+msgid "Phone must be in E.164 format (e.g., +12025551234)"
+msgstr "電話號碼必須採用 E.164 格式（例如 +12025551234）"
+
+#: cases/models.py:547 leads/models.py:302 opportunity/models.py:60
+#: tasks/models.py:202
+msgid "Pipeline Name"
+msgstr "銷售管道名稱"
+
+#: common/utils.py:306
+msgid "Pitcairn"
+msgstr "皮特肯群島"
+
+#: common/views/user_views.py:683
+msgid "Please enter Valid Status for user"
+msgstr "請輸入有效的使用者狀態"
+
+#: invoices/public_views.py:545
+msgid "Please enter a valid email address."
+msgstr "請輸入有效的電子郵件地址。"
+
+#: common/serializer.py:1155
+msgid "Please provide a valid URL with schema and without trailing slash - Example: http://google.com"
+msgstr "請提供包含通訊協定且結尾不帶斜線的有效 URL，例如 http://google.com"
+
+#: common/serializer.py:1152
+msgid "Please provide valid schema"
+msgstr "請提供有效的通訊協定"
+
+#: common/utils.py:307
+msgid "Poland"
+msgstr "波蘭"
+
+#: cases/serializer.py:859
+#, python-format
+msgid "Policy already exists for priority %(priority)s."
+msgstr "優先順序 %(priority)s 已存在策略。"
+
+#: common/portal_auth.py:140
+msgid "Portal access has been withdrawn."
+msgstr "入口網站存取權限已被撤回。"
+
+#: common/utils.py:308
+msgid "Portugal"
+msgstr "葡萄牙"
+
+#: common/models.py:88
+msgid "Post/Zip-code"
+msgstr "郵遞區號"
+
+#: accounts/models.py:54 contacts/models.py:47 leads/models.py:110
+msgid "Postal Code"
+msgstr "郵遞區號"
+
+#: invoices/models.py:257
+msgid "Price"
+msgstr "價格"
+
+#: invoices/models.py:205
+msgid "Primary Color"
+msgstr "主色"
+
+#: cases/services/csv_import.py:433
+#, python-format
+msgid "Priority must be one of: %(valid_values)s"
+msgstr "優先順序必須是以下其中之一：%(valid_values)s"
+
+#: opportunity/models.py:224
+msgid "Probability (%)"
+msgstr "機率（%）"
+
+#: invoices/models.py:254
+msgid "Product Name"
+msgstr "產品名稱"
+
+#: invoices/api_views.py:1383 invoices/api_views.py:1412
+#: invoices/api_views.py:1447
+msgid "Product not found"
+msgstr "找不到產品"
+
+#: invoices/serializer.py:446 opportunity/serializer.py:133
+msgid "Product not found or does not belong to your organization"
+msgstr "找不到產品，或該產品不屬於您的組織"
+
+#: invoices/models.py:1041
+msgid "Project billing type"
+msgstr "專案計費類型"
+
+#: invoices/api_views.py:3306 projects/views.py:48
+msgid "Project not found."
+msgstr "找不到專案。"
+
+#: webforms/serializers.py:420
+msgid "Provide a list of origins, for example [\"https://example.com\"]."
+msgstr "請提供來源清單，例如 [\"https://example.com\"]。"
+
+#: invoices/models.py:502 invoices/models.py:1065
+msgid "Public Link Enabled"
+msgstr "已啟用公開連結"
+
+#: invoices/models.py:500 invoices/models.py:1063
+msgid "Public Token"
+msgstr "公開權杖"
+
+#: common/utils.py:309
+msgid "Puerto Rico"
+msgstr "波多黎各"
+
+#: common/utils.py:310
+msgid "Qatar"
+msgstr "卡達"
+
+#: invoices/models.py:708 invoices/models.py:1185 invoices/models.py:1428
+#: opportunity/models.py:499 orders/models.py:161
+msgid "Quantity"
+msgstr "數量"
+
+#: invoices/serializer.py:368
+msgid "Quantity must be more than zero."
+msgstr "數量必須大於零。"
+
+#: leads/models.py:89
+msgid "Rating"
+msgstr "評等"
+
+#: invoices/permissions.py:34
+msgid "Recurring invoice not found"
+msgstr "找不到定期發票"
+
+#: contacts/models.py:69 leads/models.py:83 opportunity/models.py:238
+msgid "Reference"
+msgstr "參考"
+
+#: invoices/models.py:811
+msgid "Reference Number"
+msgstr "參考編號"
+
+#: common/views/auth_views.py:490 common/views/auth_views.py:622
+msgid "Refresh token is required"
+msgstr "需要更新權杖"
+
+#: cases/approval_views.py:564
+msgid "Rejection reason is required."
+msgstr "請填寫駁回原因。"
+
+#: invoices/models.py:485
+msgid "Remind Days After Due"
+msgstr "到期後提醒天數"
+
+#: invoices/models.py:482
+msgid "Remind Days Before Due"
+msgstr "到期前提醒天數"
+
+#: invoices/models.py:488
+msgid "Reminder Frequency"
+msgstr "提醒頻率"
+
+#: invoices/models.py:480
+msgid "Reminders Enabled"
+msgstr "已啟用提醒"
+
+#: invoices/models.py:496
+msgid "Reminders Sent"
+msgstr "已寄送提醒"
+
+#: automation/validation.py:422
+msgid "Replace takes exactly one person."
+msgstr "「取代」只能指定一位人員。"
+
+#: cases/models.py:72
+msgid "Resolution SLA (hours)"
+msgstr "解決 SLA（小時）"
+
+#: cases/models.py:57
+msgid "Resolved At"
+msgstr "解決時間"
+
+#: common/views/tags_views.py:623
+msgid "Restore that tag before merging records onto it."
+msgstr "請先還原該標籤，再將記錄合併到它上面。"
+
+#: common/utils.py:311
+msgid "Reunion"
+msgstr "留尼旺"
+
+#: common/utils.py:312
+msgid "Romania"
+msgstr "羅馬尼亞"
+
+#: automation/validation.py:424
+#, python-format
+msgid "Rotate takes %(rotate_min)s to %(rotate_max)s people."
+msgstr "「輪替」需要 %(rotate_min)s 到 %(rotate_max)s 位人員。"
+
+#: webforms/serializers.py:330
+msgid "Rotation is for lead forms only. Tickets from a ticket form are assigned by your routing rules."
+msgstr "輪替僅適用於潛在客戶表單。工單表單提交的工單由您的分派規則指派。"
+
+#: cases/routing_views.py:174 cases/routing_views.py:195
+#: cases/routing_views.py:230
+msgid "Routing rule not found"
+msgstr "找不到分派規則"
+
+#: leads/intake_presets.py:204
+#, python-format
+msgid "Row %(number)s is not a from, to pair."
+msgstr "第 %(number)s 列不是 from、to 配對。"
+
+#: leads/intake_presets.py:226
+#, python-format
+msgid "Row %(number)s: choose a lead field or one of your lead custom fields."
+msgstr "第 %(number)s 列：請選擇潛在客戶欄位或您的潛在客戶自訂欄位其中之一。"
+
+#: leads/intake_presets.py:213
+#, python-format
+msgid "Row %(number)s: name the field in the post, up to %(path_max_length)s characters."
+msgstr "第 %(number)s 列：請填寫表單提交中的欄位名稱，最多 %(path_max_length)s 個字元。"
+
+#: leads/csv_import.py:327
+msgid "Row has more cells than the header; quote values that contain commas"
+msgstr "該列的儲存格多於標題列；包含逗號的值請加上引號"
+
+#: cases/approval_views.py:330
+msgid "Rule does not match this case."
+msgstr "規則不適用於此工單。"
+
+#: cases/approval_views.py:216 cases/approval_views.py:232
+#: cases/approval_views.py:269
+msgid "Rule not found"
+msgstr "找不到規則"
+
+#: cases/approval_views.py:325
+msgid "Rule not found or inactive."
+msgstr "找不到規則，或規則未啟用。"
+
+#: automation/validation.py:165
+msgid "Rules cannot be built on this object."
+msgstr "不能基於此物件建立規則。"
+
+#: common/utils.py:313
+msgid "Russian Federation"
+msgstr "俄羅斯"
+
+#: common/utils.py:314
+msgid "Rwanda"
+msgstr "盧安達"
+
+#: common/utils.py:402
+msgid "SGD, Dollar"
+msgstr "SGD，新加坡幣"
+
+#: invoices/models.py:256
+msgid "SKU"
+msgstr "SKU"
+
+#: common/utils.py:315
+msgid "Saint Barthelemy"
+msgstr "聖巴瑟米"
+
+#: common/utils.py:316
+msgid "Saint Helena"
+msgstr "聖赫倫那"
+
+#: common/utils.py:317
+msgid "Saint Kitts and Nevis"
+msgstr "聖克里斯多福及尼維斯"
+
+#: common/utils.py:318
+msgid "Saint Lucia"
+msgstr "聖露西亞"
+
+#: common/utils.py:319
+msgid "Saint Martin"
+msgstr "法屬聖馬丁"
+
+#: common/utils.py:320
+msgid "Saint Pierre and Miquelon"
+msgstr "聖皮耶與密克隆"
+
+#: common/utils.py:321
+msgid "Saint Vincent and the Grenadines"
+msgstr "聖文森及格瑞那丁"
+
+#: leads/models.py:44
+msgid "Salutation"
+msgstr "稱謂"
+
+#: contacts/services/csv_import.py:761
+#, python-format
+msgid "Same name as row %(prior)s in this file; add an email or phone to either row to confirm they're different people"
+msgstr "與此檔案中第 %(prior)s 列同名；請為其中一列新增電子郵件或電話，以確認是不同的人"
+
+#: common/utils.py:322
+msgid "Samoa"
+msgstr "薩摩亞"
+
+#: common/utils.py:323
+msgid "San Marino"
+msgstr "聖馬利諾"
+
+#: common/utils.py:324
+msgid "Sao Tome and Principe"
+msgstr "聖多美普林西比"
+
+#: common/utils.py:325
+msgid "Saudi Arabia"
+msgstr "沙烏地阿拉伯"
+
+#: common/spreadsheet.py:219
+msgid "Save it as .xlsx or .csv and try again."
+msgstr "請另存為 .xlsx 或 .csv 後再試一次。"
+
+#: common/scopes.py:251
+#, python-format
+msgid "Scope %(raw)s is not in <resource>:<action> form."
+msgstr "範圍 %(raw)s 不符合 <resource>:<action> 格式。"
+
+#: invoices/models.py:208
+msgid "Secondary Color"
+msgstr "輔助色"
+
+#: cases/bulk_views.py:47
+#, python-format
+msgid "Select at most %(max_bulk_ids)s tickets at a time."
+msgstr "一次最多選擇 %(max_bulk_ids)s 張工單。"
+
+#: opportunity/serializer.py:887
+msgid "Selected assignee is not a member of this organization."
+msgstr "所選負責人不是此組織的成員。"
+
+#: opportunity/serializer.py:897
+msgid "Selected team does not belong to this organization."
+msgstr "所選團隊不屬於此組織。"
+
+#: common/module_settings.py:60
+msgid "Send a list of module keys."
+msgstr "請提供模組鍵清單。"
+
+#: projects/serializer.py:542
+msgid "Send a list of rates."
+msgstr "請提供費率清單。"
+
+#: automation/views.py:219
+msgid "Send a list of rule ids."
+msgstr "請提供規則 ID 清單。"
+
+#: leads/intake_presets.py:182
+#, python-brace-format
+msgid "Send a list of {from, to} rows."
+msgstr "請提供 {from, to} 列的清單。"
+
+#: projects/views.py:589
+msgid "Send a month as YYYY-MM."
+msgstr "請以 YYYY-MM 格式提供月份。"
+
+#: projects/views.py:80
+msgid "Send a number of 0 or more."
+msgstr "請提供不小於 0 的數字。"
+
+#: projects/views.py:78
+msgid "Send a whole number."
+msgstr "請提供整數。"
+
+#: common/views/app_views.py:123
+msgid "Send action=install, upgrade or remove."
+msgstr "請提供 action=install、upgrade 或 remove。"
+
+#: projects/serializer.py:556
+msgid "Send at most one rate per person."
+msgstr "每人最多提供一個費率。"
+
+#: invoices/api_views.py:3271
+msgid "Send either account_id or project_id."
+msgstr "請提供 account_id 或 project_id 其中之一。"
+
+#: projects/views.py:496
+msgid "Send either an amount or a percent."
+msgstr "請提供金額或百分比其中之一。"
+
+#: cases/kanban_views.py:762 leads/views/kanban_views.py:835
+#: tasks/views/kanban_views.py:758
+msgid "Send every stage of this pipeline exactly once, in the new order."
+msgstr "請依新順序提供此銷售管道的每個階段，每個階段僅一次。"
+
+#: common/views/team_views.py:47
+msgid "Send member ids, or an empty list to remove every member."
+msgstr "請提供成員 ID，或提供空清單以移除所有成員。"
+
+#: common/saved_views.py:243
+msgid "Send the filters as an object."
+msgstr "請以物件形式提供篩選條件。"
+
+#: webforms/serializers.py:503
+msgid "Send the new field list with the target change. The current fields were chosen for the old target."
+msgstr "變更目標時請一併提供新的欄位清單。目前的欄位是為舊目標選擇的。"
+
+#: cases/time_views.py:274
+msgid "Send true or false."
+msgstr "請提供 true 或 false。"
+
+#: common/utils.py:326
+msgid "Senegal"
+msgstr "塞內加爾"
+
+#: invoices/models.py:474 invoices/models.py:994
+msgid "Sent At"
+msgstr "寄送時間"
+
+#: common/utils.py:327
+msgid "Serbia"
+msgstr "塞爾維亞"
+
+#: projects/serializer.py:463
+msgid "Set the monthly fee."
+msgstr "請設定月費。"
+
+#: projects/views.py:548
+msgid "Set the project's budget amount first."
+msgstr "請先設定專案的預算金額。"
+
+#: projects/serializer.py:469
+msgid "Set the rate for hours over the allowance."
+msgstr "請設定超出額度工時的費率。"
+
+#: common/utils.py:328
+msgid "Seychelles"
+msgstr "塞席爾"
+
+#: orders/models.py:81
+msgid "Shipped Date"
+msgstr "出貨日期"
+
+#: invoices/models.py:445
+msgid "Shipping"
+msgstr "運費"
+
+#: orders/models.py:102
+msgid "Shipping Address"
+msgstr "收貨地址"
+
+#: orders/models.py:105
+msgid "Shipping City"
+msgstr "收貨城市"
+
+#: orders/models.py:114
+msgid "Shipping Country"
+msgstr "收貨國家/地區"
+
+#: orders/models.py:111
+msgid "Shipping Postal Code"
+msgstr "收貨郵遞區號"
+
+#: orders/models.py:108
+msgid "Shipping State"
+msgstr "收貨州/省"
+
+#: invoices/models.py:103
+msgid "Shipping cannot be negative."
+msgstr "運費不能為負數。"
+
+#: common/utils.py:329
+msgid "Sierra Leone"
+msgstr "獅子山"
+
+#: eduplus/access.py:14
+msgid "Sign in and manage your subscription through EduPlus."
+msgstr "請登入 EduPlus 管理您的訂閱。"
+
+#: common/utils.py:330
+msgid "Singapore"
+msgstr "新加坡"
+
+#: common/utils.py:331
+msgid "Slovakia"
+msgstr "斯洛伐克"
+
+#: common/utils.py:332
+msgid "Slovenia"
+msgstr "斯洛維尼亞"
+
+#: common/utils.py:333
+msgid "Solomon Islands"
+msgstr "索羅門群島"
+
+#: cases/views.py:1187 cases/views.py:1213
+msgid "Solution not found"
+msgstr "找不到知識庫文章"
+
+#: common/utils.py:334
+msgid "Somalia"
+msgstr "索馬利亞"
+
+#: orders/models.py:170
+msgid "Sort Order"
+msgstr "排序"
+
+#: contacts/models.py:64 leads/models.py:78
+msgid "Source"
+msgstr "來源"
+
+#: cases/merge_views.py:224
+msgid "Source ticket is already merged into a different ticket."
+msgstr "來源工單已合併到另一張工單。"
+
+#: common/utils.py:335
+msgid "South Africa"
+msgstr "南非"
+
+#: common/utils.py:336
+msgid "South Georgia and the South Sandwich Islands"
+msgstr "南喬治亞島及南三明治群島"
+
+#: common/utils.py:337
+msgid "Spain"
+msgstr "西班牙"
+
+#: common/utils.py:338
+msgid "Sri Lanka"
+msgstr "斯里蘭卡"
+
+#: opportunity/models.py:198
+msgid "Stage"
+msgstr "階段"
+
+#: leads/views/kanban_views.py:393
+#, python-format
+msgid "Stage '%(stage_name)s' converts the lead. Convert it from its own page instead."
+msgstr "階段「%(stage_name)s」會轉換潛在客戶，請改在潛在客戶自己的頁面中轉換。"
+
+#: cases/kanban_views.py:355 leads/views/kanban_views.py:419
+#: tasks/views/kanban_views.py:371
+#, python-format
+msgid "Stage '%(stage_name)s' has reached its WIP limit of %(wip_limit)s"
+msgstr "階段「%(stage_name)s」已達到在製上限 %(wip_limit)s"
+
+#: opportunity/models.py:271
+msgid "Stage Changed At"
+msgstr "階段變更時間"
+
+#: cases/models.py:597 leads/models.py:353 tasks/models.py:253
+msgid "Stage Name"
+msgstr "階段名稱"
+
+#: invoices/models.py:1297
+msgid "Start Date"
+msgstr "開始日期"
+
+#: invoices/models.py:1038
+msgid "Start a project when accepted"
+msgstr "接受後建立專案"
+
+#: accounts/models.py:53 common/models.py:86 contacts/models.py:46
+#: leads/models.py:109
+msgid "State"
+msgstr "州/省"
+
+#: invoices/models.py:354 invoices/models.py:913 invoices/models.py:1485
+#: leads/models.py:75 orders/models.py:36
+msgid "Status"
+msgstr "狀態"
+
+#: cases/services/csv_import.py:421
+#, python-format
+msgid "Status must be one of: %(valid_values)s"
+msgstr "狀態必須是以下其中之一：%(valid_values)s"
+
+#: common/models.py:84
+msgid "Street"
+msgstr "街道"
+
+#: contacts/models.py:66 leads/models.py:80 opportunity/models.py:235
+msgid "Sub-source"
+msgstr "子來源"
+
+#: invoices/models.py:423 invoices/models.py:739 invoices/models.py:961
+#: invoices/models.py:1213 invoices/models.py:1314 opportunity/models.py:518
+#: orders/models.py:66
+msgid "Subtotal"
+msgstr "小計"
+
+#: common/utils.py:339
+msgid "Sudan"
+msgstr "蘇丹"
+
+#: common/permissions.py:160
+msgid "Super admin access required."
+msgstr "需要超級管理員權限。"
+
+#: common/utils.py:340
+msgid "Suriname"
+msgstr "蘇利南"
+
+#: cases/csat_views.py:185
+msgid "Survey is locked. Edit window has closed."
+msgstr "問卷已鎖定，編輯期限已過。"
+
+#: cases/csat_views.py:66 cases/csat_views.py:85
+msgid "Survey link has expired."
+msgstr "問卷連結已過期。"
+
+#: cases/csat_views.py:73 cases/csat_views.py:83
+msgid "Survey link is no longer valid."
+msgstr "問卷連結已失效。"
+
+#: common/utils.py:341
+msgid "Svalbard and Jan Mayen"
+msgstr "斯瓦巴及尖棉島"
+
+#: common/utils.py:342
+msgid "Swaziland"
+msgstr "史瓦帝尼"
+
+#: common/utils.py:343
+msgid "Sweden"
+msgstr "瑞典"
+
+#: leads/views/intake_views.py:381
+msgid "Switch the webhook on first."
+msgstr "請先啟用該 Webhook。"
+
+#: common/utils.py:344
+msgid "Switzerland"
+msgstr "瑞士"
+
+#: common/utils.py:345
+msgid "Syrian Arab Republic"
+msgstr "敘利亞"
+
+#: common/models.py:421
+#, python-format
+msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
+msgstr "標籤「%(name)s」已封存；管理員可在「設定 > 標籤」中還原"
+
+#: leads/csv_import.py:525
+#, python-format
+msgid "Tag '%(name)s': %(name_error)s"
+msgstr "標籤「%(name)s」：%(name_error)s"
+
+#: cases/services/csv_import.py:551 contacts/services/csv_import.py:907
+#, python-format
+msgid "Tag '%(tag_name)s': %(name_error)s"
+msgstr "標籤「%(tag_name)s」：%(name_error)s"
+
+#: common/views/tags_views.py:353 common/views/tags_views.py:387
+#: common/views/tags_views.py:478 common/views/tags_views.py:527
+msgid "Tag not found."
+msgstr "找不到標籤。"
+
+#: common/utils.py:346
+msgid "Taiwan, Province of China"
+msgstr "台灣"
+
+#: common/utils.py:347
+msgid "Tajikistan"
+msgstr "塔吉克"
+
+#: common/utils.py:348
+msgid "Tanzania, United Republic of"
+msgstr "坦尚尼亞"
+
+#: opportunity/models.py:600
+msgid "Target Value"
+msgstr "目標值"
+
+#: cases/merge_views.py:236
+msgid "Target ticket has already been merged elsewhere."
+msgstr "目標工單已合併到其他工單。"
+
+#: cases/unmerge_views.py:97
+msgid "Target ticket no longer exists; cannot unmerge."
+msgstr "目標工單已不存在，無法取消合併。"
+
+#: opportunity/serializer.py:965
+msgid "Target value must be greater than 0."
+msgstr "目標值必須大於 0。"
+
+#: invoices/models.py:442 invoices/models.py:734 invoices/models.py:980
+#: invoices/models.py:1209 orders/models.py:72
+msgid "Tax Amount"
+msgstr "稅額"
+
+#: invoices/models.py:435 invoices/models.py:727 invoices/models.py:973
+#: invoices/models.py:1202 invoices/models.py:1323 invoices/models.py:1441
+msgid "Tax Rate (%)"
+msgstr "稅率（%）"
+
+#: invoices/models.py:95
+msgid "Tax rate cannot be negative."
+msgstr "稅率不能為負數。"
+
+#: invoices/models.py:97
+msgid "Tax rate cannot exceed 100."
+msgstr "稅率不能超過 100。"
+
+#: common/serializer.py:1501 common/serializer.py:1506
+msgid "Team already exists with this name"
+msgstr "已存在同名的團隊"
+
+#: cases/approval_views.py:196
+msgid "Team is outside this org."
+msgstr "團隊不在此組織內。"
+
+#: invoices/models.py:197
+msgid "Template Name"
+msgstr "範本名稱"
+
+#: invoices/api_views.py:2243 invoices/api_views.py:2263
+#: invoices/api_views.py:2298 invoices/api_views.py:2347
+msgid "Template not found"
+msgstr "找不到範本"
+
+#: invoices/serializer.py:1053
+msgid "Template not found or does not belong to your organization"
+msgstr "找不到範本，或該範本不屬於您的組織"
+
+#: invoices/models.py:515 invoices/models.py:1069 invoices/models.py:1335
+msgid "Terms & Conditions"
+msgstr "條款與條件"
+
+#: common/utils.py:349
+msgid "Thailand"
+msgstr "泰國"
+
+#: common/spreadsheet.py:31
+msgid "That .xlsx file could not be opened. Save it again, or export it as .csv."
+msgstr "無法開啟該 .xlsx 檔案。請重新儲存，或匯出為 .csv。"
+
+#: common/spreadsheet.py:34
+msgid "That .xlsx file is too large to read."
+msgstr "該 .xlsx 檔案過大，無法讀取。"
+
+#: common/serializer.py:275
+msgid "That address is already taken. Choose another."
+msgstr "該位址已被占用，請選擇其他位址。"
+
+#: common/views/attachment_views.py:76
+msgid "That attachment has no file."
+msgstr "該附件沒有檔案。"
+
+#: common/views/portal_auth_views.py:217
+msgid "That code is not valid any more. Request a new one."
+msgstr "該驗證碼已失效，請重新取得。"
+
+#: common/views/document_views.py:506
+msgid "That document has no file."
+msgstr "該文件沒有檔案。"
+
+#: opportunity/serializer.py:416 opportunity/views/kanban_views.py:243
+msgid "That is not a stage of this deal's pipeline."
+msgstr "這不是此商機所屬銷售管道中的階段。"
+
+#: webhooks/ssrf.py:64
+msgid "The URL must not contain a username or password."
+msgstr "URL 不能包含使用者名稱或密碼。"
+
+#: webhooks/ssrf.py:62
+msgid "The URL must start with https://."
+msgstr "URL 必須以 https:// 開頭。"
+
+#: webhooks/ssrf.py:119 webhooks/ssrf.py:137
+msgid "The URL points at a private or reserved network address."
+msgstr "該 URL 指向私人或保留的網路位址。"
+
+#: projects/views.py:500
+msgid "The amount must be more than 0."
+msgstr "金額必須大於 0。"
+
+#: common/import_mapping.py:25
+msgid "The column choices could not be read."
+msgstr "無法讀取欄位選擇。"
+
+#: common/import_mapping.py:27
+msgid "The column choices include a field that cannot be imported."
+msgstr "欄位選擇中包含無法匯入的欄位。"
+
+#: common/import_mapping.py:26
+msgid "The column choices name a column the file does not have."
+msgstr "欄位選擇中指定了檔案中不存在的欄。"
+
+#: projects/serializer.py:446
+msgid "The currency cannot change once the project has time or invoices."
+msgstr "專案已有工時或發票後，不能再變更幣別。"
+
+#: projects/serializer.py:428
+msgid "The due date cannot be before the start date."
+msgstr "截止日期不能早於開始日期。"
+
+#: invoices/statements.py:58
+msgid "The end date must be on or after the start date."
+msgstr "結束日期不能早於開始日期。"
+
+#: common/spreadsheet.py:173
+msgid "The file could not be read."
+msgstr "無法讀取該檔案。"
+
+#: common/spreadsheet.py:163
+msgid "The file could not be read: it contains NUL characters."
+msgstr "無法讀取該檔案：其中包含 NUL 字元。"
+
+#: common/spreadsheet.py:140 common/spreadsheet.py:221
+msgid "The file is empty."
+msgstr "檔案是空的。"
+
+#: webhooks/ssrf.py:125 webhooks/ssrf.py:134
+msgid "The host name could not be resolved."
+msgstr "無法解析該主機名稱。"
+
+#: interactions/serializers.py:24
+msgid "The kind of an interaction cannot be changed."
+msgstr "互動記錄的類型無法變更。"
+
+#: invoices/serializer.py:1745
+msgid "The next generation date cannot be before the start date."
+msgstr "下次產生日期不能早於開始日期。"
+
+#: common/views/user_views.py:674
+msgid "The organization must keep at least one active admin."
+msgstr "組織必須至少保留一位啟用中的管理員。"
+
+#: projects/views.py:504
+msgid "The percent must be more than 0 and at most 100."
+msgstr "百分比必須大於 0 且不超過 100。"
+
+#: interactions/serializers.py:25
+msgid "The record an interaction is on cannot be changed."
+msgstr "互動記錄所屬的記錄無法變更。"
+
+#: webhooks/serializers.py:63
+msgid "The signing secret is generated by the server."
+msgstr "簽章金鑰由伺服器產生。"
+
+#: opportunity/serializer.py:940
+#, python-format
+msgid "The weight for '%(deal_type)s' cannot be above %(max_deal_type_weight)s."
+msgstr "「%(deal_type)s」的權重不能超過 %(max_deal_type_weight)s。"
+
+#: opportunity/serializer.py:935
+#, python-format
+msgid "The weight for '%(deal_type)s' cannot be negative."
+msgstr "「%(deal_type)s」的權重不能為負數。"
+
+#: opportunity/serializer.py:930
+#, python-format
+msgid "The weight for '%(deal_type)s' must be a number."
+msgstr "「%(deal_type)s」的權重必須是數字。"
+
+#: invoices/serializer.py:545
+#, python-format
+msgid "This %(kind)s is %(get_status_display)s. Its lines and amounts can only be changed while it is a Draft."
+msgstr "此%(kind)s目前為%(get_status_display)s，只有草稿狀態下才能修改其明細行和金額。"
+
+#: accounts/views.py:741
+msgid "This account can't be deleted while it still has projects, invoices, estimates or recurring invoices linked to it."
+msgstr "此客戶仍有關聯的專案、發票、報價單或定期發票，無法刪除。"
+
+#: common/serializer.py:797
+msgid "This address cannot be invited."
+msgstr "無法邀請此位址。"
+
+#: cases/solution_serializers.py:145
+#, python-format
+msgid "This article is published, so it cannot be moved back to '%(new_status)s'. Unpublish it first."
+msgstr "該文章已發布，不能改回「%(new_status)s」。請先取消發布。"
+
+#: cases/parent_guards.py:71
+msgid "This case's parent chain already contains a cycle, so nothing can be linked under it."
+msgstr "此工單的上層鏈已存在循環，因此無法在其下連結任何工單。"
+
+#: common/middleware/get_company.py:179
+msgid "This credential is not valid for this endpoint."
+msgstr "此憑證對該端點無效。"
+
+#: opportunity/serializer.py:473
+msgid "This deal's amount is the sum of its line items. Edit the line items to change it."
+msgstr "此商機的金額為各明細行之和，請編輯明細行來修改。"
+
+#: webhooks/views.py:283
+msgid "This delivery is still being attempted."
+msgstr "此次傳送仍在重試中。"
+
+#: webforms/serializers.py:106
+msgid "This does not match the field the row names."
+msgstr "這與該列所指定的欄位不符。"
+
+#: invoices/public_views.py:518
+#, python-format
+msgid "This estimate expired on %(expiry_date)s and can no longer be accepted. Please request an updated quote."
+msgstr "此報價單已於 %(expiry_date)s 過期，無法再接受。請申請新的報價。"
+
+#: invoices/api_views.py:1856
+#, python-format
+msgid "This estimate expired on %(expiry_date)s. Update the expiry date or raise a new quote before sending it."
+msgstr "此報價單已於 %(expiry_date)s 過期。請先更新有效期限，或重新開立報價單後再寄送。"
+
+#: automation/validation.py:257
+msgid "This field cannot be used in rules."
+msgstr "此欄位不能用於規則。"
+
+#: automation/validation.py:49
+msgid "This field is not available."
+msgstr "此欄位無法使用。"
+
+#: cases/serializer.py:1047 common/module_settings.py:56
+#: common/views/tags_views.py:262 common/views/tags_views.py:399
+#: common/views/tags_views.py:602
+msgid "This field is required."
+msgstr "此為必需欄位。"
+
+#: leads/views/intake_views.py:154 leads/views/source_views.py:65
+#: leads/views/source_views.py:75
+msgid "This field may not be blank."
+msgstr "此欄位不可為空白。"
+
+#: webforms/serializers.py:483
+msgid "This form already has submissions, so what it creates cannot change. Create a new form instead."
+msgstr "此表單已有提交記錄，因此其建立的內容無法變更。請建立新的表單。"
+
+#: webforms/serializers.py:472
+msgid "This form backs a legacy web-to-lead API key, so it can only create leads."
+msgstr "此表單對應舊版網頁轉潛在客戶 API 金鑰，只能建立潛在客戶。"
+
+#: webforms/public_views.py:176
+msgid "This form cannot be submitted from this site."
+msgstr "此表單無法從該網站送出。"
+
+#: webforms/views.py:222
+msgid "This form is already published."
+msgstr "此表單已發布。"
+
+#: webforms/views.py:288
+msgid "This form is not published."
+msgstr "此表單未發布。"
+
+#: webforms/views.py:249
+msgid "This form redirects on success but has no redirect URL set."
+msgstr "此表單設定了成功後跳轉，但未設定跳轉 URL。"
+
+#: interactions/serializers.py:27
+msgid "This is more than five minutes in the future."
+msgstr "這比目前時間晚了五分鐘以上。"
+
+#: common/saved_views.py:343
+msgid "This is set by the server."
+msgstr "此項由伺服器設定。"
+
+#: leads/serializer.py:243
+#, python-format
+msgid "This lead is already %(current)s. Converting it again would create a second opportunity against the same account."
+msgstr "此潛在客戶已是%(current)s。再次轉換會在同一客戶下產生第二個商機。"
+
+#: leads/views/lead_views.py:1034
+#, python-format
+msgid "This lead is already %(lead_status)s. Converting it again would create a second opportunity against the same account."
+msgstr "此潛在客戶已是%(lead_status)s。再次轉換會在同一客戶下產生第二個商機。"
+
+#: leads/views/kanban_views.py:381
+#, python-format
+msgid "This lead is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "此潛在客戶位於「%(pipeline_name)s」管道中，請將其移到該管道的某個階段。"
+
+#: leads/views/lead_views.py:1062
+msgid "This lead needs an email address before it can be converted. The contact record is created from it."
+msgstr "此潛在客戶需要先填寫電子郵件才能轉換，聯絡人記錄將根據該電子郵件建立。"
+
+#: common/saved_views.py:258
+#, python-format
+msgid "This list does not filter by: %(choices)s."
+msgstr "此清單不支援依以下條件篩選：%(choices)s。"
+
+#: macros/views.py:397
+msgid "This macro has no actions to apply."
+msgstr "此巨集沒有可套用的動作。"
+
+#: projects/retainers.py:34
+msgid "This month is already billed."
+msgstr "本月已開立帳單。"
+
+#: automation/validation.py:414
+msgid "This object has no assignees a rule can set."
+msgstr "此物件沒有規則可設定的負責人。"
+
+#: automation/validation.py:381
+msgid "This object has no parent a rule can set."
+msgstr "此物件沒有規則可設定的上層。"
+
+#: automation/validation.py:322
+msgid "This operator does not apply to this field."
+msgstr "此運算子不適用於該欄位。"
+
+#: automation/validation.py:330
+msgid "This operator takes no value."
+msgstr "此運算子不需要值。"
+
+#: eduplus/access.py:50
+msgid "This organization is inactive."
+msgstr "此組織已停用。"
+
+#: eduplus/access.py:52
+msgid "This organization needs an active EduPlus subscription."
+msgstr "此組織需要有效的 EduPlus 訂閱。"
+
+#: automation/validation.py:50
+msgid "This person is not an active member of this org."
+msgstr "此人員不是該組織的啟用中成員。"
+
+#: leads/serializer.py:439
+msgid "This pipeline already has a stage with that name."
+msgstr "此銷售管道中已有同名階段。"
+
+#: opportunity/serializer.py:731
+msgid "This pipeline already has a stage with this name."
+msgstr "此銷售管道中已有同名階段。"
+
+#: opportunity/models.py:434
+msgid "This pipeline has no open stage for the deal."
+msgstr "此銷售管道沒有可供商機使用的開啟中階段。"
+
+#: leads/views/kanban_views.py:667
+#, python-format
+msgid "This pipeline still has %(lead_count)s lead(s). Move them out of its stages first."
+msgstr "此銷售管道仍有 %(lead_count)s 筆潛在客戶。請先將它們移出其階段。"
+
+#: invoices/api_views.py:3352
+msgid "This project has no unbilled time to bill."
+msgstr "此專案沒有可開立帳單的未計費工時。"
+
+#: projects/retainers.py:35
+msgid "This retainer has ended."
+msgstr "此預付服務已結束。"
+
+#: projects/retainers.py:36
+msgid "This retainer is not running. Make the project active to bill it."
+msgstr "此預付服務未在執行。請先將專案設為啟用再開立帳單。"
+
+#: projects/retainers.py:123
+#, python-format
+msgid "This retainer starts in %(month)s."
+msgstr "此預付服務將於 %(month)s 開始。"
+
+#: cases/serializer.py:1035
+msgid "This server has no inbound email domain, so it cannot make an address. Type one instead."
+msgstr "此伺服器未設定收件郵件網域，無法產生位址，請手動輸入。"
+
+#: leads/views/kanban_views.py:777
+#, python-format
+msgid "This stage still has %(lead_count)s lead(s). Move them to another stage first."
+msgstr "此階段仍有 %(lead_count)s 筆潛在客戶。請先將它們移到其他階段。"
+
+#: macros/serializers.py:129
+msgid "This tag is archived. Choose an active tag."
+msgstr "此標籤已封存，請選擇有效的標籤。"
+
+#: tasks/views/kanban_views.py:355
+#, python-format
+msgid "This task is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "此任務位於「%(pipeline_name)s」管道中，請將其移到該管道的某個階段。"
+
+#: cases/kanban_views.py:339
+#, python-format
+msgid "This ticket is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+msgstr "此工單位於「%(pipeline_name)s」管道中，請將其移到該管道的某個階段。"
+
+#: cases/workflow.py:133
+msgid "This ticket is merged into another. Unmerge it first to change its status."
+msgstr "此工單已合併到另一張工單。請先取消合併，再變更其狀態。"
+
+#: cases/unmerge_views.py:68
+msgid "This ticket is not currently merged."
+msgstr "此工單目前未被合併。"
+
+#: common/scopes.py:378
+#, python-format
+msgid "This token is not scoped for %(action)s access to %(resource)s. It needs the %(scope)s scope."
+msgstr "此權杖沒有%(resource)s的%(action)s權限範圍，需要 %(scope)s 範圍。"
+
+#: common/scopes.py:371
+#, python-format
+msgid "This token is not scoped for %(action)s access to this endpoint."
+msgstr "此權杖沒有該端點的%(action)s權限範圍。"
+
+#: common/views/user_views.py:610
+msgid "This user can't be deleted while they still have time entries or approvals linked to them."
+msgstr "此使用者仍有關聯的工時記錄或簽核，無法刪除。"
+
+#: cases/serializer.py:963 leads/views/intake_views.py:172
+#: macros/serializers.py:118 webforms/serializers.py:286
+#: webforms/serializers.py:306
+msgid "This user is deactivated. Choose an active member."
+msgstr "此使用者已停用，請選擇啟用中的成員。"
+
+#: cases/merge_views.py:184 cases/unmerge_views.py:60
+msgid "Ticket not found."
+msgstr "找不到工單。"
+
+#: cases/services/billing.py:82
+#, python-format
+msgid "Time entry %(entry_id)s has already been invoiced."
+msgstr "工時記錄 %(entry_id)s 已開立發票。"
+
+#: cases/services/billing.py:92
+#, python-format
+msgid "Time entry %(entry_id)s is not marked billable."
+msgstr "工時記錄 %(entry_id)s 未標記為可計費。"
+
+#: invoices/api_views.py:3365
+#, python-format
+msgid "Time entry %(entry_id)s is not on a ticket for this account."
+msgstr "工時記錄 %(entry_id)s 不屬於此客戶的工單。"
+
+#: invoices/api_views.py:3359
+#, python-format
+msgid "Time entry %(entry_id)s is not on this project."
+msgstr "工時記錄 %(entry_id)s 不屬於此專案。"
+
+#: cases/services/billing.py:87
+#, python-format
+msgid "Time entry %(entry_id)s is still running and cannot be invoiced."
+msgstr "工時記錄 %(entry_id)s 仍在計時中，無法開立發票。"
+
+#: cases/time_views.py:557
+msgid "Timer is already stopped."
+msgstr "計時器已停止。"
+
+#: common/utils.py:350
+msgid "Timor-Leste"
+msgstr "東帝汶"
+
+#: invoices/models.py:911 invoices/models.py:1260 leads/models.py:37
+msgid "Title"
+msgstr "標題"
+
+#: common/utils.py:351
+msgid "Togo"
+msgstr "多哥"
+
+#: common/utils.py:352
+msgid "Tokelau"
+msgstr "托克勞"
+
+#: common/views/auth_views.py:203
+msgid "Token exchange failed"
+msgstr "權杖交換失敗"
+
+#: common/pat_auth.py:47
+msgid "Token owner or org is inactive"
+msgstr "權杖擁有者或組織已停用"
+
+#: common/pat_auth.py:45
+msgid "Token revoked or expired"
+msgstr "權杖已被撤銷或已過期"
+
+#: common/utils.py:353
+msgid "Tonga"
+msgstr "東加"
+
+#: common/spreadsheet.py:87
+#, python-format
+msgid "Too many columns (more than %(max_columns)s); the limit is %(max_columns)s."
+msgstr "欄數過多（超過 %(max_columns)s 欄），上限為 %(max_columns)s 欄。"
+
+#: common/middleware/get_company.py:44
+msgid "Too many requests. Try again later."
+msgstr "請求過於頻繁，請稍後再試。"
+
+#: cases/services/csv_import.py:239 contacts/services/csv_import.py:433
+#: leads/csv_import.py:309
+#, python-format
+msgid "Too many rows (%(len)s); limit is %(max_rows)s"
+msgstr "列數過多（%(len)s 列），上限為 %(max_rows)s 列"
+
+#: common/spreadsheet.py:143
+#, python-format
+msgid "Too many rows (%(len)s); the limit is %(max_rows)s."
+msgstr "列數過多（%(len)s 列），上限為 %(max_rows)s 列。"
+
+#: common/spreadsheet.py:84
+#, python-format
+msgid "Too many rows (more than %(max_rows)s); the limit is %(max_rows)s."
+msgstr "列數過多（超過 %(max_rows)s 列），上限為 %(max_rows)s 列。"
+
+#: common/serializer.py:1589
+msgid "Too many scopes (max 32)."
+msgstr "範圍過多（最多 32 個）。"
+
+#: invoices/models.py:741 invoices/models.py:1215 opportunity/models.py:520
+#: orders/models.py:169
+msgid "Total"
+msgstr "總計"
+
+#: invoices/models.py:452 invoices/models.py:983 invoices/models.py:1330
+#: invoices/models.py:1492 orders/models.py:75
+msgid "Total Amount"
+msgstr "總金額"
+
+#: common/utils.py:354
+msgid "Trinidad and Tobago"
+msgstr "千里達及托巴哥"
+
+#: common/utils.py:355
+msgid "Tunisia"
+msgstr "突尼西亞"
+
+#: common/utils.py:356
+msgid "Turkey"
+msgstr "土耳其"
+
+#: common/utils.py:357
+msgid "Turkmenistan"
+msgstr "土庫曼"
+
+#: common/utils.py:358
+msgid "Turks and Caicos Islands"
+msgstr "土克凱可群島"
+
+#: webhooks/views.py:286
+msgid "Turn the webhook on before redelivering."
+msgstr "重新傳送前請先啟用該 Webhook。"
+
+#: webhooks/views.py:207
+msgid "Turn the webhook on before sending a test."
+msgstr "傳送測試前請先啟用該 Webhook。"
+
+#: webforms/serializers.py:545
+msgid "Turnstile needs both a site key and a secret. Verification fails closed, so a half-configured captcha rejects every submission."
+msgstr "Turnstile 需要同時提供網站金鑰和密鑰。驗證採用失敗即拒絕的策略，因此只設定一半的驗證碼會拒絕所有提交。"
+
+#: common/utils.py:359
+msgid "Tuvalu"
+msgstr "吐瓦魯"
+
+#: common/import_mapping.py:108
+#, python-format
+msgid "Two columns are set to %(value)s; choose one."
+msgstr "有兩欄被設定為 %(value)s，請只保留一欄。"
+
+#: opportunity/models.py:207
+msgid "Type"
+msgstr "類型"
+
+#: common/utils.py:393
+msgid "USD, Dollar"
+msgstr "USD，美元"
+
+#: common/utils.py:360
+msgid "Uganda"
+msgstr "烏干達"
+
+#: common/utils.py:361
+msgid "Ukraine"
+msgstr "烏克蘭"
+
+#: invoices/models.py:711 invoices/models.py:1188 invoices/models.py:1431
+#: opportunity/models.py:502 orders/models.py:164
+msgid "Unit Price"
+msgstr "單價"
+
+#: invoices/serializer.py:373
+msgid "Unit price cannot be negative."
+msgstr "單價不能為負數。"
+
+#: common/utils.py:362
+msgid "United Arab Emirates"
+msgstr "阿拉伯聯合大公國"
+
+#: common/utils.py:131
+msgid "United Kingdom"
+msgstr "英國"
+
+#: common/utils.py:363
+msgid "United States"
+msgstr "美國"
+
+#: common/utils.py:364
+msgid "United States Minor Outlying Islands"
+msgstr "美國本土外小島嶼"
+
+#: automation/validation.py:203
+#, python-format
+msgid "Unknown %(noun)s: %(choices)s."
+msgstr "未知的%(noun)s：%(choices)s。"
+
+#: automation/validation.py:368
+msgid "Unknown action."
+msgstr "未知的動作。"
+
+#: common/views/app_views.py:42
+msgid "Unknown app."
+msgstr "未知的應用程式。"
+
+#: common/views/audit_log_views.py:192
+msgid "Unknown event type."
+msgstr "未知的事件類型。"
+
+#: webhooks/serializers.py:102
+#, python-format
+msgid "Unknown event: %(choices)s."
+msgstr "未知的事件：%(choices)s。"
+
+#: cases/services/csv_import.py:230 contacts/services/csv_import.py:424
+#: leads/csv_import.py:303
+#, python-format
+msgid "Unknown header(s): %(choices)s"
+msgstr "未知的標題列：%(choices)s"
+
+#: common/module_settings.py:63
+#, python-format
+msgid "Unknown module: \"%(key)s\"."
+msgstr "未知的模組：「%(key)s」。"
+
+#: common/views/pack_views.py:128
+msgid "Unknown pack."
+msgstr "未知的擴充包。"
+
+#: automation/objects.py:197
+#, python-format
+msgid "Unknown people: %(who)s"
+msgstr "未知的人員：%(who)s"
+
+#: common/scopes.py:264
+#, python-format
+msgid "Unknown scope action %(action)s. Use 'read' or 'write'."
+msgstr "未知的範圍動作 %(action)s。請使用「read」或「write」。"
+
+#: common/scopes.py:260
+#, python-format
+msgid "Unknown scope resource %(resource)s."
+msgstr "未知的範圍資源 %(resource)s。"
+
+#: cases/portal_views.py:157
+msgid "Unknown status."
+msgstr "未知的狀態。"
+
+#: cases/unmerge_views.py:79
+msgid "Unmerge metadata is missing for this ticket (it was merged before unmerge tracking was added). Please restore manually."
+msgstr "此工單缺少取消合併所需的中繼資料（它是在加入取消合併追蹤之前合併的），請手動還原。"
+
+#: cases/bulk_views.py:164
+#, python-format
+msgid "Unsupported fields: %(sorted)s"
+msgstr "不支援的欄位：%(sorted)s"
+
+#: common/utils.py:365
+msgid "Uruguay"
+msgstr "烏拉圭"
+
+#: invoices/serializer.py:264
+msgid "Use a six digit hex colour, for example #3B82F6."
+msgstr "請使用六位十六進位色碼，例如 #3B82F6。"
+
+#: leads/intake_presets.py:185
+#, python-format
+msgid "Use at most %(mapping_max_rows)s rows."
+msgstr "最多使用 %(mapping_max_rows)s 列。"
+
+#: common/validators.py:319
+#, python-format
+msgid "Use between %(help_center_slug_min)s and %(help_center_slug_max)s characters."
+msgstr "請使用 %(help_center_slug_min)s 到 %(help_center_slug_max)s 個字元。"
+
+#: common/validators.py:348
+msgid "Use letters, numbers, hyphens and underscores only."
+msgstr "僅限使用字母、數字、連字號和底線。"
+
+#: common/validators.py:329
+msgid "Use lowercase letters, numbers and single hyphens, not starting or ending with a hyphen."
+msgstr "請使用小寫字母、數字和單一連字號，且不能以連字號開頭或結尾。"
+
+#: contacts/services/csv_import.py:820
+msgid "Use yes/no, true/false, or 1/0"
+msgstr "請使用 yes/no、true/false 或 1/0"
+
+#: common/views/auth_views.py:119 common/views/auth_views.py:505
+msgid "User account is disabled"
+msgstr "使用者帳號已停用"
+
+#: common/views/user_views.py:182
+msgid "User already in organization"
+msgstr "使用者已在該組織中"
+
+#: common/views/user_views.py:533
+msgid "User company does not match with header...."
+msgstr "使用者所屬公司與標題列不符。"
+
+#: common/views/user_views.py:453
+msgid "User company doesnot match with header...."
+msgstr "使用者所屬公司與標題列不符。"
+
+#: common/views/auth_views.py:758
+msgid "User does not have access to this organization"
+msgstr "使用者沒有此組織的存取權限"
+
+#: common/views/auth_views.py:559
+msgid "User not found"
+msgstr "找不到使用者"
+
+#: common/utils.py:366
+msgid "Uzbekistan"
+msgstr "烏茲別克"
+
+#: common/utils.py:367
+msgid "Vanuatu"
+msgstr "萬那杜"
+
+#: common/utils.py:368
+msgid "Venezuela"
+msgstr "委內瑞拉"
+
+#: common/utils.py:369
+msgid "Viet Nam"
+msgstr "越南"
+
+#: invoices/models.py:475 invoices/models.py:995
+msgid "Viewed At"
+msgstr "檢視時間"
+
+#: common/utils.py:370
+msgid "Virgin Islands, British"
+msgstr "英屬維京群島"
+
+#: common/utils.py:371
+msgid "Virgin Islands, U.S."
+msgstr "美屬維京群島"
+
+#: cases/models.py:616 leads/models.py:377 tasks/models.py:271
+msgid "WIP Limit"
+msgstr "在製上限"
+
+#: common/utils.py:372
+msgid "Wallis and Futuna"
+msgstr "瓦利斯及富圖納"
+
+#: opportunity/models.py:146
+msgid "Warning Days"
+msgstr "預警天數"
+
+#: accounts/models.py:34 leads/models.py:68
+msgid "Website"
+msgstr "網站"
+
+#: common/utils.py:373
+msgid "Western Sahara"
+msgstr "西撒哈拉"
+
+#: leads/models.py:102
+msgid "Win Probability %"
+msgstr "贏單機率 %"
+
+#: cases/portal_serializers.py:140
+msgid "Write a message before sending."
+msgstr "傳送前請先填寫訊息。"
+
+#: common/utils.py:374
+msgid "Yemen"
+msgstr "葉門"
+
+#: cases/time_views.py:327
+msgid "You already have a running timer."
+msgstr "您已有一個正在執行的計時器。"
+
+#: common/saved_views.py:377 common/saved_views.py:389
+msgid "You already have a view with this name for this list."
+msgstr "此清單中您已有同名的檢視。"
+
+#: cases/approval_views.py:512 cases/approval_views.py:584
+msgid "You are not an approver for this rule."
+msgstr "您不是此規則的簽核人。"
+
+#: common/saved_views.py:371
+#, python-format
+msgid "You can save at most %(max_views_per_list)s views for one list."
+msgstr "每個清單最多可儲存 %(max_views_per_list)s 個檢視。"
+
+#: cases/approval_views.py:522
+msgid "You cannot approve your own request; another approver must decide it."
+msgstr "您不能核准自己的申請，須由其他簽核人決定。"
+
+#: cases/approval_views.py:593
+msgid "You cannot reject your own request; another approver must decide it."
+msgstr "您不能駁回自己的申請，須由其他簽核人決定。"
+
+#: accounts/views.py:724 cases/access.py:43 cases/kb_access.py:44
+#: common/portal_auth.py:152 common/views/document_views.py:300
+#: common/views/document_views.py:501
+#: opportunity/views/opportunity_views.py:561 projects/views.py:317
+#: tasks/access.py:42
+msgid "You do not have Permission to perform this action"
+msgstr "您沒有權限執行此操作"
+
+#: cases/views.py:1068 common/views/user_views.py:644
+#: leads/views/lead_interactions.py:146
+#: opportunity/views/opportunity_interactions.py:135
+msgid "You do not have permission to perform this action"
+msgstr "您沒有權限執行此操作"
+
+#: tasks/views/task_views.py:707 tasks/views/task_views.py:746
+#: tasks/views/task_views.py:775 tasks/views/task_views.py:821
+msgid "You don't have Permission to perform this action"
+msgstr "您沒有權限執行此操作"
+
+#: accounts/views.py:1175 contacts/views.py:1054
+msgid "You don't have permission to delete this Attachment"
+msgstr "您沒有權限刪除此附件"
+
+#: accounts/views.py:1075 accounts/views.py:1106 contacts/views.py:928
+#: contacts/views.py:967
+msgid "You don't have permission to edit this Comment"
+msgstr "您沒有權限編輯此留言"
+
+#: accounts/views.py:1127 contacts/views.py:996
+#: leads/views/lead_interactions.py:77 leads/views/lead_interactions.py:116
+#: leads/views/lead_interactions.py:194
+msgid "You don't have permission to perform this action"
+msgstr "您沒有權限執行此操作"
+
+#: cases/views.py:1000 cases/views.py:1039 cases/views.py:1130
+#: common/views/team_views.py:144 common/views/team_views.py:171
+#: common/views/team_views.py:214 common/views/team_views.py:243
+#: common/views/team_views.py:287 common/views/team_views.py:329
+#: contacts/views.py:754 opportunity/views/opportunity_interactions.py:67
+#: opportunity/views/opportunity_interactions.py:106
+#: opportunity/views/opportunity_interactions.py:192
+msgid "You don't have permission to perform this action."
+msgstr "您沒有權限執行此操作。"
+
+#: leads/views/lead_interactions.py:290
+msgid "You don't have permission, please contact the admin!."
+msgstr "您沒有權限，請聯絡管理員。"
+
+#: common/views/duplicate_views.py:248
+msgid "You may not delete the record being merged away, so you cannot merge it."
+msgstr "您無權刪除被合併掉的記錄，因此無法合併它。"
+
+#: cases/merge_views.py:193
+msgid "You must be an admin, or the creator of both tickets, to merge them."
+msgstr "只有管理員，或兩張工單的建立者，才能合併它們。"
+
+#: cases/unmerge_views.py:107
+msgid "You must be an admin, or the creator of both tickets, to unmerge them."
+msgstr "只有管理員，或兩張工單的建立者，才能取消合併。"
+
+#: cases/merge_views.py:92
+msgid "You must be an admin, or the creator of this ticket, to merge it."
+msgstr "只有管理員或此工單的建立者才能合併它。"
+
+#: common/permissions.py:140
+msgid "You must be an organization administrator to perform this action."
+msgstr "您必須是組織管理員才能執行此操作。"
+
+#: common/middleware/get_company.py:292
+msgid "You no longer have access to this organization. Please login again."
+msgstr "您已無權存取此組織，請重新登入。"
+
+#: invoices/public_views.py:535
+msgid "Your name and email are required to accept this estimate."
+msgstr "接受此報價單需要填寫您的姓名和電子郵件。"
+
+#: common/utils.py:406
+msgid "ZAR, Rand"
+msgstr "ZAR，南非蘭特"
+
+#: common/utils.py:375
+msgid "Zambia"
+msgstr "尚比亞"
+
+#: common/utils.py:376
+msgid "Zimbabwe"
+msgstr "辛巴威"
+
+#: common/serializer.py:634
+#, python-format
+msgid "a %(target_model)s field with key %(key)s already exists"
+msgstr "已存在鍵為 %(key)s 的%(target_model)s欄位"
+
+#: cases/analytics.py:765
+msgid "agents drilldown requires a bucket=<profile_id>"
+msgstr "agents 下鑽需要提供 bucket=<profile_id>"
+
+#: cases/analytics.py:754
+msgid "backlog drilldown requires a bucket=YYYY-MM-DD"
+msgstr "backlog 下鑽需要提供 bucket=YYYY-MM-DD"
+
+#: cases/time_views.py:233
+msgid "billable must be 'true' or 'false'."
+msgstr "billable 必須為「true」或「false」。"
+
+#: cases/serializer.py:1283
+msgid "by_team strategy requires target_team_id."
+msgstr "by_team 策略需要提供 target_team_id。"
+
+#: cases/routing_views.py:275
+msgid "case_id is required"
+msgstr "必須提供 case_id"
+
+#: macros/views.py:326 macros/views.py:422
+msgid "case_id is required."
+msgstr "必須提供 case_id。"
+
+#: cases/serializer.py:1237
+msgid "conditions must be a list of objects."
+msgstr "conditions 必須是物件清單。"
+
+#: cases/serializer.py:1242
+#, python-format
+msgid "conditions[%(i)s] must be an object."
+msgstr "conditions[%(i)s] 必須是物件。"
+
+#: cases/serializer.py:1254
+#, python-format
+msgid "conditions[%(i)s].field %(field)s is not supported."
+msgstr "conditions[%(i)s].field %(field)s 不受支援。"
+
+#: cases/serializer.py:1248
+#, python-format
+msgid "conditions[%(i)s].field is required."
+msgstr "必須提供 conditions[%(i)s].field。"
+
+#: cases/serializer.py:1259
+#, python-format
+msgid "conditions[%(i)s].op %(op)s is not supported."
+msgstr "conditions[%(i)s].op %(op)s 不受支援。"
+
+#: cases/serializer.py:1271
+#, python-format
+msgid "conditions[%(i)s].value %(exc)s."
+msgstr "conditions[%(i)s].value %(exc)s。"
+
+#: cases/serializer.py:1264
+#, python-format
+msgid "conditions[%(i)s].value is required."
+msgstr "必須提供 conditions[%(i)s].value。"
+
+#: common/models.py:49
+msgid "email address"
+msgstr "電子郵件地址"
+
+#: cases/time_views.py:248 cases/time_views.py:622
+msgid "end must be on or after start."
+msgstr "end 不得早於 start。"
+
+#: cases/serializer.py:1398 cases/serializer.py:1442
+msgid "ended_at must be on or after started_at."
+msgstr "ended_at 不得早於 started_at。"
+
+#: invoices/api_views.py:3317
+msgid "entry_ids must be a non-empty list."
+msgstr "entry_ids 必須是非空清單。"
+
+#: common/serializer.py:1605
+msgid "expires_at must be in the future."
+msgstr "expires_at 必須是未來的時間。"
+
+#: cases/bulk_views.py:155
+msgid "fields required"
+msgstr "必須提供 fields"
+
+#: cases/time_reports.py:130
+#, python-format
+msgid "group_by must be one of %(choices)s, not %(group_by)s."
+msgstr "group_by 必須是 %(choices)s 其中之一，而不是 %(group_by)s。"
+
+#: cases/services/billing.py:64 invoices/api_views.py:3279
+#, python-format
+msgid "group_by must be one of %(choices)s."
+msgstr "group_by 必須是 %(choices)s 其中之一。"
+
+#: cases/serializer.py:1403 cases/serializer.py:1447
+msgid "hourly_rate cannot be negative."
+msgstr "hourly_rate 不能為負數。"
+
+#: cases/bulk_views.py:150 cases/bulk_views.py:298
+msgid "ids required"
+msgstr "必須提供 ids"
+
+#: cases/routing.py:74
+#, python-format
+msgid "is not a supported pattern: %(detail)s"
+msgstr "不是支援的模式：%(detail)s"
+
+#: common/custom_fields.py:236
+msgid "is required"
+msgstr "為必填"
+
+#: common/serializer.py:596
+msgid "key is required"
+msgstr "必須提供 key"
+
+#: common/serializer.py:599
+msgid "key must be a lowercase slug starting with a letter (a-z, 0-9, _)"
+msgstr "key 必須是以字母開頭的小寫識別碼（a-z、0-9、_）"
+
+#: tasks/serializer.py:574
+#, python-format
+msgid "maps_to_status must be one of %(choices)s, or empty."
+msgstr "maps_to_status 必須是 %(choices)s 其中之一，或留空。"
+
+#: common/custom_fields.py:130 common/custom_fields.py:131
+msgid "must be a YYYY-MM-DD date"
+msgstr "必須是 YYYY-MM-DD 格式的日期"
+
+#: common/custom_fields.py:121
+msgid "must be a boolean"
+msgstr "必須是布林值"
+
+#: common/custom_fields.py:106 common/custom_fields.py:109
+msgid "must be a number"
+msgstr "必須是數字"
+
+#: common/custom_fields.py:179
+msgid "must be an object"
+msgstr "必須是物件"
+
+#: cases/routing.py:64
+#, python-format
+msgid "must be at most %(max_pattern_length)s characters"
+msgstr "最多 %(max_pattern_length)s 個字元"
+
+#: common/custom_fields.py:224
+#, python-format
+msgid "must be one of %(sorted)s"
+msgstr "必須是以下其中之一：%(sorted)s"
+
+#: cases/routing.py:61
+msgid "must be text"
+msgstr "必須是文字"
+
+#: common/custom_fields.py:86
+msgid "must not contain null characters"
+msgstr "不得包含空字元"
+
+#: common/models.py:50
+msgid "name"
+msgstr "名稱"
+
+#: cases/analytics_views.py:512
+msgid "only fmt=csv is supported"
+msgstr "僅支援 fmt=csv"
+
+#: macros/views.py:406
+#, python-format
+msgid "only must be a list of: %(actions)s."
+msgstr "only 必須是以下動作的清單：%(actions)s。"
+
+#: common/custom_fields.py:37
+msgid "options is only valid for dropdown fields"
+msgstr "options 僅適用於下拉式欄位"
+
+#: common/views/auth_views.py:734
+msgid "org_id is required"
+msgstr "必須提供 org_id"
+
+#: common/views/auth_views.py:741
+msgid "org_id must be a valid UUID"
+msgstr "org_id 必須是有效的 UUID"
+
+#: common/serializer.py:701
+msgid "organization name should not contain any special characters"
+msgstr "組織名稱不能包含特殊字元"
+
+#: tasks/models.py:310
+msgid "priority"
+msgstr "優先順序"
+
+#: cases/csat_views.py:209
+#, python-format
+msgid "rating must be %(csat_rating_min)s..%(csat_rating_max)s"
+msgstr "rating 必須介於 %(csat_rating_min)s 到 %(csat_rating_max)s 之間"
+
+#: cases/csat_views.py:196
+#, python-format
+msgid "rating must be an integer %(csat_rating_min)s-%(csat_rating_max)s"
+msgstr "rating 必須是 %(csat_rating_min)s 到 %(csat_rating_max)s 之間的整數"
+
+#: cases/serializer.py:750
+#, python-format
+msgid "reopen_to_status must be one of %(non_terminal_statuses)s"
+msgstr "reopen_to_status 必須是 %(non_terminal_statuses)s 其中之一"
+
+#: cases/serializer.py:758
+msgid "reopen_window_days must be between 1 and 365"
+msgstr "reopen_window_days 必須介於 1 到 365 之間"
+
+#: macros/views.py:143
+msgid "scope must be 'org' or 'personal'."
+msgstr "scope 必須為「org」或「personal」。"
+
+#: common/serializer.py:1587
+msgid "scopes must be a list of strings."
+msgstr "scopes 必須是字串清單。"
+
+#: cases/views.py:1180
+msgid "solution_id required"
+msgstr "必須提供 solution_id"
+
+#: common/models.py:55
+msgid "staff status"
+msgstr "員工狀態"
+
+#: tasks/models.py:309
+msgid "status"
+msgstr "狀態"
+
+#: common/views/settings_views.py:53
+msgid "tags must be a list of tag names."
+msgstr "tags 必須是標籤名稱清單。"
+
+#: tasks/models.py:308
+msgid "title"
+msgstr "標題"
+
+#: cases/analytics.py:721
+#, python-format
+msgid "unknown frt bucket: %(bucket)s"
+msgstr "未知的 frt 分組：%(bucket)s"
+
+#: cases/analytics.py:777
+#, python-format
+msgid "unknown metric: %(metric)s"
+msgstr "未知的指標：%(metric)s"
+
+#: cases/analytics.py:746
+#, python-format
+msgid "unknown sla bucket: %(bucket)s"
+msgstr "未知的 sla 分組：%(bucket)s"
+
+#: common/custom_fields.py:139
+#, python-format
+msgid "unsupported field_type %(field_type)s"
+msgstr "不支援的 field_type %(field_type)s"
+
+#: leads/views/lead_views.py:1188
+msgid "you don't have permission to delete this lead"
+msgstr "您無權刪除此潛在客戶"
+

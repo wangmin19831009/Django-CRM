@@ -2,6 +2,7 @@
 Solution (Knowledge Base) Serializers
 """
 
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -141,16 +142,20 @@ class SolutionCreateUpdateSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {
                         "status": (
-                            "This article is published, so it cannot be moved back "
-                            f"to '{new_status}'. Unpublish it first."
+                            _(
+                                "This article is published, so it cannot be moved back to '%(new_status)s'. Unpublish it first."
+                            )
+                            % {"new_status": new_status}
                         )
                     }
                 )
             raise serializers.ValidationError(
                 {
                     "is_published": (
-                        "Only approved solutions can be published. Please set status "
-                        "to 'approved' first."
+                        _(
+                            "Only approved solutions can be published. Please set status "
+                            "to 'approved' first."
+                        )
                     )
                 }
             )

@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -351,8 +352,10 @@ class TaskMoveView(APIView):
                     return Response(
                         {
                             "error": True,
-                            "errors": f"This task is in the {task.stage.pipeline.name} "
-                            "pipeline. Move it to one of that pipeline's stages.",
+                            "errors": _(
+                                "This task is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
+                            )
+                            % {"pipeline_name": task.stage.pipeline.name},
                         },
                         status=status.HTTP_400_BAD_REQUEST,
                     )
@@ -365,7 +368,13 @@ class TaskMoveView(APIView):
                     if current_count >= stage.wip_limit:
                         return Response(
                             {
-                                "error": f"Stage '{stage.name}' has reached its WIP limit of {stage.wip_limit}"
+                                "error": _(
+                                    "Stage '%(stage_name)s' has reached its WIP limit of %(wip_limit)s"
+                                )
+                                % {
+                                    "stage_name": stage.name,
+                                    "wip_limit": stage.wip_limit,
+                                }
                             },
                             status=status.HTTP_400_BAD_REQUEST,
                         )
@@ -465,7 +474,7 @@ class TaskPipelineListCreateView(APIView):
         # Only admins can create pipelines
         if not may_configure(request.profile):
             return Response(
-                {"error": "Only admins can create pipelines"},
+                {"error": _("Only admins can create pipelines")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -549,7 +558,7 @@ class TaskPipelineDetailView(APIView):
         """Update pipeline."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         pipeline = lock_pipeline(TaskPipeline, request.profile.org, pk)
@@ -578,7 +587,7 @@ class TaskPipelineDetailView(APIView):
         """Delete pipeline (soft delete by setting is_active=False)."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         pipeline = lock_pipeline(TaskPipeline, request.profile.org, pk)
@@ -588,7 +597,10 @@ class TaskPipelineDetailView(APIView):
         if task_count > 0:
             return Response(
                 {
-                    "error": f"Cannot delete pipeline with {task_count} tasks. Move tasks first."
+                    "error": _(
+                        "Cannot delete pipeline with %(task_count)s tasks. Move tasks first."
+                    )
+                    % {"task_count": task_count}
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -614,7 +626,7 @@ class TaskStageCreateView(APIView):
         """Add a new stage to pipeline."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         org = request.profile.org
@@ -650,7 +662,7 @@ class TaskStageDetailView(APIView):
         """Update stage."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         stage = get_object_or_404(
@@ -672,7 +684,7 @@ class TaskStageDetailView(APIView):
         """Delete stage."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         stage = get_object_or_404(
@@ -684,7 +696,10 @@ class TaskStageDetailView(APIView):
         if task_count > 0:
             return Response(
                 {
-                    "error": f"Cannot delete stage with {task_count} tasks. Move tasks first."
+                    "error": _(
+                        "Cannot delete stage with %(task_count)s tasks. Move tasks first."
+                    )
+                    % {"task_count": task_count}
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -717,7 +732,7 @@ class TaskStageReorderView(APIView):
         """Reorder stages by providing ordered list of stage IDs."""
         if not may_configure(request.profile):
             return Response(
-                {"error": "Permission denied"}, status=status.HTTP_403_FORBIDDEN
+                {"error": _("Permission denied")}, status=status.HTTP_403_FORBIDDEN
             )
 
         org = request.profile.org
@@ -740,8 +755,10 @@ class TaskStageReorderView(APIView):
         if len(stage_ids) != len(set(stage_ids)) or set(stage_ids) != current:
             return Response(
                 {
-                    "error": "Send every stage of this pipeline exactly once, "
-                    "in the new order."
+                    "error": _(
+                        "Send every stage of this pipeline exactly once, "
+                        "in the new order."
+                    )
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
