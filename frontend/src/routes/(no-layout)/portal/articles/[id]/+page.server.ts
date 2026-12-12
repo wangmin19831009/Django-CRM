@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * One help article.
  *
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ cookies, params }) => {
   } catch (err) {
     if (err instanceof PortalError) {
       if (err.status === 401 || err.status === 403) toLogin(cookies);
-      if (err.status === 404) throw error(404, 'Article not found');
+      if (err.status === 404) throw error(404, m.portal_articles_article_not_found());
     }
     throw err;
   }

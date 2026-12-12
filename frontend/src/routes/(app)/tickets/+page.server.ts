@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   listTickets,
@@ -63,22 +64,28 @@ export const actions = {
   // comes back as its sentence for the bulk bar's banner, not an error page.
   bulkUpdate: async ({ request, cookies }) => {
     const { ids, fields } = parseBulkForm(await request.formData());
-    if (ids.length === 0) return fail(400, { message: 'Select at least one ticket.' });
+    if (ids.length === 0)
+      return fail(400, { message: m.support_tickets_select_at_least_one_ticket() });
     try {
       const res = await bulkUpdateTickets({ cookies }, ids, fields);
       return { ok: true, kind: 'update' as const, summary: summarizeBulk(res.results) };
     } catch (err) {
-      return fail(400, { message: readableError(err, 'Could not update these tickets.') });
+      return fail(400, {
+        message: readableError(err, m.support_tickets_could_not_update_these_tickets())
+      });
     }
   },
   bulkDelete: async ({ request, cookies }) => {
     const ids = (await request.formData()).getAll('ids').map(String);
-    if (ids.length === 0) return fail(400, { message: 'Select at least one ticket.' });
+    if (ids.length === 0)
+      return fail(400, { message: m.support_tickets_select_at_least_one_ticket() });
     try {
       const res = await bulkDeleteTickets({ cookies }, ids);
       return { ok: true, kind: 'delete' as const, summary: summarizeBulk(res.results) };
     } catch (err) {
-      return fail(400, { message: readableError(err, 'Could not delete these tickets.') });
+      return fail(400, {
+        message: readableError(err, m.support_tickets_could_not_delete_these_tickets())
+      });
     }
   },
   // The CSV import drawer's two steps; see `forwardCsvImport`.

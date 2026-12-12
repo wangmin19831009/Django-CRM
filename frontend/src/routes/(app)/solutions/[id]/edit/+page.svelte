@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Editing an article is editing its words. The two decisions about it,
@@ -59,27 +60,28 @@
   let locked = $derived(data.article.is_published);
 </script>
 
-<PageHeader title="Edit article" record center width="760px">
+<PageHeader title={m.support_solutions_edit_article()} record center width="760px">
   {#snippet crumb()}
     <a href={resolve(`solutions/${data.article.id}`)}
       ><ChevronLeft size={13} />{data.article.title}</a
     >
   {/snippet}
   {#snippet sub()}
-    {data.article.author || 'Unknown author'}
+    {data.article.author || m.support_solutions_unknown_author()}
     {#if ticketsOn}
-      · used on <span class="v2-num">{data.article.use_count}</span> tickets
+      · {m.support_solutions_edit_ticket_uses()}
+      <span class="v2-num">{data.article.use_count}</span>
     {/if}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve(`solutions/${data.article.id}`)}>Cancel</a>
+    <a class="v2-btn" href={resolve(`solutions/${data.article.id}`)}>{m.common_cancel()}</a>
     <button
       class="v2-btn v2-btn-primary"
       type="submit"
       form="article-form"
       disabled={!ready || saving}
     >
-      {saving ? 'Saving…' : 'Save changes'}
+      {saving ? m.common_saving() : m.support_solutions_save_changes()}
     </button>
   {/snippet}
 </PageHeader>
@@ -108,34 +110,33 @@
       {#if data.article.is_published}
         <p class="notice">
           {ticketsOn
-            ? 'This article is published, so anything saved here is what customers read in the portal and what agents are offered on tickets.'
-            : 'This article is published, so anything saved here is what customers read in the portal.'}
+            ? m.support_solutions_this_article_is_published_so_anything_saved()
+            : m.support_solutions_this_article_is_published_so_anything_saved_here_is_what_customers()}
         </p>
       {/if}
 
       <div class="v2-card" style="padding:18px 20px">
         <label class="f">
-          <span>Title</span>
+          <span>{m.support_solutions_title()}</span>
           <input name="title" bind:value={title} />
-          <em>Say the symptom the way a customer would report it, not the fix.</em>
+          <em>{m.support_solutions_say_the_symptom_the_way_a_customer()}</em>
         </label>
 
         <label class="f" style="margin-top:18px">
-          <span>Answer</span>
+          <span>{m.support_solutions_answer()}</span>
           <textarea name="description" rows="12" bind:value={description}></textarea>
-          <em>This is pasted into replies as-is.</em>
+          <em>{m.support_solutions_this_is_pasted_into_replies_as_is()}</em>
         </label>
       </div>
 
       {#if data.tags.length > 0}
         <div class="v2-card" style="padding:18px 20px;margin-top:14px">
-          <div class="v2-label" style="margin-bottom:4px">Tags</div>
+          <div class="v2-label" style="margin-bottom:4px">{m.common_tags()}</div>
           <!-- Internal filing only. The portal uses these to pick related
                articles and never prints the names, which read like "At Risk"
                and "VIP" because the vocabulary is shared with deals. -->
           <p class="lead">
-            Customers never see these names, but articles sharing one are shown to each other in the
-            portal.
+            {m.support_solutions_customers_never_see_these_names_but_articles()}
           </p>
           <div class="tags">
             {#each data.tags as tag (tag.id)}
@@ -156,7 +157,7 @@
 
       <div class="v2-card" style="padding:18px 20px;margin-top:14px">
         <label class="f" style="max-width:240px">
-          <span>Review status</span>
+          <span>{m.support_solutions_review_status()}</span>
           <select name="status" bind:value={status} disabled={locked}>
             {#each statuses as s (s)}
               <option value={s}>{SOLUTION_STATUS_LABEL[s]}</option>
@@ -164,11 +165,11 @@
           </select>
           <em>
             {#if locked}
-              A published article cannot move back down the workflow. Unpublish it first.
+              {m.support_solutions_a_published_article_cannot_move_back_down()}
             {:else if !data.canRelease}
-              Approving is an admin's call. It is what lets an article be published.
+              {m.support_solutions_approving_is_an_admins_call_it_is()}
             {:else}
-              Approving does not publish it. That is a separate button on the article.
+              {m.support_solutions_approving_does_not_publish_it_that_is()}
             {/if}
           </em>
         </label>

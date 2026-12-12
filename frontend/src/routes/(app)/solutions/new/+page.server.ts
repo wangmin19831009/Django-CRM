@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { createArticle } from '#lib/server/v2/solutions.js';
 import { getTags } from '#lib/server/v2/tags.js';
@@ -37,7 +38,10 @@ export const actions: Actions = {
     try {
       created = await createArticle({ cookies }, values);
     } catch (err) {
-      return fail(400, { values, error: readableError(err, 'Could not save this article.') });
+      return fail(400, {
+        values,
+        error: readableError(err, m.support_solutions_could_not_save_this_article())
+      });
     }
 
     redirect(303, `/solutions/${created.id}`);

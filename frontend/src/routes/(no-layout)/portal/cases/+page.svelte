@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { CASE_STATUS_LABEL } from '#lib/v2/enums.js';
   /**
    * Built for a 390px phone first. The list is a stack of cards rather than a
    * table, because a customer has a handful of requests and a table of six
@@ -45,12 +47,21 @@
     }, 300);
   }
 
-  const FILTERS = [
-    { value: '', label: 'All' },
-    { value: 'New', label: 'New' },
-    { value: 'Pending', label: 'Pending' },
-    { value: 'Closed', label: 'Closed' }
-  ];
+  let filters = $derived([
+    { value: '', label: m.common_all() },
+    { value: 'New', label: m.enum_case_status_new() },
+    { value: 'Pending', label: m.enum_case_status_pending() },
+    { value: 'Closed', label: m.enum_case_status_closed() }
+  ]);
+
+  const EMPTY_STATUS_MESSAGE: Record<string, () => string> = {
+    New: m.portal_cases_no_new_requests,
+    Assigned: m.portal_cases_no_assigned_requests,
+    Pending: m.portal_cases_no_pending_requests,
+    Closed: m.portal_cases_no_closed_requests,
+    Rejected: m.portal_cases_no_rejected_requests,
+    Duplicate: m.portal_cases_no_duplicate_requests
+  };
 
   const OPEN_STATUSES = new Set(['New', 'Assigned', 'Pending']);
 
@@ -65,35 +76,35 @@
 </script>
 
 <svelte:head>
-  <title>Your support requests</title>
+  <title>{m.portal_cases_your_support_requests()}</title>
 </svelte:head>
 
 <PortalShell>
   <header class="head">
-    <h1>Your requests</h1>
+    <h1>{m.portal_cases_your_requests()}</h1>
     <div class="actions">
-      <a class="btn" href={resolve('portal/articles')}>Help</a>
+      <a class="btn" href={resolve('portal/articles')}>{m.nav_help()}</a>
       <button type="button" onclick={() => (composing = !composing)}>
-        {composing ? 'Cancel' : 'New request'}
+        {composing ? m.common_cancel() : m.portal_cases_new_request()}
       </button>
     </div>
   </header>
 
   {#if composing}
     <form method="POST" action="?/create" use:enhance class="compose">
-      <label for="name">What do you need help with?</label>
+      <label for="name">{m.portal_cases_what_do_you_need_help_with()}</label>
       <input
         id="name"
         name="name"
         required
-        placeholder="Short summary"
+        placeholder={m.portal_cases_short_summary()}
         bind:value={summary}
         oninput={findAnswers}
       />
 
       {#if suggestions.length > 0}
         <aside class="deflect">
-          <p class="deflect-head">These might already answer it</p>
+          <p class="deflect-head">{m.portal_cases_these_might_already_answer_it()}</p>
           <ul>
             {#each suggestions as article (article.id)}
               <li>
@@ -107,23 +118,23 @@
         </aside>
       {/if}
 
-      <label for="description">Any detail that would help</label>
+      <label for="description">{m.portal_cases_any_detail_that_would_help()}</label>
       <textarea id="description" name="description" rows="4"></textarea>
 
-      <label for="priority">How urgent is it?</label>
+      <label for="priority">{m.portal_cases_how_urgent_is_it()}</label>
       <select id="priority" name="priority">
-        <option value="Low">Low</option>
-        <option value="Normal" selected>Normal</option>
-        <option value="High">High</option>
+        <option value="Low">{m.enum_case_priority_low()}</option>
+        <option value="Normal" selected>{m.enum_case_priority_normal()}</option>
+        <option value="High">{m.enum_case_priority_high()}</option>
       </select>
 
       {#if form?.error}<p class="err">{form.error}</p>{/if}
-      <button type="submit" class="primary">Send request</button>
+      <button type="submit" class="primary">{m.portal_cases_send_request()}</button>
     </form>
   {/if}
 
   <nav class="filters">
-    {#each FILTERS as filter (filter.value)}
+    {#each filters as filter (filter.value)}
       <a
         href={resolve(filter.value ? `portal/cases?status=${filter.value}` : 'portal/cases')}
         class:on={data.status === filter.value}
@@ -136,8 +147,9 @@
   {#if data.cases.length === 0}
     <p class="empty">
       {data.status
-        ? `You have no ${data.status.toLowerCase()} requests.`
-        : 'You have not sent us any requests yet.'}
+        ? (EMPTY_STATUS_MESSAGE[data.status]?.() ??
+          m.portal_cases_no_filtered_requests({ status: data.status.toLowerCase() }))
+        : m.portal_cases_you_have_not_sent_us_any_requests()}
     </p>
   {:else}
     <ul class="list">
@@ -146,7 +158,9 @@
           <a href={resolve(`portal/cases/${item.id}`)}>
             <span class="name">{item.name}</span>
             <span class="meta">
-              <span class="tag" class:open={OPEN_STATUSES.has(item.status)}>{item.status}</span>
+              <span class="tag" class:open={OPEN_STATUSES.has(item.status)}
+                >{CASE_STATUS_LABEL[item.status] ?? item.status}</span
+              >
               <span class="when">{formatDate(item.created_at)}</span>
             </span>
           </a>

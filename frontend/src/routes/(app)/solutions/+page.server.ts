@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { listArticles, setPublished, FILTER_FIELDS } from '#lib/server/v2/solutions.js';
 import { readFilters, buildFilterQuery } from '#lib/server/v2/filter-params.js';
@@ -53,12 +54,14 @@ export const actions: Actions = {
   publish: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'No article to publish.' });
+    if (!id) return fail(400, { error: m.support_solutions_no_article_to_publish() });
 
     try {
       await setPublished({ cookies }, id, true);
     } catch (err) {
-      return fail(400, { error: readableError(err, 'Could not publish this article.') });
+      return fail(400, {
+        error: readableError(err, m.support_solutions_could_not_publish_this_article())
+      });
     }
     return { published: true };
   }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * One public help article.
    *
@@ -14,7 +15,7 @@
 
   let { data }: PageProps = $props();
 
-  let title = $derived(`${data.article.title} | ${data.name} help center`);
+  let title = $derived(m.helpcenter_article_title({ title: data.article.title, name: data.name }));
 
   /** A one-line summary for search results: the body's opening, whitespace folded. */
   let description = $derived.by(() => {
@@ -46,22 +47,22 @@
 </svelte:head>
 
 <HelpCenterShell name={data.name} slug={data.slug}>
-  <a class="back" href={resolve(`help-center/${data.slug}`)}>All help articles</a>
+  <a class="back" href={resolve(`help-center/${data.slug}`)}>{m.helpcenter_article_back()}</a>
 
   <article>
     <h1>{data.article.title}</h1>
     {#if data.article.updated_at}
       <p class="when">
-        Updated <time datetime={data.article.updated_at}>{formatDate(data.article.updated_at)}</time
-        >
+        {m.helpcenter_article_updated()}
+        <time datetime={data.article.updated_at}>{formatDate(data.article.updated_at)}</time>
       </p>
     {/if}
     <div class="body">{data.article.description}</div>
   </article>
 
   {#if data.related.length > 0}
-    <nav class="related" aria-label="Related articles">
-      <h2>Related articles</h2>
+    <nav class="related" aria-label={m.helpcenter_article_related()}>
+      <h2>{m.helpcenter_article_related()}</h2>
       <ul>
         {#each data.related as item (item.id)}
           <li>

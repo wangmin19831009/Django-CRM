@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The customer's view of the knowledge base.
  *
@@ -38,7 +39,7 @@ export const load: PageServerLoad = async ({ cookies, url }) => {
       toLogin(cookies);
     }
     if (err instanceof PortalError && err.status === 404) {
-      error(404, 'There is nothing to show here right now.');
+      error(404, m.portal_articles_there_is_nothing_to_show_here_right());
     }
     throw err;
   }

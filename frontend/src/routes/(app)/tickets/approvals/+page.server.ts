@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import {
   listApprovals,
@@ -24,12 +25,12 @@ export const actions: Actions = {
   approve: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which approval? None was given.' });
+    if (!id) return fail(400, { error: m.support_tickets_which_approval_none_was_given() });
     try {
       await approveApproval({ cookies }, id, form.get('note')?.toString() || '');
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: readableError(err, 'Could not approve this request.')
+        error: readableError(err, m.support_tickets_could_not_approve_this_request())
       });
     }
     return { approved: true };
@@ -39,13 +40,13 @@ export const actions: Actions = {
     const form = await request.formData();
     const id = form.get('id')?.toString();
     const reason = form.get('reason')?.toString()?.trim();
-    if (!id) return fail(400, { error: 'Which approval? None was given.' });
-    if (!reason) return fail(400, { error: 'A rejection needs a reason.' });
+    if (!id) return fail(400, { error: m.support_tickets_which_approval_none_was_given() });
+    if (!reason) return fail(400, { error: m.support_tickets_a_rejection_needs_a_reason() });
     try {
       await rejectApproval({ cookies }, id, reason);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: readableError(err, 'Could not reject this request.')
+        error: readableError(err, m.support_tickets_could_not_reject_this_request())
       });
     }
     return { rejected: true };
@@ -54,12 +55,12 @@ export const actions: Actions = {
   cancel: async ({ cookies, request }) => {
     const form = await request.formData();
     const id = form.get('id')?.toString();
-    if (!id) return fail(400, { error: 'Which approval? None was given.' });
+    if (!id) return fail(400, { error: m.support_tickets_which_approval_none_was_given() });
     try {
       await cancelApproval({ cookies }, id);
     } catch (err) {
       return fail(apiStatus(err) === 403 ? 403 : 400, {
-        error: readableError(err, 'Could not withdraw this request.')
+        error: readableError(err, m.support_tickets_could_not_withdraw_this_request())
       });
     }
     return { cancelled: true };

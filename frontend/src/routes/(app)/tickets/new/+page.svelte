@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { CASE_STATUS_LABEL, CASE_PRIORITY_LABEL, CASE_TYPE_LABEL } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   /**
    * Raising a ticket.
@@ -39,11 +41,10 @@
   let errors = $derived.by(() => {
     const e: Record<string, string> = {};
     const name = form.name.trim();
-    if (!name) e.name = 'A ticket needs a subject.';
+    if (!name) e.name = m.support_tickets_a_ticket_needs_a_subject();
     // `Case.name` is max_length=64, short for a subject line, but it is the
     // column, and a 65th character is a 400 from the serializer.
-    else if (name.length > 64)
-      e.name = `Subjects are capped at 64 characters (this is ${name.length}).`;
+    else if (name.length > 64) e.name = m.support_tickets_subject_limit({ length: name.length });
     return e;
   });
 
@@ -61,14 +62,14 @@
   };
 </script>
 
-<PageHeader title="New ticket" center>
+<PageHeader title={m.nav_new_ticket()} center>
   {#snippet crumb()}
-    <a href={resolve('tickets')}>Tickets</a>
+    <a href={resolve('tickets')}>{m.nav_tickets()}</a>
     <ChevronRight size={12} />
-    <span>New</span>
+    <span>{m.support_tickets_new()}</span>
   {/snippet}
   {#snippet sub()}
-    What happened, how urgent it is, and who it is for.
+    {m.support_tickets_what_happened_how_urgent_it_is_and()}
   {/snippet}
 </PageHeader>
 
@@ -82,14 +83,14 @@
       >
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">The server refused this ticket</div>
+          <div style="font-weight:600">{m.support_tickets_the_server_refused_this_ticket()}</div>
           <div class="v2-sub" style="margin-top:2px">{result.error}</div>
         </div>
       </div>
     {/if}
 
     <div class="v2-field">
-      <label for="f-name">Subject</label>
+      <label for="f-name">{m.support_tickets_subject()}</label>
       <input
         id="f-name"
         name="name"
@@ -104,34 +105,34 @@
         <!-- Worth saying up front, because it is an unusual rule for a
              helpdesk and the refusal is otherwise baffling: two tickets in one
              organisation cannot share a subject, ignoring capitals. -->
-        <p class="v2-hint">Has to be unique in this organisation, ignoring capitals.</p>
+        <p class="v2-hint">{m.support_tickets_has_to_be_unique_in_this_organisation()}</p>
       {/if}
     </div>
 
     <div class="triple">
       <div class="v2-field">
-        <label for="f-priority">Priority</label>
+        <label for="f-priority">{m.common_priority()}</label>
         <select id="f-priority" name="priority" class="v2-input" bind:value={form.priority}>
           {#each data.priorities as p (p.value)}
-            <option value={p.value}>{p.label}</option>
+            <option value={p.value}>{CASE_PRIORITY_LABEL[p.value] ?? p.label}</option>
           {/each}
         </select>
-        <p class="v2-hint">Sets the first-reply target.</p>
+        <p class="v2-hint">{m.support_tickets_sets_the_first_reply_target()}</p>
       </div>
       <div class="v2-field">
-        <label for="f-type">Type</label>
+        <label for="f-type">{m.support_tickets_type()}</label>
         <select id="f-type" name="case_type" class="v2-input" bind:value={form.case_type}>
-          <option value="">Not set</option>
+          <option value="">{m.common_not_set()}</option>
           {#each data.caseTypes as t (t.value)}
-            <option value={t.value}>{t.label}</option>
+            <option value={t.value}>{CASE_TYPE_LABEL[t.value] ?? t.label}</option>
           {/each}
         </select>
       </div>
       <div class="v2-field">
-        <label for="f-status">Status</label>
+        <label for="f-status">{m.common_status()}</label>
         <select id="f-status" name="status" class="v2-input" bind:value={form.status}>
           {#each data.statuses as s (s.value)}
-            <option value={s.value}>{s.label}</option>
+            <option value={s.value}>{CASE_STATUS_LABEL[s.value] ?? s.label}</option>
           {/each}
         </select>
       </div>
@@ -139,39 +140,41 @@
 
     <div class="pair">
       <div class="v2-field">
-        <label for="f-account">Account</label>
+        <label for="f-account">{m.common_account()}</label>
         <select id="f-account" name="account" class="v2-input" bind:value={form.account}>
-          <option value="">Not linked</option>
+          <option value="">{m.support_tickets_not_linked()}</option>
           {#each data.accounts as a (a.id)}
             <option value={a.id}>{a.name}</option>
           {/each}
         </select>
-        <p class="v2-hint">Cannot be changed later. The API makes it read-only after creation.</p>
+        <p class="v2-hint">{m.support_tickets_cannot_be_changed_later_the_api_makes()}</p>
       </div>
       <div class="v2-field">
-        <label for="f-owner">Assignee</label>
+        <label for="f-owner">{m.support_tickets_assignee()}</label>
         <select id="f-owner" name="assigned_to" class="v2-input" bind:value={form.assigned_to}>
-          <option value="">Nobody</option>
+          <option value="">{m.support_tickets_nobody()}</option>
           {#each data.owners as o (o.id)}
             <option value={o.id}>{o.name}</option>
           {/each}
         </select>
-        <p class="v2-hint">Unassigned tickets still count against the clock.</p>
+        <p class="v2-hint">
+          {m.support_tickets_unassigned_tickets_still_count_against_the_clock()}
+        </p>
       </div>
     </div>
 
     <div class="v2-field">
-      <label for="f-contacts">People affected</label>
+      <label for="f-contacts">{m.support_tickets_people_affected()}</label>
       <select id="f-contacts" name="contacts" class="v2-input" multiple size="4">
         {#each data.contacts as c (c.id)}
           <option value={c.id}>{c.name}</option>
         {/each}
       </select>
-      <p class="v2-hint">Optional. Hold ctrl or cmd to pick more than one.</p>
+      <p class="v2-hint">{m.support_tickets_optional_hold_ctrl_or_cmd_to_pick()}</p>
     </div>
 
     <div class="v2-field">
-      <label for="f-desc">What happened</label>
+      <label for="f-desc">{m.support_tickets_what_happened()}</label>
       <textarea
         id="f-desc"
         name="description"
@@ -184,12 +187,13 @@
       fields={data.customFields ?? []}
       typed={result?.values?.custom_fields}
       errors={result?.fieldErrors}
-      heading="Details"
+      heading={m.common_details()}
     />
 
     <div class="actions">
-      <button class="v2-btn v2-btn-primary" type="submit">Raise ticket</button>
-      <a class="v2-btn" href={resolve('tickets')}>Cancel</a>
+      <button class="v2-btn v2-btn-primary" type="submit">{m.support_tickets_raise_ticket()}</button
+      >
+      <a class="v2-btn" href={resolve('tickets')}>{m.common_cancel()}</a>
     </div>
   </form>
 </div>

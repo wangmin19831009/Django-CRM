@@ -152,9 +152,13 @@ describe('cascadeSummary', () => {
     expect(cascadeSummary({ count: 0 })).toContain('changes nothing else');
   });
 
-  it('counts and agrees with itself on number', () => {
-    expect(cascadeSummary({ count: 1 })).toContain('1 linked ticket is still open');
-    expect(cascadeSummary({ count: 3 })).toContain('3 linked tickets are still open');
+  it('reports how many open linked tickets will close', () => {
+    expect(cascadeSummary({ count: 1 })).toContain(
+      'Open linked tickets that will close with it: 1.'
+    );
+    expect(cascadeSummary({ count: 3 })).toContain(
+      'Open linked tickets that will close with it: 3.'
+    );
   });
 
   it('admits the list is a floor when the tree was cut short', () => {
@@ -168,10 +172,10 @@ describe('cascadeSummary', () => {
 describe('closeResultMessage', () => {
   it('reports what the server closed, not what was asked for', () => {
     expect(closeResultMessage({ cascade: true, cascaded: 2 })).toBe(
-      'Ticket closed, and 2 linked tickets with it.'
+      'Ticket closed. Linked tickets closed with it: 2.'
     );
     expect(closeResultMessage({ cascade: true, cascaded: 1 })).toBe(
-      'Ticket closed, and 1 linked ticket with it.'
+      'Ticket closed. Linked tickets closed with it: 1.'
     );
   });
 

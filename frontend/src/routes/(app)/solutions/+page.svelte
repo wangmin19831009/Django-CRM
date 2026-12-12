@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   /**
    * Status and visibility are two separate facts, and the list shows both.
@@ -36,18 +37,21 @@
   let ticketsOn = $derived(isOn(data.modules, 'tickets'));
 </script>
 
-<PageHeader title="Knowledge base">
+<PageHeader title={m.nav_knowledge_base()}>
   {#snippet sub()}
     <!-- "Live to customers" rather than "published": the flag's own name says
          nothing about who ends up reading it, and this count is the one number
          on the page with a consequence outside the org. Stays grammatical at
          every count. -->
     <span class="v2-num">{count(totals.count)}</span>
-    {totals.count === 1 ? 'article' : 'articles'} ·
-    <span class="v2-num">{count(totals.published)}</span> live to customers
+    {m.support_solutions_list_article_count_suffix()}
+    <span class="v2-num">{count(totals.published)}</span>
+    {m.support_solutions_list_live_count_suffix()}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn v2-btn-primary" href={resolve('solutions/new')}><Plus />New article</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('solutions/new')}
+      ><Plus />{m.support_solutions_new_article()}</a
+    >
   {/snippet}
 </PageHeader>
 
@@ -58,24 +62,24 @@
      four reading zero. True whether or not a filter is applied, so it always
      renders. -->
 <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-  These numbers cover every article, not just the ones shown.
+  {m.support_solutions_these_numbers_cover_every_article_not_just()}
 </p>
 
 <div class="v2-pad" style="padding-top:14px;flex:none">
   <div class="v2-stats">
     <StatCard
-      label="Approved, not published"
+      label={m.support_solutions_approved_not_published()}
       value={count(totals.approved_unpublished)}
       tone={totals.approved_unpublished ? 'clay' : 'slate'}
       detail={totals.approved_unpublished
         ? data.canRelease
-          ? 'Ready to go live'
-          : 'Waiting on an admin'
-        : 'Nothing waiting'}
+          ? m.support_solutions_ready_to_go_live()
+          : m.support_solutions_waiting_on_an_admin()
+        : m.support_solutions_nothing_waiting()}
     />
-    <StatCard label="Published" value={count(totals.published)} tone="moss" />
-    <StatCard label="Draft" value={count(totals.draft)} tone="slate" />
-    <StatCard label="Total" value={count(totals.count)} tone="ink" />
+    <StatCard label={m.support_solutions_published()} value={count(totals.published)} tone="moss" />
+    <StatCard label={m.enum_solution_status_draft()} value={count(totals.draft)} tone="slate" />
+    <StatCard label={m.support_solutions_total()} value={count(totals.count)} tone="ink" />
   </div>
 </div>
 
@@ -83,7 +87,7 @@
   page="solutions"
   url={page.url}
   tags={data.tags}
-  meta="Published means customers can read it. Approving it is a separate step"
+  meta={m.support_solutions_published_means_customers_can_read_it_approving()}
 />
 
 {#if form?.error}
@@ -93,21 +97,25 @@
 <div class="v2-scroll">
   {#if articles.length === 0}
     <EmptyState
-      title={page.url.search ? 'No articles match that' : 'No articles yet'}
+      title={page.url.search
+        ? m.support_solutions_no_articles_match_that()
+        : m.support_solutions_no_articles_yet()}
       body={page.url.search
-        ? 'Nothing in the knowledge base matches those filters. Clearing them shows everything.'
+        ? m.support_solutions_nothing_in_the_knowledge_base_matches_those()
         : ticketsOn
-          ? 'Write the answer once, link it from the tickets that ask for it, and stop retyping it. The first one usually comes straight out of a ticket you just resolved.'
-          : 'Write the answer once and stop retyping it. A published article is what customers read in the portal, and in the public help center once it is switched on.'}
+          ? m.support_solutions_write_the_answer_once_link_it_from()
+          : m.support_solutions_write_the_answer_once_and_stop_retyping()}
     >
       {#snippet icon()}<BookOpen size={21} />{/snippet}
       {#snippet actions()}
         {#if page.url.search}
-          <a class="v2-btn" href={resolve('solutions')}>Clear filters</a>
+          <a class="v2-btn" href={resolve('solutions')}>{m.support_solutions_clear_filters()}</a>
         {/if}
-        <a class="v2-btn v2-btn-primary" href={resolve('solutions/new')}>New article</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('solutions/new')}
+          >{m.support_solutions_new_article()}</a
+        >
         {#if ticketsOn}
-          <a class="v2-btn" href={resolve('tickets')}>Go to tickets</a>
+          <a class="v2-btn" href={resolve('tickets')}>{m.support_solutions_go_to_tickets()}</a>
         {/if}
       {/snippet}
     </EmptyState>
@@ -116,12 +124,12 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Article</th>
-            <th>Status</th>
-            <th>Visibility</th>
-            {#if ticketsOn}<th class="v2-r">Tickets solved</th>{/if}
-            <th>Author</th>
-            <th class="v2-r">Edited</th>
+            <th>{m.support_solutions_article()}</th>
+            <th>{m.common_status()}</th>
+            <th>{m.support_solutions_visibility()}</th>
+            {#if ticketsOn}<th class="v2-r">{m.support_solutions_tickets_solved()}</th>{/if}
+            <th>{m.support_solutions_author()}</th>
+            <th class="v2-r">{m.support_solutions_edited()}</th>
             <th style="width:110px"></th>
           </tr>
         </thead>
@@ -143,14 +151,14 @@
                   <span
                     style="display:inline-flex;gap:5px;align-items:center;color:var(--v2-slate);font-size:12.5px"
                   >
-                    <Eye size={13} />Live to customers
+                    <Eye size={13} />{m.support_solutions_live_to_customers()}
                   </span>
                 {:else}
                   <span
                     style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px"
                     style:color={s.awaiting_release ? 'var(--v2-clay)' : 'var(--v2-slate)'}
                   >
-                    <EyeOff size={13} />Internal only
+                    <EyeOff size={13} />{m.support_solutions_internal_only()}
                   </span>
                 {/if}
               </td>
@@ -173,7 +181,9 @@
                 {#if s.awaiting_release && data.canRelease}
                   <form method="POST" action="?/publish" use:enhance>
                     <input type="hidden" name="id" value={s.id} />
-                    <button class="v2-btn v2-btn-sm" type="submit">Publish</button>
+                    <button class="v2-btn v2-btn-sm" type="submit"
+                      >{m.support_solutions_publish()}</button
+                    >
                   </form>
                 {/if}
               </td>
@@ -183,10 +193,13 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{articles.length}</span> of
+      {m.support_solutions_list_showing()} <span class="v2-num">{articles.length}</span>
+      {m.support_solutions_list_showing_of()}
       <span class="v2-num">{count(totals.matched)}</span>
       {#if page.url.search}
-        · <a href={resolve('solutions')} style="color:inherit">clear filters</a>
+        · <a href={resolve('solutions')} style="color:inherit"
+          >{m.support_solutions_list_clear_filters_link()}</a
+        >
       {/if}
     </p>
   {/if}

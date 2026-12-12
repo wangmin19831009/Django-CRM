@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Two steps, one page: ask for the email, then ask for the code that was
    * emailed. The first step's confirmation is deliberately unconditional. It
@@ -17,21 +18,22 @@
 </script>
 
 <svelte:head>
-  <title>Sign in to support</title>
+  <title>{m.portal_login_sign_in_to_support()}</title>
 </svelte:head>
 
 <PortalShell>
   <div class="card">
-    <h1>Your support requests</h1>
+    <h1>{m.portal_login_your_support_requests()}</h1>
 
     {#if stage === 'code'}
       <p class="lede">
-        If <strong>{email}</strong> is on file, we have sent it a six digit code. It expires in 10 minutes.
+        {m.portal_login_if()} <strong>{email}</strong>
+        {m.portal_login_is_on_file_we_have_sent_it()}
       </p>
 
       <form method="POST" action="?/verify" use:enhance>
         <input type="hidden" name="email" value={email} />
-        <label for="code">Code</label>
+        <label for="code">{m.portal_login_code()}</label>
         <input
           id="code"
           name="code"
@@ -43,30 +45,30 @@
           required
         />
         {#if form?.error}<p class="err">{form.error}</p>{/if}
-        <button type="submit">Sign in</button>
+        <button type="submit">{m.auth_sign_in()}</button>
       </form>
 
       <form method="POST" action="?/request" use:enhance class="again">
         <input type="hidden" name="email" value={email} />
-        <button type="submit" class="link">Send a new code</button>
+        <button type="submit" class="link">{m.portal_login_send_a_new_code()}</button>
       </form>
     {:else}
       <p class="lede">
-        Enter the email address you use with this company and we will send you a sign-in code.
+        {m.portal_login_enter_the_email_address_you_use_with()}
       </p>
 
       <form method="POST" action="?/request" use:enhance>
-        <label for="email">Email</label>
+        <label for="email">{m.portal_login_email()}</label>
         <input
           id="email"
           name="email"
           type="email"
           autocomplete="email"
-          placeholder="you@company.com"
+          placeholder={m.auth_email_placeholder()}
           required
         />
         {#if form?.error}<p class="err">{form.error}</p>{/if}
-        <button type="submit">Email me a code</button>
+        <button type="submit">{m.portal_login_email_me_a_code()}</button>
       </form>
     {/if}
   </div>

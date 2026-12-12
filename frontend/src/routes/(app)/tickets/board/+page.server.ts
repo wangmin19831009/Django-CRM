@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail } from '@sveltejs/kit';
 import { getTicketBoard, moveTicket } from '#lib/server/v2/ticket-board.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
@@ -32,12 +33,15 @@ export const actions = {
     const mode = String(form.get('mode') || '');
     const aboveId = String(form.get('above_id') || '');
     const belowId = String(form.get('below_id') || '');
-    if (!id || !laneId) return fail(400, { error: 'Missing ticket or column.' });
+    if (!id || !laneId) return fail(400, { error: m.support_tickets_missing_ticket_or_column() });
     try {
       await moveTicket({ cookies }, id, { mode, laneId, aboveId, belowId });
       return { success: true };
     } catch (err) {
-      const message = readableError(err, 'Could not move the ticket.').replace(/^status: /, '');
+      const message = readableError(err, m.support_tickets_could_not_move_the_ticket()).replace(
+        /^status: /,
+        ''
+      );
       return fail(apiStatus(err) === 403 ? 403 : 400, { error: message });
     }
   }

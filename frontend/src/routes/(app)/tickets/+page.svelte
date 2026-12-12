@@ -1,4 +1,12 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import {
+    CASE_STATUS_LABEL,
+    CASE_PRIORITY_LABEL,
+    CASE_TYPE_LABEL,
+    PRIORITY_TONE,
+    CASE_STATUS_TONE
+  } from '#lib/v2/enums.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { refreshAll } from '$app/navigation';
@@ -11,7 +19,6 @@
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
   import BulkActionBar from '#lib/v2/components/BulkActionBar.svelte';
   import { count, shortAge } from '#lib/v2/format.js';
-  import { PRIORITY_TONE, CASE_STATUS_TONE } from '#lib/v2/enums.js';
   import TicketImportDrawer from '#lib/components/tickets/TicketImportDrawer.svelte';
   import { Download, Plus, LifeBuoy, Upload } from '@lucide/svelte';
   import { isOn, labelOf } from '#lib/v2/modules.js';
@@ -43,12 +50,15 @@
   }
   function summaryText(kind: 'update' | 'delete', s: Record<string, number>) {
     const parts = [
-      `${kind === 'delete' ? s.deleted : s.updated} ${kind === 'delete' ? 'deleted' : 'updated'}`
+      kind === 'delete'
+        ? m.support_tickets_bulk_deleted({ count: s.deleted })
+        : m.support_tickets_bulk_updated({ count: s.updated })
     ];
-    if (s.no_access) parts.push(`${s.no_access} skipped (no access)`);
-    if (s.approval_required) parts.push(`${s.approval_required} need approval`);
-    if (s.merged) parts.push(`${s.merged} merged (unmerge first)`);
-    if (s.invalid) parts.push(`${s.invalid} invalid`);
+    if (s.no_access) parts.push(m.support_tickets_bulk_no_access({ count: s.no_access }));
+    if (s.approval_required)
+      parts.push(m.support_tickets_bulk_need_approval({ count: s.approval_required }));
+    if (s.merged) parts.push(m.support_tickets_bulk_merged({ count: s.merged }));
+    if (s.invalid) parts.push(m.support_tickets_bulk_invalid({ count: s.invalid }));
     return parts.join(' · ');
   }
 
@@ -74,31 +84,39 @@
     if (t.first_response_at) {
       const took =
         (new Date(t.first_response_at).getTime() - new Date(t.opened_at).getTime()) / 6e4;
-      return { state: 'met', label: `Met in ${fmtMins(took)}`, tone: 'moss' };
+      return {
+        state: 'met',
+        label: m.support_tickets_sla_met({ duration: fmtMins(took) }),
+        tone: 'moss'
+      };
     }
     if (!t.first_response_deadline) {
-      return { state: 'none', label: 'No target', tone: 'slate' };
+      return { state: 'none', label: m.support_tickets_no_target(), tone: 'slate' };
     }
     const now = Date.now();
     const opened = new Date(t.opened_at).getTime();
     const due = new Date(t.first_response_deadline).getTime();
     if (now >= due) {
-      return { state: 'breached', label: `${fmtMins((now - due) / 6e4)} over`, tone: 'rust' };
+      return {
+        state: 'breached',
+        label: m.support_tickets_sla_over({ duration: fmtMins((now - due) / 6e4) }),
+        tone: 'rust'
+      };
     }
     const pct = Math.max(0, Math.min(100, Math.round(((now - opened) / (due - opened)) * 100)));
     return {
       state: 'running',
       pct,
-      label: `${fmtMins((due - now) / 6e4)} left`,
+      label: m.support_tickets_sla_left({ duration: fmtMins((due - now) / 6e4) }),
       tone: pct >= 75 ? 'rust' : pct >= 50 ? 'clay' : 'slate'
     };
   }
 
-  function fmtMins(m: number) {
-    const n = Math.max(0, Math.round(m));
-    if (n < 60) return `${n}m`;
-    if (n < 1440) return `${Math.round(n / 60)}h`;
-    return `${Math.round(n / 1440)}d`;
+  function fmtMins(minutes: number) {
+    const n = Math.max(0, Math.round(minutes));
+    if (n < 60) return m.support_tickets_duration_minutes({ minutes: n });
+    if (n < 1440) return m.support_tickets_duration_hours({ hours: Math.round(n / 60) });
+    return m.support_tickets_duration_days({ days: Math.round(n / 1440) });
   }
 
   const TONE_VAR = {
@@ -109,18 +127,23 @@
   };
 </script>
 
-<PageHeader title="Tickets">
+<PageHeader title={m.nav_tickets()}>
   {#snippet sub()}
-    <span class="v2-num">{count(totals.open)}</span> open ·
-    <span class="v2-num" style="color:var(--v2-rust)">{totals.urgent}</span> urgent ·
+    <span class="v2-num">{count(totals.open)}</span>
+    {m.support_tickets_open()}
+    <span class="v2-num" style="color:var(--v2-rust)">{totals.urgent}</span>
+    {m.support_tickets_urgent()}
     <!-- Not "breaching today". A breach depends on the org's business calendar
          and is a per-row calculation; nobody having replied yet is a fact the
          queue can establish, and it is the one that decides what to open. -->
-    <span class="v2-num">{count(totals.awaiting_reply)}</span> with no reply yet
+    <span class="v2-num">{count(totals.awaiting_reply)}</span>
+    {m.support_tickets_with_no_reply_yet()}
   {/snippet}
   {#snippet actions()}
-    <a class="v2-btn" href={resolve('tickets/board')}>Board</a>
-    <button class="v2-btn" onclick={() => (importOpen = true)}><Upload />Import</button>
+    <a class="v2-btn" href={resolve('tickets/board')}>{m.support_tickets_board()}</a>
+    <button class="v2-btn" onclick={() => (importOpen = true)}
+      ><Upload />{m.support_tickets_import()}</button
+    >
     <!-- The page's own query string: the export rebuilds the same API query
          from it, so the file holds every row this list would page through. -->
     <a
@@ -128,15 +151,15 @@
       href="{resolve('api/tickets/export')}?{page.url.searchParams}"
       data-sveltekit-reload
     >
-      <Download />Export
+      <Download />{m.support_tickets_export()}
     </a>
-    <a class="v2-btn v2-btn-primary" href={resolve('tickets/new')}><Plus />New ticket</a>
+    <a class="v2-btn v2-btn-primary" href={resolve('tickets/new')}><Plus />{m.nav_new_ticket()}</a>
   {/snippet}
 </PageHeader>
 
 {#if page.url.search}
   <p class="v2-sub" style="font-size:11.5px;margin:8px 0 0">
-    These numbers describe the filtered queue.
+    {m.support_tickets_these_numbers_describe_the_filtered_queue()}
   </p>
 {/if}
 
@@ -173,23 +196,26 @@
   tags={data.tags}
   meId={data.meId}
   saved={data.savedViews}
-  meta="First-reply targets come from each ticket's SLA hours"
+  meta={m.support_tickets_first_reply_targets_come_from_each_tickets()}
 />
 
 <div class="v2-scroll">
   {#if tickets.length === 0}
     <!-- An empty queue is good news, so it does not read like a failure. -->
     <EmptyState
-      title={data.showAll ? 'No tickets here yet' : 'The queue is clear'}
+      title={data.showAll
+        ? m.support_tickets_no_tickets_here_yet()
+        : m.support_tickets_the_queue_is_clear()}
       body={data.showAll
-        ? 'Nothing has been raised in this workspace. Tickets arrive here from email, the portal, and anyone who replies to a closed one.'
-        : 'Nothing is waiting on your team right now. Closed and rejected tickets are still here. They are just not in the way.'}
+        ? m.support_tickets_nothing_has_been_raised_in_this_workspace()
+        : m.support_tickets_nothing_is_waiting_on_your_team_right()}
     >
       {#snippet icon()}<LifeBuoy size={21} />{/snippet}
       {#snippet actions()}
-        <a class="v2-btn v2-btn-primary" href={resolve('tickets/new')}>New ticket</a>
+        <a class="v2-btn v2-btn-primary" href={resolve('tickets/new')}>{m.nav_new_ticket()}</a>
         {#if !data.showAll}
-          <a class="v2-btn" href={resolve('tickets?all=1')}>Show closed too</a>
+          <a class="v2-btn" href={resolve('tickets?all=1')}>{m.support_tickets_show_closed_too()}</a
+          >
         {/if}
         {#if isOn(data.modules, 'knowledge_base')}
           <a class="v2-btn" href={resolve('solutions')}>{labelOf(data.modules, 'knowledge_base')}</a
@@ -205,19 +231,19 @@
             <th style="width:34px">
               <input
                 type="checkbox"
-                aria-label="Select all loaded"
+                aria-label={m.support_tickets_select_all_loaded()}
                 checked={tickets.length > 0 && selected.size === tickets.length}
                 onchange={toggleAll}
               />
             </th>
-            <th>Subject</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th>Type</th>
-            <th>Account</th>
-            <th>Assignee</th>
-            <th class="v2-r">Age</th>
-            <th style="width:130px">First reply</th>
+            <th>{m.support_tickets_subject()}</th>
+            <th>{m.common_priority()}</th>
+            <th>{m.common_status()}</th>
+            <th>{m.support_tickets_type()}</th>
+            <th>{m.common_account()}</th>
+            <th>{m.support_tickets_assignee()}</th>
+            <th class="v2-r">{m.support_tickets_age()}</th>
+            <th style="width:130px">{m.support_tickets_first_reply()}</th>
           </tr>
         </thead>
         <tbody>
@@ -227,7 +253,7 @@
               <td data-m="lead">
                 <input
                   type="checkbox"
-                  aria-label="Select ticket"
+                  aria-label={m.support_tickets_select_ticket()}
                   checked={selected.has(t.id)}
                   onchange={() => toggle(t.id)}
                 />
@@ -237,12 +263,20 @@
                   <span class="v2-table-primary">{t.name}</span>
                 </a>
               </td>
-              <td><Pill tone={PRIORITY_TONE[t.priority]}>{t.priority}</Pill></td>
-              <td data-m="tag"><Pill tone={CASE_STATUS_TONE[t.status]}>{t.status}</Pill></td>
+              <td
+                ><Pill tone={PRIORITY_TONE[t.priority]}
+                  >{CASE_PRIORITY_LABEL[t.priority] ?? t.priority}</Pill
+                ></td
+              >
+              <td data-m="tag"
+                ><Pill tone={CASE_STATUS_TONE[t.status]}
+                  >{CASE_STATUS_LABEL[t.status] ?? t.status}</Pill
+                ></td
+              >
               <!-- Nullable on the model and null on plenty of rows, so it says
                    so rather than printing an empty cell. -->
               <td class="v2-muted" data-m="hide" style="font-size:12.5px">
-                {t.case_type ?? '—'}
+                {t.case_type ? (CASE_TYPE_LABEL[t.case_type] ?? t.case_type) : '—'}
               </td>
               <td class="v2-muted" style="font-size:12.5px">
                 {#if t.account}
@@ -250,14 +284,16 @@
                     >{t.account.name}</a
                   >
                 {:else}
-                  No account
+                  {m.support_tickets_no_account()}
                 {/if}
               </td>
               <td data-m="hide">
                 {#if t.assignee}
                   <Avatar name={t.assignee} size={22} />
                 {:else}
-                  <span class="v2-muted" style="font-size:12.5px">Unassigned</span>
+                  <span class="v2-muted" style="font-size:12.5px"
+                    >{m.support_tickets_unassigned()}</span
+                  >
                 {/if}
               </td>
               <td class="v2-r v2-num v2-muted" data-m="meta">{shortAge(t.opened_at)}</td>
@@ -293,12 +329,15 @@
       </table>
     </div>
     <p class="v2-sub v2-pad" style="font-size:12px;padding-bottom:24px">
-      Showing <span class="v2-num">{tickets.length}</span> of
+      {m.support_tickets_list_showing()} <span class="v2-num">{tickets.length}</span>
+      {m.support_tickets_list_showing_of()}
       <span class="v2-num">{count(totals.count)}</span>
       {#if !data.showAll}
-        · <a href={resolve('tickets?all=1')} style="color:inherit">include closed</a>
+        · <a href={resolve('tickets?all=1')} style="color:inherit"
+          >{m.support_tickets_include_closed()}</a
+        >
       {:else}
-        · <a href={resolve('tickets')} style="color:inherit">open only</a>
+        · <a href={resolve('tickets')} style="color:inherit">{m.support_tickets_open_only()}</a>
       {/if}
     </p>
   {/if}

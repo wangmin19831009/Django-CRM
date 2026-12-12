@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   createTicket,
@@ -52,7 +53,7 @@ export const actions: Actions = {
         values: typeof values;
         error: string;
         fieldErrors?: Record<string, string>;
-      } = { values, error: 'A ticket needs a subject.' };
+      } = { values, error: m.support_tickets_a_ticket_needs_a_subject() };
       return fail(400, missing);
     }
 
@@ -62,7 +63,7 @@ export const actions: Actions = {
     } catch (err) {
       return fail(400, {
         values,
-        ...saveRefusal(err, custom.definitions, 'Could not raise this ticket.')
+        ...saveRefusal(err, custom.definitions, m.support_tickets_could_not_raise_this_ticket())
       });
     }
 

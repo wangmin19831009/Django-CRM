@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Built for a 390px phone first, and a stack of cards for the same reason the
    * requests list is one: a customer reads a handful of these, not a table.
@@ -15,26 +16,31 @@
 </script>
 
 <svelte:head>
-  <title>Help articles</title>
+  <title>{m.portal_articles_help_articles()}</title>
 </svelte:head>
 
 <PortalShell>
   <header class="head">
-    <h1>Help articles</h1>
-    <a class="btn" href={resolve('portal/cases')}>Your requests</a>
+    <h1>{m.portal_articles_help_articles()}</h1>
+    <a class="btn" href={resolve('portal/cases')}>{m.portal_articles_your_requests()}</a>
   </header>
 
   <form method="GET" class="find">
-    <label class="sr-only" for="search">Search help articles</label>
-    <input id="search" name="search" value={data.search} placeholder="Search for an answer" />
-    <button type="submit">Search</button>
+    <label class="sr-only" for="search">{m.portal_articles_search_help_articles()}</label>
+    <input
+      id="search"
+      name="search"
+      value={data.search}
+      placeholder={m.portal_articles_search_for_an_answer()}
+    />
+    <button type="submit">{m.common_search()}</button>
   </form>
 
   {#if data.articles.length === 0}
     <p class="empty">
       {data.search
-        ? `Nothing matches "${data.search}". Try a different word, or send us a request.`
-        : 'There are no help articles yet.'}
+        ? m.portal_articles_no_matches({ query: data.search })
+        : m.portal_articles_there_are_no_help_articles_yet()}
     </p>
   {:else}
     <ul class="list">

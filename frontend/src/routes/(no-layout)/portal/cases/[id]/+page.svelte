@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import { CASE_STATUS_LABEL } from '#lib/v2/enums.js';
   /**
    * A conversation, not a record view. The customer wants to know what was said
    * and to say something back, so the thread is the page and the case fields are
@@ -29,11 +31,13 @@
 </svelte:head>
 
 <PortalShell>
-  <a class="back" href={resolve('portal/cases')}>Back to your requests</a>
+  <a class="back" href={resolve('portal/cases')}>{m.portal_cases_back_to_your_requests()}</a>
 
   <header class="head">
     <h1>{data.case.name}</h1>
-    <span class="tag" class:open={OPEN_STATUSES.has(data.case.status)}>{data.case.status}</span>
+    <span class="tag" class:open={OPEN_STATUSES.has(data.case.status)}
+      >{CASE_STATUS_LABEL[data.case.status] ?? data.case.status}</span
+    >
   </header>
 
   {#if data.case.description}
@@ -42,12 +46,12 @@
 
   <section class="thread">
     {#if data.comments.length === 0}
-      <p class="empty">No replies yet. We will email you when support responds.</p>
+      <p class="empty">{m.portal_cases_no_replies_yet_we_will_email_you()}</p>
     {:else}
       {#each data.comments as entry (entry.id)}
         <article class="msg" class:mine={entry.is_mine}>
           <div class="who">
-            <strong>{entry.is_mine ? 'You' : entry.author}</strong>
+            <strong>{entry.is_mine ? m.portal_cases_you() : entry.author}</strong>
             <span class="when">{formatWhen(entry.commented_on)}</span>
           </div>
           <p>{entry.comment}</p>
@@ -57,11 +61,15 @@
   </section>
 
   <form method="POST" action="?/reply" use:enhance class="reply">
-    <label for="comment">Add a reply</label>
-    <textarea id="comment" name="comment" rows="4" placeholder="Type your message" required
-    ></textarea>
+    <label for="comment">{m.portal_cases_add_a_reply()}</label>
+    <textarea
+      id="comment"
+      name="comment"
+      rows="4"
+      placeholder={m.portal_cases_type_your_message()}
+      required></textarea>
     {#if form?.error}<p class="err">{form.error}</p>{/if}
-    <button type="submit">Send reply</button>
+    <button type="submit">{m.portal_cases_send_reply()}</button>
   </form>
 </PortalShell>
 

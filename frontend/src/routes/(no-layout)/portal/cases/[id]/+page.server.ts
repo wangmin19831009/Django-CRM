@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * One request, its public thread, and the reply box.
  *
@@ -42,7 +43,7 @@ export const load: PageServerLoad = async ({ cookies, params, url }) => {
       if (err.status === 401 || err.status === 403) toLogin(cookies, url);
       // The API answers 404 both for "no such case" and "not yours", so that
       // an id cannot be probed to learn whether it belongs to a colleague.
-      if (err.status === 404) throw error(404, 'Request not found');
+      if (err.status === 404) throw error(404, m.portal_cases_request_not_found());
     }
     throw err;
   }
@@ -55,7 +56,7 @@ export const actions: Actions = {
 
     const form = await request.formData();
     const comment = String(form.get('comment') || '').trim();
-    if (!comment) return fail(400, { error: 'Write a message before sending.' });
+    if (!comment) return fail(400, { error: m.portal_cases_write_a_message_before_sending() });
 
     try {
       await postReply(token, params.id, comment);
@@ -63,7 +64,7 @@ export const actions: Actions = {
       if (err instanceof PortalError) {
         if (err.status === 401 || err.status === 403) toLogin(cookies, url);
         return fail(err.status, {
-          error: err.data?.comment?.[0] || 'Could not send that reply.'
+          error: err.data?.comment?.[0] || m.portal_cases_could_not_send_that_reply()
         });
       }
       throw err;

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Customer portal sign-in.
  *
@@ -37,7 +38,7 @@ export const actions: Actions = {
   request: async ({ request, params, getClientAddress }) => {
     const form = await request.formData();
     const email = String(form.get('email') || '').trim();
-    if (!email) return fail(400, { error: 'Enter your email address.' });
+    if (!email) return fail(400, { error: m.portal_login_enter_your_email_address() });
 
     // The API answers identically whether or not this address is a contact
     // here, and so must this page. Anything conditional on the result would
@@ -54,7 +55,12 @@ export const actions: Actions = {
     const form = await request.formData();
     const email = String(form.get('email') || '').trim();
     const code = String(form.get('code') || '').trim();
-    if (!code) return fail(400, { error: 'Enter the code from your email.', stage: 'code', email });
+    if (!code)
+      return fail(400, {
+        error: m.portal_login_enter_the_code_from_your_email(),
+        stage: 'code',
+        email
+      });
 
     try {
       const result = await verifyLogin(params.org, email, code);
@@ -62,7 +68,7 @@ export const actions: Actions = {
     } catch (err) {
       if (err instanceof PortalError) {
         return fail(400, {
-          error: err.data?.error || 'That code is not valid. Request a new one.',
+          error: err.data?.error || m.portal_login_that_code_is_not_valid_request_a(),
           stage: 'code',
           email
         });

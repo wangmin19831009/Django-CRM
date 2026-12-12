@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * The satisfaction survey: the shortest page in the product, and the only
    * one whose success is measured in whether people bother.
@@ -40,11 +41,14 @@
   let hover = $state(0);
   let submitting = $state(false);
 
-  const SCALE_ENDS: Record<number, string> = { 1: 'Not good', 5: 'Great' };
+  let scaleEnds = $derived({
+    1: m.csat_survey_scale_low(),
+    5: m.csat_survey_scale_high()
+  } as Partial<Record<number, string>>);
 </script>
 
 <svelte:head>
-  <title>How did we do?, {survey?.orgName ?? 'Feedback'}</title>
+  <title>{m.csat_survey_title({ name: survey?.orgName ?? m.csat_survey_feedback() })}</title>
 </svelte:head>
 
 <PortalShell>
@@ -54,43 +58,44 @@
            copy does not apologise; it gives the one route that still works. -->
       <section class="card center">
         <Clock size={22} />
-        <h1>This survey has closed</h1>
+        <h1>{m.csat_survey_closed_heading()}</h1>
         <p>
-          Survey links stay open for a limited time after a ticket is closed. If there is still
-          something you want the team to know, reply to the email this link came from and it will
-          reach them.
+          {m.csat_survey_closed_body()}
         </p>
       </section>
     {:else if data.invalid}
       <section class="card center">
         <Clock size={22} />
-        <h1>This link isn't valid</h1>
-        <p>We couldn't verify this link. Please use the most recent one from your email.</p>
+        <h1>{m.csat_survey_invalid_heading()}</h1>
+        <p>{m.csat_survey_invalid_body()}</p>
       </section>
     {:else if data.error}
       <section class="card center">
         <Clock size={22} />
-        <h1>Something went wrong</h1>
+        <h1>{m.error_generic()}</h1>
         <p>{data.error}</p>
       </section>
     {:else if form?.success}
       <section class="card center">
         <div class="tick"><CheckCircle2 size={26} /></div>
-        <h1>Thank you</h1>
+        <h1>{m.csat_survey_thanks_heading()}</h1>
         <p>
-          Your rating of {form.rating} of 5 went straight to {survey?.agentName ?? 'the team'} and their
-          team lead. You can change it for the next 24 hours by reopening this link.
+          {m.csat_survey_thanks_body({
+            rating: form.rating,
+            agent: survey?.agentName ?? m.csat_survey_team()
+          })}
         </p>
       </section>
     {:else if survey}
       <section class="card">
         <header>
           <div class="org">{survey.orgName}</div>
-          <h1>How did we do?</h1>
+          <h1>{m.csat_survey_heading()}</h1>
           <p class="ctx">
-            {survey.agentName}
-            {#if survey.closedAt}closed your request {relativeDays(survey.closedAt)}{:else}handled
-              your request{/if},
+            {#if survey.closedAt}{m.csat_survey_request_closed({
+                agent: survey.agentName ?? '',
+                date: relativeDays(survey.closedAt)
+              })}{:else}{m.csat_survey_request_handled({ agent: survey.agentName ?? '' })}{/if}
             <span class="subject">“{survey.ticketSubject}”</span>
           </p>
         </header>
@@ -99,10 +104,12 @@
           <!-- Coming back to an answered survey. Say what is on file and by when
                it can change, rather than silently showing a pre-filled form. -->
           <div class="prior">
-            You rated this <b>{survey.rating} of 5</b>
-            {relativeDays(survey.respondedAt)}. You can change it until {longDate(
-              survey.editableUntil
-            )}.
+            {m.csat_survey_prior_rating_prefix()}
+            <b>{m.csat_survey_rating_out_of_five({ rating: survey.rating ?? '' })}</b>
+            {m.csat_survey_edit_deadline({
+              answered: relativeDays(survey.respondedAt),
+              deadline: longDate(survey.editableUntil)
+            })}
           </div>
         {/if}
 
@@ -119,13 +126,13 @@
         >
           <input type="hidden" name="rating" value={rating} />
 
-          <div class="stars" role="radiogroup" aria-label="Rate from 1 to 5">
+          <div class="stars" role="radiogroup" aria-label={m.csat_survey_scale_label()}>
             {#each [1, 2, 3, 4, 5] as n (n)}
               <button
                 type="button"
                 role="radio"
                 aria-checked={rating === n}
-                aria-label={SCALE_ENDS[n] ? `${n}. ${SCALE_ENDS[n]}` : `${n}`}
+                aria-label={scaleEnds[n] ? `${n}. ${scaleEnds[n]}` : `${n}`}
                 class="star"
                 class:on={(hover || rating) >= n}
                 onclick={() => (rating = n)}
@@ -139,8 +146,8 @@
             {/each}
           </div>
           <div class="scale">
-            <span>{SCALE_ENDS[1]}</span>
-            <span>{SCALE_ENDS[5]}</span>
+            <span>{scaleEnds[1]}</span>
+            <span>{scaleEnds[5]}</span>
           </div>
 
           <!-- The comment appears only once a rating exists. Before that it is a
@@ -148,14 +155,14 @@
                matters. -->
           {#if rating}
             <label class="comment">
-              <span>Anything you want to add? <i>Optional</i></span>
+              <span>{m.csat_survey_comment()} <i>{m.common_optional()}</i></span>
               <textarea
                 name="comment"
                 rows="3"
                 bind:value={comment}
                 placeholder={rating <= 2
-                  ? 'What went wrong? This goes to the team lead, not just the agent.'
-                  : 'What worked well?'}></textarea>
+                  ? m.csat_survey_critical_feedback_placeholder()
+                  : m.csat_survey_positive_feedback_placeholder()}></textarea>
             </label>
 
             {#if form?.error}
@@ -163,13 +170,17 @@
             {/if}
 
             <button class="v2-btn v2-btn-primary submit" type="submit" disabled={submitting}>
-              {submitting ? 'Sending…' : survey.respondedAt ? 'Update my rating' : 'Send'}
+              {submitting
+                ? m.auth_sending()
+                : survey.respondedAt
+                  ? m.csat_survey_update()
+                  : m.csat_survey_send()}
             </button>
           {/if}
         </form>
 
         <p class="fine">
-          Your answer goes to {survey.orgName}'s support team. It is not published anywhere.
+          {m.csat_survey_privacy({ name: survey.orgName ?? '' })}
         </p>
       </section>
     {/if}
