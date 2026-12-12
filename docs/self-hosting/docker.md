@@ -87,7 +87,7 @@ docker compose exec backend python manage.py manage_rls --status
 
 Everything else is a bind mount of source code from the host, not a Docker-managed volume:
 `./backend:/app` on `backend`/`celery-worker`/`celery-beat`, and `./frontend:/app` on `frontend`.
-One consequence worth knowing: with `ENV_TYPE=dev` (the shipped default), Django's `MEDIA_ROOT` is
+One consequence worth knowing: with `ENV_TYPE=dev` and no bucket (the shipped defaults), Django's `MEDIA_ROOT` is
 `BASE_DIR/media`, which resolves inside the container to `/app/media`, and because `/app` is the
 bind-mounted `./backend` directory, uploaded files (invoice attachments, case attachments, and so
 on) land in `backend/media/` on the host automatically. They persist across container rebuilds for

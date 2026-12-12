@@ -27,11 +27,9 @@ elsewhere in Self-hosting. This page is the checklist, with pointers to the deta
 - **Redact public-link tokens from your reverse proxy's access log.** The application scrubs its
   own logs, but nginx, Caddy or a load balancer in front of it records every path it forwards. See
   [Public-link tokens in logs](#public-link-tokens-in-logs) below.
-- **Don't set `ENV_TYPE=prod` casually.** It's not just a flag: it makes `AWS_BUCKET_NAME`,
-  `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SES_REGION_NAME`, `AWS_SES_REGION_ENDPOINT` and
-  `SENTRY_DSN` mandatory (a `KeyError` at startup if any is missing), switches email to Amazon SES,
-  and hardcodes `SESSION_COOKIE_DOMAIN = ".bottlecrm.io"`, a domain specific to this project's own
-  SaaS hosting. See [Production deployment](production-deploy.md#static-files) before setting it.
+- **Set `ENV_TYPE=prod`** and configure [private uploads](production-deploy.md#private-uploads).
+  Leave the session cookie host-only unless all subdomains are trusted. Configure mail delivery
+  explicitly so the console backend does not print sign-in links to logs.
 
 ## Database role
 

@@ -1,6 +1,7 @@
 import re
 import secrets
 from decimal import ROUND_HALF_UP, Decimal
+from functools import partial
 
 from django.core.exceptions import ValidationError
 from django.db import connection, models, transaction
@@ -12,7 +13,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Account
 from common.base import AssignableMixin, BaseModel
-from common.models import Org, Profile, Teams
+from common.models import Org, Profile, Teams, unique_upload_path
 from common.utils import COUNTRIES, CURRENCY_CODES
 from contacts.models import Contact
 from opportunity.models import Opportunity
@@ -195,7 +196,10 @@ class InvoiceTemplate(BaseModel):
 
     name = models.CharField(_("Template Name"), max_length=100)
     logo = models.ImageField(
-        _("Logo"), upload_to="invoice_templates/logos/", blank=True, null=True
+        _("Logo"),
+        upload_to=partial(unique_upload_path, "invoice_templates/logos"),
+        blank=True,
+        null=True,
     )
     primary_color = models.CharField(
         _("Primary Color"), max_length=7, default="#3B82F6"

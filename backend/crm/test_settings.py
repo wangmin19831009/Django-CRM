@@ -33,6 +33,12 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # just wrote still can.
 import tempfile  # noqa: E402
 
+# Only the opt-in s3_live fixture may write to a real bucket.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+MEDIA_URL = "/media/"
 MEDIA_ROOT = tempfile.mkdtemp(prefix="bottlecrm-test-media-")
 
 # This API's public origin (`common.links.api_url`), pinned so the calendar feed

@@ -9,36 +9,14 @@ you're setting up a deployment; come back here when you need the complete list o
 
 ## How to set them
 
-Every variable in the table below is read with `os.environ.get("NAME", <default>)` (or the
-equivalent `os.getenv`) directly in `crm/settings.py`, at process import time: `manage.py
-runserver`, `migrate`, a Gunicorn/Uvicorn worker, a Celery worker, and every management command all
-read the same values the same way. A `.env` file next to `manage.py` (for a manual install) or
-`.env.docker`/`.env.docker.local` (for the Docker Compose stack) is loaded into the process
-environment before any of these calls run, so an unset variable falls back to the default in the
-**Default** column rather than crashing immediately. That's true even for `SECRET_KEY`: its own
-`os.environ.get` call always succeeds, but the value it produces then feeds a separate check a few
-lines later that raises `ValueError` once `ENV_TYPE` is anything other than `dev` (see the
-`SECRET_KEY` row below): a default that satisfies `os.environ.get` doesn't necessarily satisfy
-everything downstream of it. The variables with genuinely no default in code. Read with plain
-`os.environ[...]`, so a missing one is an immediate `KeyError` rather than a fallback. Live outside
-`crm/settings.py` entirely and are covered in the list below instead of the table.
-
-Three groups of real, project-read environment variables are **not** read by `crm/settings.py`
-itself, so they aren't in the table below:
+Set the same environment for the API, management commands and Celery workers. Restart
+them after changing it. See [Production deployment](../self-hosting/production-deploy.md#private-uploads)
+for an example that uses a private MinIO bucket. The following settings are special cases:
 
 - **`ADMIN_PASSWORD`** is read directly by the `create_default_admin` management command (see
   [Management commands](management-commands.md#create_default_admin)). It still gets its own row
   below because it's part of the same Docker bootstrap flow as `ADMIN_EMAIL`, which *is* read in
   `settings.py`.
-- **`AWS_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `SENTRY_DSN`** are read with
-  plain `os.environ[...]` (no default) inside `backend/crm/server_settings.py`, which
-  `crm/settings.py` only imports when `ENV_TYPE=prod`. A missing one is a `KeyError` at import
-  time. The process refuses to start rather than starting half-configured. `ENV_TYPE` itself
-  follows the same rule: it's read in `settings.py`, but it's the internal dev/prod switch this
-  project's own tests exclude from the table by design, not a self-hoster-facing setting on its
-  own. See [Production deployment](../self-hosting/production-deploy.md#required-settings) and
-  [Security hardening](../self-hosting/security-hardening.md#secrets) for what `ENV_TYPE=prod`
-  actually requires and why it shouldn't be set casually.
 - **`BCRM_MCP_ENABLED`** and **`BCRM_BASE_URL`** are no longer read anywhere. They gated the
   MCP server that used to be mounted at `/mcp`, which has been removed in favour of the REST API.
   Both are safe to delete from an existing deployment's environment. See
@@ -50,8 +28,11 @@ itself, so they aren't in the table below:
 
 | Variable | Default | Required | Purpose |
 | --- | --- | --- | --- |
-| `SECRET_KEY` | `django-insecure-dev-key-please-change-in-production` | Yes, once `ENV_TYPE` is anything other than `dev` (see above) | Django's cryptographic signing key. It also *is* the JWT `SIGNING_KEY`: `SIMPLE_JWT["SIGNING_KEY"]` is set to `SECRET_KEY` directly, so there is no separate JWT signing key setting anywhere in this codebase, and rotating `SECRET_KEY` invalidates every outstanding access and refresh token. **It must be at least 32 bytes.** HS256 signs the JWTs, and RFC 7518 section 3.2 requires an HMAC key at least as long as the hash output; a shorter one raises at import time outside `dev` and warns inside it. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. See [Architecture: Authentication](../architecture/authentication.md#token-model) and [Security hardening](../self-hosting/security-hardening.md#secrets). |
-| `DEBUG` | `False` | No | Django debug mode. Also the sole gate on the `devlogin` management command. See [Management commands](management-commands.md#devlogin). |
+| `ENV_TYPE` | `dev` | Set to `prod` in production | Forces debug off, secure HttpOnly session and CSRF cookies and a nonempty bucket. All non-dev environments validate the signing key and public origins. |
+| `SESSION_COOKIE_DOMAIN` | unset | No | Host-only by default. Only share a session cookie across subdomains if you control and trust all of them. |
+| `SENTRY_DSN` | unset | No | A nonblank DSN enables error and trace reporting. Treat it as a secret and review access to events containing request data. |
+| `SECRET_KEY` | `django-insecure-dev-key-please-change-in-production` | Yes, once `ENV_TYPE` is anything other than `dev` | Django's cryptographic signing key. It also *is* the JWT `SIGNING_KEY`: `SIMPLE_JWT["SIGNING_KEY"]` is set to `SECRET_KEY` directly, so there is no separate JWT signing key setting anywhere in this codebase, and rotating `SECRET_KEY` invalidates every outstanding access and refresh token. **It must be at least 32 bytes.** HS256 signs the JWTs, and RFC 7518 section 3.2 requires an HMAC key at least as long as the hash output; a shorter one raises at import time outside `dev` and warns inside it. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. See [Architecture: Authentication](../architecture/authentication.md#token-model) and [Security hardening](../self-hosting/security-hardening.md#secrets). |
+| `DEBUG` | `False` | No | Django debug mode (always off in production). Also the sole gate on the `devlogin` management command. See [Management commands](management-commands.md#devlogin). |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Yes, once serving traffic under a real hostname | Comma-separated list, split on `,` into Django's `ALLOWED_HOSTS`. |
 | `TRUST_PROXY_SSL_HEADER` | `False` | Yes, if TLS is terminated by a proxy in front of Django | Set to `true` (case-insensitive) to set Django's `SECURE_PROXY_SSL_HEADER` to `("HTTP_X_FORWARDED_PROTO", "https")`. Without it, a request arriving from nginx or an ALB over plain HTTP makes `request.is_secure()` false, and `SecurityMiddleware` then emits **no** `Strict-Transport-Security` header at all, so the `SECURE_HSTS_SECONDS` / `INCLUDE_SUBDOMAINS` / `PRELOAD` settings are silently inert. Only turn it on when that proxy is the sole route to the app **and** it overwrites `X-Forwarded-Proto` rather than passing through a client-supplied one, because otherwise any caller reaching Django directly can make `request.is_secure()` return true. The http-to-https redirect belongs on the proxy; `SECURE_SSL_REDIRECT` is deliberately not set. |
 | `NUM_PROXIES` | unset | Only when `REMOTE_ADDR` is the proxy (gunicorn behind nginx: `1`). Leave unset under uvicorn `--proxy-headers` | How many proxies in front of Django append to `X-Forwarded-For` (nginx with `$proxy_add_x_forwarded_for` is one). Sets DRF's `NUM_PROXIES`, read by `common.request_meta.client_ip`, which supplies every recorded client IP (security audit log, web form submissions, estimate acceptance, magic-link and portal sign-in tokens) and every per-IP throttle (web form submit, help center, calendar feed, magic-link and portal sign-in). It uses the entry that many places from the right, the address the outermost proxy saw; entries to its left are whatever the caller sent and are ignored, so rotating the header neither picks a throttle bucket nor forges a recorded address. Unset or `0` uses `REMOTE_ADDR`. That is correct when the app server already resolves the client from trusted proxies, as uvicorn does with `--proxy-headers --forwarded-allow-ips=127.0.0.1`; setting `NUM_PROXIES` on top of that counts the proxy twice. Either way a request a SvelteKit server relays for a visitor arrives from the relay; `RELAY_SECRET` is what tells those visitors apart. When `REMOTE_ADDR` is the proxy itself (gunicorn behind nginx), unset means every visitor shares one throttle bucket, so set it to the number of proxies. Set it higher than the real number of proxies and callers can choose the IP again. |
@@ -82,11 +63,29 @@ Pooling uses psycopg 3's `psycopg_pool` through Django's PostgreSQL backend. It 
 
 **Why the reset callback matters.** RLS context lives in `app.current_org`, a session-scoped setting that outlives the transaction and the request. `psycopg_pool` does not clear session state when a connection is returned; it only rolls back an open transaction. A pool without `common.rls.pool.reset_rls_context` therefore hands the next borrower a connection still scoped to the previous tenant. Enabling `DB_POOL_ENABLED` wires that callback in automatically, and `common/tests/test_pool_rls_isolation.py` proves both that it clears the context and that it leaves the connection in the `IDLE` state `psycopg_pool` requires. Do not configure a pool by hand without it.
 
+### Private uploads
+
+| Variable | Default | Required | Purpose |
+| --- | --- | --- | --- |
+| `AWS_BUCKET_NAME` | unset | Yes in `prod` | Selects S3 storage in **any** environment. Use a dedicated private bucket. Without it, dev writes to `backend/media/`. |
+| `AWS_ACCESS_KEY_ID` | unset | With `AWS_SECRET_ACCESS_KEY` | Use a bucket-scoped identity. Omit both keys for the AWS credential chain, such as an instance role. |
+| `AWS_SECRET_ACCESS_KEY` | unset | With `AWS_ACCESS_KEY_ID` | Inject both keys from a secret store. The pair also applies to AWS clients such as SES. |
+| `AWS_S3_REGION_NAME` | `AWS_SES_REGION_NAME` if supplied, otherwise `us-east-1` | Set if the bucket region differs | Sign with the actual bucket region. A regional redirect can invalidate the signature. |
+| `AWS_S3_ENDPOINT_URL` | unset (AWS) | For MinIO | HTTPS origin, without bucket, credentials or query. Both servers and browsers must reach the same host. HTTP is restricted to dev. |
+| `AWS_S3_ADDRESSING_STYLE` | `virtual` | Set `path` for MinIO | Chooses bucket in host or path. Do not rewrite either after signing. |
+| `AWS_S3_SIGNATURE_VERSION` | `s3v4` | No | Use SigV4. Only select `s3` for legacy endpoints requiring that signature. |
+| `AWS_S3_VERIFY` | Unset (botocore default: verify, honouring `AWS_CA_BUNDLE`) | No | `true` or a CA bundle path; verification cannot be turned off. Verify TLS certificates. For a private CA, provide a readable CA bundle path on every server and configure browser trust separately. |
+| `AWS_QUERYSTRING_EXPIRE` | `3600` seconds (the django-storages default) | No | Integer from 1 to 3600. Anyone with a signed URL can read that object until expiry. Keep this short and redact query strings in logs. |
+
+Uploads use the `media/` prefix. Signing is always on (`AWS_QUERYSTRING_AUTH=True`),
+without a public ACL or custom URL domain. Keep anonymous access disabled at the bucket.
+The [MinIO example](../self-hosting/production-deploy.md#private-uploads) includes an access policy.
+
 ### Email
 
 | Variable | Default | Required | Purpose |
 | --- | --- | --- | --- |
-| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | No | Sets `MAILERS["default"]["BACKEND"]`. The default prints outbound mail to stdout instead of sending it. Setting `ENV_TYPE=prod` overrides this unconditionally to `django_ses.SESBackend`, regardless of what this variable is set to. See [Email and Celery](../self-hosting/email-and-celery.md#amazon-ses). |
+| `EMAIL_BACKEND` | Console in dev, none in prod | Yes when `ENV_TYPE=prod` | Selects the mailer in every environment. Production refuses to start without it and refuses the `dummy` and `locmem` backends, so mail is never discarded silently. Console prints messages, including sign-in links, to stdout. Use [SMTP or SES](../self-hosting/email-and-celery.md) for real mail. |
 | `EMAIL_HOST` | `localhost` | No | SMTP server hostname; unset or empty means `localhost`, for a local relay. Read into `MAILERS["default"]["OPTIONS"]["host"]`; ignored unless `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`. See [SMTP and Mailtrap](../self-hosting/email-and-celery.md#smtp-and-mailtrap). |
 | `EMAIL_PORT` | unset | No | SMTP server port, parsed as an int. Omitted from `OPTIONS` entirely when unset, so Django picks the port itself: 465 with `EMAIL_USE_SSL`, 587 with `EMAIL_USE_TLS`, otherwise 25. |
 | `EMAIL_HOST_USER` | unset | No | SMTP username. Read into `MAILERS["default"]["OPTIONS"]["username"]`. |
@@ -96,8 +95,8 @@ Pooling uses psycopg 3's `psycopg_pool` through Django's PostgreSQL backend. It 
 | `EMAIL_TIMEOUT` | unset | No | SMTP connection timeout in seconds, parsed as an int. Omitted from `OPTIONS` entirely when unset. |
 | `DEFAULT_FROM_EMAIL` | `noreply@localhost` | No | `From` address on outbound mail. |
 | `ADMIN_EMAIL` | `admin@localhost` | No | Assigned to `settings.ADMIN_EMAIL` but not consumed anywhere else in `settings.py` itself. The one place it's read outside this module and `create_default_admin` (see below) is `common/views/user_views.py`, which returns it as `admin_email` in the user-list API response context. `create_default_admin` also reads `ADMIN_EMAIL` a second time, independently and with the same default, to name the bootstrap Django superuser account. |
-| `AWS_SES_REGION_NAME` | `ap-south-1` | No, unless `ENV_TYPE=prod` | Only read when `"django_ses"` appears in `MAILERS["default"]["BACKEND"]`. True if you set `EMAIL_BACKEND=django_ses.SESBackend` directly, or unconditionally true once `ENV_TYPE=prod` forces that backend. Under `ENV_TYPE=prod`, `server_settings.py` requires this variable outright (`os.environ[...]`, no default) before `settings.py`'s own conditional read ever runs, so the default above is effectively unreachable in that mode. |
-| `AWS_SES_REGION_ENDPOINT` | `email.<AWS_SES_REGION_NAME>.amazonaws.com` | No, unless `ENV_TYPE=prod` | Same condition and the same `ENV_TYPE=prod`-makes-it-required caveat as `AWS_SES_REGION_NAME` above. |
+| `AWS_SES_REGION_NAME` | unset | Only for `django_ses.SESBackend` | SES sending region, for example `us-east-1`. |
+| `AWS_SES_REGION_ENDPOINT` | unset | Only for `django_ses.SESBackend` | Matching SES hostname, for example `email.us-east-1.amazonaws.com`. |
 
 ### Celery and Redis
 

@@ -88,19 +88,65 @@ files are collected to `STATIC_ROOT` (`backend/staticfiles/`, i.e. `BASE_DIR/sta
 does not run it for you (the Docker Compose entrypoint does, but only because
 `docker/backend/entrypoint.sh` calls it explicitly on every start).
 
-Media (user-uploaded files: invoice attachments, case attachments, and similar) is separate from
-static files and is not covered by WhiteNoise. With `ENV_TYPE=dev` (the default),
-`MEDIA_ROOT`/`MEDIA_URL` are a local `media/` directory served through Django itself; with
-`ENV_TYPE=prod`, `backend/crm/server_settings.py` is imported instead and switches
-`DEFAULT_FILE_STORAGE` to `storages.backends.s3boto3.S3Boto3Storage`, reading `AWS_BUCKET_NAME`,
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SES_REGION_NAME`, `AWS_SES_REGION_ENDPOINT` and
-`SENTRY_DSN` from the environment with `os.environ[...]`: a plain `KeyError` at import time, and
-the process refusing to start, if any of them are unset. It also switches
-`MAILERS["default"]["BACKEND"]` to `django_ses.SESBackend` and hardcodes
-`SESSION_COOKIE_DOMAIN = ".bottlecrm.io"`. That domain is specific to the project's own SaaS
-hosting, not to your deployment. Setting `ENV_TYPE=prod` without also being ready to supply AWS S3,
-SES and Sentry credentials, and without meaning to scope session cookies to `bottlecrm.io`, will not
-do what you want. See [Required settings](#required-settings) below for the practical consequence.
+## Private uploads
+
+Set `ENV_TYPE=prod` and provide a private S3-compatible bucket. Production refuses to start
+without it. On AWS, leave the endpoint unset, use virtual addressing and set the bucket region.
+Use an instance role where available. For MinIO, configure every API and Celery process with
+the same settings, for example:
+
+```dotenv
+ENV_TYPE=prod
+AWS_BUCKET_NAME=crm-uploads
+AWS_S3_REGION_NAME=us-east-1
+AWS_S3_ENDPOINT_URL=https://objects.example.com
+AWS_S3_ADDRESSING_STYLE=path
+AWS_S3_SIGNATURE_VERSION=s3v4
+AWS_S3_VERIFY=true
+AWS_QUERYSTRING_EXPIRE=300
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+```
+
+Inject `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` together as secrets. Use the MinIO
+**API** origin, not the console. Its certificate must be trusted by pods and browsers. Both
+must reach this exact origin: preserve the host, path and query through any proxy. The
+signature covers the request, so changing the host after signing breaks downloads.
+
+Create the bucket in advance and disable anonymous access. Attach this identity policy to the
+application account, replacing `crm-uploads` in both resources. The bucket listing permission
+lets the storage backend distinguish a missing key from a forbidden one before writing.
+Object permissions are limited to the media prefix.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::crm-uploads"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::crm-uploads/media/*"
+    }
+  ]
+}
+```
+
+Do not serve `/media/` from a proxy. Django checks record access before streaming a download
+or returning a short-lived signed URL. Exclude signed query strings from logs and caches.
+When moving from disk, copy the contents of `MEDIA_ROOT` under `media/` with the same relative
+paths before switching. Existing bucket keys stay valid. See the
+[storage settings table](../reference/environment-variables.md#private-uploads) and
+[opt-in live check](../contributing/testing.md#markers).
+
+**Upgrading from forced SES:** set `EMAIL_BACKEND=django_ses.SESBackend` explicitly to retain
+delivery, plus both SES region settings. Otherwise configure [SMTP](email-and-celery.md#smtp-and-mailtrap).
+Production refuses to start without `EMAIL_BACKEND`. Choosing the console backend there is
+explicit and writes messages, including login links, to logs. MinIO credentials are
+not AWS SES credentials. Sentry is optional and starts only with a nonblank `SENTRY_DSN`.
 
 ## Reverse proxy
 
@@ -142,8 +188,9 @@ startup, not per-request):
 
 | Variable | Behavior |
 |---|---|
-| `SECRET_KEY` | Defaults to the literal string `"django-insecure-dev-key-please-change-in-production"` if unset. The module itself checks this: if `SECRET_KEY` is empty or starts with `"django-insecure"` **and** `ENV_TYPE != "dev"`, it raises `ValueError("SECRET_KEY must be set to a secure value in non-dev environments")` at import time, a hard startup failure, not a warning. This guard only fires when `ENV_TYPE` is set to something other than `dev`; given the `ENV_TYPE=prod` consequences described above (S3/SES/Sentry env vars becoming mandatory, the hardcoded `.bottlecrm.io` cookie domain), don't rely on that check alone. Set a real, unique `SECRET_KEY` regardless of `ENV_TYPE`. |
-| `DEBUG` | Must be `False` in production. Read as `os.environ.get("DEBUG", "False").lower() == "true"`, defaults to `False` already, so the failure mode to avoid is *explicitly* setting `DEBUG=True` (as `.env.docker` does for local development) and carrying that into production. |
+| `ENV_TYPE` | Set `prod`. Supply `AWS_BUCKET_NAME` as described above. Session and CSRF cookies are Secure and HttpOnly; leave `SESSION_COOKIE_DOMAIN` unset for host-only sessions. |
+| `SECRET_KEY` | Use a unique random key of at least 32 bytes. Non-dev startup rejects the development key, a blank value or a short key. |
+| `DEBUG` | Forced off in production. The `devlogin` command remains debug-only. |
 | `ALLOWED_HOSTS` | A comma-separated environment variable: `os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")`. Set it to the hostname(s) you'll actually be served on, e.g. `ALLOWED_HOSTS=crm.example.com`. |
 | `CSRF_TRUSTED_ORIGINS` | Also comma-separated: `os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")`, empty by default. Django requires each entry to include a scheme (e.g. `https://crm.example.com`), not a bare hostname. |
 
@@ -151,7 +198,7 @@ A few more the same module reads, worth setting deliberately rather than leaving
 defaults: `CORS_ALLOWED_ORIGINS` (comma-separated, defaults to the two local dev frontend
 origins) and `CORS_ALLOW_ALL` (`CORS_ORIGIN_ALLOW_ALL`, `.env.docker` sets this `True` for local
 development. Leave it `False` in production and rely on `CORS_ALLOWED_ORIGINS` instead), and
-and `FRONTEND_URL`, which is interpolated into every emailed link (magic-link sign-in, the
+`FRONTEND_URL`, which is interpolated into every emailed link (magic-link sign-in, the
 customer's invoice and estimate portal, the CSAT survey, internal notifications) and so needs to
 point at your real, public hostname. `FRONTEND_URL` is now checked at startup: with `ENV_TYPE`
 set to anything but `dev`, a loopback or non-absolute value raises rather than mailing a dead

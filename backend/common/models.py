@@ -3,9 +3,9 @@ import hashlib
 import os
 import re
 import secrets
-import time
 import unicodedata
 import uuid
+from functools import partial
 
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -108,6 +108,11 @@ def generate_unique_key():
     return str(uuid.uuid4())
 
 
+def unique_upload_path(directory, instance, filename):
+    # Two simultaneous S3 uploads can both pass the pre-write existence check.
+    return f"{directory}/{uuid.uuid4().hex}/{filename}"
+
+
 class Org(BaseModel):
     name = models.CharField(max_length=100, blank=True, null=True)
     api_key = models.TextField(default=generate_unique_key, unique=True, editable=False)
@@ -118,7 +123,10 @@ class Org(BaseModel):
         max_length=255, blank=True, help_text="Legal company name for invoices"
     )
     logo = models.ImageField(
-        upload_to="org_logos/", blank=True, null=True, help_text="Company logo"
+        upload_to=partial(unique_upload_path, "org_logos"),
+        blank=True,
+        null=True,
+        help_text="Company logo",
     )
     address_line = models.CharField(max_length=255, blank=True)
     city = models.CharField(max_length=100, blank=True)
@@ -614,7 +622,10 @@ class CommentFiles(BaseModel):
 
     comment = models.ForeignKey(Comment, on_delete=models.CASCADE)
     comment_file = models.FileField(
-        "File", upload_to="CommentFiles", null=True, blank=True
+        "File",
+        upload_to=partial(unique_upload_path, "CommentFiles"),
+        null=True,
+        blank=True,
     )
     # Security fix: Add org field for RLS protection
     org = models.ForeignKey(
@@ -641,6 +652,12 @@ class CommentFiles(BaseModel):
         super().save(*args, **kwargs)
 
 
+def attachment_path(instance, filename):
+    return unique_upload_path(
+        timezone.now().strftime("attachments/%Y/%m"), instance, filename
+    )
+
+
 class Attachments(BaseModel):
     """
     Generic attachment model using ContentType framework.
@@ -655,7 +672,7 @@ class Attachments(BaseModel):
     content_object = GenericForeignKey("content_type", "object_id")
 
     file_name = models.CharField(max_length=60)
-    attachment = models.FileField(max_length=1001, upload_to="attachments/%Y/%m/")
+    attachment = models.FileField(max_length=1001, upload_to=attachment_path)
     org = models.ForeignKey(
         "Org",
         on_delete=models.CASCADE,
@@ -676,27 +693,7 @@ class Attachments(BaseModel):
         return f"{self.file_name}"
 
     def file_type(self):
-        name_ext_list = self.attachment.url.split(".")
-        if len(name_ext_list) > 1:
-            ext = name_ext_list[int(len(name_ext_list) - 1)]
-            if is_document_file_audio(ext):
-                return ("audio", "fa fa-file-audio")
-            if is_document_file_video(ext):
-                return ("video", "fa fa-file-video")
-            if is_document_file_image(ext):
-                return ("image", "fa fa-file-image")
-            if is_document_file_pdf(ext):
-                return ("pdf", "fa fa-file-pdf")
-            if is_document_file_code(ext):
-                return ("code", "fa fa-file-code")
-            if is_document_file_text(ext):
-                return ("text", "fa fa-file-alt")
-            if is_document_file_sheet(ext):
-                return ("sheet", "fa fa-file-excel")
-            if is_document_file_zip(ext):
-                return ("zip", "fa fa-file-archive")
-            return ("file", "fa fa-file")
-        return ("file", "fa fa-file")
+        return _file_type(self.attachment.name)
 
     def clean(self):
         """
@@ -721,8 +718,7 @@ class Attachments(BaseModel):
 
 
 def document_path(self, filename):
-    hash_ = int(time.time())
-    return f"docs/{hash_}/{filename}"
+    return unique_upload_path("docs", self, filename)
 
 
 class Document(BaseModel):
@@ -751,27 +747,28 @@ class Document(BaseModel):
         return f"{self.title}"
 
     def file_type(self):
-        name_ext_list = self.document_file.url.split(".")
-        if len(name_ext_list) > 1:
-            ext = name_ext_list[int(len(name_ext_list) - 1)]
-            if is_document_file_audio(ext):
-                return ("audio", "fa fa-file-audio")
-            if is_document_file_video(ext):
-                return ("video", "fa fa-file-video")
-            if is_document_file_image(ext):
-                return ("image", "fa fa-file-image")
-            if is_document_file_pdf(ext):
-                return ("pdf", "fa fa-file-pdf")
-            if is_document_file_code(ext):
-                return ("code", "fa fa-file-code")
-            if is_document_file_text(ext):
-                return ("text", "fa fa-file-alt")
-            if is_document_file_sheet(ext):
-                return ("sheet", "fa fa-file-excel")
-            if is_document_file_zip(ext):
-                return ("zip", "fa fa-file-archive")
-            return ("file", "fa fa-file")
-        return ("file", "fa fa-file")
+        return _file_type(self.document_file.name)
+
+
+def _file_type(name):
+    ext = os.path.splitext(name or "")[1].lstrip(".")
+    if is_document_file_audio(ext):
+        return ("audio", "fa fa-file-audio")
+    if is_document_file_video(ext):
+        return ("video", "fa fa-file-video")
+    if is_document_file_image(ext):
+        return ("image", "fa fa-file-image")
+    if is_document_file_pdf(ext):
+        return ("pdf", "fa fa-file-pdf")
+    if is_document_file_code(ext):
+        return ("code", "fa fa-file-code")
+    if is_document_file_text(ext):
+        return ("text", "fa fa-file-alt")
+    if is_document_file_sheet(ext):
+        return ("sheet", "fa fa-file-excel")
+    if is_document_file_zip(ext):
+        return ("zip", "fa fa-file-archive")
+    return ("file", "fa fa-file")
 
 
 def generate_key():

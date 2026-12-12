@@ -14,16 +14,10 @@ process environment automatically. `docker-compose.yml` does the equivalent for 
 listing `.env.docker` and then the optional, gitignored `.env.docker.local` under each service's
 `env_file:`, in that order, so values in `.env.docker.local` win.
 
-Almost every setting in `crm/settings.py` follows the same pattern: `os.environ.get("NAME",
-<default>)`, so an unset variable falls back to a working (usually dev-oriented) default rather than
-failing. `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DBNAME`/`DBUSER`/`DBPASSWORD`/`DBHOST`/`DBPORT`,
-`EMAIL_BACKEND`, `CELERY_BROKER_URL`/`CELERY_RESULT_BACKEND`, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`,
-`DOMAIN_NAME` and `FRONTEND_URL` are all read this way. A
-smaller set of variables has no default at all: `backend/crm/server_settings.py` (imported only when
-`ENV_TYPE=prod`, see [Production deployment](production-deploy.md)) reads `AWS_BUCKET_NAME`,
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SES_REGION_NAME`, `AWS_SES_REGION_ENDPOINT` and
-`SENTRY_DSN` with plain `os.environ[...]`. A missing one is a `KeyError` at import time, which means
-the process refuses to start at all rather than starting with something half-configured.
+Set `ENV_TYPE=prod` for production. A nonblank `AWS_BUCKET_NAME` selects private object
+storage in any environment and is mandatory in production. Development without a bucket uses
+local disk. See [Private uploads](production-deploy.md#private-uploads) for MinIO and
+[the reference table](../reference/environment-variables.md#private-uploads) for defaults.
 
 Because all of this runs at import time, not per-request, a changed environment variable only takes
 effect the next time the process restarts: editing `.env` while `runserver` is already running does
@@ -35,7 +29,7 @@ happens automatically on `docker compose up --build`).
 The values in `.env.example` and `.env.docker` are enough to bring the stack up and use it locally;
 you do not need to touch anything else to follow [Docker quick start](../getting-started/docker-quick-start.md)
 or [Manual setup](../getting-started/manual-setup.md). Before anyone other than you can reach the
-instance, the variables that actually need a real value are: `SECRET_KEY` (a unique secret, not the
+instance, configure production storage, mail and public URLs. Also set: `SECRET_KEY` (a unique secret, not the
 shipped `django-insecure-...` placeholder), `DEBUG=False`, `ALLOWED_HOSTS` (your real hostname(s)),
 `CSRF_TRUSTED_ORIGINS` (each entry needs a scheme, e.g. `https://crm.example.com`), `DBUSER` pointed
 at a non-superuser PostgreSQL role, and `CELERY_BROKER_URL`/`CELERY_RESULT_BACKEND` pointed at a
@@ -71,8 +65,7 @@ both the backend and the SvelteKit frontend. There is no `GOOGLE_REDIRECT_URI` s
 URI used in the token exchange is the one the frontend sends in the request body on each call, so a
 setting of that name was read into Django and never referenced again. See
 [Google OAuth](google-oauth.md) for what each one does and where to get the values.
-`SENTRY_DSN` is read (with no default) only inside `server_settings.py`, i.e. only when
-`ENV_TYPE=prod`; it's not consulted at all otherwise.
+Set `SENTRY_DSN` to enable Sentry. Unset or blank leaves it off.
 
 `CACHE_URL` is empty by default, which makes Django's default cache a per-process `LocMemCache`.
 That is fine for `runserver` and wrong for anything with more than one worker, because DRF stores

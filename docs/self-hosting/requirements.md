@@ -59,7 +59,7 @@ task that triggers it, so factor that into whatever process handles it.
   the result backend; without it, `celery -A crm worker` and `celery -A crm beat` have nothing to
   connect to.
 
-Nothing else is required to run the API itself. Email delivery (console backend by default, SES
+Production also requires a private S3-compatible bucket. Email delivery (console backend by default, SES
 optionally), Google OAuth, and Sentry are all read from environment variables with working
 defaults or an explicit off-state. See [Production deployment](production-deploy.md) for what
 each of those needs when you turn it on.

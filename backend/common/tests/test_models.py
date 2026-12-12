@@ -13,7 +13,6 @@ Run with: pytest common/tests/test_models.py -v
 """
 
 import uuid
-from unittest.mock import MagicMock
 
 import pytest
 from django.contrib.contenttypes.models import ContentType
@@ -78,7 +77,6 @@ class TestAttachmentsFileType:
     """Test Attachments.file_type() returns correct type tuples."""
 
     def _make_attachment(self, org, filename):
-        """Create an Attachment instance with a mocked file URL."""
         ct = ContentType.objects.get_for_model(Org)
         att = Attachments(
             content_type=ct,
@@ -86,8 +84,7 @@ class TestAttachmentsFileType:
             file_name=filename,
             org=org,
         )
-        att.attachment = MagicMock()
-        att.attachment.url = f"/media/attachments/{filename}"
+        att.attachment = f"attachments/{filename}"
         return att
 
     def test_audio_file(self, org_a):
@@ -128,7 +125,6 @@ class TestAttachmentsFileType:
 
     def test_no_extension(self, org_a):
         att = self._make_attachment(org_a, "README")
-        att.attachment.url = "/media/attachments/README"
         assert att.file_type() == ("file", "fa fa-file")
 
 
@@ -143,8 +139,7 @@ class TestDocumentFileType:
 
     def _make_document(self, org, filename):
         doc = Document(title="Test", org=org)
-        doc.document_file = MagicMock()
-        doc.document_file.url = f"/media/docs/{filename}"
+        doc.document_file = f"docs/{filename}"
         return doc
 
     def test_audio_file(self, org_a):
@@ -185,7 +180,6 @@ class TestDocumentFileType:
 
     def test_no_extension(self, org_a):
         doc = self._make_document(org_a, "Makefile")
-        doc.document_file.url = "/media/docs/Makefile"
         assert doc.file_type() == ("file", "fa fa-file")
 
 

@@ -2,10 +2,7 @@
 nor the push service account's key or a phone's push token."""
 
 import copy
-import importlib
 import json
-import os
-from unittest import mock
 
 import pytest
 from django.core.cache import cache
@@ -18,6 +15,7 @@ from sentry_sdk.utils import event_from_exception
 from common import push
 from common.public_tokens import scrub_public_tokens
 from common.sentry_scrub import before_send, scrub_import_data
+from common.tests.settings_env import production_sentry
 from common.throttles import ImportThrottle
 
 CONTACT_PREVIEW = "/api/contacts/import/preview/"
@@ -267,21 +265,6 @@ def _frames(event):
     return event["exception"]["values"][0]["stacktrace"]["frames"]
 
 
-def _production_sentry():
-    """`sentry_sdk.init`'s arguments in production, as test_request_meta reads them."""
-    env = {
-        "AWS_BUCKET_NAME": "test-bucket",
-        "AWS_ACCESS_KEY_ID": "test-key-id",
-        "AWS_SECRET_ACCESS_KEY": "test-secret-value",
-        "AWS_SES_REGION_NAME": "ap-south-1",
-        "AWS_SES_REGION_ENDPOINT": "email.ap-south-1.amazonaws.com",
-        "SENTRY_DSN": "",
-    }
-    with mock.patch.dict(os.environ, env), mock.patch("sentry_sdk.init") as init:
-        importlib.reload(importlib.import_module("crm.server_settings"))
-    return init.call_args.kwargs
-
-
 class TestSentryScrubPushSecrets:
     """The push sender holds the FCM service account, private key included,
     and the device views a phone's push token. Sentry's scrubber matches
@@ -321,7 +304,7 @@ class TestSentryScrubPushSecrets:
         with pytest.raises(OperationalError) as caught:
             push.send_push.run("p-1", "BottleCRM", "New lead: Maria", "/leads/1")
 
-        production = _production_sentry()
+        production = production_sentry()
         options = {**DEFAULT_OPTIONS, "send_default_pii": True}
         assert options["include_local_variables"] is True
         event, hint = event_from_exception(caught.value, client_options=options)

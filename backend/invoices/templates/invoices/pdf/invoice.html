@@ -36,9 +36,9 @@
 
             <div class="invoice-branding">
                 <div class="invoice-title">Invoice</div>
-                {% if org.logo %}
+                {% if logo_src %}
                 <div class="logo-container">
-                    <img src="{{ org.logo.url }}" alt="{{ org.name }}" class="logo">
+                    <img src="{{ logo_src }}" alt="{{ org.name }}" class="logo">
                 </div>
                 {% else %}
                 <div class="logo-container">

@@ -9,8 +9,8 @@
         <!-- Header -->
         <div class="header">
             <div class="company-info">
-                {% if org.logo %}
-                <img src="{{ org.logo.url }}" alt="{{ org.name }}" class="logo">
+                {% if logo_src %}
+                <img src="{{ logo_src }}" alt="{{ org.name }}" class="logo">
                 {% else %}
                 <div class="company-name">{{ org.name }}</div>
                 {% endif %}

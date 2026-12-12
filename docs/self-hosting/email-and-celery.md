@@ -17,16 +17,8 @@ setting it. To send real email, set `EMAIL_BACKEND` to a working Django email ba
 [Amazon SES](#amazon-ses)); `django_ses` is always in `INSTALLED_APPS`, so the package is available
 regardless of which backend you choose.
 
-There is a second, coarser way the backend gets set to SES: if you set `ENV_TYPE=prod`,
-`backend/crm/server_settings.py` is imported and hardcodes
-`MAILERS = {"default": {"BACKEND": "django_ses.SESBackend"}}` unconditionally, overriding whatever
-`EMAIL_BACKEND` you set directly. `ENV_TYPE=prod` also requires `AWS_BUCKET_NAME`,
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SES_REGION_NAME`, `AWS_SES_REGION_ENDPOINT` and
-`SENTRY_DSN` to already be set (a plain `KeyError` at import time if any is missing) and hardcodes
-`SESSION_COOKIE_DOMAIN = ".bottlecrm.io"`. See
-[Production deployment](production-deploy.md#static-files) for the full consequences. If you only
-want SES for email and don't want the S3/Sentry/cookie-domain side effects that come with
-`ENV_TYPE=prod`, set `EMAIL_BACKEND=django_ses.SESBackend` directly instead and leave `ENV_TYPE=dev`.
+Set `EMAIL_BACKEND` explicitly in production. As of 1.46.0, `ENV_TYPE=prod` no longer selects
+SES. The console backend logs the entire message, including any sign-in link.
 
 `DEFAULT_FROM_EMAIL` (default `noreply@localhost`) is the sender address used on every outbound
 message; `ADMIN_EMAIL` (default `admin@localhost`) is separate and is what
@@ -39,10 +31,7 @@ Set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` to send through 
 `EMAIL_USE_SSL` and `EMAIL_TIMEOUT` are read into `MAILERS["default"]["OPTIONS"]`; `EMAIL_PORT` and
 `EMAIL_TIMEOUT` are left out of `OPTIONS` entirely when unset rather than sent as `0`, so Django
 picks the port itself: 465 with `EMAIL_USE_SSL`, 587 with `EMAIL_USE_TLS`, otherwise 25. An unset
-or empty `EMAIL_HOST` means `localhost`, for a local relay. `ENV_TYPE=prod` still forces SES
-regardless of these variables, as described above, so SMTP only takes effect with `ENV_TYPE=dev`
-(the default). To run a production install on SMTP, leave `ENV_TYPE` unset and set `EMAIL_BACKEND`
-directly, the same way as for SES without the `ENV_TYPE=prod` side effects.
+or empty `EMAIL_HOST` means `localhost`, for a local relay.
 
 Mailtrap is one SMTP provider among others; nothing in this codebase is Mailtrap-specific, this is
 just a worked example with real host/port values.
@@ -90,10 +79,9 @@ worker's logs rather than the API response if an expected email never arrives.
 
 ## Amazon SES
 
-Once `MAILERS["default"]["BACKEND"]` resolves to `django_ses.SESBackend`, whichever of the two paths
-above got you there; `crm/settings.py` reads `AWS_SES_REGION_NAME` (default `ap-south-1`) and
-`AWS_SES_REGION_ENDPOINT` (default `email.{AWS_SES_REGION_NAME}.amazonaws.com`, computed from
-whatever you set for the region). AWS credentials are read implicitly by `django-ses`/`boto3` from
+Set `EMAIL_BACKEND=django_ses.SESBackend` and provide both `AWS_SES_REGION_NAME` and
+`AWS_SES_REGION_ENDPOINT`, for example `us-east-1` and `email.us-east-1.amazonaws.com`.
+AWS credentials are read implicitly by `django-ses`/`boto3` from
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` if you set them; if you don't, `boto3` falls back to
 IAM role credentials, which is the intended path when running inside AWS (EC2/ECS instance role)
 rather than with long-lived access keys in the environment.

@@ -47,20 +47,28 @@ Parallel workers must collect identical tests, so a parametrized value can never
 rather than being silently ignored. Every custom marker you use has to be declared in `pytest.ini`'s
 `markers` list. It doesn't touch markers a plugin registers itself, like `@pytest.mark.django_db`
 (from `pytest-django`). Those work without appearing in `pytest.ini` at all, which is why every
-example on this page uses `django_db` freely alongside the one marker that is declared.
+example on this page uses `django_db` freely alongside the project markers.
 
 ## Markers
 
-`pytest.ini` declares one custom marker:
+`pytest.ini` declares two custom markers:
 
 ```ini
 markers =
     postgres_only: marks tests that require PostgreSQL
+    s3_live: opt-in private S3 integration tests (S3_LIVE_TEST=1)
 ```
 
 `postgres_only` marks the tests that need a real PostgreSQL: RLS policy state, isolation behaviour
 under a role that RLS binds, and session-scoped connection state. List them with
 `uv run pytest -m postgres_only --collect-only -q`.
+
+`s3_live` is excluded by default. From `backend/`, use a private test bucket with
+`AWS_BUCKET_NAME`, `AWS_S3_ENDPOINT_URL`, both credentials and the
+[storage settings](../reference/environment-variables.md#private-uploads) for your endpoint.
+Run `S3_LIVE_TEST=1 uv run pytest --no-cov -m s3_live`. It writes only under a unique
+`media/s3-live/` subdirectory, checks signed and refused requests plus tenant access,
+and removes its objects afterward.
 
 ## The SQLite caveat
 

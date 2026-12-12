@@ -70,6 +70,8 @@ class TestNonSmtpBackends:
         """A leftover SMTP host must not reach a backend that rejects it."""
         module = reloaded_settings(
             EMAIL_BACKEND=backend,
+            AWS_SES_REGION_NAME="us-east-1",
+            AWS_SES_REGION_ENDPOINT="email.us-east-1.amazonaws.com",
             EMAIL_HOST="sandbox.smtp.mailtrap.io",
             EMAIL_PORT="2525",
         )

@@ -2774,10 +2774,10 @@ class TestSafePdfUrlFetcher:
     directions proven per branch.
     """
 
-    def _fetcher(self):
+    def _fetcher(self, *logos):
         from invoices.pdf import SafePdfURLFetcher
 
-        return SafePdfURLFetcher()
+        return SafePdfURLFetcher(logos)
 
     @staticmethod
     def _delegated():
@@ -2825,7 +2825,11 @@ class TestSafePdfUrlFetcher:
         (tmp_path / "org_logos").mkdir()
         (tmp_path / "org_logos" / "logo.png").write_bytes(b"PNG")
         with self._delegated():
-            result = self._fetcher()("file:///media/org_logos/logo.png")
+            result = self._fetcher("org_logos/logo.png")(
+                "file:///media/org_logos/logo.png"
+            )
+        with pytest.raises(ValueError):
+            self._fetcher("org_logos/other.png")("file:///media/org_logos/logo.png")
         assert result["delegated"].endswith("org_logos/logo.png")
 
     def test_blocks_media_traversal(self, settings, tmp_path):
@@ -2860,6 +2864,16 @@ class TestSafePdfUrlFetcher:
         with pytest.raises(ValueError):
             self._fetcher()("file:///media/attachments/2026/07/victim-contract.png")
 
+    def test_logo_path_cannot_escape_into_documents(self, settings, tmp_path):
+        settings.MEDIA_ROOT = str(tmp_path)
+        (tmp_path / "org_logos").mkdir()
+        (tmp_path / "docs").mkdir()
+        (tmp_path / "docs" / "private.png").write_bytes(b"PNG")
+        with pytest.raises(ValueError):
+            self._fetcher("org_logos/../docs/private.png")(
+                "file:///media/org_logos/%2e%2e/docs/private.png"
+            )
+
     def test_blocks_redirect_hop_and_drops_it(self, settings):
         # urllib's redirect handler re-enters through open(), which parks the
         # hop's Request on the fetcher. An allowlisted S3 url that 30x's to the
@@ -2882,6 +2896,28 @@ class TestPdfRenderWiring:
     whole SSRF/LFI via template_css. This pins the fetcher onto both constructors
     so that regression can't come back silently.
     """
+
+    def test_private_logo_is_embedded_without_a_url(self, org_a, account_for_invoice):
+        from django.core.files.base import ContentFile
+        from django.core.files.storage import InMemoryStorage
+
+        from invoices import pdf
+
+        org_a.logo = "org_logos/company.png"
+        org_a.logo.storage = InMemoryStorage()
+        invoice = Invoice.objects.create(
+            invoice_title="X", account=account_for_invoice, currency="USD", org=org_a
+        )
+        with (
+            patch.object(
+                org_a.logo.storage, "open", return_value=ContentFile(b"PNG")
+            ) as read,
+            patch.object(org_a.logo.storage, "url", side_effect=AssertionError),
+            patch.object(pdf, "_write_pdf") as render,
+        ):
+            pdf.generate_invoice_pdf(invoice)
+        read.assert_called_once_with(org_a.logo.name, "rb")
+        assert 'src="data:image/png;base64,UE5H"' in render.call_args.args[0]
 
     def test_invoice_render_wires_safe_fetcher_into_html_and_css(
         self, org_a, account_for_invoice

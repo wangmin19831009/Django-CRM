@@ -5,12 +5,16 @@ This module provides functions to generate professional PDF documents
 for invoices and estimates with customizable templates.
 """
 
+import base64
 import io
+import mimetypes
 import os
 from decimal import Decimal
 from urllib.parse import unquote, urlparse
 
+from botocore.exceptions import BotoCoreError, ClientError
 from django.conf import settings
+from django.core.files.storage import FileSystemStorage
 from django.template.loader import render_to_string
 from django.utils.html import escape
 
@@ -50,28 +54,10 @@ def _within(path, root):
         return False
 
 
-# The ONLY files a PDF render legitimately loads are logos. Restrict local file
-# access to these subtrees of MEDIA_ROOT so a crafted template cannot embed
-# another tenant's uploaded attachments/documents (MEDIA_ROOT is a flat,
-# cross-tenant tree: `attachments/…`, `docs/…` are NOT org-partitioned). Only a
-# cross-org LOGO read remains possible, which is low-sensitivity branding.
-_ALLOWED_MEDIA_SUBDIRS = ("org_logos/", "invoice_templates/logos/")
-
-
-def _allowed_media_file(parsed):
-    """Map an allowed local MEDIA logo url onto its on-disk path, or return None.
-
-    Three walls: the url path must sit under MEDIA_URL; the remainder must be one
-    of the logo subtrees in ``_ALLOWED_MEDIA_SUBDIRS`` (so attachments/docs of
-    any org are unreachable); and the joined path, once canonicalised, must not
-    escape MEDIA_ROOT (blocks ``..``/symlink traversal). Anything else, app
-    source, ``crm/settings.py``, ``.env``, keys, other orgs' attachments, is
-    outside the allowlist and returns None.
-    """
+def _allowed_media_file(parsed, logo_names):
+    """Only local logos belonging to this render, never another tenant's media."""
     media_root = getattr(settings, "MEDIA_ROOT", "")
     if not media_root or not os.path.isabs(str(media_root)):
-        # No usable local MEDIA root (e.g. the S3 marker in prod), no local
-        # file is legitimately loadable; the http(s) allowlist handles prod.
         return None
 
     url_path = unquote(parsed.path or "")
@@ -85,16 +71,22 @@ def _allowed_media_file(parsed):
         return None
 
     rel = url_path[len(prefix) :].lstrip("/")
-    if not rel.startswith(_ALLOWED_MEDIA_SUBDIRS):
+    if rel not in logo_names:
         return None
-
-    candidate = os.path.join(str(media_root), rel)
-    if _within(candidate, media_root) and os.path.isfile(candidate):
-        return candidate
+    for subdir in ("org_logos/", "invoice_templates/logos/"):
+        if rel.startswith(subdir):
+            root = os.path.join(media_root, subdir)
+            candidate = os.path.realpath(os.path.join(media_root, rel))
+            if (
+                _within(root, media_root)
+                and _within(candidate, root)
+                and os.path.isfile(candidate)
+            ):
+                return candidate
     return None
 
 
-def _allowed_pdf_url(url):
+def _allowed_pdf_url(url, logo_names):
     """Return the URL a PDF render may fetch for ``url``, or raise ValueError.
 
     Invoice templates carry org-authored HTML/CSS (``template_html`` /
@@ -108,7 +100,7 @@ def _allowed_pdf_url(url):
 
     * ``data:`` URIs, inert, no disk or network.
     * A local logo file inside MEDIA_ROOT (see ``_allowed_media_file``), dev.
-    * HTTPS to the configured S3 media host only. The org logo in prod.
+    * A custom media domain, only if explicitly configured.
     """
     parsed = urlparse(url)
     scheme = (parsed.scheme or "").lower()
@@ -126,7 +118,7 @@ def _allowed_pdf_url(url):
 
     # file:// or a bare local path, only files inside MEDIA_ROOT.
     if scheme in ("", "file"):
-        candidate = _allowed_media_file(parsed)
+        candidate = _allowed_media_file(parsed, logo_names)
         if candidate:
             return "file://" + candidate
         raise ValueError(f"Blocked local-file access in PDF template: {url!r}")
@@ -150,9 +142,13 @@ if WEASYPRINT_AVAILABLE:
         per-request state, so build a new one for each render.
         """
 
+        def __init__(self, logo_names=()):
+            super().__init__()
+            self.logo_names = logo_names
+
         def fetch(self, url, headers=None):
             try:
-                url = _allowed_pdf_url(url)
+                url = _allowed_pdf_url(url, self.logo_names)
             except ValueError:
                 # open() parks a redirect hop's Request in self._request for
                 # URLFetcher.fetch to send. Drop it, or the next fetch through
@@ -468,6 +464,23 @@ def format_currency(amount, currency="USD"):
     return f"{sign}{symbol}{abs(amount):,.2f}"
 
 
+def _logo_src(org):
+    # Read only the record's logo. Allowlisting a path-style S3 host for
+    # template HTML would also grant access to unrelated buckets.
+    logo = org.logo
+    if not logo or not logo.name.startswith("org_logos/"):
+        return None
+    if isinstance(logo.storage, FileSystemStorage):
+        return logo.url
+    try:
+        with logo.storage.open(logo.name, "rb") as image:
+            encoded = base64.b64encode(image.read()).decode("ascii")
+    except (OSError, BotoCoreError, ClientError):
+        return None
+    mime = mimetypes.guess_type(logo.name)[0] or "application/octet-stream"
+    return f"data:{mime};base64,{encoded}"
+
+
 def generate_invoice_pdf(invoice, include_payments=True):
     """
     Generate a PDF for an invoice.
@@ -545,7 +558,7 @@ def generate_invoice_pdf(invoice, include_payments=True):
         # Replace placeholders with actual values
         html_content = render_invoice_template(html_content, context)
     else:
-        # Use default template
+        context["logo_src"] = _logo_src(invoice.org)
         html_content = render_to_string("invoices/pdf/invoice.html", context)
 
     # Get CSS
@@ -554,7 +567,12 @@ def generate_invoice_pdf(invoice, include_payments=True):
     else:
         css_content = get_default_css()
 
-    return _write_pdf(html_content, _with_template_colors(css_content, template))
+    return _write_pdf(
+        html_content,
+        _with_template_colors(css_content, template),
+        invoice.org.logo,
+        template.logo if template else None,
+    )
 
 
 def _with_template_colors(css_content, template):
@@ -574,11 +592,11 @@ def _default_css_for(org):
     return _with_template_colors(get_default_css(), template)
 
 
-def _write_pdf(html_content, css_content):
+def _write_pdf(html_content, css_content, *logos):
     """Render HTML and CSS to PDF bytes, fetching only what
     `SafePdfURLFetcher` allows."""
     font_config = FontConfiguration()
-    url_fetcher = SafePdfURLFetcher()
+    url_fetcher = SafePdfURLFetcher({logo.name for logo in logos if logo})
     html = HTML(
         string=html_content,
         base_url=settings.BASE_DIR,
@@ -640,6 +658,7 @@ def generate_estimate_pdf(estimate):
         "estimate": estimate,
         "line_items": line_items,
         "org": estimate.org,
+        "logo_src": _logo_src(estimate.org),
         "status_class": f"status-{estimate.status.lower().replace('_', '-')}",
         "is_expired": estimate.is_expired,
         "deposit": deposit,
@@ -652,7 +671,7 @@ def generate_estimate_pdf(estimate):
 
     # Use default template, in the org's default template's colors
     html_content = render_to_string("invoices/pdf/estimate.html", context)
-    return _write_pdf(html_content, _default_css_for(estimate.org))
+    return _write_pdf(html_content, _default_css_for(estimate.org), estimate.org.logo)
 
 
 def generate_statement_pdf(account, statement):
@@ -695,13 +714,14 @@ def generate_statement_pdf(account, statement):
 
     context = {
         "org": account.org,
+        "logo_src": _logo_src(account.org),
         "account": account,
         "start_date": statement["start_date"],
         "end_date": statement["end_date"],
         "sections": sections,
     }
     html_content = render_to_string("invoices/pdf/statement.html", context)
-    return _write_pdf(html_content, _default_css_for(account.org))
+    return _write_pdf(html_content, _default_css_for(account.org), account.org.logo)
 
 
 def render_invoice_template(template_html, context):

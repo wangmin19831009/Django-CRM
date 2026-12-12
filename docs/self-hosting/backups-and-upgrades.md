@@ -38,19 +38,12 @@ rebuild. Only `docker compose down -v`, or removing the volume explicitly, delet
 
 ## Media files
 
-`MEDIA_ROOT` depends on which settings module is active. With `ENV_TYPE=dev` (the default),
-`crm/settings.py` sets `MEDIA_ROOT` to a local `media/` directory under `BASE_DIR`, and uploaded
-files (invoice attachments, case attachments, and similar) land on local disk. Under Docker Compose
-this resolves to `/app/media` inside the `backend` container, which, because `/app` is the
-bind-mounted `./backend` directory, not a named volume. Means uploads land in `backend/media/` on
-the host automatically, but are **not** covered by the `postgres_data` volume's guarantees. Back up
-`backend/media/` (or your equivalent local media path in a manual install) alongside the database.
+When `AWS_BUCKET_NAME` is set, back up the private bucket's `media/` prefix alongside
+the database. This applies in every environment, including development. Production requires a
+bucket. Use versioning, replication or a separate backup job.
 
-With `ENV_TYPE=prod`, `backend/crm/server_settings.py` switches `DEFAULT_FILE_STORAGE` to
-`storages.backends.s3boto3.S3Boto3Storage` and media is written to the S3 bucket named by
-`AWS_BUCKET_NAME` instead of local disk: in that configuration, back up the bucket using your normal
-AWS backup practice (versioning, replication, or a separate backup job) rather than a filesystem
-backup.
+Without a bucket, development uploads live under `MEDIA_ROOT`, normally `backend/media/`.
+Docker Compose bind-mounts it at `/app/media`. Back it up separately from `postgres_data`.
 
 ## Upgrading
 

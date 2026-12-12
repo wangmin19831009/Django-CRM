@@ -19,7 +19,8 @@ SECRET_KEY = os.environ.get(
     "SECRET_KEY", "django-insecure-dev-key-please-change-in-production"
 )
 
-IS_DEV_ENV = os.environ.get("ENV_TYPE", "dev") == "dev"
+ENV_TYPE = os.environ.get("ENV_TYPE", "dev")
+IS_DEV_ENV = ENV_TYPE == "dev"
 
 if not SECRET_KEY or SECRET_KEY.startswith("django-insecure"):
     if not IS_DEV_ENV:
@@ -248,9 +249,17 @@ USE_TZ = True
 # EMAIL_PORT and EMAIL_TIMEOUT are left out when empty rather than handed 0, so
 # Django picks the port itself: 465 with EMAIL_USE_SSL, 587 with EMAIL_USE_TLS,
 # otherwise 25.
-_email_backend = os.environ.get(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
-)
+_email_backend = os.environ.get("EMAIL_BACKEND", "").strip()
+if not _email_backend:
+    # Production used to force SES; never fall back to discarding mail silently.
+    if ENV_TYPE == "prod":
+        raise ValueError("EMAIL_BACKEND is required in production (ENV_TYPE=prod).")
+    _email_backend = "django.core.mail.backends.console.EmailBackend"
+if ENV_TYPE == "prod" and _email_backend in (
+    "django.core.mail.backends.dummy.EmailBackend",
+    "django.core.mail.backends.locmem.EmailBackend",
+):
+    raise ValueError("EMAIL_BACKEND must deliver or log mail in production.")
 MAILERS = {"default": {"BACKEND": _email_backend}}
 if _email_backend == "django.core.mail.backends.smtp.EmailBackend":
     MAILERS["default"]["OPTIONS"] = {
@@ -277,28 +286,120 @@ STATICFILES_DIRS = [
     path for path in [os.path.join(BASE_DIR, "static")] if os.path.isdir(path)
 ]
 
-ENV_TYPE = os.environ.get("ENV_TYPE", "dev")
-if ENV_TYPE == "dev":
-    MEDIA_ROOT = os.path.join(BASE_DIR, "media")
-    MEDIA_URL = "/media/"
-elif ENV_TYPE == "prod":
-    # A star import is the point here: server_settings.py is an operator-supplied
-    # override file, so its names are not knowable from this side. The old
-    # suppression said F401 (unused import), which is not the code a star import
-    # raises, so it suppressed nothing.
+SESSION_COOKIE_DOMAIN = os.environ.get("SESSION_COOKIE_DOMAIN", "").strip() or None
+if ENV_TYPE == "prod":
     from .server_settings import *  # noqa: F403
 
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@localhost")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@localhost")
 
-# AWS SES settings (loaded when MAILERS["default"]["BACKEND"] is django_ses.SESBackend)
-if "django_ses" in MAILERS["default"]["BACKEND"]:
-    AWS_SES_REGION_NAME = os.environ.get("AWS_SES_REGION_NAME", "ap-south-1")
-    AWS_SES_REGION_ENDPOINT = os.environ.get(
-        "AWS_SES_REGION_ENDPOINT", f"email.{AWS_SES_REGION_NAME}.amazonaws.com"
+AWS_STORAGE_BUCKET_NAME = AWS_BUCKET_NAME = os.environ.get(
+    "AWS_BUCKET_NAME", ""
+).strip()
+if ENV_TYPE == "prod" and not AWS_BUCKET_NAME:
+    raise ValueError("AWS_BUCKET_NAME is required in production (ENV_TYPE=prod).")
+
+AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "").strip() or None
+AWS_SECRET_ACCESS_KEY = os.environ.get("AWS_SECRET_ACCESS_KEY", "").strip() or None
+if bool(AWS_ACCESS_KEY_ID) != bool(AWS_SECRET_ACCESS_KEY):
+    raise ValueError(
+        "Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY together or omit both."
     )
-    # Uses AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY from env if set;
-    # otherwise falls back to IAM role credentials.
+
+_ses_region = os.environ.get("AWS_SES_REGION_NAME", "").strip()
+if _email_backend == "django_ses.SESBackend":
+    AWS_SES_REGION_NAME = _ses_region
+    AWS_SES_REGION_ENDPOINT = os.environ.get("AWS_SES_REGION_ENDPOINT", "").strip()
+    if not AWS_SES_REGION_NAME or not AWS_SES_REGION_ENDPOINT:
+        raise ValueError(
+            "django_ses.SESBackend requires AWS_SES_REGION_NAME and AWS_SES_REGION_ENDPOINT."
+        )
+
+if AWS_BUCKET_NAME:
+    from botocore.exceptions import InvalidRegionError, ParamValidationError
+    from botocore.handlers import validate_bucket_name
+    from botocore.utils import is_valid_endpoint_url, validate_region_name
+
+    AWS_S3_REGION_NAME = (
+        os.environ.get("AWS_S3_REGION_NAME", "").strip() or _ses_region or "us-east-1"
+    )
+    try:
+        validate_bucket_name({"Bucket": AWS_BUCKET_NAME})
+        validate_region_name(AWS_S3_REGION_NAME)
+    except ParamValidationError:
+        raise ValueError("Invalid AWS_BUCKET_NAME.") from None
+    except InvalidRegionError:
+        raise ValueError("Invalid AWS_S3_REGION_NAME.") from None
+
+    AWS_S3_ENDPOINT_URL = os.environ.get("AWS_S3_ENDPOINT_URL", "").strip() or None
+    if AWS_S3_ENDPOINT_URL:
+        try:
+            _endpoint = urlparse(AWS_S3_ENDPOINT_URL)
+            _port = _endpoint.port
+        except ValueError:
+            raise ValueError("Invalid AWS_S3_ENDPOINT_URL.") from None
+        if (
+            not is_valid_endpoint_url(AWS_S3_ENDPOINT_URL)
+            or _endpoint.scheme not in ("https", "http")
+            or (_endpoint.scheme == "http" and not IS_DEV_ENV)
+            or _port == 0
+            or _endpoint.username is not None
+            or _endpoint.path not in ("", "/")
+            or _endpoint.params
+            or _endpoint.query
+            or _endpoint.fragment
+        ):
+            raise ValueError(
+                "AWS_S3_ENDPOINT_URL must be an HTTPS origin (HTTP allowed in dev)."
+            )
+
+    AWS_S3_ADDRESSING_STYLE = os.environ.get(
+        "AWS_S3_ADDRESSING_STYLE", "virtual"
+    ).strip()
+    if AWS_S3_ADDRESSING_STYLE not in ("virtual", "path"):
+        raise ValueError("AWS_S3_ADDRESSING_STYLE must be virtual or path.")
+    AWS_S3_SIGNATURE_VERSION = os.environ.get(
+        "AWS_S3_SIGNATURE_VERSION", "s3v4"
+    ).strip()
+    if AWS_S3_SIGNATURE_VERSION not in ("s3v4", "s3"):
+        raise ValueError("AWS_S3_SIGNATURE_VERSION must be s3v4 or s3.")
+
+    # Unset keeps botocore's default: verification on, honouring AWS_CA_BUNDLE.
+    _verify = os.environ.get("AWS_S3_VERIFY", "").strip()
+    if not _verify:
+        AWS_S3_VERIFY = None
+    elif _verify.lower() == "true":
+        AWS_S3_VERIFY = True
+    elif os.path.isfile(_verify) and os.access(_verify, os.R_OK):
+        AWS_S3_VERIFY = _verify
+    else:
+        raise ValueError("AWS_S3_VERIFY must be true or a readable CA bundle path.")
+
+    _expiry = os.environ.get("AWS_QUERYSTRING_EXPIRE", "3600").strip()
+    if not _expiry.isdecimal() or not 1 <= int(_expiry) <= 3600:
+        raise ValueError("AWS_QUERYSTRING_EXPIRE must be 1 to 3600 seconds.")
+    AWS_QUERYSTRING_EXPIRE = int(_expiry)
+    AWS_QUERYSTRING_AUTH = True
+    AWS_DEFAULT_ACL = None
+    AWS_LOCATION = "media"
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_S3_OBJECT_PARAMETERS = {
+        "CacheControl": "private, no-store",
+        # Otherwise .gz uploads are marked for automatic decompression.
+        "ContentEncoding": "identity",
+    }
+    # Read previously compressed objects, but never gzip new uploads.
+    AWS_IS_GZIPPED = True
+    GZIP_CONTENT_TYPES = ()
+    STORAGES = {
+        "default": {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+else:
+    MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+    MEDIA_URL = "/media/"
 
 
 # celery Tasks
@@ -764,3 +865,24 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 # in-app notifications still work. Only phones built with the same Firebase
 # project receive them; see docs/features/lead-alerts.md.
 FCM_SERVICE_ACCOUNT_FILE = os.environ.get("FCM_SERVICE_ACCOUNT_FILE", "").strip()
+
+_sentry_dsn = os.environ.get("SENTRY_DSN", "").strip()
+if _sentry_dsn:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+    from sentry_sdk.scrubber import DEFAULT_DENYLIST, EventScrubber
+
+    from common.sentry_scrub import before_send
+
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=1.0,
+        send_default_pii=True,
+        event_scrubber=EventScrubber(
+            denylist=[*DEFAULT_DENYLIST, "x-bottlecrm-relay-secret"],
+            send_default_pii=True,
+        ),
+        before_send=before_send,
+        before_send_transaction=before_send,
+    )
