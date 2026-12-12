@@ -56,13 +56,24 @@ timestamp check failed. Check the signing secret, clock and proxy first.
 
 ### Event ordering
 
-Only active subscriptions can be suspended. Only creation and renewal set `expires_at`,
-and renewal must extend any stored expiry. CRM remembers terminated IDs per tenant even
-for stale or mismatched terminations. Reusing one returns 422 without granting admin
-access. A replacement needs a later `subscribed_at`. Credential timestamps must increase
-per client, even for inactive clients. CRM records revocations for unknown client IDs
-so delayed events cannot restore them. For equal timestamps, the first credential
-delivery wins because events in the same second cannot be ordered reliably.
+A strictly newer event for the current subscription is authoritative, and an older one is
+stale, with one exception: termination is final, so a late termination of the current
+subscription still ends it, and no later event can restore that subscription. CRM also
+remembers terminated IDs per tenant for stale or mismatched terminations; reusing one
+returns 422 without granting admin access. Only an active or already suspended
+subscription can be suspended. Only creation and renewal set `expires_at`, and renewal
+must extend any stored expiry. A replacement subscription is ordered by a later
+`subscribed_at`, and its event must not be older than the last recorded subscription timestamp. A redelivered
+`subscription.created` for the current subscription never changes its status.
+
+Credential timestamps must increase per client, even for inactive clients, and CRM
+records revocations for unknown client IDs so delayed events cannot restore them.
+
+Events in the same second cannot be ordered reliably. At an equal timestamp a credential
+revocation applies while an issuance, rotation or repair of that client is stale, and a
+suspension, expiry or termination of the current subscription applies while its
+reactivation or renewal is stale (renewing an active subscription still applies, and reactivating one is rejected). A
+restriction rejected as an invalid transition still records its time.
 
 ## Verify provisioning and sign-in
 

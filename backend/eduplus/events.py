@@ -16,6 +16,15 @@ class Rejected(Exception):
     pass
 
 
+# Replacements are ordered by subscribed_at instead, and terminations by subscription id.
+RESTORING_EVENTS = ("subscription.reactivated", "subscription.renewed")
+RESTRICTING_EVENTS = (
+    "subscription.suspended",
+    "subscription.expired",
+    "subscription.terminated",
+)
+
+
 class Stale(Exception):
     pass
 
@@ -54,7 +63,11 @@ def _credential(tenant, event, credential, timestamp):
     current = target if target.pk else None
     if not current and event == "credential.repaired":
         current = tenant.clients.filter(status="active").first()
-    if current and timestamp <= current.event_ts:
+    # Same-second order is unknowable, so only a revocation wins a tie.
+    if current and (
+        timestamp < current.event_ts
+        or (timestamp == current.event_ts and event != "credential.revoked")
+    ):
         raise Stale
     if event == "credential.created":
         _store_client(tenant, target, secret, timestamp, credential_id)
@@ -145,7 +158,7 @@ def _update_subscription(tenant, payload):
             payload["timestamp"],
         )
     else:
-        if event == "subscription.suspended" and current != "active":
+        if event == "subscription.suspended" and current not in ("active", "suspended"):
             raise Rejected("Only active subscriptions can be suspended")
         if event == "subscription.reactivated" and current != "suspended":
             raise Rejected("Only suspended subscriptions can be reactivated")
@@ -211,8 +224,29 @@ def _apply(payload):
             and not fresh
             and subscription_id == tenant.subscription_id
         )
+        # Termination is final, so a late one for the current subscription still ends it.
+        if (
+            event == "subscription.terminated"
+            and subscription_id == tenant.subscription_id
+            and timestamp < tenant.status_event_ts
+            and tenant.subscription_status != "terminated"
+        ):
+            tenant.subscription_status = "terminated"
+            tenant.status_reason = payload["subscription"].get("status_reason")
+            tenant.save(
+                update_fields=["subscription_status", "status_reason", "updated_at"]
+            )
+            return "applied", "", 200
+        # A same-second event may restrict access but never restore it.
+        tied_restore = (
+            not fresh
+            and timestamp == tenant.status_event_ts
+            and event in RESTORING_EVENTS
+            and subscription_id == tenant.subscription_id
+            and tenant.subscription_status != "active"
+        )
         # Return rather than roll back a termination recorded for a stale or mismatched event.
-        if timestamp < tenant.status_event_ts:
+        if timestamp < tenant.status_event_ts or tied_restore:
             if not redelivered or tenant.admin_bootstrapped_at is not None:
                 return "stale", "", 200
         elif (
@@ -221,7 +255,17 @@ def _apply(payload):
         ):
             return "rejected", "Subscription does not match tenant", 422
         elif not redelivered:
-            _update_subscription(tenant, payload)
+            try:
+                with transaction.atomic():
+                    _update_subscription(tenant, payload)
+            except Rejected as exc:
+                if event not in RESTRICTING_EVENTS:
+                    raise
+                # Keep the restriction's time so a same-second restore stays stale.
+                EduplusTenant.objects.filter(pk=tenant.pk).update(
+                    status_event_ts=timestamp
+                )
+                return "rejected", str(exc), 422
         elif tenant.subscribed_at is None and payload["subscription"].get(
             "subscribed_at"
         ):

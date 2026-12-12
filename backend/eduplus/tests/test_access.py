@@ -176,7 +176,7 @@ def test_expiry_cannot_be_bypassed_by_suspension(client, tenant, lifecycle):
     reactivate = lifecycle("reactivated", "active", 130)
     assert suspend.status_code == reactivate.status_code == 422
     tenant.refresh_from_db()
-    assert tenant.subscription_status == "expired" and tenant.status_event_ts == 110
+    assert tenant.subscription_status == "expired" and tenant.status_event_ts == 120
     assert client.get("/api/leads/", HTTP_TOKEN=tenant.org.api_key).status_code == 403
 
 

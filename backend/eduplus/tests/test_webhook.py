@@ -370,16 +370,22 @@ def test_credentials_use_client_timestamp(tenant, credential, timestamp):
     )
     client.refresh_from_db()
     previous = bytes(client.previous_secret)
-    for event in ("created", "rotated", "repaired", "revoked"):
+    for event in ("created", "rotated", "repaired"):
         delayed = credential(
             event, timestamp, new_secret="older", previous_secret_expires_at=expiry
         )
         assert delayed.status_code == 200 and delayed.json()["outcome"] == "stale"
     assert credential("repaired", 125, "other").json()["outcome"] == "stale"
-    assert EduplusWebhookEvent.objects.filter(outcome="stale").count() == 6
+    assert EduplusWebhookEvent.objects.filter(outcome="stale").count() == 5
     client = tenant.clients.get()
     assert client.status == "active" and client.event_ts == 130
     assert client.get_secret() == "latest" and bytes(client.previous_secret) == previous
+    # A revocation in the same second still wins; an older one does not.
+    revoked = credential("revoked", timestamp).json()["outcome"]
+    client.refresh_from_db()
+    assert (revoked, client.status) == (
+        ("applied", "revoked") if timestamp == 130 else ("stale", "active")
+    )
 
 
 def test_sentry_drops_payload_and_locals(created):
@@ -551,3 +557,143 @@ def test_newer_created_redelivery_does_not_restore_known_subscription(
     tenant.refresh_from_db()
     assert tenant.subscription_status == status and tenant.status_event_ts == 110
     assert bytes(tenant.clients.get().secret) == secret
+
+
+@pytest.mark.parametrize("first", ["rotated", "created"])
+def test_same_second_revocation_wins_in_either_order(tenant, credential, first):
+    fields = {"new_secret": "test-value"}
+    if first == "rotated":
+        fields["previous_secret_expires_at"] = "2030-01-01T00:00:00Z"
+    assert _outcome(credential(first, 130, **fields)) == "applied"
+    assert credential("revoked", 130).json()["outcome"] == "applied"
+    assert tenant.clients.get().status == "revoked"
+
+    assert _outcome(credential("created", 140, new_secret="test-value")) == "applied"
+    assert credential("revoked", 150).json()["outcome"] == "applied"
+    for event in ("created", "rotated", "repaired"):
+        late = credential(
+            event,
+            150,
+            new_secret="test-value",
+            previous_secret_expires_at="2030-01-01T00:00:00Z",
+        )
+        assert late.json()["outcome"] == "stale"
+    assert tenant.clients.get().status == "revoked"
+
+
+def _outcome(response):
+    return response.json()["outcome"]
+
+
+@pytest.mark.parametrize("reactivate_first", [False, True])
+def test_same_second_suspension_wins(tenant, lifecycle, reactivate_first):
+    assert _outcome(lifecycle("suspended", "suspended", 110)) == "applied"
+    if reactivate_first:
+        assert _outcome(lifecycle("reactivated", "active", 120)) == "applied"
+        assert _outcome(lifecycle("suspended", "suspended", 120)) == "applied"
+    else:
+        assert _outcome(lifecycle("suspended", "suspended", 120)) == "applied"
+        assert _outcome(lifecycle("reactivated", "active", 120)) == "stale"
+    tenant.refresh_from_db()
+    assert tenant.subscription_status == "suspended"
+
+
+@pytest.mark.parametrize("renew_first", [False, True])
+def test_same_second_expiry_wins(tenant, lifecycle, renew_first):
+    renew = {"expires_at": "2031-01-01T00:00:00Z"}
+    assert _outcome(lifecycle("expired", "expired", 110)) == "applied"
+    if renew_first:
+        assert _outcome(lifecycle("renewed", "active", 120, **renew)) == "applied"
+        assert _outcome(lifecycle("expired", "expired", 120)) == "applied"
+    else:
+        assert _outcome(lifecycle("expired", "expired", 120)) == "applied"
+        assert _outcome(lifecycle("renewed", "active", 120, **renew)) == "stale"
+    tenant.refresh_from_db()
+    assert tenant.subscription_status == "expired"
+
+
+def test_rejected_suspension_still_blocks_same_second_renewal(tenant, lifecycle):
+    assert _outcome(lifecycle("expired", "expired", 110)) == "applied"
+    assert _outcome(lifecycle("suspended", "suspended", 120)) == "rejected"
+    renew = {"expires_at": "2031-01-01T00:00:00Z"}
+    assert _outcome(lifecycle("renewed", "active", 120, **renew)) == "stale"
+    tenant.refresh_from_db()
+    assert tenant.subscription_status == "expired"
+
+
+@pytest.mark.parametrize("terminate_first", [False, True])
+def test_same_second_replacement_and_old_termination(
+    tenant, lifecycle, created, deliver, terminate_first
+):
+    created["subscription"].update(id=26, subscribed_at="2025-02-01T00:00:00Z")
+    replacement = created | {"event_id": str(uuid.uuid4()), "timestamp": 130}
+    if terminate_first:
+        assert _outcome(lifecycle("terminated", "terminated", 130)) == "applied"
+        assert _outcome(deliver(replacement)) == "applied"
+    else:
+        assert _outcome(deliver(replacement)) == "applied"
+        assert _outcome(lifecycle("terminated", "terminated", 130)) == "rejected"
+    tenant.refresh_from_db()
+    assert (tenant.subscription_id, tenant.subscription_status) == (26, "active")
+    assert 25 in tenant.ended_subscription_ids
+
+
+def test_same_second_restore_of_other_subscription_is_rejected(
+    tenant, lifecycle, deliver, created
+):
+    assert _outcome(lifecycle("suspended", "suspended", 110)) == "applied"
+    other = deliver(
+        {
+            "event": "subscription.reactivated",
+            "event_id": str(uuid.uuid4()),
+            "timestamp": 110,
+            "tenant": created["tenant"],
+            "app": created["app"],
+            "subscription": {"id": 99, "status": "active"},
+        }
+    )
+    assert other.status_code == 422 and _outcome(other) == "rejected"
+
+
+def test_same_second_redelivery_backfills_subscription_time(
+    created, deliver, lifecycle
+):
+    initial = created | {"subscription": {"id": 25, "status": "active"}}
+    assert _outcome(deliver(initial)) == "applied"
+    assert _outcome(lifecycle("suspended", "suspended", 100)) == "applied"
+    redelivery = created | {"event_id": str(uuid.uuid4())}
+    redelivery["subscription"] = {
+        "id": 25,
+        "status": "active",
+        "subscribed_at": "2025-01-01T00:00:00Z",
+    }
+    assert _outcome(deliver(redelivery)) == "applied"
+    tenant = EduplusTenant.objects.get()
+    assert tenant.subscribed_at == datetime(2025, 1, 1, tzinfo=UTC)
+    assert tenant.subscription_status == "suspended"
+    later = created | {"event_id": str(uuid.uuid4()), "timestamp": 140}
+    later["subscription"] = {
+        "id": 26,
+        "status": "active",
+        "subscribed_at": "2025-02-01T00:00:00Z",
+    }
+    assert _outcome(deliver(later)) == "applied"
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        [("expired", "expired", 110), ("suspended", "suspended", 120)],
+        [("suspended", "suspended", 110), ("suspended", "suspended", 120)],
+    ],
+)
+@pytest.mark.parametrize("restore", [("renewed", "active"), ("reactivated", "active")])
+def test_late_termination_is_final(tenant, lifecycle, steps, restore):
+    for event, status, ts in steps:
+        lifecycle(event, status, ts)
+    assert _outcome(lifecycle("terminated", "terminated", 115)) == "applied"
+    later = lifecycle(*restore, 130, expires_at="2031-01-01T00:00:00Z")
+    assert _outcome(later) == "rejected"
+    tenant.refresh_from_db()
+    assert tenant.subscription_status == "terminated"
+    assert 25 in tenant.ended_subscription_ids
