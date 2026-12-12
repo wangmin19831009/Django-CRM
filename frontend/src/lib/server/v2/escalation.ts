@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Escalation policies: the wiring behind `/settings/escalation`.
  *
@@ -48,7 +49,7 @@ function shapeTarget(
   if (!target) return null;
   const name = target.user_details?.name?.trim();
   const email = target.user_details?.email ?? '';
-  return { id: target.id, name: name || email.split('@')[0] || 'Unnamed' };
+  return { id: target.id, name: name || email.split('@')[0] || m.picker_unnamed() };
 }
 
 /** Team → `{ id, name }`, or null. */
@@ -126,7 +127,10 @@ function normalizeHours(value: unknown, field: string) {
   const hours = Number(value);
   if (!Number.isInteger(hours) || hours < 1 || hours > MAX_SLA_HOURS) {
     throw new Error(
-      `${field.replace(/_/g, ' ')} must be a whole number of hours from 1 to ${MAX_SLA_HOURS}, or blank for the default.`
+      m.escalation_invalid_sla_hours({
+        field: field.replace(/_/g, ' '),
+        max: MAX_SLA_HOURS
+      })
     );
   }
   return hours;
@@ -165,7 +169,7 @@ export async function createEscalationPolicy(
 ): Promise<Schemas['EscalationPolicy']> {
   const body = buildBody(CREATE_FIELDS, values);
   if (typeof body.priority !== 'string' || !ESCALATION_PRIORITIES.includes(body.priority)) {
-    throw new Error('Pick a priority for the policy.');
+    throw new Error(m.escalation_pick_a_priority_for_the_policy());
   }
   return await apiRequest('/cases/escalation-policies/', { method: 'POST', body }, { cookies });
 }
@@ -175,7 +179,7 @@ export async function updateEscalationPolicy(
   id: string,
   values: { [key: string]: unknown }
 ): Promise<Schemas['EscalationPolicy']> {
-  if (!id) throw new Error('Which policy? No policy id was given.');
+  if (!id) throw new Error(m.escalation_which_policy_no_policy_id_was_given());
   const body = buildBody(UPDATE_FIELDS, values);
   return await apiRequest(
     `/cases/escalation-policies/${id}/`,
@@ -193,6 +197,6 @@ export async function deleteEscalationPolicy(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['EscalationPolicyDeleteResponse']> {
-  if (!id) throw new Error('Which policy? No policy id was given.');
+  if (!id) throw new Error(m.escalation_which_policy_no_policy_id_was_given());
   return await apiRequest(`/cases/escalation-policies/${id}/`, { method: 'DELETE' }, { cookies });
 }

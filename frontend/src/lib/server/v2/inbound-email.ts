@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Inbound mailboxes: the wiring behind `/settings/inbound-email`.
  *
@@ -223,7 +224,8 @@ export async function createMailbox(
   values: { [key: string]: unknown }
 ): Promise<Schemas['InboundMailbox']> {
   const body = buildBody(CREATE_FIELDS, values);
-  if (!body.address && !body.generate_address) throw new Error('A mailbox needs an address.');
+  if (!body.address && !body.generate_address)
+    throw new Error(m.inbound_email_a_mailbox_needs_an_address());
   return await apiRequest('/cases/mailboxes/', { method: 'POST', body }, { cookies });
 }
 
@@ -232,7 +234,7 @@ export async function updateMailbox(
   id: string,
   values: { [key: string]: unknown }
 ): Promise<Schemas['InboundMailbox']> {
-  if (!id) throw new Error('Which mailbox? No mailbox id was given.');
+  if (!id) throw new Error(m.inbound_email_which_mailbox_no_mailbox_id_was_given());
   const body = buildBody(UPDATE_FIELDS, values);
   return await apiRequest(`/cases/mailboxes/${id}/`, { method: 'PUT', body }, { cookies });
 }
@@ -248,6 +250,6 @@ export async function deleteMailbox(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['MailboxDeleteResponse']> {
-  if (!id) throw new Error('Which mailbox? No mailbox id was given.');
+  if (!id) throw new Error(m.inbound_email_which_mailbox_no_mailbox_id_was_given());
   return await apiRequest(`/cases/mailboxes/${id}/`, { method: 'DELETE' }, { cookies });
 }

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The in-org people and teams every picker needs.
  *
@@ -40,7 +41,7 @@ type Schemas = components['schemas'];
 /** A profile as the pickers label it. */
 function personName(profile: Schemas['Profile']) {
   const d = profile?.user_details;
-  return d?.name || d?.email || 'Unnamed';
+  return d?.name || d?.email || m.picker_unnamed();
 }
 
 export async function getOrgPeopleAndTeams(cookies: Cookies): Promise<{

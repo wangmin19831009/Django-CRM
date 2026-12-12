@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Estimates: the fifteenth v2 module wired to the real API, and the second of
  * the invoices sub-pages (after products).
@@ -92,9 +93,9 @@ function toRow(row: Schemas['EstimateList']) {
   return {
     id: row.id,
     estimate_number: row.estimate_number ?? '',
-    title: row.title || '(untitled estimate)',
+    title: row.title || m.estimates_untitled_estimate(),
     status: row.status,
-    account: { id: row.account ?? null, name: row.account_name ?? '(no account)' },
+    account: { id: row.account ?? null, name: row.account_name ?? m.estimates_no_account() },
     contact: row.contact_name ?? row.client_name ?? '',
     opportunity: opp ? { id: opp.id, name: opp.name } : null,
     total_amount: num(row.total_amount),
@@ -258,7 +259,7 @@ export async function estimateFromDeal({ cookies }: { cookies: Cookies }, id: st
     opportunity_id: deal.id ?? id,
     account_id: deal.account?.id ?? '',
     currency: deal.currency || '',
-    title: deal.name ? `Estimate for ${deal.name}` : '',
+    title: deal.name ? m.estimates_estimate_for({ name: deal.name }) : '',
     // The detail GET lists only contacts the caller may open.
     contact_ids: (response.contacts ?? []).map((c) => c.id),
     items: (deal.line_items ?? []).map((li) => ({

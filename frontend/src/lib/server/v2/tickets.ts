@@ -82,7 +82,7 @@ export type TicketValues = { [F in TicketField]?: string } & {
 export const OPEN_STATUSES = ['New', 'Assigned', 'Pending'];
 
 function profileName(profile: Schemas['Profile']) {
-  return profile.user_details?.email || 'Unknown';
+  return profile.user_details?.email || m.objects_record_unknown_person();
 }
 
 function accountLink(account: Schemas['AccountPicker'] | null) {
@@ -240,8 +240,8 @@ function toConversation(response: Schemas['CaseDetailResponse']) {
       // it, so name them. "The customer" is still the answer for an inbound
       // email or anything else that arrived without an author.
       author: author
-        ? authorText(author.user_details) || 'Support'
-        : comment.commented_by_contact?.name || 'The customer',
+        ? authorText(author.user_details) || m.tickets_support()
+        : comment.commented_by_contact?.name || m.tickets_the_customer(),
       at: comment.commented_on,
       body: comment.comment ?? ''
     });
@@ -252,7 +252,7 @@ function toConversation(response: Schemas['CaseDetailResponse']) {
       id: `n-${note.id}`,
       kind: 'note',
       direction: 'note',
-      author: authorText(note.commented_by?.user_details) || 'Support',
+      author: authorText(note.commented_by?.user_details) || m.tickets_support(),
       at: note.commented_on,
       body: note.comment ?? ''
     });
@@ -263,7 +263,7 @@ function toConversation(response: Schemas['CaseDetailResponse']) {
       id: `e-${message.id}`,
       kind: 'email',
       direction: message.direction === 'outbound' ? 'out' : 'in',
-      author: message.from_address ?? 'Unknown sender',
+      author: message.from_address ?? m.tickets_unknown_sender(),
       at: message.received_at,
       subject: message.subject ?? '',
       body: message.body_text ?? ''
@@ -585,13 +585,13 @@ export async function getTicketForEdit({ cookies }: { cookies: Cookies }, id: st
   // A reader (a watcher) would fill the form in and be refused on save, so
   // the page says so up front. They know the ticket exists: 403, not 404.
   if (response.comment_permission !== true) {
-    error(403, 'You can read this ticket but not change it.');
+    error(403, m.tickets_you_can_read_this_ticket_but_not_change_it());
   }
   const raw = response.cases_obj;
   const ticket = toRow(raw);
 
   if (ticket.status === DUPLICATE) {
-    choices.statuses.push({ value: DUPLICATE, label: DUPLICATE });
+    choices.statuses.push({ value: DUPLICATE, label: m.enum_case_status_duplicate() });
   }
 
   return {
@@ -847,7 +847,7 @@ async function fetchDetail(cookies: Cookies, id: string): Promise<Schemas['CaseD
     rethrowModuleOff(err);
     // On the status, not on the wording.
     if (apiStatus(err) === 404) {
-      error(404, 'That ticket does not exist, or you do not have access to it.');
+      error(404, m.tickets_detail_not_found());
     }
     throw err;
   }

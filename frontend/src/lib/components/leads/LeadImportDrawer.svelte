@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { untrack } from 'svelte';
   import { refreshAll } from '$app/navigation';
   import { Upload } from '@lucide/svelte';
@@ -16,8 +17,8 @@
   let {
     open = $bindable(false),
     onOpenChange,
-    singular = 'lead',
-    plural = 'leads',
+    singular = m.import_lead_noun(),
+    plural = m.import_leads_noun(),
     config
   }: {
     open: boolean;
@@ -46,11 +47,10 @@
     <Dialog.Header>
       <Dialog.Title class="flex items-center gap-2">
         <Upload class="h-4 w-4" />
-        Import {plural}
+        {m.import_drawer_title({ records: plural })}
       </Dialog.Title>
       <Dialog.Description>
-        Bring in a spreadsheet of {plural}. You'll check how its columns match, and nothing is
-        written until you choose Import.
+        {m.import_drawer_description({ records: plural })}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -69,7 +69,7 @@
 
     <Dialog.Footer>
       <Button class="max-md:h-11" type="button" variant="outline" onclick={() => (open = false)}>
-        {done ? 'Close' : 'Cancel'}
+        {done ? m.work_projects_close() : m.common_cancel()}
       </Button>
     </Dialog.Footer>
   </Dialog.Content>

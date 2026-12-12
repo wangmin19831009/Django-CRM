@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Invoice templates: the eighteenth v2 module and the highest-risk of the
  * invoices sub-pages. Server-only, like every v2 module: the access token is an
@@ -65,7 +66,7 @@ const num = (value: unknown) => {
 function toRow(row: Schemas['InvoiceTemplateList']) {
   return {
     id: row.id,
-    name: row.name || '(untitled template)',
+    name: row.name || m.templates_untitled_template(),
     is_default: Boolean(row.is_default),
     primary_color: row.primary_color || '#000000',
     secondary_color: row.secondary_color || '#000000',
@@ -211,12 +212,12 @@ export async function createInvoiceTemplate(
   logoFile: File | null = null
 ): Promise<Schemas['InvoiceTemplateList'] | Schemas['InvoiceTemplateSaved']> {
   const name = String(values.name ?? '').trim();
-  if (!name) throw new Error('Give the template a name.');
+  if (!name) throw new Error(m.billing_template_name_required());
 
   for (const key of ['primary_color', 'secondary_color']) {
     const colour = values[key];
     if (colour !== undefined && colour !== '' && !HEX_COLOR.test(String(colour))) {
-      throw new Error('Colours must be a six digit hex value, for example #3B82F6.');
+      throw new Error(m.templates_invalid_color());
     }
   }
 
@@ -313,12 +314,12 @@ export async function updateInvoiceTemplate(
   logoFile: File | null = null
 ): Promise<Schemas['InvoiceTemplateList'] | Schemas['InvoiceTemplateSaved']> {
   const name = String(values.name ?? '').trim();
-  if (!name) throw new Error('Give the template a name.');
+  if (!name) throw new Error(m.billing_template_name_required());
 
   for (const key of ['primary_color', 'secondary_color']) {
     const colour = values[key];
     if (colour !== undefined && colour !== '' && !HEX_COLOR.test(String(colour))) {
-      throw new Error('Colours must be a six digit hex value, for example #3B82F6.');
+      throw new Error(m.templates_invalid_color());
     }
   }
 

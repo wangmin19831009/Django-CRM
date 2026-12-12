@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Time entries: the wiring behind /v2/timesheet and the ticket's time panel.
  * A project's time panel is in `projects.js` and builds its bodies here.
@@ -68,7 +69,7 @@ export async function stopTimer(
   { cookies }: { cookies: Cookies },
   entryId: string
 ): Promise<Schemas['TimeEntry']> {
-  if (!entryId) throw new Error('Which time entry? No entry id was given.');
+  if (!entryId) throw new Error(m.timesheet_which_time_entry_no_entry_id_was_given());
 
   return await apiRequest(`/time-entries/${entryId}/stop/`, { method: 'POST' }, { cookies });
 }
@@ -144,7 +145,7 @@ export async function listTicketTime(
   { cookies }: { cookies: Cookies },
   ticketId: string
 ): Promise<Schemas['TimeEntry'][]> {
-  if (!ticketId) throw new Error('Which ticket? No ticket id was given.');
+  if (!ticketId) throw new Error(m.timesheet_which_ticket_no_ticket_id_was_given());
 
   const entries: Schemas['TimeEntry'][] = await apiRequest(
     `/cases/${ticketId}/time-entries/`,
@@ -168,7 +169,7 @@ export async function startTicketTimer(
   { cookies }: { cookies: Cookies },
   ticketId: string
 ): Promise<Schemas['TimeEntry']> {
-  if (!ticketId) throw new Error('Which ticket? No ticket id was given.');
+  if (!ticketId) throw new Error(m.timesheet_which_ticket_no_ticket_id_was_given());
 
   return await apiRequest(
     `/cases/${ticketId}/time-entries/start/`,
@@ -209,7 +210,7 @@ export async function logTicketTime(
     currency?: string | null;
   }
 ): Promise<Schemas['TimeEntry']> {
-  if (!ticketId) throw new Error('Which ticket? No ticket id was given.');
+  if (!ticketId) throw new Error(m.timesheet_which_ticket_no_ticket_id_was_given());
 
   return await apiRequest(
     `/cases/${ticketId}/time-entries/`,
@@ -232,10 +233,12 @@ export function loggedEntryBody(entry: {
 }): FormBody<Schemas['TimeEntryCreateRequest']> {
   const minutes = Number(entry.minutes);
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_ENTRY_MINUTES) {
-    throw new Error(`Minutes must be a whole number between 1 and ${MAX_ENTRY_MINUTES}.`);
+    throw new Error(
+      m.timesheet_minutes_must_be_a_whole_number_between_1_and({ max: MAX_ENTRY_MINUTES })
+    );
   }
   const description = (entry.description ?? '').trim();
-  if (!description) throw new Error('Say what the time was spent on.');
+  if (!description) throw new Error(m.timesheet_say_what_the_time_was_spent_on());
 
   const ended = new Date();
   const started = new Date(ended.getTime() - minutes * 60000);
@@ -251,7 +254,8 @@ export function loggedEntryBody(entry: {
   // difference between an invoice line worth something and one worth 0.00.
   if (entry.hourlyRate !== null && entry.hourlyRate !== undefined && entry.hourlyRate !== '') {
     const rate = Number(entry.hourlyRate);
-    if (!Number.isFinite(rate) || rate < 0) throw new Error('The rate must be a positive number.');
+    if (!Number.isFinite(rate) || rate < 0)
+      throw new Error(m.timesheet_the_rate_must_be_a_positive_number());
     body.hourly_rate = rate.toFixed(2);
   }
   if (entry.currency) body.currency = entry.currency;
@@ -272,7 +276,7 @@ export async function setEntryBillable(
   entryId: string,
   billable: boolean
 ): Promise<Schemas['TimeEntry']> {
-  if (!entryId) throw new Error('Which time entry? No entry id was given.');
+  if (!entryId) throw new Error(m.timesheet_which_time_entry_no_entry_id_was_given());
 
   return await apiRequest(
     `/time-entries/${entryId}/`,
@@ -293,7 +297,7 @@ export async function deleteEntry(
   { cookies }: { cookies: Cookies },
   entryId: string
 ): Promise<null> {
-  if (!entryId) throw new Error('Which time entry? No entry id was given.');
+  if (!entryId) throw new Error(m.timesheet_which_time_entry_no_entry_id_was_given());
 
   return await apiRequest(`/time-entries/${entryId}/`, { method: 'DELETE' }, { cookies });
 }

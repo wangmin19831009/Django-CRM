@@ -11,10 +11,10 @@ import { checkId } from '#lib/server/v2/custom-objects.js';
 import { isPlanRefusal } from '#lib/server/v2/billing.js';
 import type { components } from '#lib/api-schema.js';
 
-export const RULE_GONE = 'That rule does not exist, or you do not have access to it.';
+export const ruleGone = () => m.settings_automation_rule_gone();
 // The hosted web app can run ahead of its API during a release, so an API
 // without these routes reads as "not offered", as custom objects do.
-export const NOT_AVAILABLE = 'Automation rules are not available here.';
+export const notAvailable = () => m.automation_automation_rules_are_not_available_here();
 
 /** Runs per page on a rule's history. */
 export const RUN_PAGE = 20;
@@ -32,7 +32,7 @@ export async function getCatalogue({
       { cookies }
     );
   } catch (err) {
-    if (apiStatus(err) === 404) error(404, NOT_AVAILABLE);
+    if (apiStatus(err) === 404) error(404, notAvailable());
     throw err;
   }
 }
@@ -52,7 +52,7 @@ export async function listRules({
     return { summary: resp?.summary ?? null, rules: resp?.results ?? [] };
   } catch (err) {
     if (apiStatus(err) === 403) return { forbidden: true };
-    if (apiStatus(err) === 404) error(404, NOT_AVAILABLE);
+    if (apiStatus(err) === 404) error(404, notAvailable());
     throw err;
   }
 }
@@ -66,7 +66,7 @@ export async function getRule({ cookies }: Event, id: string): Promise<Schemas['
       { cookies }
     );
   } catch (err) {
-    if (apiStatus(err) === 404) error(404, RULE_GONE);
+    if (apiStatus(err) === 404) error(404, ruleGone());
     throw err;
   }
 }

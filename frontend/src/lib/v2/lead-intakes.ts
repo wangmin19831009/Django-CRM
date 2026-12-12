@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Lead webhooks (`/api/leads/intakes/`) as the Lead capture pages read them.
  *
@@ -10,14 +11,34 @@ import { WEBFORM_LEAD_FIELDS } from '#lib/v2/webform-fields.js';
 
 /** `LeadIntake.preset` choices, in the order the create panel offers them. */
 export const INTAKE_PRESETS = [
-  { value: 'generic', label: 'Any tool that posts JSON or a form' },
-  { value: 'google_ads', label: 'Google Ads lead form' },
-  { value: 'tally', label: 'Tally' },
-  { value: 'gravity_forms', label: 'Gravity Forms' }
+  {
+    value: 'generic',
+    get label() {
+      return m.lead_capture_any_tool_that_posts_json_or_a_form();
+    }
+  },
+  {
+    value: 'google_ads',
+    get label() {
+      return m.lead_capture_google_ads_lead_form();
+    }
+  },
+  {
+    value: 'tally',
+    get label() {
+      return m.lead_capture_tally();
+    }
+  },
+  {
+    value: 'gravity_forms',
+    get label() {
+      return m.lead_capture_gravity_forms();
+    }
+  }
 ];
 
 export function presetLabel(preset: string | null | undefined) {
-  return INTAKE_PRESETS.find((p) => p.value === preset)?.label ?? 'Any tool';
+  return INTAKE_PRESETS.find((p) => p.value === preset)?.label ?? m.lead_capture_any_tool();
 }
 
 /** The source a new webhook starts with, by preset, when the org has it. */
@@ -93,23 +114,48 @@ export function cleanMapping(rows: unknown): { from: string; to: string }[] {
 type Tone = 'moss' | 'ink' | 'slate' | 'rust' | 'clay';
 
 const RESULTS = {
-  created: { label: 'Created', tone: 'moss' },
-  merged: { label: 'Merged', tone: 'ink' },
-  duplicate: { label: 'Duplicate', tone: 'slate' },
-  test: { label: 'Test', tone: 'slate' },
-  rejected: { label: 'Rejected', tone: 'rust' }
+  created: {
+    get label() {
+      return m.user_org_created();
+    },
+    tone: 'moss'
+  },
+  merged: {
+    get label() {
+      return m.lead_capture_merged();
+    },
+    tone: 'ink'
+  },
+  duplicate: {
+    get label() {
+      return m.enum_case_status_duplicate();
+    },
+    tone: 'slate'
+  },
+  test: {
+    get label() {
+      return m.lead_capture_test();
+    },
+    tone: 'slate'
+  },
+  rejected: {
+    get label() {
+      return m.enum_case_status_rejected();
+    },
+    tone: 'rust'
+  }
 } as Record<string, { label: string; tone: Tone }>;
 
 /** @param result a delivery's `result` */
 export function deliveryResult(result: string): { label: string; tone: Tone } {
-  return RESULTS[result] ?? { label: result || 'Unknown', tone: 'slate' };
+  return RESULTS[result] ?? { label: result || m.objects_record_unknown_person(), tone: 'slate' };
 }
 
 export function intakeState(intake: { is_active?: boolean; last_received_at?: string | null }): {
   label: string;
   tone: 'moss' | 'slate';
 } {
-  if (!intake?.is_active) return { label: 'Off', tone: 'slate' };
-  if (!intake.last_received_at) return { label: 'Waiting', tone: 'slate' };
-  return { label: 'Receiving', tone: 'moss' };
+  if (!intake?.is_active) return { label: m.user_profile_off(), tone: 'slate' };
+  if (!intake.last_received_at) return { label: m.enum_approval_state_pending(), tone: 'slate' };
+  return { label: m.lead_capture_receiving(), tone: 'moss' };
 }

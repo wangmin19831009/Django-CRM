@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Reaching an uploaded file, without handing the browser a `/media/` URL.
  *
@@ -54,7 +55,7 @@ export async function streamDownload(
   path: string
 ) {
   const accessToken = cookies.get('jwt_access');
-  if (!accessToken) return new Response('Unauthorized', { status: 401 });
+  if (!accessToken) return new Response(m.export_unauthorized(), { status: 401 });
 
   const upstream = await fetch(`${API_BASE_URL}${path}`, {
     method: 'GET',
@@ -63,9 +64,12 @@ export async function streamDownload(
   });
 
   if (!upstream.ok || !upstream.body) {
-    return new Response((await moduleOffDetail(upstream)) ?? 'Could not download that file.', {
-      status: upstream.status || 502
-    });
+    return new Response(
+      (await moduleOffDetail(upstream)) ?? m.files_could_not_download_that_file(),
+      {
+        status: upstream.status || 502
+      }
+    );
   }
 
   return new Response(upstream.body, {

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The ticket board: tickets grouped by status, or by the stages of a case
  * pipeline.
@@ -44,7 +45,7 @@ function toCard(row: Schemas['CaseKanbanCard']) {
   const breached = Boolean(row.is_sla_breached);
   return {
     id: row.id,
-    name: row.name || 'Untitled ticket',
+    name: row.name || m.tickets_untitled_ticket(),
     account: row.account_name ?? '',
     owner: owner?.user_details?.name || owner?.user_details?.email || '',
     priority: row.priority ?? '',

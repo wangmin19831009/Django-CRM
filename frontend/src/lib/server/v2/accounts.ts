@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Accounts: the third v2 module wired to the real API.
  *
@@ -320,7 +321,7 @@ export async function getAccount({ cookies }: { cookies: Cookies }, id: string) 
 }
 
 function profileName(profile: Schemas['Profile']) {
-  return profile?.user_details?.email || 'Unknown';
+  return profile?.user_details?.email || m.objects_record_unknown_person();
 }
 
 /** Scalar fields the account forms own. Everything else is server-derived. */
@@ -516,7 +517,7 @@ async function fetchDetail(
     // On the status, not on the wording. Django answers a missing record with
     // "No Account matches the given query.", no "404" in it anywhere.
     if (apiStatus(err) === 404) {
-      error(404, 'That account does not exist, or you do not have access to it.');
+      error(404, m.accounts_detail_not_found());
     }
     throw err;
   }

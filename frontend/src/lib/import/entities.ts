@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What `ImportFlow` needs to know about each importable record.
  *
@@ -24,8 +25,12 @@ export type ImportConfig = {
 
 export const IMPORT_ENTITIES = {
   contacts: {
-    singular: 'contact',
-    plural: 'contacts',
+    get singular() {
+      return m.import_contact_noun();
+    },
+    get plural() {
+      return m.import_contacts_noun();
+    },
     actionPath: '/contacts',
     listHref: '/contacts',
     templateHeaders: [
@@ -72,8 +77,12 @@ export const IMPORT_ENTITIES = {
     ]
   },
   leads: {
-    singular: 'lead',
-    plural: 'leads',
+    get singular() {
+      return m.import_lead_noun();
+    },
+    get plural() {
+      return m.import_leads_noun();
+    },
     actionPath: '/leads',
     listHref: '/leads',
     templateHeaders: [
@@ -146,8 +155,8 @@ export function objectImportTargets(def: ObjectDef): { name: string; label: stri
         (f) => f.is_active !== false && f.field_type !== 'link' && !RESERVED_KEYS.includes(f.key)
       )
       .map((f) => ({ name: f.key, label: f.label })),
-    { name: 'assigned_to', label: 'Assigned to' },
-    { name: 'tags', label: 'Tags' }
+    { name: 'assigned_to', label: m.fields_assigned_to() },
+    { name: 'tags', label: m.common_tags() }
   ];
 }
 
@@ -155,7 +164,9 @@ const EXAMPLE_BY_TYPE: Record<string, string> = {
   number: '3',
   date: '2026-12-31',
   checkbox: 'Yes',
-  textarea: 'A longer note'
+  get textarea() {
+    return m.import_a_longer_note();
+  }
 };
 
 /**
@@ -166,21 +177,23 @@ export function objectImportConfig(def: ObjectDef): ImportConfig {
   const fields = new Map((def.fields ?? []).map((f) => [f.key, f]));
   const targets = objectImportTargets(def);
   const example = (name: string) => {
-    if (name === 'name') return `Example ${def.label.toLowerCase()}`;
+    if (name === 'name') return m.import_example_record({ record: def.label.toLowerCase() });
     if (name === 'assigned_to') return 'agent@yourco.com';
     if (name === 'tags') return 'vip,featured';
     const field = fields.get(name);
     if (field?.field_type === 'dropdown' && Array.isArray(field.options) && field.options[0]) {
       return field.options[0].label;
     }
-    return EXAMPLE_BY_TYPE[field?.field_type ?? ''] ?? 'Example';
+    return EXAMPLE_BY_TYPE[field?.field_type ?? ''] ?? m.import_example();
   };
   return {
     singular: def.label.toLowerCase(),
     plural: def.label_plural.toLowerCase(),
     actionPath: `/objects/${def.key}`,
     listHref: `/objects/${def.key}`,
-    templateHeaders: targets.map((t) => t.label),
+    templateHeaders: targets.map((t) =>
+      t.name === 'assigned_to' ? 'Assigned to' : t.name === 'tags' ? 'Tags' : t.label
+    ),
     templateExample: targets.map((t) => example(t.name)),
     fileStem: def.key
   };

@@ -31,7 +31,7 @@ export function commentAction(
   return async ({ cookies, params, request }) => {
     const { comment, file } = readNote(await request.formData());
     if (!comment && !file) {
-      return fail(400, { noteError: 'Write a comment or attach a file first.' });
+      return fail(400, { noteError: m.work_tasks_comment_or_file_required() });
     }
     try {
       await post({ cookies }, params.id, comment, file);

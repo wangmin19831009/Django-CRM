@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { onDestroy } from 'svelte';
   import { deserialize } from '$app/forms';
   import { resolve } from '$app/paths';
@@ -78,8 +79,8 @@
 
   const DEBOUNCE_MS = 400;
   const SKIPPED_SHOWN = 50;
-  const TOO_LARGE = 'This file is too large to upload. Split it into smaller files.';
-  const OFFLINE = 'Could not reach BottleCRM. Check your connection and try again.';
+  const TOO_LARGE = m.import_file_too_large();
+  const OFFLINE = m.import_offline();
 
   let cfg: ImportConfig = $derived(config ?? IMPORT_ENTITIES[entity ?? 'leads']);
   let stem = $derived(cfg.fileStem ?? entity ?? 'leads');
@@ -161,7 +162,7 @@
         previewed = mapping === 'auto' ? mappingPayload(body.columns) : mapping;
         step = 'match';
       } else {
-        error = failureText(out, 'The preview did not go through. Try again.');
+        error = failureText(out, m.import_the_preview_did_not_go_through_try_again());
       }
     } catch {
       if (mine === seq && !destroyed) error = OFFLINE;
@@ -246,7 +247,7 @@
           summary: { total: skipped.length, valid: 0, skipped: skipped.length }
         };
       } else {
-        error = failureText(out, 'The import did not go through. Try again.');
+        error = failureText(out, m.import_the_import_did_not_go_through_try_again());
       }
     } catch {
       if (!destroyed) error = OFFLINE;
@@ -272,10 +273,6 @@
     );
     downloadCsv(`\uFEFF${csv}`, `${stem}-skipped-rows.csv`);
   }
-
-  function rows(n: number) {
-    return `${n} ${n === 1 ? 'row' : 'rows'}`;
-  }
 </script>
 
 <div class="v2-root flow">
@@ -299,12 +296,12 @@
     >
       {#if loading && file}
         <span class="v2-spin"></span>
-        <span class="drop-text"><b>Reading {file.name}</b></span>
+        <span class="drop-text"><b>{m.import_reading_file({ file: file.name })}</b></span>
       {:else}
         <Upload />
         <span class="drop-text">
-          <b>Choose a spreadsheet</b>
-          <span>or drop it here. .xlsx or .csv, up to 5 MB.</span>
+          <b>{m.import_choose_a_spreadsheet()}</b>
+          <span>{m.import_or_drop_it_here_xlsx_or_csv_up_to_5_mb()}</span>
         </span>
       {/if}
     </button>
@@ -321,27 +318,29 @@
       }}
     />
     <p class="v2-hint">
-      Any column names work. You'll check how they match before anything is imported.
+      {m.import_column_matching_hint()}
     </p>
     {#if error}
       <p class="v2-error" role="alert"><AlertCircle size={14} />{error}</p>
     {/if}
     <p class="v2-hint">
-      Starting from scratch?
-      <button type="button" class="link" onclick={downloadTemplate}>Download a template</button>
+      {m.import_starting_from_scratch()}
+      <button type="button" class="link" onclick={downloadTemplate}
+        >{m.import_download_a_template()}</button
+      >
     </p>
   {:else if step === 'match' && preview && file}
     <div class="file">
       <FileSpreadsheet />
       <span class="file-name">{file.name}</span>
       <button type="button" class="v2-btn v2-btn-quiet" disabled={committing} onclick={startOver}>
-        Choose another file
+        {m.import_choose_another_file()}
       </button>
     </div>
 
     {#if !hasAnyMatch(columns)}
       <p class="note" role="status">
-        We couldn't match any columns. Make sure the first row of your sheet holds the column names.
+        {m.import_no_matched_columns()}
       </p>
     {/if}
 
@@ -349,30 +348,30 @@
       <table class="v2-table">
         <thead>
           <tr>
-            <th>Column in your file</th>
-            <th>Sample values</th>
-            <th>Import as</th>
+            <th>{m.import_column_in_your_file()}</th>
+            <th>{m.import_sample_values()}</th>
+            <th>{m.import_import_as()}</th>
           </tr>
         </thead>
         <tbody>
           {#each shown as c (c.index)}
-            {@const name = c.header || `Column ${c.index + 1}`}
+            {@const name = c.header || m.import_column_number({ number: c.index + 1 })}
             <tr>
               <td class="col-name">{name}</td>
               <td class="col-samples">
                 {#if c.samples.length}{c.samples.join(' · ')}{:else}<span class="v2-muted"
-                    >No values</span
+                    >{m.import_no_values()}</span
                   >{/if}
               </td>
               <td class="col-pick">
                 <select
                   class="v2-input"
                   disabled={committing}
-                  aria-label="Import {name} as"
+                  aria-label={m.import_column_label({ name })}
                   value={c.field ?? ''}
                   onchange={(e) => change(c.index, e.currentTarget.value)}
                 >
-                  <option value="">Don't import</option>
+                  <option value="">{m.import_dont_import()}</option>
                   {#each preview.fields as f (f.name)}
                     <option value={f.name}>{f.label}</option>
                   {/each}
@@ -386,15 +385,15 @@
     {#if hiddenCount > 0 || showEmpty}
       <button type="button" class="link" onclick={() => (showEmpty = !showEmpty)}>
         {showEmpty
-          ? 'Hide the empty columns'
-          : `Show ${hiddenCount} empty column${hiddenCount === 1 ? '' : 's'}`}
+          ? m.import_hide_the_empty_columns()
+          : m.import_show_empty_columns({ count: hiddenCount })}
       </button>
     {/if}
 
     <div class="report">
       <!-- After a failed preview nothing is updating until "Try again". -->
       {#if loading || (stale && !error)}
-        <p class="v2-hint busy"><span class="v2-spin"></span>Updating the preview</p>
+        <p class="v2-hint busy"><span class="v2-spin"></span>{m.import_updating_the_preview()}</p>
       {/if}
       {#each droppedLines(preview.dropped, preview.fields) as line (line)}
         <p class="v2-hint">{line}</p>
@@ -402,12 +401,15 @@
       {#if preview.skipped.length}
         <ul class="skipped">
           {#each preview.skipped.slice(0, SKIPPED_SHOWN) as s (s.row)}
-            <li><span class="v2-num">Row {s.row}</span> {s.message}</li>
+            <li>
+              <span class="v2-num">{m.import_row_number({ number: s.row })}</span>
+              {s.message}
+            </li>
           {/each}
         </ul>
         {#if preview.skipped.length > SKIPPED_SHOWN}
           <p class="v2-hint">
-            {rows(preview.skipped.length - SKIPPED_SHOWN)} more are in the download.
+            {m.import_more_skipped({ count: preview.skipped.length - SKIPPED_SHOWN })}
           </p>
         {/if}
         <div>
@@ -416,17 +418,16 @@
             class="v2-btn"
             onclick={() => downloadSkipped((preview as Preview).skipped)}
           >
-            <Download />Download skipped rows
+            <Download />{m.import_download_skipped_rows()}
           </button>
         </div>
       {/if}
       {#if suggestLeads(entity ?? '', preview.skipped)}
         <p class="note">
-          Some rows were skipped for a missing first or last name. A lead needs only one of the two,
-          so this file could go in as leads instead.
+          {m.import_suggest_leads()}
           {#if onUseLeads}
             <button type="button" class="v2-btn" disabled={committing} onclick={useLeads}>
-              Import as leads instead
+              {m.import_import_as_leads_instead()}
             </button>
           {/if}
         </p>
@@ -439,7 +440,7 @@
         <AlertCircle size={14} />{error}
         {#if stale && !loading}
           <button type="button" class="link" onclick={() => runPreview(mappingPayload(columns))}
-            >Try again</button
+            >{m.common_try_again()}</button
           >
         {/if}
       </p>
@@ -448,15 +449,17 @@
     <div class="actions">
       <button type="button" class="v2-btn v2-btn-primary" disabled={!canImport} onclick={commit}>
         {#if committing}<span class="v2-spin"></span>{/if}
-        Import {preview.summary.valid}
-        {preview.summary.valid === 1 ? nouns.singular : nouns.plural}
+        {m.import_commit_records({
+          count: preview.summary.valid,
+          records: preview.summary.valid === 1 ? nouns.singular : nouns.plural
+        })}
       </button>
     </div>
   {:else if step === 'done' && result}
     <p class="v2-auth-note v2-auth-note-ok" role="status">
       <CheckCircle2 />
       <span>
-        Imported <b>{result.created}</b>
+        {m.import_imported()} <b>{result.created}</b>
         {result.created === 1 ? nouns.singular : nouns.plural}.
       </span>
     </p>
@@ -465,10 +468,10 @@
     {/each}
     {#if result.skipped?.length}
       {@const skipped = result.skipped}
-      <p class="v2-hint">{rows(skipped.length)} skipped.</p>
+      <p class="v2-hint">{m.import_skipped_count({ count: skipped.length })}</p>
       <div>
         <button type="button" class="v2-btn" onclick={() => downloadSkipped(skipped)}>
-          <Download />Download skipped rows
+          <Download />{m.import_download_skipped_rows()}
         </button>
       </div>
     {/if}

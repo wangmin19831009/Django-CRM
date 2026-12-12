@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Approval rules: the wiring behind `/settings/ticket-approvals`.
  *
@@ -107,7 +108,7 @@ export async function createApprovalRule(
   values: RuleValues
 ): Promise<Schemas['ApprovalRule']> {
   const body = buildBody(CREATE_FIELDS, values);
-  if (!body.name) throw new Error('A rule needs a name.');
+  if (!body.name) throw new Error(m.routing_a_rule_needs_a_name());
   body.trigger_event = TRIGGER_EVENT;
   return await apiRequest('/cases/approval-rules/', { method: 'POST', body }, { cookies });
 }
@@ -117,7 +118,7 @@ export async function updateApprovalRule(
   id: string,
   values: RuleValues
 ): Promise<Schemas['ApprovalRule']> {
-  if (!id) throw new Error('Which rule? No rule id was given.');
+  if (!id) throw new Error(m.routing_which_rule_no_rule_id_was_given());
   const body = buildBody(UPDATE_FIELDS, values);
   return await apiRequest(`/cases/approval-rules/${id}/`, { method: 'PUT', body }, { cookies });
 }
@@ -162,7 +163,7 @@ export async function deleteApprovalRule(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<{ turned_off: boolean }> {
-  if (!id) throw new Error('Which rule? No rule id was given.');
+  if (!id) throw new Error(m.routing_which_rule_no_rule_id_was_given());
   const resp: Schemas['ApprovalRuleDeactivatedResponse'] | null = await apiRequest(
     `/cases/approval-rules/${id}/`,
     { method: 'DELETE' },

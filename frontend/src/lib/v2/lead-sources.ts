@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The org's lead sources as pickers, filters and labels read them.
  *
@@ -11,15 +12,25 @@
  * exactly as that API validates them. `compaign` is its stored spelling;
  * the new API migrates it to `campaign`, and only the new API has the list.
  */
-export const LEGACY_LEAD_SOURCES = [
-  ['call', 'Call'],
-  ['email', 'Email'],
-  ['existing customer', 'Existing customer'],
-  ['partner', 'Partner'],
-  ['public relations', 'Public relations'],
-  ['compaign', 'Campaign'],
-  ['other', 'Other']
-].map(([key, label], order) => ({ id: null, key, label, is_active: true, order }));
+const LEGACY_SOURCE_LABELS = [
+  ['call', m.activity_kind_call],
+  ['email', m.merge_field_email],
+  ['existing customer', m.crm_pipeline_existing_customer],
+  ['partner', m.lead_sources_partner],
+  ['public relations', m.lead_sources_public_relations],
+  ['compaign', m.lead_sources_campaign],
+  ['other', m.support_other]
+] as const;
+
+export const LEGACY_LEAD_SOURCES = LEGACY_SOURCE_LABELS.map(([key, label], order) => ({
+  id: null,
+  key,
+  get label() {
+    return label();
+  },
+  is_active: true,
+  order
+}));
 
 export type LeadSource = {
   id: string | null;
@@ -55,7 +66,7 @@ export function sourceOptions(
     const stored = list.find((s) => s.key === current);
     options.unshift({
       key: current,
-      label: `${stored?.label ?? current} (retired)`,
+      label: m.lead_sources_retired({ source: stored?.label ?? current }),
       retired: true
     });
   }
@@ -71,7 +82,7 @@ export function sourceFilterOptions(
 ): { id: string; name: string }[] {
   return (sources ?? []).map((s) => ({
     id: s.key,
-    name: s.is_active === false ? `${s.label} (retired)` : s.label
+    name: s.is_active === false ? m.lead_sources_retired({ source: s.label }) : s.label
   }));
 }
 

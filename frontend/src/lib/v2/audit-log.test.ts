@@ -38,7 +38,7 @@ describe('auditDetail', () => {
       })
     ).toBe('ORG_SWITCH on org:1');
     expect(auditDetail({ event_type: 'SAMPLE_DATA_CLEARED', details: { deleted_count: 0 } })).toBe(
-      '0 sample leads removed'
+      'Sample leads removed: 0'
     );
   });
 

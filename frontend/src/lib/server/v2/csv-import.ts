@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Form-action half of the spreadsheet importers (contacts, tickets and leads).
  *
@@ -49,7 +50,7 @@ export async function forwardCsvImport<
   const form = await request.formData();
   const file = form.get('file');
   if (!(file instanceof File) || file.size === 0) {
-    return fail(400, { importError: 'Choose a file.' });
+    return fail(400, { importError: m.import_choose_a_file() });
   }
   const body = new FormData();
   body.set('file', file, file.name || 'upload.csv');
@@ -72,11 +73,11 @@ export async function forwardCsvImport<
       importError:
         status === 403
           ? path.startsWith('/objects/')
-            ? String(data.detail || data.message || 'You cannot import these records.')
-            : 'Importing needs an admin, or a member with sales access.'
+            ? String(data.detail || data.message || m.import_you_cannot_import_these_records())
+            : m.import_importing_needs_an_admin_or_a_member_with_sales_access()
           : status === 429
-            ? 'Too many tries in a minute. Wait a moment, then try again.'
-            : String(data.message || data.header_error || 'Import failed'),
+            ? m.import_too_many_tries_in_a_minute_wait_a_moment_then_try_again()
+            : String(data.message || data.header_error || m.import_import_failed()),
       importErrors: (Array.isArray(data.errors) ? data.errors : []) as RowError[],
       // A mapped commit with nothing importable answers 400 with the rows it
       // skipped, so the client can still say why.

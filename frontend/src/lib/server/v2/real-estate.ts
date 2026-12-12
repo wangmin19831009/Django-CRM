@@ -57,7 +57,7 @@ export async function loadMatches(
     const plural = String(answer.object?.label_plural ?? '').toLowerCase();
     return {
       state: 'ok',
-      heading: plural ? `Matching ${plural}` : 'Matches',
+      heading: plural ? m.real_estate_matching({ records: plural }) : m.objects_record_matches(),
       objectKey: String(answer.object?.key ?? ''),
       rows: asRows(answer.matches),
       dismissedCount: Number.isInteger(answer.dismissed_count) ? answer.dismissed_count : 0,

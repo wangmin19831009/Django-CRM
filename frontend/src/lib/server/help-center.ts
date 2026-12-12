@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Server-side calls to `/api/public/help/`, an org's public help center.
  *
@@ -38,7 +39,7 @@ const SITEMAP_MAX_PAGES = 50;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const notFound = () => error(404, 'Not found');
+const notFound = () => error(404, m.duplicates_missing());
 
 /**
  * The slug a request should be served under, or a 404/redirect.
@@ -67,7 +68,8 @@ async function call<T = unknown>(
     headers: { Accept: 'application/json', ...relayHeaders(event) }
   });
   if (response.status === 404) throw notFound();
-  if (response.status === 429) throw error(429, 'Too many requests. Try again shortly.');
+  if (response.status === 429)
+    throw error(429, m.help_center_too_many_requests_try_again_shortly());
   if (!response.ok) throw new Error(`help center request failed with ${response.status}`);
   return (await response.json()) as T;
 }

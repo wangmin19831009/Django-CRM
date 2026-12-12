@@ -151,10 +151,10 @@ export function interactionBody(
   { timeZone = 'UTC', now = new Date() }: { timeZone?: string; now?: Date } = {}
 ) {
   if (!isHome(home) || typeof id !== 'string' || !UUID.test(id)) {
-    throw new Error('That record does not exist.');
+    throw new Error(m.interactions_that_record_does_not_exist());
   }
   const kind = String(values.kind ?? '');
-  if (!LOGGABLE_KINDS.includes(kind)) throw new Error('Choose what you are logging.');
+  if (!LOGGABLE_KINDS.includes(kind)) throw new Error(m.interactions_choose_what_you_are_logging());
 
   const body: FormBody<Schemas['InteractionWriteRequest']> = {
     kind,
@@ -165,34 +165,38 @@ export function interactionBody(
 
   const outcome = String(values.outcome ?? '');
   if (kind === 'call' && outcome) {
-    if (!CALL_OUTCOMES.includes(outcome)) throw new Error('Choose how the call went.');
+    if (!CALL_OUTCOMES.includes(outcome))
+      throw new Error(m.interactions_choose_how_the_call_went());
     body.outcome = outcome;
   }
 
   const minutes = String(values.duration_minutes ?? '').trim();
   if (minutes && (kind === 'call' || kind === 'meeting')) {
     const n = Number(minutes);
-    if (!Number.isInteger(n) || n < 0) throw new Error('Duration is a whole number of minutes.');
+    if (!Number.isInteger(n) || n < 0)
+      throw new Error(m.interactions_duration_is_a_whole_number_of_minutes());
     body.duration_seconds = n * 60;
     body.duration_estimated = false;
   }
 
   const subject = String(values.subject ?? '').trim();
   if (subject && (kind === 'email' || kind === 'meeting')) {
-    if (subject.length > 200) throw new Error('The subject is longer than 200 characters.');
+    if (subject.length > 200)
+      throw new Error(m.interactions_the_subject_is_longer_than_200_characters());
     body.subject = subject;
   }
 
   const note = String(values.body ?? '').trim();
-  if (note.length > 10000) throw new Error('The note is longer than 10,000 characters.');
+  if (note.length > 10000)
+    throw new Error(m.interactions_the_note_is_longer_than_10_000_characters());
   if (note) body.body = note;
 
   const when = String(values.occurred_at ?? '').trim();
   if (when) {
     const iso = wallTimeToIso(when, timeZone);
-    if (!iso) throw new Error('That date and time could not be read.');
+    if (!iso) throw new Error(m.interactions_that_date_and_time_could_not_be_read());
     if (new Date(iso).getTime() > now.getTime() + FUTURE_SLACK_MS) {
-      throw new Error('That time is in the future.');
+      throw new Error(m.interactions_that_time_is_in_the_future());
     }
     body.occurred_at = iso;
   }
@@ -208,7 +212,7 @@ export async function logInteraction(
 
 export async function deleteInteraction({ cookies }: Event, id: string) {
   if (typeof id !== 'string' || !UUID.test(id)) {
-    throw Object.assign(new Error('That activity does not exist.'), { status: 404 });
+    throw Object.assign(new Error(m.interactions_that_activity_does_not_exist()), { status: 404 });
   }
   return await apiRequest(`/interactions/${id}/`, { method: 'DELETE' }, { cookies });
 }

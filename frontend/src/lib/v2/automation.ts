@@ -443,30 +443,38 @@ export function triggerSentence(
   catalogue: Catalogue | null | undefined
 ) {
   const trigger = asObject(rule?.trigger) ?? {};
-  if (trigger.event === 'created') return 'Created';
-  if (!trigger.field) return 'Updated';
+  if (trigger.event === 'created') return m.user_org_created();
+  if (!trigger.field) return m.crm_contacts_updated();
   const field =
     typeof trigger.field === 'string'
       ? fieldOf(objectOf(catalogue, rule?.object_key ?? ''), trigger.field)
       : null;
-  if (!field) return 'A field that is no longer available changes';
-  const base = `${field.label} changes`;
+  if (!field) return m.automation_a_field_that_is_no_longer_available_changes();
+  const base = m.automation_field_changes({ field: field.label });
   const to = trigger.to;
   if (to === undefined || to === null) return base;
   if (field.type === 'boolean')
-    return `${base} to ${to === true || to === 'true' ? m.common_yes() : m.common_no()}`;
+    return m.automation_field_changes_to({
+      field: field.label,
+      value: to === true || to === 'true' ? m.common_yes() : m.common_no()
+    });
   if (field.type === 'choice') {
     const option = field.choices.find((c) => c.value === String(to));
-    return `${base} to ${option ? option.label : String(to)}`;
+    return m.automation_field_changes_to({
+      field: field.label,
+      value: option ? option.label : String(to)
+    });
   }
-  return `${base} to ${String(to)}`;
+  return m.automation_field_changes_to({ field: field.label, value: String(to) });
 }
 
 export function runsLabel(row: { runs_7d?: number; failures_7d?: number }) {
   const runs = row?.runs_7d ?? 0;
-  if (!runs) return 'No runs';
-  const text = `${runs} ${runs === 1 ? 'run' : 'runs'}`;
-  return row.failures_7d ? `${text}, ${row.failures_7d} failed` : text;
+  if (!runs) return m.automation_no_runs();
+  const text = m.automation_run_count({ count: runs });
+  return row.failures_7d
+    ? m.automation_run_count_with_failures({ count: runs, failed: row.failures_7d })
+    : text;
 }
 
 /** Names for a rule's object when the catalogue no longer lists it. */
@@ -537,7 +545,14 @@ export function statusNote(
   rule: { status?: string; status_text?: string } | null | undefined
 ): string | null {
   if (!rule?.status_text || rule.status === 'paused') return null;
-  const label = STATUS[rule.status ?? '']?.label;
+  // The API sends status_text in English; only its stock label is redundant.
+  const defaultLabels: Record<string, () => string> = {
+    on: () => m.automation_status_on({}, { locale: 'en' }),
+    off: () => m.automation_status_off({}, { locale: 'en' }),
+    over_limit: () => m.automation_status_not_running({}, { locale: 'en' }),
+    needs_attention: () => m.automation_status_needs_attention({}, { locale: 'en' })
+  };
+  const label = defaultLabels[rule.status ?? '']?.();
   return rule.status_text === (label ?? rule.status) ? null : rule.status_text;
 }
 
@@ -547,7 +562,10 @@ export function runNotes(
 ): { reason: string | null; by: string | null } {
   const reason = typeof run?.reason === 'string' && run.reason ? run.reason : null;
   const rule = run?.triggered_by?.rule_name;
-  return { reason, by: typeof rule === 'string' && rule ? `Set off by "${rule}"` : null };
+  return {
+    reason,
+    by: typeof rule === 'string' && rule ? m.automation_run_triggered_by({ rule }) : null
+  };
 }
 
 export { recordHref as recordRoute } from '#lib/v2/custom-objects.js';
@@ -886,10 +904,11 @@ export function hubValue(
 ): { value: string | null; warn: boolean } {
   if (!summary) return { value: null, warn: false };
   const rules = summary.active
-    ? `${summary.active} active ${summary.active === 1 ? 'rule' : 'rules'}`
-    : 'No active rules';
+    ? m.automation_active_rule_count({ count: summary.active })
+    : m.automation_no_active_rules();
   return {
-    value: summary.failing > 0 ? `${rules}, ${summary.failing} failing` : rules,
+    value:
+      summary.failing > 0 ? m.automation_failing_rules({ rules, count: summary.failing }) : rules,
     warn: Boolean(summary.attention)
   };
 }
@@ -913,20 +932,26 @@ export function notificationText(
   switch (n.verb) {
     case 'automation.message':
       if (!str(d.message) || !str(d.rule)) return null;
-      return { text: d.message, source: `From the rule "${d.rule}"` };
+      return { text: d.message, source: m.automation_notification_source({ rule: d.rule }) };
     case 'automation.failed':
       if (!str(d.rule) || !str(d.reason)) return null;
-      return { text: `The rule "${d.rule}" failed: ${d.reason}`, source: null };
+      return {
+        text: m.automation_notification_failure({ rule: d.rule, reason: d.reason }),
+        source: null
+      };
     case 'automation.paused':
       if (!str(d.reason) || !Array.isArray(d.rules) || !d.rules.every(str)) return null;
-      return { text: `${d.reason} Paused: ${d.rules.join(', ')}.`, source: null };
+      return {
+        text: m.automation_notification_paused({ reason: d.reason, rules: d.rules.join(', ') }),
+        source: null
+      };
     case 'automation.limit': {
       if (!str(d.window_start)) return null;
       const from = runTime(d.window_start, timeZone).replace(/^(Today|Yesterday) /, (w) =>
         w.toLowerCase()
       );
       return {
-        text: `Automation reached its limit of 1,000 runs in the hour from ${from}. The rest of that hour's runs were skipped.`,
+        text: m.automation_notification_limit({ from }),
         source: null
       };
     }
@@ -953,7 +978,5 @@ export function actorName(
     | null
     | undefined
 ): string {
-  return n?.actor?.name || n?.actor?.user_details?.email || 'Someone';
+  return n?.actor?.name || n?.actor?.user_details?.email || m.common_someone();
 }
-
-export const AUTOMATION_FALLBACK = 'An automation rule sent a notification.';

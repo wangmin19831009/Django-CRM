@@ -17,7 +17,7 @@ import {
 import { readableError } from '#lib/server/v2/form-errors.js';
 import { apiStatus } from '#lib/api-errors.js';
 
-const REFUSED = 'No such record, or you cannot open it.';
+const refused = () => m.related_no_such_record_or_you_cannot_open_it();
 
 /**
  * @param to A built-in registry key, or `obj:<object key>`.
@@ -63,10 +63,10 @@ function writer(
   return async (event: RequestEvent) => {
     const form = await event.request.formData();
     if (needsRecord && !form.get('record')?.toString()) {
-      return fail(400, { related: { error: 'Choose a record to add.' } });
+      return fail(400, { related: { error: m.related_choose_a_record_to_add() } });
     }
     const link = readLink(form);
-    if (!link) return fail(400, { related: { error: REFUSED } });
+    if (!link) return fail(400, { related: { error: refused() } });
     try {
       await call(event, {
         to: typeof to === 'function' ? to(event) : to,

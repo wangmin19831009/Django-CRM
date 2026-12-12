@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The data layer behind `/help`.
  *
@@ -19,11 +20,36 @@ type SupportTicket = Enterprise['SupportTicketList'] &
   Partial<Pick<Enterprise['SupportTicketDetail'], 'assigned' | 'first_response_at' | 'messages'>>;
 
 export const SUPPORT_CATEGORIES = [
-  { value: 'technical', label: 'Technical issue' },
-  { value: 'billing', label: 'Billing' },
-  { value: 'account', label: 'Account access' },
-  { value: 'feature_request', label: 'Feature request' },
-  { value: 'other', label: 'Other' }
+  {
+    value: 'technical',
+    get label() {
+      return m.support_technical_issue();
+    }
+  },
+  {
+    value: 'billing',
+    get label() {
+      return m.projects_billing();
+    }
+  },
+  {
+    value: 'account',
+    get label() {
+      return m.support_account_access();
+    }
+  },
+  {
+    value: 'feature_request',
+    get label() {
+      return m.support_feature_request();
+    }
+  },
+  {
+    value: 'other',
+    get label() {
+      return m.support_other();
+    }
+  }
 ];
 
 function toMessage(message: SupportMessage, ticketId: string) {
@@ -98,7 +124,7 @@ export async function loadHelpPage({ cookies }: { cookies: Cookies }) {
 }
 
 export async function getSupportTicket({ cookies }: { cookies: Cookies }, id: string) {
-  if (!id) throw new Error('A support ticket id is required.');
+  if (!id) throw new Error(m.support_a_support_ticket_id_is_required());
   try {
     const ticket: SupportTicket = await apiRequest(
       `/support/${encodeURIComponent(id)}/`,
@@ -112,7 +138,7 @@ export async function getSupportTicket({ cookies }: { cookies: Cookies }, id: st
     // deliberate: a 403 here would confirm the id is real. Without this the
     // page answered 500, which every other v2 detail page already avoids.
     if (apiStatus(err) === 404) {
-      error(404, 'That request does not exist, or somebody else opened it.');
+      error(404, m.support_detail_not_found());
     }
     throw err;
   }
@@ -145,7 +171,7 @@ export async function replyToSupportTicket(
   id: string,
   values: { body: string; attachment?: File | null }
 ) {
-  if (!id) throw new Error('A support ticket id is required.');
+  if (!id) throw new Error(m.support_a_support_ticket_id_is_required());
   const body = new FormData();
   body.set('body', values.body.trim());
   if (values.attachment?.size) body.set('attachment', values.attachment);

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Global search for the ⌘K palette, the wiring behind /api/search.
  *
@@ -19,14 +20,14 @@ export type SearchHit = { kind: string; id: string; title: string; meta: string;
 
 /** Backend `type` → palette group label + detail route. */
 const MAP = {
-  lead: { kind: 'Leads', href: (id: string) => `/leads/${id}` },
-  deal: { kind: 'Deals', href: (id: string) => `/pipeline/${id}` },
-  account: { kind: 'Accounts', href: (id: string) => `/accounts/${id}` },
-  contact: { kind: 'Contacts', href: (id: string) => `/contacts/${id}` },
-  ticket: { kind: 'Tickets', href: (id: string) => `/tickets/${id}` },
-  invoice: { kind: 'Invoices', href: (id: string) => `/invoices/${id}` },
+  lead: { kind: m.nav_leads, href: (id: string) => `/leads/${id}` },
+  deal: { kind: m.nav_deals, href: (id: string) => `/pipeline/${id}` },
+  account: { kind: m.nav_accounts, href: (id: string) => `/accounts/${id}` },
+  contact: { kind: m.nav_contacts, href: (id: string) => `/contacts/${id}` },
+  ticket: { kind: m.nav_tickets, href: (id: string) => `/tickets/${id}` },
+  invoice: { kind: m.nav_invoices, href: (id: string) => `/invoices/${id}` },
   solution: {
-    kind: 'Knowledge base',
+    kind: m.nav_knowledge_base,
     href: (id: string) => `/solutions/${id}`
   }
 };
@@ -36,7 +37,7 @@ export function paletteHit(r: SearchHitWithGroup): SearchHit | null {
   const builtIn = Object.hasOwn(MAP, r.type) ? MAP[r.type as keyof typeof MAP] : null;
   const href = builtIn ? builtIn.href(r.id) : recordHref(r.type, r.id);
   if (!href) return null;
-  const kind = r.group || builtIn?.kind || (r.type.startsWith('obj:') ? 'Records' : '');
+  const kind = r.group || builtIn?.kind() || (r.type.startsWith('obj:') ? m.search_records() : '');
   return { kind, id: r.id, title: r.title, meta: r.subtitle || '', href };
 }
 

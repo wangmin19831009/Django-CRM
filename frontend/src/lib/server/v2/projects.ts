@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Projects (`/api/projects/`): the list, the record, its time, and billing it.
  *
@@ -44,7 +45,7 @@ function intOrNull(value: unknown) {
  */
 export function toPerson(profile: Schemas['Profile'] | null | undefined) {
   const user = profile?.user_details;
-  return { id: profile?.id ?? '', name: user?.name || user?.email || 'Someone' };
+  return { id: profile?.id ?? '', name: user?.name || user?.email || m.common_someone() };
 }
 
 function toBurn(burn: Partial<Schemas['ProjectBurn']> | null | undefined) {
@@ -77,7 +78,7 @@ function toRow(p: Schemas['ProjectList']) {
   return {
     id: p.id,
     name: p.name ?? '',
-    account: { id: p.account?.id ?? null, name: p.account?.name ?? 'No account' },
+    account: { id: p.account?.id ?? null, name: p.account?.name ?? m.crm_contacts_no_account() },
     deal: p.deal?.id ? { id: p.deal.id, name: p.deal.name ?? '' } : null,
     status: p.status ?? 'active',
     billing_type: p.billing_type ?? 'time_and_materials',
@@ -120,7 +121,7 @@ export function toFiles(attachments: Schemas['Attachments'][] | undefined) {
   return (attachments ?? [])
     .map((a) => ({
       id: String(a.id),
-      name: a.file_name || 'Attachment',
+      name: a.file_name || m.contacts_attachment(),
       at: a.created_at ?? null,
       href: attachmentHref(a.id)
     }))
@@ -219,7 +220,7 @@ export async function getProject({ cookies }: { cookies: Cookies }, id: string) 
   } catch (err) {
     rethrowModuleOff(err);
     if (apiStatus(err) === 404) {
-      error(404, 'That project does not exist, or you do not have access to it.');
+      error(404, m.projects_detail_not_found());
     }
     throw err;
   }

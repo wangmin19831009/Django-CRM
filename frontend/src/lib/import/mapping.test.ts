@@ -169,7 +169,7 @@ describe('summaryLine', () => {
 
   it('counts the skipped rows beside the imported ones', () => {
     expect(summaryLine(CONTACT, preview(3, [skip(4, 'last_name', 'row')]))).toBe(
-      '3 contacts will be imported, and 1 row will be skipped.'
+      '3 contacts will be imported. Rows skipped: 1.'
     );
   });
 
@@ -179,7 +179,7 @@ describe('summaryLine', () => {
         CONTACT,
         preview(2, [skip(3, 'email', 'duplicate'), skip(4, 'email', 'duplicate')])
       )
-    ).toBe('2 contacts will be imported, and 2 duplicate rows will be skipped.');
+    ).toBe('2 contacts will be imported. Duplicate rows skipped: 2.');
   });
 
   it('says so when the file has no rows', () => {

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Leads: the first v2 module wired to the real API.
  *
@@ -172,7 +173,7 @@ export async function getResponseTimes({ cookies }: { cookies: Cookies }, days: 
     );
   } catch (err) {
     rethrowModuleOff(err);
-    if (apiStatus(err) === 404) error(404, 'Response times are not available here.');
+    if (apiStatus(err) === 404) error(404, m.leads_response_times_are_not_available_here());
     throw err;
   }
   const int = (n: number | null | undefined) =>
@@ -181,7 +182,7 @@ export async function getResponseTimes({ cookies }: { cookies: Cookies }, days: 
     since: typeof resp?.since === 'string' ? resp.since : null,
     rows: (Array.isArray(resp?.rows) ? resp.rows : []).map((r) => ({
       profile: typeof r?.profile === 'string' ? r.profile : '',
-      name: typeof r?.name === 'string' && r.name ? r.name : 'Unknown',
+      name: typeof r?.name === 'string' && r.name ? r.name : m.objects_record_unknown_person(),
       answered: int(r?.answered),
       median_seconds:
         typeof r?.median_seconds === 'number' && Number.isFinite(r.median_seconds)
@@ -209,7 +210,7 @@ export async function getOutcomes({ cookies }: { cookies: Cookies }, days: numbe
     );
   } catch (err) {
     rethrowModuleOff(err);
-    if (apiStatus(err) === 404) error(404, 'Outcomes are not available here.');
+    if (apiStatus(err) === 404) error(404, m.leads_outcomes_are_not_available_here());
     throw err;
   }
   const int = (n: number | null | undefined) =>
@@ -228,7 +229,7 @@ export async function getOutcomes({ cookies }: { cookies: Cookies }, days: numbe
     measured_since: typeof resp?.measured_since === 'string' ? resp.measured_since : null,
     rows: (Array.isArray(resp?.rows) ? resp.rows : []).map((r) => ({
       profile: typeof r?.profile === 'string' ? r.profile : '',
-      name: typeof r?.name === 'string' && r.name ? r.name : 'Unknown',
+      name: typeof r?.name === 'string' && r.name ? r.name : m.objects_record_unknown_person(),
       ...figures(r)
     })),
     totals: resp?.totals ? figures(resp.totals) : null
@@ -330,7 +331,7 @@ function buildActivity(response: Schemas['LeadDetailResponse']) {
       type: 'file',
       at: a.created_at,
       by: null,
-      body: a.file_name || 'Attachment',
+      body: a.file_name || m.contacts_attachment(),
       href: attachmentHref(a.id)
     });
   }
@@ -340,7 +341,7 @@ function buildActivity(response: Schemas['LeadDetailResponse']) {
     type: 'status',
     at: response.lead_obj.created_at,
     by: response.lead_obj.created_by?.email ?? null,
-    body: 'Lead created'
+    body: m.settings_web_forms_accepted_lead()
   });
 
   return events.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
@@ -396,7 +397,7 @@ async function listOwners(cookies: Cookies) {
     );
     return (response.profiles ?? []).map((p) => ({
       id: p.id,
-      name: p.user_details?.email || 'Unknown'
+      name: p.user_details?.email || m.objects_record_unknown_person()
     }));
   } catch {
     return [];
@@ -541,7 +542,7 @@ async function fetchDetail(cookies: Cookies, id: string): Promise<Schemas['LeadD
     // and Django's message for a missing lead is "No Lead matches the given
     // query.", so opening a deleted lead answered 500. See `api-helpers.js`.
     if (apiStatus(err) === 404) {
-      error(404, 'That lead does not exist, or you do not have access to it.');
+      error(404, m.leads_detail_not_found());
     }
     throw err;
   }
@@ -639,7 +640,7 @@ export async function convertLead(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['LeadPatchResponse']> {
-  if (!id) throw new Error('A lead id is required to convert.');
+  if (!id) throw new Error(m.leads_a_lead_id_is_required_to_convert());
   return await apiRequest(
     `/leads/${id}/`,
     {

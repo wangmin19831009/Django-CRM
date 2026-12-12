@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Per-org custom fields on the built-in records, for every target the API
  * extends (`Lead`, `Contact`, `Account`, `Opportunity`, `Case`, `Task`,
@@ -100,8 +101,7 @@ export function fieldsForEdit(
   return pairForEdit(sortDefinitions(response?.custom_field_definitions ?? []), asRecord(values));
 }
 
-export const FIELDS_UNREADABLE =
-  'The custom fields could not be read just now, so nothing was saved. Try again in a moment.';
+export const fieldsUnreadable = () => m.custom_fields_definitions_unavailable();
 
 /**
  * The `custom_fields` to send, read off a submitted form: only the fields the
@@ -131,7 +131,7 @@ export async function readCustomFields(
     return {
       values: undefined,
       definitions: [],
-      refusal: { error: FIELDS_UNREADABLE, fieldErrors: {} }
+      refusal: { error: fieldsUnreadable(), fieldErrors: {} }
     };
   }
   const definitions = all.filter((d) => rendered.has(d.key));
@@ -162,11 +162,12 @@ export function saveRefusal(
     for (const [key, detail] of Object.entries(raw)) {
       const text = Array.isArray(detail) ? detail.join(' ') : String(detail);
       const label = definitions.find((d) => d.key === key)?.label ?? key;
-      fieldErrors[key] = `${label} ${text}.`;
+      fieldErrors[key] = m.custom_fields_field_error({ field: label, text });
     }
   }
   const messages = Object.values(fieldErrors);
   if (messages.length > 0) return { error: messages.join(' '), fieldErrors };
-  if (typeof raw === 'string') return { error: `Custom fields ${raw}.`, fieldErrors };
+  if (typeof raw === 'string')
+    return { error: m.custom_fields_custom_fields({ text: raw }), fieldErrors };
   return { error: readableError(err, fallback), fieldErrors };
 }

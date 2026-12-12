@@ -1,11 +1,16 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
+import { sep } from 'node:path';
 import { parse, type AST } from 'svelte/compiler';
 import { describe, expect, it } from 'vitest';
-import { baseLocale, locales } from '#lib/paraglide/runtime.js';
+import { COUNTRIES, getCountryName } from '#lib/constants/countries.js';
+import { baseLocale, getLocale, locales } from '#lib/paraglide/runtime.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const catalog = (locale: string) =>
   JSON.parse(read(`messages/${locale}.json`)) as Record<string, string>;
+const convertedFiles = () =>
+  read('scripts/i18n-converted.txt').trim().split(/\r?\n/).filter(Boolean);
 
 function parameters(text: string) {
   return [...new Set(Array.from(text.matchAll(/\{\s*(\w+)\s*\}/g), (match) => match[1]))].sort();
@@ -27,6 +32,32 @@ it('keeps the five plain-text catalogs in sync, including parameter names', () =
       expect(parameters(messages[key]), where).toEqual(parameters(en[key]));
     }
   }
+});
+
+it('uses the active request locale for country names without changing the option code', async () => {
+  const japan = COUNTRIES.find(({ code }) => code === 'JP');
+  expect(japan).toBeDefined();
+  expect(getCountryName('invalid')).toBe('invalid');
+
+  await Promise.all(
+    (
+      [
+        ['en', 'Japan'],
+        ['ja', '日本']
+      ] as const
+    ).map(([locale, name]) =>
+      paraglideMiddleware(
+        new Request('https://crm.test', { headers: { 'Accept-Language': locale } }),
+        async () => {
+          await Promise.resolve();
+          expect(getLocale()).toBe(locale);
+          expect(japan).toMatchObject({ code: 'JP', name });
+          expect(getCountryName('JP')).toBe(name);
+          return new Response();
+        }
+      )
+    )
+  );
 });
 
 const attributes = new Set(['placeholder', 'title', 'aria-label', 'alt', 'label']);
@@ -71,6 +102,15 @@ function rawCopy(source: string, file: string) {
 }
 
 describe('converted Svelte templates', () => {
+  it('lists every Svelte template outside the pending support folders', () => {
+    const listed = new Set(convertedFiles());
+    const missing = globSync('src/**/*.svelte')
+      .map((file) => file.split(sep).join('/'))
+      .filter((file) => !listed.has(file))
+      .sort();
+    expect(missing).toEqual([]);
+  });
+
   it('distinguishes visible copy from scripts, styles, comments and identifiers', () => {
     const markup = `<script lang="ts">const label = 'Script';</script>
       <!-- Ignore this --> <div class="text" style:display={label ? 'none' : null} title="Edit {label}">Hello {label}</div>
@@ -88,7 +128,7 @@ describe('converted Svelte templates', () => {
   });
 
   it('has no raw English text or labels in listed files', () => {
-    const files = read('scripts/i18n-converted.txt').trim().split(/\r?\n/).filter(Boolean);
+    const files = convertedFiles();
     expect(files.length).toBeGreaterThan(0);
     expect(files.flatMap((file) => rawCopy(read(file), file))).toEqual([]);
   });

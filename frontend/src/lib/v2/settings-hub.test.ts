@@ -103,7 +103,7 @@ describe('hubGroups', () => {
     const g = hubGroups(allOn)[0].items.map((i) => i.title);
     expect(g.indexOf('Apps')).toBe(g.indexOf('Organization') + 1);
     const two = data({ modules: [row('tasks', false), row('goals', false), row('leads')] });
-    expect(item(two, 'Apps')?.value).toBe('2 modules off');
+    expect(item(two, 'Apps')?.value).toBe('Modules off: 2');
     expect(titles(data({ is_organization_admin: false }))).not.toContain('Apps');
   });
 

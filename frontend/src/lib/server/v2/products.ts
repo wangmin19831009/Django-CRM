@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { CURRENCY_CODES as CURRENCY_OPTIONS, currencyName } from '#lib/constants/filters.js';
 /**
  * Products: the product catalogue line items are priced from, wired to the
  * real API. First of the invoices sub-pages to move off fixtures.
@@ -45,22 +47,14 @@ type Schemas = components['schemas'];
  * A short, fixed list, so the form offers a select rather than a free text box
  * that could 400 on an unknown code. Kept in this order (org default first).
  */
-export const CURRENCY_CHOICES = [
-  { code: 'USD', label: 'USD, Dollar' },
-  { code: 'EUR', label: 'EUR, Euro' },
-  { code: 'GBP', label: 'GBP, Pound' },
-  { code: 'INR', label: 'INR, Rupee' },
-  { code: 'CAD', label: 'CAD, Dollar' },
-  { code: 'AUD', label: 'AUD, Dollar' },
-  { code: 'JPY', label: 'JPY, Yen' },
-  { code: 'CNY', label: 'CNY, Yuan' },
-  { code: 'CHF', label: 'CHF, Franc' },
-  { code: 'SGD', label: 'SGD, Dollar' },
-  { code: 'AED', label: 'AED, Dirham' },
-  { code: 'BRL', label: 'BRL, Real' },
-  { code: 'MXN', label: 'MXN, Peso' },
-  { code: 'ZAR', label: 'ZAR, Rand' }
-];
+export const CURRENCY_CHOICES = CURRENCY_OPTIONS.filter(({ value }) => value).map(
+  ({ value: code }) => ({
+    code,
+    get label() {
+      return m.products_currency_option({ code, name: currencyName(code) });
+    }
+  })
+);
 
 const CURRENCY_CODES = new Set(CURRENCY_CHOICES.map((c) => c.code));
 
@@ -78,7 +72,7 @@ function toProduct(p: Schemas['Product']) {
     description: p.description ?? '',
     price: Number(p.price) || 0,
     currency: p.currency ?? null,
-    category: (p.category && String(p.category).trim()) || 'Uncategorised',
+    category: (p.category && String(p.category).trim()) || m.products_uncategorised(),
     is_active: !!p.is_active,
     used_on: typeof p.used_on === 'number' ? p.used_on : 0
   };
@@ -146,7 +140,7 @@ export async function getProductForEdit({ cookies }: { cookies: Cookies }, id: s
       description: p.description,
       price: p.price,
       currency: p.currency,
-      category: p.category === 'Uncategorised' ? '' : p.category,
+      category: raw.category?.trim() === 'Uncategorised' ? '' : (raw.category?.trim() ?? ''),
       is_active: p.is_active,
       used_on: p.used_on
     }

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The lead pipeline board: leads grouped by the stages of a `LeadPipeline`.
  *
@@ -43,7 +44,7 @@ function toCard(lead: Schemas['LeadKanbanCard']) {
   const owner = lead.assigned_to?.[0];
   return {
     id: lead.id,
-    name: lead.full_name || lead.title || 'Unnamed lead',
+    name: lead.full_name || lead.title || m.leads_unnamed_lead(),
     company: lead.company_name ?? '',
     rating: lead.rating ?? '',
     owner: owner?.user_details?.name || owner?.user_details?.email || '',
@@ -108,7 +109,7 @@ export async function getLeadBoard(
 
   const stages = [...(board.columns ?? [])].sort((a, b) => a.order - b.order);
   const lanes = [
-    toLane(UNSTAGED, 'No stage', GREY, board.unstaged ?? {}),
+    toLane(UNSTAGED, m.crm_leads_no_stage(), GREY, board.unstaged ?? {}),
     ...stages.map((c) => toLane(String(c.id), c.name, swatch(c.color), c, c.wip_limit ?? null))
   ];
 

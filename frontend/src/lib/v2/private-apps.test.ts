@@ -125,10 +125,10 @@ describe('objectsLine', () => {
 
   it('agrees with the count', () => {
     expect(objectsLine({ needed: 1, included: 3, used: 1 })).toBe(
-      'Needs 1. The plan includes 3, and 1 is used.'
+      'Needed: 1. Plan allowance: 3. In use: 1.'
     );
     expect(objectsLine({ needed: 2, included: 3, used: 0 })).toBe(
-      'Needs 2. The plan includes 3, and 0 are used.'
+      'Needed: 2. Plan allowance: 3. In use: 0.'
     );
   });
 });

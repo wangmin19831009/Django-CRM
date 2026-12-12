@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Goals: the twelfth v2 module wired to the real API.
  *
@@ -124,7 +125,7 @@ const LEADERBOARD_PERIOD = 'MONTHLY';
 /** A person's display name from a nested ProfileSerializer row. */
 function personName(detail: Schemas['Profile']) {
   const d = detail.user_details;
-  return d?.name || d?.email || 'Unnamed';
+  return d?.name || d?.email || m.picker_unnamed();
 }
 
 /**
@@ -174,7 +175,7 @@ function toLeaderRow(r: Schemas['SalesGoalLeaderboardRow']) {
   return {
     rank: r.rank,
     goal_id: r.goal_id,
-    user: r.user?.name || 'Unknown',
+    user: r.user?.name || m.objects_record_unknown_person(),
     // The board ranks every goal type together, so each row says whether its
     // figures are money (and in what) or a count.
     goal_type: r.goal_type,

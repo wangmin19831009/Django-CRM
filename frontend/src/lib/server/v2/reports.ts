@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Invoice reports: the seventeenth v2 module, fourth of the invoices sub-pages.
  *
@@ -50,10 +51,34 @@ const BUCKETS: {
   label: string;
   field: '1_30_days' | '31_60_days' | '61_90_days' | 'over_90_days';
 }[] = [
-  { key: '1_30', label: '1-30 days', field: '1_30_days' },
-  { key: '31_60', label: '31-60 days', field: '31_60_days' },
-  { key: '61_90', label: '61-90 days', field: '61_90_days' },
-  { key: '90_plus', label: 'Over 90 days', field: 'over_90_days' }
+  {
+    key: '1_30',
+    get label() {
+      return m.billing_report_aging_1_30();
+    },
+    field: '1_30_days'
+  },
+  {
+    key: '31_60',
+    get label() {
+      return m.billing_report_aging_31_60();
+    },
+    field: '31_60_days'
+  },
+  {
+    key: '61_90',
+    get label() {
+      return m.billing_report_aging_61_90();
+    },
+    field: '61_90_days'
+  },
+  {
+    key: '90_plus',
+    get label() {
+      return m.billing_report_aging_90_plus();
+    },
+    field: 'over_90_days'
+  }
 ];
 
 /**

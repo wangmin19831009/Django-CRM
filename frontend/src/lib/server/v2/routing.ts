@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Ticket routing rules: the wiring behind `/settings/routing`.
  *
@@ -191,10 +192,10 @@ function cleanConditions(
     .filter((r) => r.field)
     .map((r) => {
       if (!(CONDITION_FIELDS.includes(r.field) || r.field.startsWith('custom_fields.'))) {
-        throw new Error(`"${r.field}" is not a field a rule can match on.`);
+        throw new Error(m.routing_is_not_a_field_a_rule_can_match_on({ field: r.field }));
       }
       if (!CONDITION_OPS.includes(r.op)) {
-        throw new Error(`"${r.op}" is not an operator a rule can use.`);
+        throw new Error(m.routing_is_not_an_operator_a_rule_can_use({ op: r.op }));
       }
       return r;
     });
@@ -256,7 +257,7 @@ export async function createRoutingRule(
   values: RuleValues
 ): Promise<Schemas['RoutingRule']> {
   const body = buildBody(CREATE_FIELDS, values);
-  if (!body.name) throw new Error('A rule needs a name.');
+  if (!body.name) throw new Error(m.routing_a_rule_needs_a_name());
   return await apiRequest('/cases/routing-rules/', { method: 'POST', body }, { cookies });
 }
 
@@ -274,7 +275,7 @@ export async function updateRoutingRule(
   id: string,
   values: RuleValues
 ): Promise<Schemas['RoutingRule']> {
-  if (!id) throw new Error('Which rule? No rule id was given.');
+  if (!id) throw new Error(m.routing_which_rule_no_rule_id_was_given());
   const body = buildBody(UPDATE_FIELDS, values);
 
   // The one rule the backend enforces on create and cannot enforce on edit.
@@ -299,7 +300,7 @@ export async function updateRoutingRule(
     PEOPLE_STRATEGIES.includes(values.strategy)
   ) {
     const name = ROUTING_STRATEGY_NAME[values.strategy].toLowerCase();
-    throw new Error(`A ${name} rule needs at least one assignee.`);
+    throw new Error(m.routing_a_rule_needs_at_least_one_assignee({ strategy: name }));
   }
 
   return await apiRequest(`/cases/routing-rules/${id}/`, { method: 'PUT', body }, { cookies });
@@ -316,6 +317,6 @@ export async function deleteRoutingRule(
   { cookies }: { cookies: Cookies },
   id: string
 ): Promise<Schemas['RoutingRuleDeleteResponse']> {
-  if (!id) throw new Error('Which rule? No rule id was given.');
+  if (!id) throw new Error(m.routing_which_rule_no_rule_id_was_given());
   return await apiRequest(`/cases/routing-rules/${id}/`, { method: 'DELETE' }, { cookies });
 }

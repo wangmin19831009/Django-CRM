@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { untrack } from 'svelte';
   import { refreshAll } from '$app/navigation';
   import { Upload } from '@lucide/svelte';
@@ -34,11 +35,10 @@
     <Dialog.Header>
       <Dialog.Title class="flex items-center gap-2">
         <Upload class="h-4 w-4" />
-        Import contacts
+        {m.import_import_contacts()}
       </Dialog.Title>
       <Dialog.Description>
-        Bring in a spreadsheet of contacts. You'll check how its columns match, and nothing is
-        written until you choose Import.
+        {m.import_contacts_description()}
       </Dialog.Description>
     </Dialog.Header>
 
@@ -54,7 +54,7 @@
 
     <Dialog.Footer>
       <Button class="max-md:h-11" type="button" variant="outline" onclick={() => (open = false)}>
-        {done ? 'Close' : 'Cancel'}
+        {done ? m.work_projects_close() : m.common_cancel()}
       </Button>
     </Dialog.Footer>
   </Dialog.Content>
