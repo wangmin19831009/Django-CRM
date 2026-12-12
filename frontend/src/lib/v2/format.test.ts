@@ -190,7 +190,7 @@ describe('presentation locale', () => {
       expect(relativeTime('2026-10-22T03:00:00Z', now)).toBe('2시간 전');
       expect(shortAge('2026-10-22T03:00:00Z', now)).toBe('2시간');
       expect(hoursMinutes(108)).toBe('1시간 48분');
-      expect(runTime('2026-10-21T18:45:00Z', 'Asia/Kolkata', now)).toBe('Today 00:15');
+      expect(runTime('2026-10-21T18:45:00Z', 'Asia/Kolkata', now)).toBe('오늘 00:15');
       expect(runTime('2026-10-18T18:45:00Z', 'Asia/Kolkata', now)).toBe('10월 19일 00:15');
       return new Response();
     });
