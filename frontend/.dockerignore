@@ -28,3 +28,7 @@ coverage
 *.log
 .DS_Store
 Thumbs.db
+
+# Generated translations and inlang module cache
+src/lib/paraglide
+project.inlang/cache

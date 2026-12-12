@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Saved views (G29), the server half: read a person's views for one list, and
  * the three form actions (save, rename, delete) every list page spreads into
@@ -163,7 +164,7 @@ export function savedViewActions(list: keyof typeof SAVED_VIEW_KEYS | CustomList
       return fail(status === 404 ? 404 : 400, {
         savedViewError:
           status === 404
-            ? 'That view no longer exists.'
+            ? m.error_that_view_no_longer_exists()
             : (firstSentence(apiErrorBody(err)) ?? readableError(err, fallback))
       });
     }
@@ -181,7 +182,7 @@ export function savedViewActions(list: keyof typeof SAVED_VIEW_KEYS | CustomList
         event,
         async (form, cookies) => {
           const name = String(form.get('name') ?? '').trim();
-          if (!name) return 'Give the view a name.';
+          if (!name) return m.error_give_the_view_a_name();
           const query = new URLSearchParams(String(form.get('query') ?? ''));
           const { module, spec } =
             typeof list === 'function'
@@ -197,7 +198,7 @@ export function savedViewActions(list: keyof typeof SAVED_VIEW_KEYS | CustomList
             { cookies }
           );
         },
-        'Could not save the view.'
+        m.error_save_the_view()
       ),
 
     renameView: (event: RequestEvent) =>
@@ -206,15 +207,15 @@ export function savedViewActions(list: keyof typeof SAVED_VIEW_KEYS | CustomList
         (form, cookies) => {
           const id = viewId(form);
           const name = String(form.get('name') ?? '').trim();
-          if (!id) return 'Which view?';
-          if (!name) return 'Give the view a name.';
+          if (!id) return m.views_missing_id();
+          if (!name) return m.error_give_the_view_a_name();
           return apiRequest<Schemas['SavedView']>(
             `/saved-views/${id}/`,
             { method: 'PATCH', body: { name } satisfies Schemas['PatchedSavedViewRequest'] },
             { cookies }
           );
         },
-        'Could not rename the view.'
+        m.error_rename_the_view()
       ),
 
     deleteView: (event: RequestEvent) =>
@@ -222,10 +223,10 @@ export function savedViewActions(list: keyof typeof SAVED_VIEW_KEYS | CustomList
         event,
         (form, cookies) => {
           const id = viewId(form);
-          if (!id) return 'Which view?';
+          if (!id) return m.views_missing_id();
           return apiRequest(`/saved-views/${id}/`, { method: 'DELETE' }, { cookies });
         },
-        'Could not delete the view.'
+        m.error_delete_the_view()
       )
   };
 }

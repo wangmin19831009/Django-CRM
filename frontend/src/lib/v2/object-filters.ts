@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * What a custom object's list can be filtered by. The `FILTERS` table is
  * fixed per module; an object's filters come from its own fields, so the
@@ -46,12 +47,12 @@ export function objectDescriptor(fields: FieldDef[] | null | undefined): Descrip
   }
   return {
     presets: [
-      { key: 'mine', label: 'Mine', params: { assigned_to: '@me' } },
-      { key: 'all', label: 'All', params: {} }
+      { key: 'mine', label: m.filters_mine(), params: { assigned_to: '@me' } },
+      { key: 'all', label: m.common_all(), params: {} }
     ],
     fields: [
-      { key: 'assigned_to', label: 'Assigned to', type: 'person', multi: true },
-      { key: 'tags', label: 'Tag', type: 'tag', multi: true },
+      { key: 'assigned_to', label: m.fields_assigned_to(), type: 'person', multi: true },
+      { key: 'tags', label: m.filters_tag(), type: 'tag', multi: true },
       ...custom
     ]
   };

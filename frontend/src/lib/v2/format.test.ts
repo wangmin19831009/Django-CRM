@@ -1,5 +1,10 @@
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import {
+  money,
+  count,
+  percent,
+  shortAge,
   shortDate,
   longDate,
   daysSince,
@@ -157,5 +162,37 @@ describe('runTime', () => {
   it('falls back to UTC for a timezone it does not know', () => {
     expect(runTime('2026-10-22T05:12:00Z', 'Not/AZone', now)).toBe('Today 05:12');
     expect(runTime('2026-10-22T05:12:00Z', '', now)).toBe('Today 05:12');
+  });
+});
+
+describe('presentation locale', () => {
+  it('keeps English dates, currency defaults and percentage points', () => {
+    expect(money(1234)).toBe('$1,234');
+    expect(percent('12.5')).toBe('12.5%');
+    expect(percent('bad')).toBe('—');
+  });
+
+  it('formats in the request locale without changing currency or the org day', async () => {
+    const now = new Date('2026-10-22T05:00:00Z');
+    const request = new Request('https://crm.test', { headers: { 'Accept-Language': 'ko-KR' } });
+    await paraglideMiddleware(request, () => {
+      expect(money(1234, 'EUR')).toBe(
+        new Intl.NumberFormat('ko', {
+          style: 'currency',
+          currency: 'EUR',
+          maximumFractionDigits: 0
+        }).format(1234)
+      );
+      expect(count(12345.6)).toBe((12345.6).toLocaleString('ko'));
+      expect(percent(25)).toBe(new Intl.NumberFormat('ko', { style: 'percent' }).format(0.25));
+      expect(longDate('2026-08-07')).toBe('2026년 8월 7일');
+      expect(relativeDays(now, now)).toBe('오늘');
+      expect(relativeTime('2026-10-22T03:00:00Z', now)).toBe('2시간 전');
+      expect(shortAge('2026-10-22T03:00:00Z', now)).toBe('2시간');
+      expect(hoursMinutes(108)).toBe('1시간 48분');
+      expect(runTime('2026-10-21T18:45:00Z', 'Asia/Kolkata', now)).toBe('Today 00:15');
+      expect(runTime('2026-10-18T18:45:00Z', 'Asia/Kolkata', now)).toBe('10월 19일 00:15');
+      return new Response();
+    });
   });
 });

@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Industry apps (`/api/apps/`): the catalogue with this org's install state,
  * what an action would do, and install, upgrade and remove. Any member reads
@@ -192,19 +194,19 @@ export async function removeApp(cookies: CookieReader, id: string) {
   return resp?.app ? toApp(resp.app) : null;
 }
 
-const VERB = {
-  install: 'install',
-  upgrade: 'update',
-  remove: 'remove'
-} as Record<string, string>;
+const VERB = localizedLabels({
+  install: m.apps_action_install,
+  upgrade: m.apps_action_upgrade,
+  remove: m.apps_action_remove
+});
 
 /**
  * A refused action as one sentence. A 409 carries the server's own reason
  * (nothing new to add, not installed).
  */
 export function appRefusal(err: unknown, action: string) {
-  const verb = VERB[action] ?? 'change';
-  if (apiStatus(err) === 403) return `Only an organization admin can ${verb} an app.`;
-  if (apiStatus(err) === 404) return 'That app is not in the catalogue.';
-  return readableError(err, `Could not ${verb} this app.`);
+  const verb = VERB[action] ?? m.apps_change();
+  if (apiStatus(err) === 403) return m.error_admin_app_action({ verb });
+  if (apiStatus(err) === 404) return m.error_that_app_is_not_in_the_catalogue();
+  return readableError(err, m.error_app_action({ verb }));
 }

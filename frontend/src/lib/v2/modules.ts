@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Which modules an org has switched off, and what that means for a route.
  *
@@ -36,18 +38,18 @@ export const MODULE_KEYS = [
   'timesheet'
 ];
 
-export const DEFAULT_LABELS: Record<string, string> = {
-  deals: 'Pipeline',
-  leads: 'Leads',
-  goals: 'Goals',
-  tasks: 'Tasks',
-  projects: 'Projects',
-  tickets: 'Tickets',
-  knowledge_base: 'Knowledge base',
-  documents: 'Documents',
-  invoices: 'Invoices',
-  timesheet: 'Timesheet'
-};
+export const DEFAULT_LABELS = localizedLabels({
+  deals: m.nav_pipeline,
+  leads: m.nav_leads,
+  goals: m.nav_goals,
+  tasks: m.nav_tasks,
+  projects: m.nav_projects,
+  tickets: m.nav_tickets,
+  knowledge_base: m.nav_knowledge_base,
+  documents: m.nav_documents,
+  invoices: m.nav_invoices,
+  timesheet: m.nav_timesheet
+});
 
 /** Record kinds a page can show, by the module that serves them. */
 export const OBJECT_MODULES = {

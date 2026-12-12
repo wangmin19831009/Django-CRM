@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import LanguageSelector from '#lib/v2/components/LanguageSelector.svelte';
   import { resolve } from '$app/paths';
   import '../../../app.css';
   import '#lib/v2/styles/v2.css';
@@ -30,36 +32,31 @@
       if (result?.type === 'success') {
         magicLinkSent = true;
       } else if (result?.type === 'failure') {
-        magicLinkError = result.data?.error || 'Something went wrong. Please try again.';
+        magicLinkError = result.data?.error || m.error_try_again();
       } else if (!result) {
-        magicLinkError = 'Something went wrong. Please try again.';
+        magicLinkError = m.error_try_again();
       }
     };
   };
 </script>
 
 <svelte:head>
-  <title>Sign in · BottleCRM</title>
-  <meta
-    name="description"
-    content="Sign in to BottleCRM to manage your contacts, deals, and grow your business."
-  />
+  <title>{m.auth_login_title()}</title>
+  <meta name="description" content={m.auth_login_description()} />
 </svelte:head>
 
 <div class="v2-root v2-auth">
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
       <img src={imgLogo} alt="" />
-      <b>BottleCRM</b>
+      <b>{m.common_brand()}</b>
     </a>
 
     <div class="v2-auth-card">
       <div class="v2-auth-head">
-        <h1>Sign in</h1>
+        <h1>{m.auth_sign_in()}</h1>
         <p>
-          {data.eduplusEnabled
-            ? 'Use your EduPlus account to open BottleCRM.'
-            : "Welcome back. Choose how you'd like to continue."}
+          {data.eduplusEnabled ? m.auth_eduplus_intro() : m.auth_welcome()}
         </p>
       </div>
 
@@ -79,7 +76,7 @@
           }}
         >
           <div class="grid gap-1.5">
-            <label for="tenant-code" class="font-semibold">School or organization code</label>
+            <label for="tenant-code" class="font-semibold">{m.auth_tenant_code()}</label>
             <input
               id="tenant-code"
               type="text"
@@ -104,9 +101,9 @@
           >
             {#if isStarting}
               <span class="v2-spin"></span>
-              <span>Connecting to EduPlus…</span>
+              <span>{m.auth_eduplus_connecting()}</span>
             {:else}
-              Continue with EduPlus
+              {m.auth_eduplus_continue()}
             {/if}
           </button>
         </form>
@@ -123,22 +120,22 @@
         >
           {#if isLoading}
             <span class="v2-spin"></span>
-            <span>Redirecting…</span>
+            <span>{m.auth_redirecting()}</span>
           {:else}
             <img src={imgGoogle} alt="" class="v2-auth-gicon" />
-            <span>Continue with Google</span>
+            <span>{m.auth_continue_with_google()}</span>
           {/if}
         </a>
 
-        <div class="v2-auth-divider">or</div>
+        <div class="v2-auth-divider">{m.auth_or()}</div>
 
         {#if magicLinkSent}
           <div class="v2-auth-note v2-auth-note-ok">
             <Check />
             <div>
-              <b>Check your email.</b>
+              <b>{m.auth_check_your_email()}</b>
               <div style="font-weight:400;margin-top:2px">
-                We sent a sign-in link. It expires in 10 minutes.
+                {m.auth_link_expiry()}
               </div>
             </div>
           </div>
@@ -148,13 +145,13 @@
             use:enhance={handleMagicLink}
             style="display:flex;flex-direction:column;gap:9px"
           >
-            <label for="email" class="v2-sr-only">Email address</label>
+            <label for="email" class="v2-sr-only">{m.auth_email_address()}</label>
             <input
               id="email"
               type="email"
               name="email"
               class="v2-input"
-              placeholder="you@company.com"
+              placeholder={m.auth_email_placeholder()}
               required
               bind:value={email}
               disabled={isSendingLink}
@@ -162,10 +159,10 @@
             <button type="submit" class="v2-btn v2-btn-block" disabled={isSendingLink}>
               {#if isSendingLink}
                 <span class="v2-spin"></span>
-                <span>Sending…</span>
+                <span>{m.auth_sending()}</span>
               {:else}
                 <Mail size={15} />
-                <span>Continue with email</span>
+                <span>{m.auth_continue_with_email()}</span>
               {/if}
             </button>
           </form>
@@ -180,16 +177,19 @@
 
     {#if !data.eduplusEnabled}
       <p class="v2-sub" style="text-align:center;margin:14px 0 0">
-        New here? Enter your email above to get started.
+        {m.auth_new_user()}
       </p>
     {/if}
 
+    <LanguageSelector />
     <div class="v2-auth-foot">
-      <a href="https://bottlecrm.io/privacy-policy">Privacy</a>
+      <a href="https://bottlecrm.io/privacy-policy">{m.auth_privacy()}</a>
       <span class="v2-auth-dot"></span>
-      <a href="https://bottlecrm.io/terms-of-service">Terms</a>
+      <a href="https://bottlecrm.io/terms-of-service">{m.auth_terms()}</a>
       <span class="v2-auth-dot"></span>
-      <a href="https://github.com/django-crm/Django-CRM" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/django-crm/Django-CRM" target="_blank" rel="noopener"
+        >{m.auth_github()}</a
+      >
     </div>
   </div>
 </div>

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The automation builder's API, behind `/settings/automation`. Server-only.
  * The contract is the code in `backend/automation/`.
@@ -14,7 +15,6 @@ export const RULE_GONE = 'That rule does not exist, or you do not have access to
 // The hosted web app can run ahead of its API during a release, so an API
 // without these routes reads as "not offered", as custom objects do.
 export const NOT_AVAILABLE = 'Automation rules are not available here.';
-const UNREADABLE = 'Could not read the rule.';
 
 /** Runs per page on a rule's history. */
 export const RUN_PAGE = 20;
@@ -165,7 +165,7 @@ export async function automationSummary({
 /** Parsed JSON as an object, or the unreadable-rule error. */
 function record(source: unknown): Record<string, unknown> {
   if (source === null || typeof source !== 'object' || Array.isArray(source)) {
-    throw new Error(UNREADABLE);
+    throw new Error(m.error_read_the_rule());
   }
   return source as Record<string, unknown>;
 }
@@ -178,7 +178,7 @@ function pick<K extends string>(source: unknown, keys: K[]) {
 }
 
 function list(value: unknown): unknown[] {
-  if (!Array.isArray(value)) throw new Error(UNREADABLE);
+  if (!Array.isArray(value)) throw new Error(m.error_read_the_rule());
   return value;
 }
 
@@ -227,7 +227,7 @@ export function ruleFromForm(form: FormData, options: { create: boolean }) {
   try {
     parsed = JSON.parse(typeof raw === 'string' ? raw : '');
   } catch {
-    throw new Error(UNREADABLE);
+    throw new Error(m.error_read_the_rule());
   }
   return ruleBody(parsed, options);
 }
@@ -281,5 +281,5 @@ export function ruleErrors(err: unknown): {
   if (apiStatus(err) === 403 && typeof body?.detail === 'string') {
     return { general: body.detail, rows, plan: isPlanRefusal(err) };
   }
-  return { general: readableError(err, 'Could not save the rule.'), rows };
+  return { general: readableError(err, m.error_save_the_rule()), rows };
 }

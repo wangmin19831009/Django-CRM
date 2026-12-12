@@ -1,11 +1,21 @@
 /** Formatting helpers for v2. Every number rendered goes through one of these. */
 
+import { getLocale } from '#lib/paraglide/runtime.js';
+import { m } from '#lib/paraglide/messages.js';
+import { todayIn, addDays } from '#lib/v2/dates.js';
+
+// English keeps the app's day-first dates.
+function dateLocale() {
+  const locale = getLocale();
+  return locale === 'en' ? 'en-GB' : locale;
+}
+
 type IsoInput = string | Date | null | undefined;
 
 export function money(n: number | string | null | undefined, currency = 'USD') {
   const v = Number(n ?? 0);
   if (!Number.isFinite(v)) return '—';
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(getLocale(), {
     style: 'currency',
     currency,
     maximumFractionDigits: v % 1 === 0 ? 0 : 2
@@ -42,7 +52,16 @@ export function sumByCurrency(
 
 export function count(n: number | string | null | undefined) {
   const v = Number(n ?? 0);
-  return Number.isFinite(v) ? v.toLocaleString('en-US') : '—';
+  return Number.isFinite(v) ? v.toLocaleString(getLocale()) : '—';
+}
+
+// CRM rates are percentage points: 12.5 means 12.5%.
+export function percent(points: number | string | null | undefined) {
+  const n = Number(points ?? 0);
+  if (!Number.isFinite(n)) return '—';
+  return new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 6 }).format(
+    n / 100
+  );
 }
 
 export function initials(name: string | null | undefined) {
@@ -84,7 +103,7 @@ export function shortDate(iso: IsoInput, now = new Date()) {
   const d = parseIso(iso);
   if (!d) return '—';
   const sameYear = d.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(dateLocale(), {
     day: 'numeric',
     month: 'short',
     ...(sameYear ? {} : { year: 'numeric' })
@@ -95,7 +114,7 @@ export function shortDate(iso: IsoInput, now = new Date()) {
 export function longDate(iso: IsoInput) {
   const d = parseIso(iso);
   if (!d) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(dateLocale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
@@ -113,11 +132,7 @@ export function daysSince(iso: IsoInput, now = new Date()) {
 export function relativeDays(iso: IsoInput, now = new Date()) {
   const n = daysSince(iso, now);
   if (n === null) return '—';
-  if (n === 0) return 'today';
-  if (n === 1) return 'yesterday';
-  if (n > 1) return `${n} days ago`;
-  if (n === -1) return 'tomorrow';
-  return `in ${Math.abs(n)} days`;
+  return new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto' }).format(-n, 'day');
 }
 
 /**
@@ -134,11 +149,18 @@ export function relativeTime(iso: IsoInput, now = new Date()) {
   if (!d) return '—';
   const mins = Math.floor((now.getTime() - d.getTime()) / 60000);
   if (mins < 0) return relativeDays(iso, now);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} minute${mins === 1 ? '' : 's'} ago`;
+  if (mins < 1) return m.format_just_now();
+  const relative = new Intl.RelativeTimeFormat(getLocale());
+  if (mins < 60) return relative.format(-mins, 'minute');
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} hour${hrs === 1 ? '' : 's'} ago`;
+  if (hrs < 24) return relative.format(-hrs, 'hour');
   return relativeDays(iso, now);
+}
+
+function compactUnit(n: number, unit: 'minute' | 'hour' | 'day') {
+  return new Intl.NumberFormat(getLocale(), { style: 'unit', unit, unitDisplay: 'narrow' }).format(
+    n
+  );
 }
 
 /**
@@ -150,10 +172,10 @@ export function relativeTime(iso: IsoInput, now = new Date()) {
  */
 export function hoursMinutes(mins: number | string | null | undefined) {
   const v = Number(mins ?? 0);
-  if (!Number.isFinite(v)) return '0m';
-  const m = Math.max(0, Math.round(v));
-  const h = Math.floor(m / 60);
-  return h ? `${h}h ${m % 60}m` : `${m}m`;
+  const minsTotal = Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+  const h = Math.floor(minsTotal / 60);
+  const minutes = compactUnit(minsTotal % 60, 'minute');
+  return h ? `${compactUnit(h, 'hour')} ${minutes}` : minutes;
 }
 
 /** Compact age for a table cell: "12d", "3h". */
@@ -161,26 +183,11 @@ export function shortAge(iso: IsoInput, now = new Date()) {
   const d = parseIso(iso);
   if (!d) return '—';
   const mins = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 60000));
-  if (mins < 60) return `${mins}m`;
+  if (mins < 60) return compactUnit(mins, 'minute');
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
+  if (hrs < 24) return compactUnit(hrs, 'hour');
+  return compactUnit(Math.floor(hrs / 24), 'day');
 }
-
-const RUN_MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec'
-];
 
 /**
  * A run's instant in the org's timezone, 24-hour: "Today 10:42",
@@ -190,52 +197,31 @@ export function runTime(iso: string | null | undefined, timeZone: string, now: D
   const d = parseIso(iso);
   if (!d) return shortDate(null);
   let zone = timeZone;
+  const locale = dateLocale();
   try {
-    new Intl.DateTimeFormat('en-US', { timeZone });
+    new Intl.DateTimeFormat(locale, { timeZone });
   } catch {
     zone = 'UTC';
   }
-  const parts = (
-    date: Date
-  ): {
-    hour: string;
-    minute: string;
-    day: number;
-    year: number;
-    monthIndex: number;
-    month: string;
-  } => {
-    const out: Record<string, string> = Object.fromEntries(
-      new Intl.DateTimeFormat('en-US', {
-        timeZone: zone,
-        year: 'numeric',
-        month: 'numeric',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23'
-      })
-        .formatToParts(date)
-        .map((p) => [p.type, p.value])
-    );
-    const monthIndex = Number(out.month) - 1;
-    return {
-      hour: out.hour,
-      minute: out.minute,
-      day: Number(out.day),
-      year: Number(out.year),
-      monthIndex,
-      month: RUN_MONTHS[monthIndex]
-    };
-  };
-  const at = parts(d);
-  const today = parts(now);
-  const dayNumber = (p: { year: number; monthIndex: number; day: number }) =>
-    Date.UTC(p.year, p.monthIndex, p.day) / 86400000;
-  const clock = `${at.hour}:${at.minute}`;
-  const gap = dayNumber(today) - dayNumber(at);
-  if (gap === 0) return `Today ${clock}`;
-  if (gap === 1) return `Yesterday ${clock}`;
-  const date = `${at.day} ${at.month}`;
-  return at.year === today.year ? `${date} ${clock}` : `${date} ${at.year} ${clock}`;
+  const at = todayIn(zone, d);
+  const today = todayIn(zone, now);
+  const clock = new Intl.DateTimeFormat(locale, {
+    timeZone: zone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(d);
+  const day =
+    at === today
+      ? m.format_today()
+      : at === addDays(today, -1)
+        ? m.format_yesterday()
+        : new Intl.DateTimeFormat(locale, {
+            timeZone: zone,
+            month: 'short',
+            day: 'numeric',
+            ...(at.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' })
+          }).format(d);
+  // The compact English run log uses three-letter months, including Sep.
+  return m.format_run_time({ day: locale === 'en-GB' ? day.replace('Sept', 'Sep') : day, clock });
 }

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Account statements (#810): what one account was billed and paid over a
  * period, from `GET /api/invoices/statements/<account>/` and its `pdf/` twin.
@@ -110,7 +111,7 @@ export async function getStatement(
       return {
         can_view: true,
         statement: null,
-        error: said ?? readableError(err, 'Those dates do not make a period.')
+        error: said ?? readableError(err, m.error_those_dates_do_not_make_a_period())
       };
     }
     throw err;

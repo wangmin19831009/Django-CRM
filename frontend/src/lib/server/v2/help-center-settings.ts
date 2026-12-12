@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Public help center switch: the wiring behind `/settings/help-center`.
  *
@@ -61,5 +62,5 @@ export function saveErrorMessage(
 ) {
   const slugErrors = apiErrorBody(err)?.help_center_slug;
   if (Array.isArray(slugErrors) && slugErrors.length) return String(slugErrors[0]);
-  return readableError(err, 'Could not save the help center.');
+  return readableError(err, m.error_save_the_help_center());
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import '#lib/v2/styles/v2.css';
   import imgLogo from '#lib/assets/images/logo.png';
@@ -7,22 +8,26 @@
 </script>
 
 <svelte:head>
-  <title>{status === 403 ? 'Access denied' : 'Sign in'} · BottleCRM</title>
+  <title
+    >{m.auth_error_title({
+      title: status === 403 ? m.auth_access_denied() : m.auth_sign_in()
+    })}</title
+  >
 </svelte:head>
 
 <main class="v2-root v2-auth">
   <div class="v2-auth-box">
     <div class="v2-auth-brand">
       <img src={imgLogo} alt="" />
-      <b>BottleCRM</b>
+      <b>{m.common_brand()}</b>
     </div>
     <div class="v2-auth-card">
       <div class="v2-auth-head">
-        <h1>{status === 403 ? 'Access denied' : 'Could not sign in'}</h1>
+        <h1>{status === 403 ? m.auth_access_denied() : m.auth_could_not_sign_in()}</h1>
         <p>{error}</p>
       </div>
       <a href={resolve('login')} class="v2-btn v2-btn-primary v2-btn-block min-h-11"
-        >Back to sign in</a
+        >{m.auth_back_sign_in()}</a
       >
     </div>
   </div>

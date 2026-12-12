@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * Projects: labels, the budget burn, the notification sentence, and the
  * bodies the project forms send.
@@ -17,12 +19,12 @@ type Grouping = NonNullable<
 
 export const PROJECT_STATUSES = ['active', 'on_hold', 'completed', 'cancelled'];
 
-export const PROJECT_STATUS_LABEL: Record<string, string> = {
-  active: 'Active',
-  on_hold: 'On hold',
-  completed: 'Completed',
-  cancelled: 'Cancelled'
-};
+export const PROJECT_STATUS_LABEL = localizedLabels({
+  active: m.projects_status_active,
+  on_hold: m.projects_status_on_hold,
+  completed: m.projects_status_completed,
+  cancelled: m.projects_status_cancelled
+});
 
 export const PROJECT_STATUS_TONE: Record<string, 'ink' | 'slate' | 'clay' | 'rust' | 'moss'> = {
   active: 'ink',
@@ -33,12 +35,12 @@ export const PROJECT_STATUS_TONE: Record<string, 'ink' | 'slate' | 'clay' | 'rus
 
 export const BILLING_TYPES = ['time_and_materials', 'fixed_fee', 'retainer', 'non_billable'];
 
-export const BILLING_TYPE_LABEL: Record<string, string> = {
-  time_and_materials: 'Time and materials',
-  fixed_fee: 'Fixed fee',
-  retainer: 'Retainer',
-  non_billable: 'Non-billable'
-};
+export const BILLING_TYPE_LABEL = localizedLabels({
+  time_and_materials: m.projects_billing_time_and_materials,
+  fixed_fee: m.projects_billing_fixed_fee,
+  retainer: m.projects_billing_retainer,
+  non_billable: m.projects_billing_non_billable
+});
 
 /** How a bill of time groups its lines; `entry` is the API's default. */
 export const BILL_GROUPINGS: { value: Grouping; label: string }[] = [

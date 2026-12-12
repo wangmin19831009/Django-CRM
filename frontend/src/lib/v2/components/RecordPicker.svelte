@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Picks records to link to. Chosen records are chips, each carrying a hidden
    * input named `name`; the search asks the pick proxy, which lists only what
@@ -89,7 +90,11 @@
       {#each chosen as record (record.id)}
         <li class="v2-chip rp-chip">
           <b>{record.name}</b>
-          <button type="button" aria-label="Remove {record.name}" onclick={() => remove(record.id)}>
+          <button
+            type="button"
+            aria-label={m.picker_remove_name({ name: record.name })}
+            onclick={() => remove(record.id)}
+          >
             <X size={14} />
           </button>
           <input type="hidden" {name} value={record.id} />
@@ -104,8 +109,8 @@
       class="v2-input"
       type="search"
       autocomplete="off"
-      placeholder={placeholder ?? `Search ${label.toLowerCase()}`}
-      aria-label="Search {label}"
+      placeholder={placeholder ?? m.picker_search({ label: label.toLowerCase() })}
+      aria-label={m.picker_search({ label })}
       value={text}
       oninput={typed}
       onkeydown={(e) => {
@@ -113,13 +118,13 @@
       }}
     />
   {:else}
-    <p class="v2-hint">Remove it to pick a different one.</p>
+    <p class="v2-hint">{m.picker_remove_hint()}</p>
   {/if}
 
   {#if failed}
-    <p class="v2-error">Could not search.</p>
+    <p class="v2-error">{m.picker_could_not_search()}</p>
   {:else if searched && offered.length === 0}
-    <p class="v2-hint">No matches.</p>
+    <p class="v2-hint">{m.picker_no_matches()}</p>
   {:else if offered.length > 0}
     <ul class="rp-results">
       {#each offered as m (m.id)}

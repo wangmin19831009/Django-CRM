@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /** A key shown once, with a copy button. The page that gets it does not keep it. */
   import { Check, Copy } from '@lucide/svelte';
   import { KEY_NOTICE } from '#lib/v2/connected-apps.js';
@@ -42,7 +43,9 @@
       {secret}
     </code>
     <button type="button" class="v2-btn v2-btn-sm" onclick={copyKey}>
-      {#if copied}<Check size={13} />Copied{:else}<Copy size={13} />Copy{/if}
+      {#if copied}<Check size={13} />{m.common_copied()}{:else}<Copy
+          size={13}
+        />{m.common_copy()}{/if}
     </button>
   </div>
 </div>

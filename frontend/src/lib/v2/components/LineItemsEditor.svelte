@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * The line-item card the invoice and estimate builders share: add from the
    * catalogue, type a line, set quantity and price, remove a line.
@@ -9,7 +10,7 @@
    * catalogue change never rewrites a sent document, and the `product` FK
    * (server-validated to this org) records where it came from.
    */
-  import { money } from '#lib/v2/format.js';
+  import { money, percent } from '#lib/v2/format.js';
   import {
     blankLine,
     lineAmount,
@@ -54,17 +55,17 @@
 
 <div class="v2-card" style="padding:16px 18px;margin-top:14px">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-    <div class="v2-label">Lines</div>
+    <div class="v2-label">{m.items_lines()}</div>
     <select
       class="catalogue"
       value=""
-      aria-label="Add a line from the catalogue"
+      aria-label={m.items_add_a_line_from_the_catalogue()}
       onchange={(e) => {
         addProduct(e.currentTarget.value);
         e.currentTarget.value = '';
       }}
     >
-      <option value="">Add from catalogue…</option>
+      <option value="">{m.items_add_from_catalogue()}</option>
       {#each products as p (p.id)}
         <option value={p.id}>{p.name}, {money(p.price, currency)}</option>
       {/each}
@@ -77,22 +78,22 @@
         <input
           class="line-name"
           bind:value={item.name}
-          placeholder="Description"
-          aria-label="Line description"
+          placeholder={m.common_description()}
+          aria-label={m.items_line_description()}
         />
         <input
           class="line-desc"
           bind:value={item.description}
-          placeholder="Detail the customer sees under the name (optional)"
-          aria-label="Line detail"
+          placeholder={m.items_detail_placeholder()}
+          aria-label={m.items_line_detail()}
         />
       </div>
       <label class="line-n">
-        <span>Qty</span>
+        <span>{m.items_quantity()}</span>
         <input type="number" min="0" step="1" bind:value={item.quantity} />
       </label>
       <label class="line-n">
-        <span>Unit price</span>
+        <span>{m.items_unit_price()}</span>
         <input type="number" min="0" step="0.01" bind:value={item.unit_price} />
       </label>
       <div class="line-total v2-num">
@@ -100,9 +101,12 @@
         {#if num(item.discount_value)}
           <!-- Carried from the deal the line came from; it counts toward the total. -->
           <span class="line-off">
-            less {item.discount_type === 'PERCENTAGE'
-              ? `${num(item.discount_value)}%`
-              : money(num(item.discount_value), currency)}
+            {m.items_less({
+              amount:
+                item.discount_type === 'PERCENTAGE'
+                  ? percent(item.discount_value)
+                  : money(num(item.discount_value), currency)
+            })}
           </span>
         {/if}
       </div>
@@ -110,8 +114,8 @@
         type="button"
         class="line-del"
         onclick={() => removeLine(i)}
-        aria-label="Remove this line"
-        title="Remove this line"
+        aria-label={m.items_remove_this_line()}
+        title={m.items_remove_this_line()}
       >
         <Trash2 size={14} />
       </button>
@@ -123,7 +127,7 @@
   {/each}
 
   <button type="button" class="v2-btn v2-btn-sm" style="margin-top:10px" onclick={addLine}>
-    <Plus size={13} />Add a line
+    <Plus size={13} />{m.items_add_a_line()}
   </button>
 </div>
 

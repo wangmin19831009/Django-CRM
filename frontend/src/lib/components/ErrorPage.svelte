@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import { goto } from '$app/navigation';
@@ -20,27 +21,26 @@
   let showLinks = $derived(showQuickLinks ?? isNotFound);
 
   let title = $derived.by(() => {
-    if (isNotFound) return 'Page not found';
-    if (status === 403) return "You don't have access to this page";
-    if (status === 401) return 'Please sign in to continue';
-    if (status >= 500) return 'Something went wrong';
-    return 'Unable to open this page';
+    if (isNotFound) return m.error_page_not_found();
+    if (status === 403) return m.error_forbidden_title();
+    if (status === 401) return m.error_please_sign_in_to_continue();
+    if (status >= 500) return m.error_generic();
+    return m.error_unable_to_open_this_page();
   });
 
   let description = $derived.by(() => {
     if (message) return message;
-    if (isNotFound) return "The page you're looking for doesn't exist or may have been moved.";
-    if (status === 403) return 'Your account does not have permission to view this resource.';
-    if (status === 401) return 'Your session may have expired. Sign in again to continue.';
-    if (status >= 500)
-      return "An unexpected error occurred on our end. We've been notified. Please try again in a moment.";
-    return 'Please check the URL or try going back to where you came from.';
+    if (isNotFound) return m.error_missing_page_description();
+    if (status === 403) return m.error_forbidden_description();
+    if (status === 401) return m.error_session_expired();
+    if (status >= 500) return m.error_server_description();
+    return m.error_check_url();
   });
 
   const quickLinks = [
-    { href: '/', label: 'Dashboard', icon: BarChart3 },
-    { href: '/accounts', label: 'Accounts', icon: Building2 },
-    { href: '/contacts', label: 'Contacts', icon: Users }
+    { href: '/', label: m.error_dashboard(), icon: BarChart3 },
+    { href: '/accounts', label: m.nav_accounts(), icon: Building2 },
+    { href: '/contacts', label: m.nav_contacts(), icon: Users }
   ];
 
   function goBack() {
@@ -79,11 +79,11 @@
     <div class="flex flex-col items-center justify-center gap-3 sm:flex-row">
       <Button onclick={() => goto(resolve(''))} class="gap-2">
         <Home class="h-4 w-4" />
-        Go to dashboard
+        {m.error_go_to_dashboard()}
       </Button>
       <Button variant="outline" onclick={goBack} class="gap-2">
         <ArrowLeft class="h-4 w-4" />
-        Go back
+        {m.common_go_back()}
       </Button>
     </div>
 
@@ -93,7 +93,7 @@
         <div class="mb-4 flex items-center justify-center gap-2">
           <Compass class="text-muted-foreground h-4 w-4" />
           <span class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-            Try one of these
+            {m.error_try_one_of_these()}
           </span>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-2">

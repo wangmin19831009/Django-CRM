@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import '../../../../app.css';
   import '#lib/v2/styles/v2.css';
@@ -12,7 +13,7 @@
 </script>
 
 <svelte:head>
-  <title>Sign in · BottleCRM</title>
+  <title>{m.auth_login_title()}</title>
   <!-- same-origin, not no-referrer: under no-referrer the browser sends
        `Origin: null` on the form POST, and SvelteKit's CSRF check refuses it
        as cross-site (403). same-origin still keeps the token in this URL out of
@@ -24,20 +25,20 @@
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
       <img src={imgLogo} alt="" />
-      <b>BottleCRM</b>
+      <b>{m.common_brand()}</b>
     </a>
 
     <div class="v2-auth-card" style="text-align:center">
       {#if error}
         <div class="v2-auth-head" style="margin-bottom:16px">
-          <h1>Link expired or invalid</h1>
+          <h1>{m.auth_link_expired_or_invalid()}</h1>
           <p>{error}</p>
         </div>
-        <a href={resolve('login')} class="v2-btn v2-btn-block">Back to sign in</a>
+        <a href={resolve('login')} class="v2-btn v2-btn-block">{m.auth_back_sign_in()}</a>
       {:else}
         <div class="v2-auth-head" style="margin-bottom:16px">
-          <h1>Sign in to BottleCRM</h1>
-          <p>Press the button to finish signing in.</p>
+          <h1>{m.auth_verify_title()}</h1>
+          <p>{m.auth_verify_prompt()}</p>
         </div>
         <!-- A plain submit, never an automatic one: see +page.server.ts. No
              `action` attribute, so it posts back to this URL, token included. -->
@@ -45,9 +46,9 @@
           <button type="submit" class="v2-btn v2-btn-primary v2-btn-block" disabled={submitting}>
             {#if submitting}
               <span class="v2-spin"></span>
-              <span>Signing in…</span>
+              <span>{m.auth_signing_in()}</span>
             {:else}
-              <span>Continue to BottleCRM</span>
+              <span>{m.auth_verify_continue()}</span>
             {/if}
           </button>
         </form>

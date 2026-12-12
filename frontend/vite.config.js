@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sentrySvelteKit } from '@sentry/sveltekit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-node';
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
         autoUploadSourceMaps: !!env.PUBLIC_SENTRY_DSN
       }),
       tailwindcss(),
+      paraglideVitePlugin({ project: './project.inlang' }),
       // SvelteKit 3 reads its config here; svelte.config.js is gone.
       // src/instrumentation.server.ts is picked up because it exists.
       sveltekit({

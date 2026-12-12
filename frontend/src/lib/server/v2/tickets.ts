@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Tickets: the fifth v2 module wired to the real API.
  *
@@ -50,7 +51,6 @@ import { apiStatus } from '#lib/api-errors.js';
 import { fieldsForDetail, fieldsForEdit } from '#lib/server/v2/record-custom-fields.js';
 import { rethrowModuleOff } from '#lib/server/v2/modules.js';
 import { attachmentHref } from '#lib/server/v2/files.js';
-import { RESTRICTED_TICKET_NAME } from '#lib/v2/enums.js';
 import type { components } from '#lib/api-schema.js';
 
 type Schemas = components['schemas'];
@@ -95,12 +95,12 @@ function accountLink(account: Schemas['AccountPicker'] | null) {
  * A parent the viewer may not open arrives as `{ id, name: null, status: null,
  * restricted: true }`. It keeps its id (the viewer may still detach from it,
  * since unlinking needs write on the child alone) and reads as
- * `RESTRICTED_TICKET_NAME`, never as a link: opening it would only answer 404.
+ * a restricted ticket, never as a link: opening it would only answer 404.
  */
 function parentLink(parent: Schemas['CaseParentSummary'] | null) {
   if (!parent) return null;
   if (parent.restricted) {
-    return { id: parent.id, name: RESTRICTED_TICKET_NAME, status: null, restricted: true };
+    return { id: parent.id, name: m.tickets_restricted(), status: null, restricted: true };
   }
   return {
     id: parent.id,
@@ -355,7 +355,7 @@ export async function getTicket({ cookies }: { cookies: Cookies }, id: string) {
     // hidden parent does, and is never a link.
     mergedFrom: (response.merged_from_cases ?? []).map((src) => ({
       id: src.id,
-      name: src.restricted ? RESTRICTED_TICKET_NAME : (src.name ?? ''),
+      name: src.restricted ? m.tickets_restricted() : (src.name ?? ''),
       merged_at: src.merged_at ?? null,
       restricted: Boolean(src.restricted),
       can_unmerge: src.can_unmerge === true

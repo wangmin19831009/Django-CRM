@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { tick } from 'svelte';
   import { ArrowDown, ArrowUp, Plus, X } from '@lucide/svelte';
   import {
@@ -31,7 +32,7 @@
   let addButton: HTMLButtonElement | undefined = $state();
 
   let limit = $derived(catalogue?.limits?.actions ?? Infinity);
-  const EMPTY = 'Add at least one action.';
+  const EMPTY = m.automation_add_at_least_one_action();
 
   async function retype(at: number, type: string) {
     actions[at] = blankAction(type);
@@ -78,7 +79,7 @@
       <select
         id="act-{i}-type"
         class="v2-input ar-type"
-        aria-label="Action {i + 1} type"
+        aria-label={m.automation_action_index_type({ index: i + 1 })}
         value={action.type}
         onchange={(e) => retype(i, e.currentTarget.value)}
         aria-invalid={error ? 'true' : undefined}
@@ -93,7 +94,7 @@
           type="button"
           id="act-{i}-up"
           class="v2-btn ar-btn"
-          aria-label="Move action {i + 1} up"
+          aria-label={m.automation_move_action_index_up({ index: i + 1 })}
           disabled={i === 0}
           onclick={() => move(i, -1)}
         >
@@ -103,7 +104,7 @@
           type="button"
           id="act-{i}-down"
           class="v2-btn ar-btn"
-          aria-label="Move action {i + 1} down"
+          aria-label={m.automation_move_action_index_down({ index: i + 1 })}
           disabled={i === actions.length - 1}
           onclick={() => move(i, 1)}
         >
@@ -112,7 +113,7 @@
         <button
           type="button"
           class="v2-btn ar-btn"
-          aria-label="Remove action {i + 1}"
+          aria-label={m.automation_remove_action_index({ index: i + 1 })}
           onclick={() => remove(i)}
         >
           <X />
@@ -139,10 +140,10 @@
     onclick={add}
     disabled={actions.length >= limit}
   >
-    <Plus />Add action
+    <Plus />{m.automation_add_action()}
   </button>
   {#if actions.length >= limit}
-    <p class="v2-hint">A rule can have at most {limit} actions.</p>
+    <p class="v2-hint">{m.automation_actions_limit({ limit })}</p>
   {/if}
 </div>
 

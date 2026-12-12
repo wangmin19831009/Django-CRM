@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
+  import LanguageSelector from '#lib/v2/components/LanguageSelector.svelte';
   import { resolve } from '$app/paths';
   import { asInternalPath } from '#lib/utils/paths.js';
   import '../../app.css';
@@ -71,7 +73,7 @@
 </script>
 
 <svelte:head>
-  <title>BottleCRM v2</title>
+  <title>{m.nav_app_title()}</title>
   <meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -95,7 +97,7 @@
         class="v2-btn v2-btn-quiet"
         type="button"
         onclick={() => (menuOpen = true)}
-        aria-label="Open menu"
+        aria-label={m.nav_open_menu()}
         aria-expanded={menuOpen}
       >
         <Menu />
@@ -107,22 +109,23 @@
         type="button"
         style="margin-left:auto"
         onclick={() => (paletteOpen = true)}
-        aria-label="Search"
+        aria-label={m.common_search()}
       >
         <Search />
       </button>
     </div>
 
+    <noscript><div class="md:hidden"><LanguageSelector /></div></noscript>
     {#if billingNotice}
       <div class="billing-notice" role="status">
         <span>{billingNotice}</span>
-        <a href={resolve(asInternalPath(BILLING_HREF))}>Open Billing</a>
+        <a href={resolve(asInternalPath(BILLING_HREF))}>{m.nav_open_billing()}</a>
       </div>
     {/if}
 
     {@render children()}
 
-    <nav class="v2-tabbar" aria-label="Sections">
+    <nav class="v2-tabbar" aria-label={m.nav_sections()}>
       {#each tabs as tab (tab.href)}
         <a
           href={resolve(asInternalPath(tab.href))}
@@ -158,7 +161,7 @@
         class="v2-drawer"
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation"
+        aria-label={m.nav_navigation()}
         tabindex="-1"
         use:autofocus
         onkeydown={(e) => {

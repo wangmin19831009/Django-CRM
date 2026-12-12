@@ -11,6 +11,7 @@ import * as Sentry from '@sentry/sveltekit';
  */
 
 import { redirect } from '@sveltejs/kit';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import axios from 'axios';
 import * as env from '$app/env/public';
 import { isOrgAdmin } from '#lib/admin.js';
@@ -239,7 +240,20 @@ export const handleError = (input: Parameters<typeof reportError>[0]) =>
 // Sentry 11.7's typings import `Handle` from `@sveltejs/kit`; Kit 3 moved it to `/hooks`.
 export const handle = sequence(
   Sentry.sentryHandle() as Handle,
+  ({ event, resolve }) =>
+    paraglideMiddleware(event.request, ({ locale }) =>
+      resolve(event, {
+        transformPageChunk: ({ html }) => html.replace('%paraglide.lang%', locale)
+      })
+    ),
   async function _handle({ event, resolve }) {
+    // This preference POST must not refresh tokens or switch organizations.
+    if (
+      event.route.id === '/(no-layout)/login/preferences/language' &&
+      event.request.method === 'POST'
+    ) {
+      return resolve(event);
+    }
     const pathname = event.url.pathname;
     const eduplus = eduplusEnabled();
 

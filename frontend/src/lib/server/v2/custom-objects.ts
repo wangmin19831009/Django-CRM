@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Server-side calls to the custom objects API (`/api/objects/`).
  *
@@ -581,5 +582,5 @@ export function recordWriteError(
   if (body?.tags) lines.push(`Tags: ${first(body.tags)}`);
   if (lines.length) return lines.join('\n');
   if (typeof body?.detail === 'string') return body.detail;
-  return readableError(err, 'Could not save this record.');
+  return readableError(err, m.error_save_this_record());
 }

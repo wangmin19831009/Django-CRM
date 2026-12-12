@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { asInternalPath } from '#lib/utils/paths.js';
@@ -50,6 +51,17 @@
     Invoices: Receipt,
     'Knowledge base': BookOpen,
     Actions: Plus
+  };
+
+  const groupLabels: Record<string, string> = {
+    Deals: m.nav_deals(),
+    Accounts: m.nav_accounts(),
+    Contacts: m.nav_contacts(),
+    Leads: m.nav_leads(),
+    Tickets: m.nav_tickets(),
+    Invoices: m.nav_invoices(),
+    'Knowledge base': m.nav_knowledge_base(),
+    Actions: m.common_actions()
   };
 
   let query = $state('');
@@ -144,7 +156,7 @@
       class="v2-palette"
       role="dialog"
       aria-modal="true"
-      aria-label="Search"
+      aria-label={m.common_search()}
       tabindex="-1"
       {onkeydown}
     >
@@ -155,17 +167,21 @@
           bind:value={query}
           type="text"
           placeholder={searchPlaceholder(modules)}
-          aria-label="Search"
+          aria-label={m.common_search()}
           aria-autocomplete="list"
           autocomplete="off"
           spellcheck="false"
         />
-        <kbd class="v2-kbd">esc</kbd>
+        <kbd class="v2-kbd">{m.nav_esc()}</kbd>
       </div>
 
-      <div class="v2-palette-list" role="listbox" aria-label="Results">
+      <div class="v2-palette-list" role="listbox" aria-label={m.nav_results()}>
         {#each groups as group (group.kind)}
-          <div class="v2-palette-group v2-label">{group.kind}</div>
+          <div class="v2-palette-group v2-label">
+            {group.rows[0].href.startsWith('/objects/') || !Object.hasOwn(groupLabels, group.kind)
+              ? group.kind
+              : groupLabels[group.kind]}
+          </div>
           {#each group.rows as row (row.id)}
             {@const i = rows.indexOf(row)}
             {@const Icon =
@@ -193,11 +209,11 @@
       </div>
 
       <div class="v2-palette-foot">
-        <span><kbd class="v2-kbd">↑</kbd> <kbd class="v2-kbd">↓</kbd> move</span>
-        <span><CornerDownLeft size={11} style="vertical-align:-1px" /> open</span>
-        <span><kbd class="v2-kbd">esc</kbd> close</span>
+        <span><kbd class="v2-kbd">↑</kbd> <kbd class="v2-kbd">↓</kbd> {m.nav_move()}</span>
+        <span><CornerDownLeft size={11} style="vertical-align:-1px" /> {m.nav_open()}</span>
+        <span><kbd class="v2-kbd">{m.nav_esc()}</kbd> {m.nav_close()}</span>
         {#if query.trim()}
-          <span style="margin-left:auto" class="v2-num">{hits.length} found</span>
+          <span style="margin-left:auto" class="v2-num">{m.nav_found({ count: hits.length })}</span>
         {/if}
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /** Property and requirement matches (`/api/real-estate/matches/`). */
 import { fail, type Cookies } from '@sveltejs/kit';
 import { apiRequest } from '#lib/api-helpers.js';
@@ -67,7 +68,7 @@ export async function loadMatches(
   }
 }
 
-function dismissAction(method: 'PUT' | 'DELETE', fallback: string) {
+function dismissAction(method: 'PUT' | 'DELETE', fallback: () => string) {
   return async ({
     cookies,
     params,
@@ -85,11 +86,11 @@ function dismissAction(method: 'PUT' | 'DELETE', fallback: string) {
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && [400, 403, 404].includes(status) ? status : 400;
-      return fail(code, { matchError: readableError(err, fallback) });
+      return fail(code, { matchError: readableError(err, fallback()) });
     }
     return { matchChanged: true };
   };
 }
 
-export const dismissMatch = dismissAction('PUT', 'Could not dismiss that match.');
-export const undismissMatch = dismissAction('DELETE', 'Could not undo that.');
+export const dismissMatch = dismissAction('PUT', m.error_dismiss_that_match);
+export const undismissMatch = dismissAction('DELETE', m.error_undo_that);

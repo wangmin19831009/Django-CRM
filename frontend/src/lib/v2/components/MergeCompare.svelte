@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   /**
    * Two leads, contacts or accounts side by side, to pick which one to keep.
    *
@@ -65,16 +66,22 @@
   );
 </script>
 
-<PageHeader title="Merge {singular}s" center width="820px">
+<PageHeader title={m.merge_title({ singular })} center width="820px">
   {#snippet crumb()}
-    <a href={resolve(`${module}`)}>{module[0].toUpperCase() + module.slice(1)}</a>
+    <a href={resolve(`${module}`)}
+      >{module === 'contacts'
+        ? m.nav_contacts()
+        : module === 'accounts'
+          ? m.nav_accounts()
+          : m.nav_leads()}</a
+    >
     <ChevronRight size={12} />
     <a href={resolve(`${module}/${current.id}`)}>{current.name}</a>
     <ChevronRight size={12} />
-    <span>Merge</span>
+    <span>{m.merge_merge()}</span>
   {/snippet}
   {#snippet sub()}
-    Pick the one to keep. The other is deleted once everything linked to it has moved over.
+    {m.merge_instructions()}
   {/snippet}
 </PageHeader>
 
@@ -97,14 +104,14 @@
       <div class="v2-next refusal" role="alert">
         <TriangleAlert size={17} style="color:var(--v2-rust);flex:none" />
         <div class="v2-next-body">
-          <div style="font-weight:600">Nothing was merged</div>
+          <div style="font-weight:600">{m.merge_nothing_was_merged()}</div>
           <div class="v2-sub" style="margin-top:2px">{form.error}</div>
         </div>
       </div>
     {/if}
 
     <fieldset class="sides">
-      <legend class="v2-sr-only">Which {singular} to keep</legend>
+      <legend class="v2-sr-only">{m.merge_choose({ singular })}</legend>
       {#each [current, other] as side (side.id)}
         <label class="v2-card side" class:chosen={keep === side.id} class:off={!keepable(side)}>
           <span class="pick">
@@ -115,11 +122,11 @@
               bind:group={keep}
               disabled={!keepable(side)}
             />
-            <span style="font-weight:600">Keep {label(side)}</span>
+            <span style="font-weight:600">{m.merge_keep({ record: label(side) })}</span>
           </span>
           {#if !keepable(side)}
             <span class="v2-sub" style="font-size:11.5px">
-              Keeping this one would delete the other, which only an admin or its creator may do.
+              {m.merge_keep_forbidden()}
             </span>
           {/if}
           <dl>
@@ -134,42 +141,44 @@
 
     {#if possible}
       <section class="v2-card after" aria-labelledby="after-title">
-        <div id="after-title" class="v2-label" style="margin-bottom:6px">After the merge</div>
+        <div id="after-title" class="v2-label" style="margin-bottom:6px">
+          {m.merge_after_the_merge()}
+        </div>
         <dl>
           {#each result as field (field.label)}
             <dt>{field.label}</dt>
             <dd>
               {field.value || '—'}
-              {#if field.filled}<span class="v2-sub"> (from {label(dropped)})</span>{/if}
+              {#if field.filled}<span class="v2-sub">
+                  {m.merge_from({ record: label(dropped) })}</span
+                >{/if}
             </dd>
           {/each}
         </dl>
         <p class="v2-sub" style="margin:8px 0 0;font-size:12px;line-height:1.55">
-          Notes, files, activity and every link to {label(dropped)} move to {label(kept)}. Tags are
-          combined; owners stay {label(kept)}'s unless it has none.
+          {m.merge_effects({ dropped: label(dropped), kept: label(kept) })}
         </p>
       </section>
 
       <label class="confirm">
         <input type="checkbox" name="confirm" bind:checked={confirmed} />
         <span>
-          Delete <strong>{label(dropped)}</strong> for good once it is merged. This cannot be undone.
+          {m.merge_confirm({ record: label(dropped) })}
         </span>
       </label>
 
       <div class="actions">
         <button class="v2-btn v2-btn-primary" type="submit" disabled={!confirmed || busy}>
-          Merge into {label(kept)}
+          {m.merge_into({ record: label(kept) })}
         </button>
-        <a class="v2-btn" href={resolve(`${module}/${current.id}`)}>Cancel</a>
+        <a class="v2-btn" href={resolve(`${module}/${current.id}`)}>{m.common_cancel()}</a>
       </div>
     {:else}
       <p class="v2-sub" style="font-size:12.5px">
-        You cannot merge these two: keeping either would delete the other, and only an admin or the
-        person who created a {singular} may delete it.
+        {m.merge_refused({ singular })}
       </p>
       <div class="actions">
-        <a class="v2-btn" href={resolve(`${module}/${current.id}`)}>Back</a>
+        <a class="v2-btn" href={resolve(`${module}/${current.id}`)}>{m.common_back()}</a>
       </div>
     {/if}
   </form>

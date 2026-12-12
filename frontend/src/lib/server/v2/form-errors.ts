@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Turning a DRF rejection back into a sentence.
  *
@@ -19,7 +20,7 @@ import { apiErrorBody, firstMessage } from '#lib/api-errors.js';
  * @param fallback what to say when the response explained nothing
  * @returns a message worth putting in front of somebody
  */
-export function readableError(err: unknown, fallback: string): string {
+export function readableError(err: unknown, fallback: string = m.error_try_again()): string {
   /*
    * The `{"error": true, "errors": "<a whole sentence>"}` envelope, which the
    * backend uses in around three hundred places, gets read off the response
@@ -64,7 +65,7 @@ export function readableError(err: unknown, fallback: string): string {
     if (!first) return fallback;
     const [field, detail] = first;
     const text = String(firstMessage(detail));
-    return field === 'non_field_errors' ? text : `${field}: ${text}`;
+    return field === 'non_field_errors' ? text : m.error_field({ field, text });
   } catch {
     return message;
   }

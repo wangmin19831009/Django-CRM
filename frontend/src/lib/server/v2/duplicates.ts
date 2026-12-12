@@ -1,3 +1,5 @@
+import { localizedLabels } from '#lib/v2/labels.js';
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Possible duplicates and merging, for leads, contacts and accounts (G19).
  *
@@ -29,56 +31,61 @@ const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
  * The modules that have duplicates, the query fields each one's create form
  * may send, and what the compare page shows side by side.
  */
-export const DUPLICATE_MODULES: Record<
-  string,
-  {
-    singular: string;
-    record: string;
-    query: (keyof Schemas['DuplicateQueryRequest'])[];
-    compare: Array<[string, (o: MergeRecord) => string | undefined]>;
-  }
-> = {
-  leads: {
-    singular: 'lead',
-    record: 'lead_obj',
-    query: ['email', 'phone', 'first_name', 'last_name', 'company_name'],
-    compare: [
-      ['Name', (o) => personName(o)],
-      ['Company', (o) => text(o.company_name)],
-      ['Email', (o) => text(o.email)],
-      ['Phone', (o) => text(o.phone)],
-      ['Website', (o) => text(o.website)],
-      ['Status', (o) => text(o.status)],
-      ['Created', (o) => text(o.created_at)?.slice(0, 10)]
-    ]
+type DuplicateModule = {
+  singular: string;
+  record: string;
+  query: (keyof Schemas['DuplicateQueryRequest'])[];
+  compare: Array<[string, (o: MergeRecord) => string | undefined]>;
+};
+
+export const DUPLICATE_MODULES: Record<string, DuplicateModule> = {
+  get leads(): DuplicateModule {
+    return {
+      singular: m.merge_lead(),
+      record: 'lead_obj',
+      query: ['email', 'phone', 'first_name', 'last_name', 'company_name'],
+      compare: [
+        [m.merge_field_name(), (o) => personName(o)],
+        [m.merge_field_company(), (o) => text(o.company_name)],
+        [m.merge_field_email(), (o) => text(o.email)],
+        [m.merge_field_phone(), (o) => text(o.phone)],
+        [m.merge_field_website(), (o) => text(o.website)],
+        [m.merge_field_status(), (o) => text(o.status)],
+        [m.merge_field_created(), (o) => text(o.created_at)?.slice(0, 10)]
+      ]
+    };
   },
-  contacts: {
-    singular: 'contact',
-    record: 'contact_obj',
-    query: ['email', 'phone', 'first_name', 'last_name'],
-    compare: [
-      ['Name', (o) => personName(o)],
-      ['Job title', (o) => text(o.title)],
-      ['Company', (o) => text(o.organization)],
-      ['Email', (o) => text(o.email)],
-      ['Phone', (o) => text(o.phone)],
-      ['City', (o) => text(o.city)],
-      ['Created', (o) => text(o.created_at)?.slice(0, 10)]
-    ]
+  get contacts(): DuplicateModule {
+    return {
+      singular: m.merge_contact(),
+      record: 'contact_obj',
+      query: ['email', 'phone', 'first_name', 'last_name'],
+      compare: [
+        [m.merge_field_name(), (o) => personName(o)],
+        [m.merge_field_job_title(), (o) => text(o.title)],
+        [m.merge_field_company(), (o) => text(o.organization)],
+        [m.merge_field_email(), (o) => text(o.email)],
+        [m.merge_field_phone(), (o) => text(o.phone)],
+        [m.merge_field_city(), (o) => text(o.city)],
+        [m.merge_field_created(), (o) => text(o.created_at)?.slice(0, 10)]
+      ]
+    };
   },
-  accounts: {
-    singular: 'account',
-    record: 'account_obj',
-    query: ['name', 'email', 'phone', 'website'],
-    compare: [
-      ['Name', (o) => text(o.name)],
-      ['Website', (o) => text(o.website)],
-      ['Email', (o) => text(o.email)],
-      ['Phone', (o) => text(o.phone)],
-      ['Industry', (o) => text(o.industry)],
-      ['City', (o) => text(o.city)],
-      ['Created', (o) => text(o.created_at)?.slice(0, 10)]
-    ]
+  get accounts(): DuplicateModule {
+    return {
+      singular: m.merge_account(),
+      record: 'account_obj',
+      query: ['name', 'email', 'phone', 'website'],
+      compare: [
+        [m.merge_field_name(), (o) => text(o.name)],
+        [m.merge_field_website(), (o) => text(o.website)],
+        [m.merge_field_email(), (o) => text(o.email)],
+        [m.merge_field_phone(), (o) => text(o.phone)],
+        [m.merge_field_industry(), (o) => text(o.industry)],
+        [m.merge_field_city(), (o) => text(o.city)],
+        [m.merge_field_created(), (o) => text(o.created_at)?.slice(0, 10)]
+      ]
+    };
   }
 };
 
@@ -90,7 +97,7 @@ type MergeModule = 'leads' | 'contacts' | 'accounts';
 
 function spec(module: string) {
   // `Object.hasOwn`, so `__proto__` or `constructor` is not a module.
-  if (!Object.hasOwn(DUPLICATE_MODULES, module)) error(404, 'Not found');
+  if (!Object.hasOwn(DUPLICATE_MODULES, module)) error(404, m.duplicates_missing());
   return DUPLICATE_MODULES[module];
 }
 
@@ -104,19 +111,25 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * any API route the caller's token reaches, so only a UUID gets through.
  */
 function recordId(value: unknown): string {
-  if (typeof value !== 'string' || !UUID.test(value)) error(404, 'Not found');
+  if (typeof value !== 'string' || !UUID.test(value)) error(404, m.duplicates_missing());
   return value;
 }
 
-/**
- * "email and phone", for "shares their email and phone". The API names each
- * rule in plain words already (`email`, `phone`, `name`, `company`,
- * `website`), so this only joins them.
- */
+const matchNames = localizedLabels({
+  email: m.duplicates_email,
+  phone: m.duplicates_phone,
+  name: m.duplicates_name,
+  company: m.duplicates_company,
+  website: m.duplicates_website
+});
+
 export function matchedLabel(reasons: string[]) {
-  const words = reasons ?? [];
+  const words = (reasons ?? []).map((reason) => matchNames[reason] ?? reason);
   if (words.length <= 1) return words.join('');
-  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+  return m.duplicates_match_list({
+    first: words.slice(0, -1).join(m.nav_separator()),
+    last: words[words.length - 1]
+  });
 }
 
 export type DuplicateMatch = ReturnType<typeof toHit>;
@@ -196,7 +209,7 @@ export async function getMergePair(
 ) {
   const { singular, record, compare } = spec(module);
   recordId(id);
-  if (!otherId || otherId === id) error(404, `Pick the ${singular} to compare this one with.`);
+  if (!otherId || otherId === id) error(404, m.duplicates_pick({ singular }));
   recordId(otherId);
 
   const load = async (pk: string) => {
@@ -229,7 +242,7 @@ export async function getMergePair(
       };
     } catch (err) {
       if (apiStatus(err) === 404) {
-        error(404, `That ${singular} does not exist, or you do not have access to it.`);
+        error(404, m.duplicates_no_access({ singular }));
       }
       throw err;
     }
@@ -296,13 +309,13 @@ export function mergeRoute(module: MergeModule) {
         const keep = form.get('keep')?.toString() ?? '';
         const pair = [params.id, other];
         if (!UUID.test(params.id) || !UUID.test(other) || other === params.id) {
-          return fail(404, { error: 'Not found' });
+          return fail(404, { error: m.duplicates_missing() });
         }
         if (!pair.includes(keep)) {
-          return fail(400, { error: 'Choose which record to keep.' });
+          return fail(400, { error: m.duplicates_choose() });
         }
         if (form.get('confirm') !== 'on') {
-          return fail(400, { error: 'Tick the box to confirm the other record will be deleted.' });
+          return fail(400, { error: m.duplicates_check() });
         }
         const loser = keep === params.id ? other : params.id;
         try {
@@ -310,7 +323,7 @@ export function mergeRoute(module: MergeModule) {
         } catch (err) {
           const status = apiStatus(err);
           return fail(status === 404 || status === 403 ? status : 400, {
-            error: readableError(err, 'Could not merge these records.')
+            error: readableError(err, m.error_merge_these_records())
           });
         }
         redirect(303, `/${module}/${keep}`);

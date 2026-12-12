@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * Interactions on a record's page: the timeline read, "Log activity" and its
  * delete, over `/api/interactions/`.
@@ -98,7 +99,7 @@ export async function listInteractions(
  */
 export function interactionEvents(interactions: Interaction[]) {
   return interactions.map((i) => {
-    const facts = [interactionTitle(i)];
+    const facts: string[] = [interactionTitle(i)];
     if (i.kind === 'call' && OUTCOME_LABEL[i.outcome]) facts.push(OUTCOME_LABEL[i.outcome]);
     const length = durationText(i.duration_seconds, i.duration_estimated);
     if (length) facts.push(length);
@@ -250,7 +251,7 @@ export function interactionActions(home: string): { logActivity: Action; deleteA
         await logInteraction(event, body);
       } catch (err) {
         return fail(refusalCode(err), {
-          activity: { error: readableError(err, 'Could not log that.') }
+          activity: { error: readableError(err, m.error_log_that()) }
         });
       }
       return { activity: { logged: true } };
@@ -261,7 +262,7 @@ export function interactionActions(home: string): { logActivity: Action; deleteA
         await deleteInteraction(event, form.get('interaction')?.toString() ?? '');
       } catch (err) {
         return fail(refusalCode(err), {
-          activity: { deleteError: readableError(err, 'Could not delete that activity.') }
+          activity: { deleteError: readableError(err, m.error_delete_that_activity()) }
         });
       }
       return { activity: { deleted: true } };

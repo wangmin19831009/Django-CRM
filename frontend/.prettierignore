@@ -12,3 +12,6 @@ bun.lockb
 openapi.json
 src/lib/api-schema.d.ts
 src/lib/enterprise-api-schema.d.ts
+
+src/lib/paraglide/
+project.inlang/cache/

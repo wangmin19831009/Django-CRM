@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /**
  * The Related section on a built-in record's page: the load and the two form
  * actions every detail page shares.
@@ -56,7 +57,7 @@ function readLink(form: FormData): { record: string; field: string } | null {
 function writer(
   to: RelatedTarget,
   call: (event: RequestEvent, link: Parameters<typeof addRelated>[1]) => Promise<unknown>,
-  fallback: string,
+  fallback: () => string,
   needsRecord = false
 ) {
   return async (event: RequestEvent) => {
@@ -75,7 +76,7 @@ function writer(
     } catch (err) {
       const status = apiStatus(err);
       const code = status !== undefined && [400, 403, 404].includes(status) ? status : 400;
-      return fail(code, { related: { error: readableError(err, fallback) } });
+      return fail(code, { related: { error: readableError(err, fallback()) } });
     }
     return { related: { done: true } };
   };
@@ -89,7 +90,7 @@ type RelatedTarget = string | ((event: RequestEvent) => string);
  */
 export function relatedActions(to: RelatedTarget): { relatedAdd: Action; relatedRemove: Action } {
   return {
-    relatedAdd: writer(to, addRelated, 'Could not add this record.', true),
-    relatedRemove: writer(to, removeRelated, 'Could not remove this record.')
+    relatedAdd: writer(to, addRelated, m.error_add_this_record, true),
+    relatedRemove: writer(to, removeRelated, m.error_remove_this_record)
   };
 }

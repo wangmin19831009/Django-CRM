@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 import { redirect, type RequestEvent } from '@sveltejs/kit';
 import * as env from '$app/env/private';
 import { apiStatus } from '#lib/api-errors.js';
@@ -18,8 +19,6 @@ type SignInError = { status: number; error: string };
 
 const TICKET = 'eduplus_login_ticket';
 const DAY = 60 * 60 * 24;
-const ACCESS_DENIED = 'You do not have access to this CRM. Ask your CRM administrator.';
-const RETRY = 'Could not sign in with EduPlus. Go back to sign in and try again.';
 
 export const eduplusEnabled = () => env.EDUPLUS_ENABLED?.toLowerCase() === 'true';
 
@@ -43,7 +42,7 @@ function postOptions(event: LoginEvent) {
 
 export async function startEduPlus(tenantCode: string, event: LoginEvent): Promise<SignInError> {
   if (event.locals.user) redirect(303, '/');
-  if (!tenantCode) return loginError(400, 'Enter your school or organization code.');
+  if (!tenantCode) return loginError(400, m.auth_eduplus_code_required());
 
   let response: StartResponse;
   try {
@@ -59,11 +58,8 @@ export async function startEduPlus(tenantCode: string, event: LoginEvent): Promi
   } catch (error) {
     const status = apiStatus(error);
     return status === 403 || status === 404
-      ? loginError(
-          status,
-          'Could not sign in with that code. Check it or ask your CRM administrator.'
-        )
-      : loginError(502, 'EduPlus sign-in is unavailable. Try again in a moment.');
+      ? loginError(status, m.auth_eduplus_invalid_code())
+      : loginError(502, m.auth_eduplus_unavailable());
   }
 
   event.cookies.set(TICKET, response.login_ticket, { ...ticketOptions(), maxAge: 10 * 60 });
@@ -71,7 +67,9 @@ export async function startEduPlus(tenantCode: string, event: LoginEvent): Promi
 }
 
 function signInFailure(error: unknown): SignInError {
-  return apiStatus(error) === 403 ? loginError(403, ACCESS_DENIED) : loginError(400, RETRY);
+  return apiStatus(error) === 403
+    ? loginError(403, m.auth_eduplus_denied())
+    : loginError(400, m.auth_eduplus_retry());
 }
 
 function sessionOptions(maxAge: number) {
@@ -102,12 +100,12 @@ export async function completeEduPlus(
   const ticket = event.cookies.get(TICKET);
   if (ticket) event.cookies.delete(TICKET, ticketOptions());
   if (event.locals.user) redirect(303, '/');
-  if (query.has('error')) return loginError(400, RETRY);
-  if (!ticket) return loginError(400, 'Your sign-in session has expired. Sign in again.');
+  if (query.has('error')) return loginError(400, m.auth_eduplus_retry());
+  if (!ticket) return loginError(400, m.auth_eduplus_session_expired());
 
   const code = query.get('code');
   const state = query.get('state');
-  if (!code || !state) return loginError(400, 'This sign-in link is incomplete. Sign in again.');
+  if (!code || !state) return loginError(400, m.auth_eduplus_link_incomplete());
 
   let response: SessionResponse;
   try {

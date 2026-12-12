@@ -1,3 +1,5 @@
+import { m } from '#lib/paraglide/messages.js';
+import { localizedLabels } from '#lib/v2/labels.js';
 /**
  * v2 enums, mirrored 1:1 from the Django models so the API swap is a
  * field mapping, not a translation.
@@ -30,21 +32,21 @@ export type Tone = 'ink' | 'slate' | 'clay' | 'rust' | 'moss';
  */
 export const CLOSED_KINDS = ['won', 'lost'];
 
-export const OPPORTUNITY_TYPE_LABEL: Record<string, string> = {
-  NEW_BUSINESS: 'New Business',
-  EXISTING_BUSINESS: 'Existing Business',
-  RENEWAL: 'Renewal',
-  UPSELL: 'Upsell',
-  CROSS_SELL: 'Cross-sell'
-};
+export const OPPORTUNITY_TYPE_LABEL = localizedLabels({
+  NEW_BUSINESS: m.enum_opportunity_type_new_business,
+  EXISTING_BUSINESS: m.enum_opportunity_type_existing_business,
+  RENEWAL: m.enum_opportunity_type_renewal,
+  UPSELL: m.enum_opportunity_type_upsell,
+  CROSS_SELL: m.enum_opportunity_type_cross_sell
+});
 
 /** Opportunity.aging_status. The API returns these three strings verbatim. */
 export const AGING_TONE: Record<string, Tone> = { green: 'slate', yellow: 'clay', red: 'rust' };
-export const AGING_LABEL: Record<string, string> = {
-  green: 'On pace',
-  yellow: 'Past expected',
-  red: 'Stalled'
-};
+export const AGING_LABEL = localizedLabels({
+  green: m.enum_aging_green,
+  yellow: m.enum_aging_yellow,
+  red: m.enum_aging_red
+});
 
 export const LEAD_STATUS_TONE: Record<string, Tone> = {
   assigned: 'slate',
@@ -64,13 +66,13 @@ export const LEAD_STATUS_TONE: Record<string, Tone> = {
  */
 export const LEAD_STATUSES = ['assigned', 'in process', 'converted', 'recycled', 'closed'];
 
-export const LEAD_STATUS_LABEL: Record<string, string> = {
-  assigned: 'Assigned',
-  'in process': 'In process',
-  converted: 'Converted',
-  recycled: 'Recycled',
-  closed: 'Closed'
-};
+export const LEAD_STATUS_LABEL = localizedLabels({
+  assigned: m.enum_lead_status_assigned,
+  'in process': m.enum_lead_status_in_process,
+  converted: m.enum_lead_status_converted,
+  recycled: m.enum_lead_status_recycled,
+  closed: m.enum_lead_status_closed
+});
 
 /**
  * The statuses the leads LIST can display. `LeadListView` excludes `converted`
@@ -127,7 +129,7 @@ export const INDUSTRIES = [
 
 /** "FOOD & BEVERAGE" → "Food & beverage". The value sent to the API is unchanged. */
 export const industryLabel = (v: string | null | undefined) =>
-  !v ? '' : v.charAt(0) + v.slice(1).toLowerCase();
+  !v ? '' : (INDUSTRY_LABEL[v] ?? v.charAt(0) + v.slice(1).toLowerCase());
 
 export const PRIORITY_TONE: Record<string, Tone> = {
   Urgent: 'rust',
@@ -152,7 +154,7 @@ export const CASE_STATUS_TONE: Record<string, Tone> = {
  * name: a node in `/tree/`, or a ticket's `parent_summary`. Shared so the tree,
  * the close confirm step and the parent link all say the same thing.
  */
-export const RESTRICTED_TICKET_NAME = 'A ticket you cannot open';
+export const RESTRICTED_TICKET_NAME = m.tickets_restricted({}, { locale: 'en' });
 
 export const INVOICE_STATUS_TONE: Record<string, Tone> = {
   Draft: 'slate',
@@ -167,7 +169,7 @@ export const INVOICE_STATUS_TONE: Record<string, Tone> = {
 
 /** INVOICE_STATUS uses an underscore on the wire; never show it to a person. */
 export const invoiceStatusLabel = (s: string | null | undefined) =>
-  String(s ?? '').replace(/_/g, ' ');
+  s ? (INVOICE_STATUS_LABEL[s] ?? s.replace(/_/g, ' ')) : '';
 
 /**
  * tasks.Task.STATUS_CHOICES / PRIORITY_CHOICES.
@@ -199,11 +201,11 @@ export const TASK_PRIORITY_TONE: Record<string, Tone> = {
  * customers could not see looked live. Both are surfaced here.
  */
 export const SOLUTION_STATUS = ['draft', 'reviewed', 'approved'];
-export const SOLUTION_STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft',
-  reviewed: 'Reviewed',
-  approved: 'Approved'
-};
+export const SOLUTION_STATUS_LABEL = localizedLabels({
+  draft: m.enum_solution_status_draft,
+  reviewed: m.enum_solution_status_reviewed,
+  approved: m.enum_solution_status_approved
+});
 export const SOLUTION_STATUS_TONE: Record<string, Tone> = {
   draft: 'slate',
   reviewed: 'clay',
@@ -217,34 +219,34 @@ export const SOLUTION_STATUS_TONE: Record<string, Tone> = {
  * what they mean rather than repeating the wire value: "behind" alone does not
  * tell you behind on what. They are pace judgements, not percentages.
  */
-export const GOAL_TYPE_LABEL: Record<string, string> = {
-  REVENUE: 'Revenue',
-  DEALS_CLOSED: 'Deals closed',
-  ACTIVITIES: 'Activities'
-};
+export const GOAL_TYPE_LABEL = localizedLabels({
+  REVENUE: m.enum_goal_type_revenue,
+  DEALS_CLOSED: m.enum_goal_type_deals_closed,
+  ACTIVITIES: m.enum_goal_type_activities
+});
 
 /** Opportunity types, for the per-goal weighting on a revenue or deals goal. */
-export const DEAL_TYPE_LABEL: Record<string, string> = {
-  NEW_BUSINESS: 'New business',
-  EXISTING_BUSINESS: 'Existing business',
-  RENEWAL: 'Renewal',
-  UPSELL: 'Upsell',
-  CROSS_SELL: 'Cross-sell'
-};
+export const DEAL_TYPE_LABEL = localizedLabels({
+  NEW_BUSINESS: m.enum_deal_type_new_business,
+  EXISTING_BUSINESS: m.enum_deal_type_existing_business,
+  RENEWAL: m.enum_deal_type_renewal,
+  UPSELL: m.enum_deal_type_upsell,
+  CROSS_SELL: m.enum_deal_type_cross_sell
+});
 
-export const PERIOD_TYPE_LABEL: Record<string, string> = {
-  MONTHLY: 'Monthly',
-  QUARTERLY: 'Quarterly',
-  YEARLY: 'Yearly',
-  CUSTOM: 'Custom'
-};
+export const PERIOD_TYPE_LABEL = localizedLabels({
+  MONTHLY: m.enum_period_type_monthly,
+  QUARTERLY: m.enum_period_type_quarterly,
+  YEARLY: m.enum_period_type_yearly,
+  CUSTOM: m.enum_period_type_custom
+});
 
-export const GOAL_STATUS_LABEL: Record<string, string> = {
-  completed: 'Target met',
-  on_track: 'On pace',
-  at_risk: 'Slipping',
-  behind: 'Behind pace'
-};
+export const GOAL_STATUS_LABEL = localizedLabels({
+  completed: m.enum_goal_status_completed,
+  on_track: m.enum_goal_status_on_track,
+  at_risk: m.enum_goal_status_at_risk,
+  behind: m.enum_goal_status_behind
+});
 
 export const GOAL_STATUS_TONE: Record<string, Tone> = {
   completed: 'moss',
@@ -254,12 +256,12 @@ export const GOAL_STATUS_TONE: Record<string, Tone> = {
 };
 
 /** cases.approvals: APPROVAL_STATE_CHOICES. */
-export const APPROVAL_STATE_LABEL: Record<string, string> = {
-  pending: 'Waiting',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  cancelled: 'Withdrawn'
-};
+export const APPROVAL_STATE_LABEL = localizedLabels({
+  pending: m.enum_approval_state_pending,
+  approved: m.enum_approval_state_approved,
+  rejected: m.enum_approval_state_rejected,
+  cancelled: m.enum_approval_state_cancelled
+});
 
 export const APPROVAL_STATE_TONE: Record<string, Tone> = {
   pending: 'clay',
@@ -287,31 +289,34 @@ export const ESTIMATE_STATUS_TONE: Record<string, Tone> = {
 };
 
 /** invoices.RECURRING_FREQUENCIES; CUSTOM carries its interval in custom_days. */
-export const RECURRING_FREQUENCY_LABEL: Record<string, string> = {
-  WEEKLY: 'Weekly',
-  BIWEEKLY: 'Every 2 weeks',
-  MONTHLY: 'Monthly',
-  QUARTERLY: 'Quarterly',
-  SEMI_ANNUALLY: 'Every 6 months',
-  YEARLY: 'Yearly',
-  CUSTOM: 'Custom'
-};
+export const RECURRING_FREQUENCY_LABEL = localizedLabels({
+  WEEKLY: m.enum_recurring_frequency_weekly,
+  BIWEEKLY: m.enum_recurring_frequency_biweekly,
+  MONTHLY: m.enum_recurring_frequency_monthly,
+  QUARTERLY: m.enum_recurring_frequency_quarterly,
+  SEMI_ANNUALLY: m.enum_recurring_frequency_semi_annually,
+  YEARLY: m.enum_recurring_frequency_yearly,
+  CUSTOM: m.enum_recurring_frequency_custom
+});
 
-export const PAYMENT_TERMS_LABEL: Record<string, string> = {
-  DUE_ON_RECEIPT: 'Due on receipt',
-  NET_15: 'Net 15',
-  NET_30: 'Net 30',
-  NET_45: 'Net 45',
-  NET_60: 'Net 60',
-  CUSTOM: 'Custom'
-};
+export const PAYMENT_TERMS_LABEL = localizedLabels({
+  DUE_ON_RECEIPT: m.enum_payment_terms_due_on_receipt,
+  NET_15: m.enum_payment_terms_net_15,
+  NET_30: m.enum_payment_terms_net_30,
+  NET_45: m.enum_payment_terms_net_45,
+  NET_60: m.enum_payment_terms_net_60,
+  CUSTOM: m.enum_payment_terms_custom
+});
 
 /**
  * common.Profile.role. Two values, and that is the whole set. ADMIN and USER.
  * Role is server-derived from the profile; nothing the browser sends decides
  * it. This map exists to label a value the API gave us, never to offer one.
  */
-export const ROLE_LABEL: Record<string, string> = { ADMIN: 'Admin', USER: 'Member' };
+export const ROLE_LABEL = localizedLabels({
+  ADMIN: m.enum_role_admin,
+  USER: m.enum_role_user
+});
 export const ROLE_TONE: Record<string, Tone> = { ADMIN: 'clay', USER: 'slate' };
 
 /* ── ticket handling configuration ──────────────────────────────────────── */
@@ -322,46 +327,46 @@ export const ROLE_TONE: Record<string, Tone> = { ADMIN: 'clay', USER: 'slate' };
  * sentence the rule performs, because they sit next to the target list that
  * completes them.
  */
-export const ROUTING_STRATEGY_LABEL: Record<string, string> = {
-  direct: 'Always to',
-  round_robin: 'Round-robin between',
-  least_busy: 'Whoever has fewest open, of',
-  by_team: 'Anyone on'
-};
+export const ROUTING_STRATEGY_LABEL = localizedLabels({
+  direct: m.enum_routing_strategy_direct,
+  round_robin: m.enum_routing_strategy_round_robin,
+  least_busy: m.enum_routing_strategy_least_busy,
+  by_team: m.enum_routing_strategy_by_team
+});
 
 /** Standalone names for the strategy select. `ROUTING_STRATEGY_LABEL` above
  *  is a sentence fragment that runs into the target names on the rule card,
  *  so it cannot double as an option label. */
-export const ROUTING_STRATEGY_NAME: Record<string, string> = {
-  direct: 'Direct',
-  round_robin: 'Round robin',
-  least_busy: 'Least busy',
-  by_team: 'By team'
-};
+export const ROUTING_STRATEGY_NAME = localizedLabels({
+  direct: m.enum_routing_strategy_name_direct,
+  round_robin: m.enum_routing_strategy_name_round_robin,
+  least_busy: m.enum_routing_strategy_name_least_busy,
+  by_team: m.enum_routing_strategy_name_by_team
+});
 
 /** Fields a routing condition can test, in the words the rest of the app uses. */
-export const CONDITION_FIELD_LABEL: Record<string, string> = {
-  priority: 'Priority',
-  case_type: 'Type',
-  account: 'Account',
-  tags: 'Tags',
-  from_email_domain: 'Sender domain',
-  mailbox_id: 'Mailbox'
-};
+export const CONDITION_FIELD_LABEL = localizedLabels({
+  priority: m.enum_condition_field_priority,
+  case_type: m.enum_condition_field_case_type,
+  account: m.enum_condition_field_account,
+  tags: m.enum_condition_field_tags,
+  from_email_domain: m.enum_condition_field_from_email_domain,
+  mailbox_id: m.enum_condition_field_mailbox_id
+});
 
-export const CONDITION_OP_LABEL: Record<string, string> = {
-  eq: 'is',
-  in: 'is one of',
-  contains: 'includes',
-  regex: 'matches'
-};
+export const CONDITION_OP_LABEL = localizedLabels({
+  eq: m.enum_condition_op_eq,
+  in: m.enum_condition_op_in,
+  contains: m.enum_condition_op_contains,
+  regex: m.enum_condition_op_regex
+});
 
 /** cases.EscalationPolicy.ACTION_CHOICES. */
-export const ESCALATION_ACTION_LABEL: Record<string, string> = {
-  notify: 'Notify',
-  reassign: 'Reassign to',
-  notify_and_reassign: 'Notify and reassign to'
-};
+export const ESCALATION_ACTION_LABEL = localizedLabels({
+  notify: m.enum_escalation_action_notify,
+  reassign: m.enum_escalation_action_reassign,
+  notify_and_reassign: m.enum_escalation_action_notify_and_reassign
+});
 
 /** cases.EscalationPolicy priorities, worst first. This is the display order
  *  the escalation page sorts by, not the model's `ordering = ("priority",)`,
@@ -385,24 +390,24 @@ export const DEFAULT_SLA_HOURS: Record<
 };
 
 /** cases.InboundMailbox.PROVIDER_CHOICES, only SES ships today. */
-export const MAILBOX_PROVIDER_LABEL: Record<string, string> = {
-  ses: 'Amazon SES',
-  mailgun: 'Mailgun',
-  postmark: 'Postmark',
-  imap: 'IMAP'
-};
+export const MAILBOX_PROVIDER_LABEL = localizedLabels({
+  ses: m.enum_mailbox_provider_ses,
+  mailgun: m.enum_mailbox_provider_mailgun,
+  postmark: m.enum_mailbox_provider_postmark,
+  imap: m.enum_mailbox_provider_imap
+});
 
 /* ── vocabulary ─────────────────────────────────────────────────────────── */
 
 /** common.CustomFieldDefinition.FIELD_TYPE_CHOICES. */
-export const FIELD_TYPE_LABEL: Record<string, string> = {
-  text: 'Text',
-  textarea: 'Long text',
-  number: 'Number',
-  dropdown: 'Dropdown',
-  date: 'Date',
-  checkbox: 'Checkbox'
-};
+export const FIELD_TYPE_LABEL = localizedLabels({
+  text: m.enum_field_type_text,
+  textarea: m.enum_field_type_textarea,
+  number: m.enum_field_type_number,
+  dropdown: m.enum_field_type_dropdown,
+  date: m.enum_field_type_date,
+  checkbox: m.enum_field_type_checkbox
+});
 
 /** The statuses a reopened ticket may come back as.
  *
@@ -415,20 +420,23 @@ export const FIELD_TYPE_LABEL: Record<string, string> = {
 export const REOPEN_TO_STATUSES = ['New', 'Assigned', 'Pending'];
 
 /** Plural forms for the target model, for reading in a heading. */
-export const TARGET_MODEL_LABEL: Record<string, string> = {
-  Account: 'Accounts',
-  Case: 'Tickets',
-  Contact: 'Contacts',
-  Estimate: 'Estimates',
-  Invoice: 'Invoices',
-  Lead: 'Leads',
-  Opportunity: 'Deals',
-  Project: 'Projects',
-  RecurringInvoice: 'Recurring invoices',
-  Task: 'Tasks'
-};
+export const TARGET_MODEL_LABEL = localizedLabels({
+  Account: m.enum_target_model_account,
+  Case: m.enum_target_model_case,
+  Contact: m.enum_target_model_contact,
+  Estimate: m.enum_target_model_estimate,
+  Invoice: m.enum_target_model_invoice,
+  Lead: m.enum_target_model_lead,
+  Opportunity: m.enum_target_model_opportunity,
+  Project: m.enum_target_model_project,
+  RecurringInvoice: m.enum_target_model_recurring_invoice,
+  Task: m.enum_target_model_task
+});
 
-export const MACRO_SCOPE_LABEL: Record<string, string> = { org: 'Everyone', personal: 'Just you' };
+export const MACRO_SCOPE_LABEL = localizedLabels({
+  org: m.enum_macro_scope_org,
+  personal: m.enum_macro_scope_personal
+});
 
 /* ── board ──────────────────────────────────────────────────────────────── */
 
@@ -437,12 +445,12 @@ export const MACRO_SCOPE_LABEL: Record<string, string> = { org: 'Everyone', pers
  * TASK_PRIORITY (Low/Medium/High) and PRIORITY_TONE (Urgent/High/Normal/Low).
  * Three enums for one word across three models; keep them apart.
  */
-export const BOARD_PRIORITY_LABEL: Record<string, string> = {
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
-  urgent: 'Urgent'
-};
+export const BOARD_PRIORITY_LABEL = localizedLabels({
+  low: m.enum_board_priority_low,
+  medium: m.enum_board_priority_medium,
+  high: m.enum_board_priority_high,
+  urgent: m.enum_board_priority_urgent
+});
 export const BOARD_PRIORITY_TONE: Record<string, Tone> = {
   low: 'slate',
   medium: 'slate',
@@ -451,11 +459,11 @@ export const BOARD_PRIORITY_TONE: Record<string, Tone> = {
 };
 
 /** tasks.BoardMember.ROLE_CHOICES, board-local, unrelated to Profile.role. */
-export const BOARD_ROLE_LABEL: Record<string, string> = {
-  owner: 'Owner',
-  admin: 'Admin',
-  member: 'Member'
-};
+export const BOARD_ROLE_LABEL = localizedLabels({
+  owner: m.enum_board_role_owner,
+  admin: m.enum_board_role_admin,
+  member: m.enum_board_role_member
+});
 
 /**
  * Option lists for the list-page filters. Values are what goes on the wire;
@@ -480,3 +488,95 @@ export const INVOICE_STATUSES = [
 ];
 export const ESTIMATE_STATUSES = ['Draft', 'Sent', 'Viewed', 'Accepted', 'Declined', 'Expired'];
 export const DOCUMENT_STATUSES = ['active', 'inactive'];
+
+export const CASE_PRIORITY_LABEL = localizedLabels({
+  Low: m.enum_case_priority_low,
+  Normal: m.enum_case_priority_normal,
+  High: m.enum_case_priority_high,
+  Urgent: m.enum_case_priority_urgent
+});
+
+export const CASE_TYPE_LABEL = localizedLabels({
+  Question: m.enum_case_type_question,
+  Incident: m.enum_case_type_incident,
+  Problem: m.enum_case_type_problem
+});
+
+export const CASE_STATUS_LABEL = localizedLabels({
+  New: m.enum_case_status_new,
+  Assigned: m.enum_case_status_assigned,
+  Pending: m.enum_case_status_pending,
+  Closed: m.enum_case_status_closed,
+  Rejected: m.enum_case_status_rejected,
+  Duplicate: m.enum_case_status_duplicate
+});
+
+export const TASK_STATUS_LABEL = localizedLabels({
+  New: m.enum_task_status_new,
+  'In Progress': m.enum_task_status_in_progress,
+  Completed: m.enum_task_status_completed
+});
+
+export const TASK_PRIORITY_LABEL = localizedLabels({
+  Low: m.enum_task_priority_low,
+  Medium: m.enum_task_priority_medium,
+  High: m.enum_task_priority_high
+});
+
+export const INVOICE_STATUS_LABEL = localizedLabels({
+  Draft: m.enum_invoice_status_draft,
+  Sent: m.enum_invoice_status_sent,
+  Viewed: m.enum_invoice_status_viewed,
+  Paid: m.enum_invoice_status_paid,
+  Partially_Paid: m.enum_invoice_status_partially_paid,
+  Overdue: m.enum_invoice_status_overdue,
+  Pending: m.enum_invoice_status_pending,
+  Cancelled: m.enum_invoice_status_cancelled
+});
+
+export const ESTIMATE_STATUS_LABEL = localizedLabels({
+  Draft: m.enum_estimate_status_draft,
+  Sent: m.enum_estimate_status_sent,
+  Viewed: m.enum_estimate_status_viewed,
+  Accepted: m.enum_estimate_status_accepted,
+  Declined: m.enum_estimate_status_declined,
+  Expired: m.enum_estimate_status_expired
+});
+
+export const DOCUMENT_STATUS_LABEL = localizedLabels({
+  active: m.enum_document_status_active,
+  inactive: m.enum_document_status_inactive
+});
+
+export const INDUSTRY_LABEL = localizedLabels({
+  ADVERTISING: m.enum_industry_advertising,
+  AGRICULTURE: m.enum_industry_agriculture,
+  'APPAREL & ACCESSORIES': m.enum_industry_apparel_accessories,
+  AUTOMOTIVE: m.enum_industry_automotive,
+  BANKING: m.enum_industry_banking,
+  BIOTECHNOLOGY: m.enum_industry_biotechnology,
+  'BUILDING MATERIALS & EQUIPMENT': m.enum_industry_building_materials_equipment,
+  CHEMICAL: m.enum_industry_chemical,
+  COMPUTER: m.enum_industry_computer,
+  EDUCATION: m.enum_industry_education,
+  ELECTRONICS: m.enum_industry_electronics,
+  ENERGY: m.enum_industry_energy,
+  'ENTERTAINMENT & LEISURE': m.enum_industry_entertainment_leisure,
+  FINANCE: m.enum_industry_finance,
+  'FOOD & BEVERAGE': m.enum_industry_food_beverage,
+  GROCERY: m.enum_industry_grocery,
+  HEALTHCARE: m.enum_industry_healthcare,
+  INSURANCE: m.enum_industry_insurance,
+  LEGAL: m.enum_industry_legal,
+  MANUFACTURING: m.enum_industry_manufacturing,
+  PUBLISHING: m.enum_industry_publishing,
+  'REAL ESTATE': m.enum_industry_real_estate,
+  SERVICE: m.enum_industry_service,
+  SOFTWARE: m.enum_industry_software,
+  SPORTS: m.enum_industry_sports,
+  TECHNOLOGY: m.enum_industry_technology,
+  TELECOMMUNICATIONS: m.enum_industry_telecommunications,
+  TELEVISION: m.enum_industry_television,
+  TRANSPORTATION: m.enum_industry_transportation,
+  'VENTURE CAPITAL': m.enum_industry_venture_capital
+});

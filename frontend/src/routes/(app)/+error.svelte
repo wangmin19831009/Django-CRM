@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
@@ -27,29 +28,25 @@
     moduleOff
       ? {
           icon: ToggleLeft,
-          title: moduleLabel ? `${moduleLabel} is switched off` : 'This is switched off',
+          title: moduleLabel ? m.error_module_off({ module: moduleLabel }) : m.error_switched_off(),
           body: page.error?.message ?? ''
         }
       : status === 404
         ? {
             icon: FileQuestion,
-            title: 'That record is not here',
-            body:
-              page.error?.message ||
-              'It may have been deleted, or it belongs to a team you are not part of.'
+            title: m.error_missing_record(),
+            body: page.error?.message || m.error_missing_record_description()
           }
         : status === 403
           ? {
               icon: Lock,
-              title: 'You do not have access to this',
-              body: 'Ask an admin in your organisation to give you access, or head back to Today.'
+              title: m.error_access_denied(),
+              body: m.error_contact_admin()
             }
           : {
               icon: TriangleAlert,
-              title: 'That did not load',
-              body:
-                page.error?.message ||
-                'The server did not answer. Nothing you did caused this, and nothing was saved or lost.'
+              title: m.error_load_failed(),
+              body: page.error?.message || m.error_load_description()
             }
   );
 </script>
@@ -61,11 +58,15 @@
     {/snippet}
     {#snippet actions()}
       {#if status >= 500 && !moduleOff}
-        <button class="v2-btn v2-btn-primary" onclick={() => location.reload()}>Try again</button>
+        <button class="v2-btn v2-btn-primary" onclick={() => location.reload()}
+          >{m.common_try_again()}</button
+        >
       {/if}
-      <a class="v2-btn" href={resolve('')}>Back to Today</a>
+      <a class="v2-btn" href={resolve('')}>{m.error_back_to_today()}</a>
       {#if moduleOff && isOrgAdmin(page.data)}
-        <a class="v2-btn" href={resolve(asInternalPath('/settings/apps'))}>Open Settings › Apps</a>
+        <a class="v2-btn" href={resolve(asInternalPath('/settings/apps'))}
+          >{m.error_open_settings_apps()}</a
+        >
       {/if}
     {/snippet}
   </EmptyState>

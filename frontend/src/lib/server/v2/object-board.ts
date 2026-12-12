@@ -1,3 +1,4 @@
+import { m } from '#lib/paraglide/messages.js';
 /** Server calls for a custom object's board and the setting that turns it on. */
 import { error, fail, type Cookies } from '@sveltejs/kit';
 import { apiRequest } from '#lib/api-helpers.js';
@@ -104,7 +105,7 @@ export async function moveAction(event: Event & { request: Request; params: { ke
     if (apiStatus(err) === 404) return fail(404, { error: 'That record is not one you can move.' });
     const status = apiStatus(err);
     const code = status !== undefined && status >= 400 && status < 500 ? status : 400;
-    const message = readableError(err, 'Could not move the record.');
+    const message = readableError(err, m.error_move_the_record());
     return fail(code, { error: code === 400 ? withoutFieldKey(message) : message });
   }
 }
