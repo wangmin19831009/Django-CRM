@@ -28,10 +28,31 @@ it('keeps the five plain-text catalogs in sync, including parameter names', () =
       const where = `${locale}:${key}`;
       expect(key, where).toMatch(/^[a-z][a-z0-9]*(_[a-z0-9]+)+$/);
       expect(messages[key], where).toBeTypeOf('string');
+      expect(messages[key].trim(), where).not.toBe('');
       expect(messages[key], where).not.toContain('<');
       expect(parameters(messages[key]), where).toEqual(parameters(en[key]));
     }
   }
+});
+
+it.each([
+  ['en', 'Organization code'],
+  ['zh-CN', '组织代码'],
+  ['zh-TW', '組織代碼'],
+  ['ja', '組織コード'],
+  ['ko', '조직 코드']
+])('uses the product term for organization codes in %s', (locale, label) => {
+  expect(catalog(locale).auth_tenant_code).toBe(label);
+});
+
+it('links to the organization picker from the sidebar used in the phone drawer', () => {
+  const sidebar = read('src/lib/v2/components/Sidebar.svelte');
+  expect(sidebar).toMatch(
+    /<a\s+class="v2-org"\s+href=\{resolve\('org'\)\}[^>]*>[\s\S]*?\{m\.user_org_switch\(\)\}[\s\S]*?<\/a>/
+  );
+  expect(read('src/routes/(app)/+layout.svelte')).toMatch(
+    /class="v2-drawer"[\s\S]*?<Sidebar\b[\s\S]*?org=\{data\.org\}/
+  );
 });
 
 it('uses the active request locale for country names without changing the option code', async () => {

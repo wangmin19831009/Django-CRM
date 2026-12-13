@@ -7,7 +7,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 
 const {
   readPrivateApps,
-  resetPrivateAppsAbsentMemo,
   uploadManifest,
   readUpload,
   applyUpload,
@@ -17,13 +16,12 @@ const {
   isPrivateAppId
 } = await import('./private-apps.js');
 
-const cookies = { get: () => 'token' } as never;
-const event = { cookies };
+const cookies = { get: () => 'token' };
+const event = { cookies: cookies as never };
 const failure = (status: number, body = {}) => Object.assign(new Error('x'), { status, body });
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetPrivateAppsAbsentMemo();
 });
 
 describe('readPrivateApps', () => {
@@ -37,11 +35,16 @@ describe('readPrivateApps', () => {
     expect(apiRequest.mock.calls[0][0]).toBe('/private-apps/');
   });
 
-  it('is not offered on a 404 and does not ask again within 5 minutes', async () => {
+  it('does not reuse a 404 for a different request', async () => {
     apiRequest.mockRejectedValueOnce(failure(404));
     expect(await readPrivateApps(event)).toEqual({ offered: false });
-    expect(await readPrivateApps(event)).toEqual({ offered: false });
-    expect(apiRequest).toHaveBeenCalledTimes(1);
+    apiRequest.mockResolvedValueOnce({ apps: [] });
+    expect(await readPrivateApps({ cookies: { ...cookies } as never })).toEqual({
+      offered: true,
+      forbidden: false,
+      apps: []
+    });
+    expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 
   it('is forbidden on a 403, with no apps', async () => {

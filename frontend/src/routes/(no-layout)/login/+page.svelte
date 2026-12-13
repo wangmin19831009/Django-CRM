@@ -52,7 +52,11 @@
 
     <div class="v2-auth-card">
       <div class="v2-auth-head">
-        <h1>{m.auth_sign_in()}</h1>
+        <h1>
+          {data.eduplusEnabled
+            ? m.auth_eduplus_welcome({ brand: m.common_brand() })
+            : m.auth_sign_in()}
+        </h1>
         <p>
           {data.eduplusEnabled ? m.auth_eduplus_intro() : m.auth_welcome()}
         </p>
@@ -84,7 +88,9 @@
               required
               autocapitalize="none"
               spellcheck={false}
-              aria-describedby={form?.error ? 'eduplus-error' : undefined}
+              aria-describedby={form?.error
+                ? 'eduplus-error eduplus-code-help'
+                : 'eduplus-code-help'}
             />
           </div>
           {#if form?.error}
@@ -94,7 +100,7 @@
           {/if}
           <button
             type="submit"
-            class="v2-btn v2-btn-primary v2-btn-block min-h-11"
+            class="v2-btn v2-btn-primary v2-btn-block v2-auth-action"
             disabled={isStarting}
           >
             {#if isStarting}
@@ -105,6 +111,10 @@
             {/if}
           </button>
         </form>
+        <div id="eduplus-code-help" class="mt-5 border-t border-[var(--v2-line)] pt-4">
+          <p class="font-semibold">{m.auth_eduplus_code_help_title()}</p>
+          <p class="v2-sub mt-1 leading-normal">{m.auth_eduplus_code_help()}</p>
+        </div>
       {:else}
         <!-- Primary path. Google's mark keeps a white tile so it stays legible on
            Ember; the whole button is the one Ember action on this screen. -->
@@ -180,7 +190,7 @@
     {/if}
 
     <LanguageSelector />
-    <div class="v2-auth-foot">
+    <div class="v2-auth-foot" class:v2-auth-foot-touch={data.eduplusEnabled}>
       <a href="https://bottlecrm.io/privacy-policy">{m.auth_privacy()}</a>
       <span class="v2-auth-dot"></span>
       <a href="https://bottlecrm.io/terms-of-service">{m.auth_terms()}</a>

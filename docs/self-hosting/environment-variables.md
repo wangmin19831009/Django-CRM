@@ -70,14 +70,19 @@ Set `SENTRY_DSN` to enable Sentry. Unset or blank leaves it off.
 `CACHE_URL` is empty by default, which makes Django's default cache a per-process `LocMemCache`.
 That is fine for `runserver` and wrong for anything with more than one worker, because DRF stores
 its throttle counters there: with N Gunicorn workers the effective rate limit becomes roughly N
-times the configured one and resets on every restart. The public [web form](../integrations/web-forms.md)
-submit endpoint is the one thing today whose spam controls depend on it, so on any real deployment
+times the configured one and resets on every restart. On any multi-worker deployment,
 point `CACHE_URL` at the Redis you already run for Celery (a separate database, e.g.
 `redis://localhost:6379/1`). `WEBFORM_THROTTLE_IP` and `WEBFORM_THROTTLE_GLOBAL` set those limits
 and both have working defaults. The [lead webhooks](../features/lead-capture.md#limits-and-settings)
 depend on it the same way, through `LEAD_INTAKE_THROTTLE_MINUTE` and `LEAD_INTAKE_THROTTLE_DAY`, and
 so does a [Mailgun](../integrations/inbound-email.md#mailgun) mailbox, whose delivered tokens are
 remembered there.
+
+The EduPlus organization-code endpoint counts all attempts. `EDUPLUS_START_THROTTLE_IP`
+defaults to `60/minute` per client address. `EDUPLUS_START_THROTTLE_GLOBAL` defaults to
+`1200/minute` across clients sharing the cache. Requests refused by the per-client limit
+do not count toward the global limit. Set the same `RELAY_SECRET` in the web and API
+environments so web visitors are counted by their own addresses instead of the web server's.
 
 `INBOUND_EMAIL_DOMAIN` and `INBOUND_EMAIL_TOPIC_ARN` are empty by default, and admins then type
 their own inbound addresses. Set both to let admins generate addresses under your own inbound

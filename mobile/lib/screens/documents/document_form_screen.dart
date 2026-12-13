@@ -364,7 +364,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 labelText: 'Title',
                 border: OutlineInputBorder(),
                 counterText: '',
-                helperText: 'Must be unique within the organisation',
+                helperText: 'Must be unique within the organization',
               ),
             ),
             const SizedBox(height: 16),

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const apiRequest = vi.fn();
 vi.mock('#lib/api-helpers.js', () => ({
@@ -16,11 +16,11 @@ const {
   billingRefusal,
   isPlanRefusal,
   isPlanKey,
-  isSessionId,
-  resetBillingAbsentMemo
+  isSessionId
 } = await import('#lib/server/v2/billing.js');
 
-const event = { cookies: { get: () => 'token' } } as any;
+const request = (token = 'token') => ({ cookies: { get: () => token } }) as any;
+let event = request();
 const failure = (status: number, body = {}) => Object.assign(new Error('failed'), { status, body });
 
 const MEMBER = { plan: { key: 'a', name: 'Plan A' }, can_manage: false };
@@ -52,7 +52,7 @@ const ADMIN = {
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetBillingAbsentMemo();
+  event = request();
 });
 
 describe('getBilling', () => {
@@ -106,11 +106,11 @@ describe('getBilling', () => {
   it('answers null where the server offers no billing, and on any failure', async () => {
     apiRequest.mockRejectedValueOnce(failure(404));
     expect(await getBilling(event)).toBeNull();
-    resetBillingAbsentMemo();
+    const another = request();
     apiRequest.mockRejectedValueOnce(failure(500));
-    expect(await getBilling(event)).toBeNull();
+    expect(await getBilling(another)).toBeNull();
     apiRequest.mockRejectedValueOnce(new Error('fetch failed'));
-    expect(await getBilling(event)).toBeNull();
+    expect(await getBilling(another)).toBeNull();
   });
 
   it('answers null for a body without a named plan', async () => {
@@ -151,18 +151,14 @@ describe('getBilling', () => {
 });
 
 describe('the absent memo', () => {
-  afterEach(() => vi.useRealTimers());
-
-  it('skips the API for 5 minutes after a 404', async () => {
-    vi.useFakeTimers();
+  it('scopes a billing 404 to one request', async () => {
     apiRequest.mockRejectedValueOnce(failure(404));
     expect(await getBilling(event)).toBeNull();
     expect(await getBilling(event)).toBeNull();
     expect(apiRequest).toHaveBeenCalledTimes(1);
 
-    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
     apiRequest.mockResolvedValueOnce(MEMBER);
-    expect((await getBilling(event))?.plan.name).toBe('Plan A');
+    expect((await getBilling(request('another token')))?.plan.name).toBe('Plan A');
     expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 

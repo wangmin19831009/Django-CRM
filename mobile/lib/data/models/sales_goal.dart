@@ -163,7 +163,7 @@ class SalesGoal {
       return assignedToName!;
     }
     if (teamName != null && teamName!.isNotEmpty) return '${teamName!} (team)';
-    return 'Whole organisation';
+    return 'Whole organization';
   }
 
   /// How many deal types this goal actually re-weighs. A weight of exactly 1

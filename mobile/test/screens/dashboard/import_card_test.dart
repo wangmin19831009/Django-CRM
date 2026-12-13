@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Bring in your contacts'), findsOneWidget);
     expect(
       find.text(
-        'Upload a spreadsheet and your workspace fills up in a minute.',
+        'Upload a spreadsheet to bring contacts into your organization in minutes.',
       ),
       findsOneWidget,
     );

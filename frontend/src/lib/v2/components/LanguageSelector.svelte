@@ -71,7 +71,7 @@
   summary:hover,
   button:hover,
   button[aria-pressed='true'] {
-    background: var(--v2-wash);
+    background: var(--v2-hover);
   }
   form {
     padding: 4px;

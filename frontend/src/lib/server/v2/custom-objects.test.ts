@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const apiRequest = vi.fn();
 vi.mock('#lib/api-helpers.js', () => ({
@@ -25,18 +25,18 @@ const {
   searchLinkTargets,
   recordWriteError,
   recordPage,
-  mayMassImport,
-  resetObjectsAbsentMemo
+  mayMassImport
 } = await import('#lib/server/v2/custom-objects.js');
 
-const event = { cookies: { get: () => 'token' } } as any;
+const request = (token = 'token') => ({ cookies: { get: () => token } }) as any;
+let event = request();
 const ID = '0b9f4c6e-3f0a-4a5b-9a77-1c2d3e4f5a6b';
 const ID2 = '1c9f4c6e-3f0a-4a5b-9a77-1c2d3e4f5a6c';
 const status = (n: number) => Object.assign(new Error('failed'), { status: n });
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetObjectsAbsentMemo();
+  event = request();
 });
 
 describe('getCustomObjects', () => {
@@ -74,57 +74,30 @@ describe('getCustomObjects', () => {
 });
 
 describe('the absent memo', () => {
-  afterEach(() => vi.useRealTimers());
   const answer = { has_custom_objects: true, objects: [], link_targets: [] };
 
-  it('skips the API for 5 minutes after a 404 from the objects list', async () => {
-    vi.useFakeTimers();
+  it('applies to the same request, including its Related section', async () => {
     apiRequest.mockRejectedValueOnce(status(404));
     expect(await getCustomObjects(event)).toBeNull();
     expect(await getCustomObjects(event)).toBeNull();
     expect(await getRelated(event, 'lead', ID)).toBeNull();
     expect(apiRequest).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(5 * 60 * 1000 - 1);
-    expect(await getCustomObjects(event)).toBeNull();
-    expect(apiRequest).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(2);
-    apiRequest.mockResolvedValueOnce(answer);
-    expect(await getCustomObjects(event)).toBe(answer);
-    expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 
-  it('sends Related to the objects list once it lapses, so a 404 there renews it', async () => {
-    vi.useFakeTimers();
-    apiRequest.mockRejectedValueOnce(status(404));
-    await getCustomObjects(event);
-    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
+  it.each(['new org', 'new user', 'same token, new request'])(
+    'does not reuse the absence across requests: %s',
+    async (context) => {
+      apiRequest.mockRejectedValueOnce(status(404));
+      expect(await getCustomObjects(event)).toBeNull();
 
-    apiRequest.mockRejectedValueOnce(status(404));
-    expect(await getRelated(event, 'lead', ID)).toBeNull();
-    expect(await getRelated(event, 'lead', ID)).toBeNull();
-    expect(apiRequest.mock.calls.map(([url]) => url)).toEqual(['/objects/', '/objects/']);
-  });
-
-  it('is cleared by a 200 from the objects list', async () => {
-    vi.useFakeTimers();
-    apiRequest.mockRejectedValueOnce(status(404));
-    await getCustomObjects(event);
-    vi.advanceTimersByTime(5 * 60 * 1000 + 1);
-
-    const related = { groups: [], can_edit: false, link_fields: [] };
-    apiRequest.mockResolvedValueOnce(answer).mockResolvedValueOnce(related);
-    expect(await getRelated(event, 'lead', ID)).toBe(related);
-    apiRequest.mockResolvedValueOnce(related);
-    expect(await getRelated(event, 'lead', ID)).toBe(related);
-    expect(apiRequest.mock.calls.map(([url]) => url)).toEqual([
-      '/objects/',
-      '/objects/',
-      `/objects/related/?to=lead&id=${ID}`,
-      `/objects/related/?to=lead&id=${ID}`
-    ]);
-  });
+      const next = request(context.startsWith('same') ? 'token' : context);
+      const related = { groups: [], can_edit: false, link_fields: [] };
+      apiRequest.mockResolvedValueOnce(answer).mockResolvedValueOnce(related);
+      expect(await getCustomObjects(next)).toBe(answer);
+      expect(await getRelated(next, 'lead', ID)).toBe(related);
+      expect(apiRequest).toHaveBeenCalledTimes(3);
+    }
+  );
 
   it('is not set by a 404 from the related endpoint', async () => {
     apiRequest.mockRejectedValueOnce(status(404));

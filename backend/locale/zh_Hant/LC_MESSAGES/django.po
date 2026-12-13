@@ -332,7 +332,7 @@ msgstr "自動產生的位址無法修改。"
 msgid "A goal belongs to a person or to a team, not to both."
 msgstr "目標只能屬於個人或團隊，不能同時屬於兩者。"
 
-#: leads/csv_import.py:463
+#: leads/csv_import.py:466
 #, python-format
 msgid "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
 msgstr "潛在客戶不能以「%(status)s」狀態匯入。請先匯入，再轉換，系統會一併建立客戶、聯絡人和商機。"
@@ -341,11 +341,11 @@ msgstr "潛在客戶不能以「%(status)s」狀態匯入。請先匯入，再�
 msgid "A lead is converted from its page, not by an edit."
 msgstr "潛在客戶須在其頁面中轉換，無法透過編輯轉換。"
 
-#: leads/csv_import.py:440
+#: leads/csv_import.py:443
 msgid "A lead needs a first name, last name or title"
 msgstr "潛在客戶需要名字、姓氏或標題"
 
-#: leads/csv_import.py:413
+#: leads/csv_import.py:416
 msgid "A lead needs a first or last name"
 msgstr "潛在客戶需要名字或姓氏"
 
@@ -353,7 +353,7 @@ msgstr "潛在客戶需要名字或姓氏"
 msgid "A lead with these details already exists."
 msgstr "已有符合這些資料的潛在客戶。"
 
-#: leads/csv_import.py:414
+#: leads/csv_import.py:417
 msgid "A lead with this email already exists"
 msgstr "已存在使用此電子郵件的潛在客戶"
 
@@ -361,11 +361,11 @@ msgstr "已存在使用此電子郵件的潛在客戶"
 msgid "A lead with this email already exists in your organization."
 msgstr "您的組織中已存在使用此電子郵件的潛在客戶。"
 
-#: leads/csv_import.py:712
+#: leads/csv_import.py:715
 msgid "A lead with this name already exists; add an email or phone to confirm it's a different person"
 msgstr "已有同名的潛在客戶。請填寫電子郵件地址或電話號碼，確認是不同的人"
 
-#: leads/csv_import.py:709
+#: leads/csv_import.py:712
 msgid "A lead with this phone number already exists in your organization"
 msgstr "您的組織中已存在使用此電話號碼的潛在客戶"
 
@@ -679,7 +679,7 @@ msgid "Annual revenue cannot be negative."
 msgstr "年營收不能為負數。"
 
 #: leads/serializer.py:207
-msgid "Another lead in this organisation already uses that email address."
+msgid "Another lead in this organization already uses that email address."
 msgstr "本組織中已有另一筆潛在客戶使用該電子郵件地址。"
 
 #: common/utils.py:140
@@ -1278,6 +1278,10 @@ msgstr "哥斯大黎加"
 msgid "Cote d'Ivoire"
 msgstr "象牙海岸"
 
+#: eduplus/oidc.py:232
+msgid "Could not reach EduPlus."
+msgstr "無法連線至 EduPlus。"
+
 #: webforms/public_views.py:219
 msgid "Could not verify that you are human. Please try again."
 msgstr "無法驗證您是真人，請再試一次。"
@@ -1447,7 +1451,7 @@ msgstr "到期日"
 msgid "Duplicate dropdown value: %(value)s"
 msgstr "下拉式選單的選項值重複：%(value)s"
 
-#: leads/csv_import.py:477
+#: leads/csv_import.py:480
 #, python-format
 msgid "Duplicate email also used by row %(prior)s"
 msgstr "重複的電子郵件，第 %(prior)s 列也使用了"
@@ -1457,7 +1461,7 @@ msgstr "重複的電子郵件，第 %(prior)s 列也使用了"
 msgid "Duplicate email also used by row %(prior)s in this file"
 msgstr "重複的電子郵件，此檔案中第 %(prior)s 列也使用了"
 
-#: leads/csv_import.py:655
+#: leads/csv_import.py:658
 #, python-format
 msgid "Duplicate email also used by row %(seen_emails)s"
 msgstr "重複的電子郵件，第 %(seen_emails)s 列也使用了"
@@ -1778,7 +1782,7 @@ msgid "First name is required"
 msgstr "請填寫名字"
 
 #: cases/services/csv_import.py:596 contacts/services/csv_import.py:967
-#: leads/csv_import.py:557
+#: leads/csv_import.py:560
 msgid "Fix the invalid rows before importing"
 msgstr "請先修正無效的列，再匯入"
 
@@ -1984,6 +1988,10 @@ msgstr "API 金鑰無效"
 msgid "Invalid API Key configuration"
 msgstr "API 金鑰設定無效"
 
+#: eduplus/oidc.py:234
+msgid "Invalid EduPlus login."
+msgstr "EduPlus 登入無效。"
+
 #: common/views/auth_views.py:231
 msgid "Invalid ID token format"
 msgstr "ID 權杖格式無效"
@@ -2013,6 +2021,10 @@ msgstr "驗證碼無效或已過期"
 #: common/views/auth_views.py:927
 msgid "Invalid or expired link"
 msgstr "連結無效或已過期"
+
+#: eduplus/oidc.py:293
+msgid "Invalid or expired login. Please start again."
+msgstr "登入無效或已逾期，請重新開始。"
 
 #: common/views/auth_views.py:554
 msgid "Invalid or expired token"
@@ -2525,9 +2537,9 @@ msgstr "沒有電子郵件為「%(assigned_email)s」的啟用中成員"
 msgid "No active member with email '%(email)s'"
 msgstr "沒有電子郵件為「%(email)s」的啟用中成員"
 
-#: leads/csv_import.py:496
+#: leads/csv_import.py:499
 #, python-format
-msgid "No active user '%(email_ref)s' in your organisation"
+msgid "No active user '%(email_ref)s' in your organization"
 msgstr "您的組織中沒有啟用中的使用者「%(email_ref)s」"
 
 #: cases/services/csv_import.py:499
@@ -2608,9 +2620,9 @@ msgstr "沒有此任務。"
 msgid "No such webhook endpoint."
 msgstr "沒有此 Webhook 端點。"
 
-#: leads/csv_import.py:511
+#: leads/csv_import.py:514
 #, python-format
-msgid "No team '%(name)s' in your organisation"
+msgid "No team '%(name)s' in your organization"
 msgstr "您的組織中沒有團隊「%(name)s」"
 
 #: cases/services/csv_import.py:537 contacts/services/csv_import.py:870
@@ -2683,7 +2695,7 @@ msgstr "找不到資源。"
 msgid "Notes"
 msgstr "備註"
 
-#: contacts/services/csv_import.py:1129 leads/csv_import.py:810
+#: contacts/services/csv_import.py:1129 leads/csv_import.py:813
 msgid "Nothing in this file can be imported."
 msgstr "此檔案中沒有可匯入的內容。"
 
@@ -2934,7 +2946,7 @@ msgstr "訂單名稱"
 msgid "Order Number"
 msgstr "訂單編號"
 
-#: common/external_auth.py:42 common/middleware/get_company.py:335
+#: common/external_auth.py:42 common/middleware/get_company.py:337
 msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
 msgstr "此部署已停用組織 API 金鑰驗證。請使用個人存取權杖。"
 
@@ -2942,7 +2954,7 @@ msgstr "此部署已停用組織 API 金鑰驗證。請使用個人存取權杖�
 msgid "Organization already exists with this name"
 msgstr "已存在同名的組織"
 
-#: common/middleware/get_company.py:183
+#: common/middleware/get_company.py:185
 msgid "Organization context is required."
 msgstr "需要組織資訊。"
 
@@ -3482,6 +3494,10 @@ msgstr "請提供 action=install、upgrade 或 remove。"
 msgid "Send at most one rate per person."
 msgstr "每人最多提供一個費率。"
 
+#: leads/views/source_views.py:184
+msgid "Send each of this organization's source keys once."
+msgstr "請將此組織的每個來源鍵各傳送一次。"
+
 #: invoices/api_views.py:3271
 msgid "Send either account_id or project_id."
 msgstr "請提供 account_id 或 project_id 其中之一。"
@@ -3575,7 +3591,7 @@ msgstr "運費不能為負數。"
 msgid "Sierra Leone"
 msgstr "獅子山"
 
-#: eduplus/access.py:14
+#: eduplus/access.py:17
 msgid "Sign in and manage your subscription through EduPlus."
 msgstr "請登入 EduPlus 管理您的訂閱。"
 
@@ -3748,7 +3764,7 @@ msgstr "敘利亞"
 msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
 msgstr "標籤「%(name)s」已封存；管理員可在「設定 > 標籤」中還原"
 
-#: leads/csv_import.py:525
+#: leads/csv_import.py:528
 #, python-format
 msgid "Tag '%(name)s': %(name_error)s"
 msgstr "標籤「%(name)s」：%(name_error)s"
@@ -3939,6 +3955,10 @@ msgstr "下次產生日期不能早於開始日期。"
 msgid "The organization must keep at least one active admin."
 msgstr "組織必須至少保留一位啟用中的管理員。"
 
+#: macros/render.py:104
+msgid "The organization name"
+msgstr "組織名稱"
+
 #: projects/views.py:504
 msgid "The percent must be more than 0 and at most 100."
 msgstr "百分比必須大於 0 且不超過 100。"
@@ -3988,7 +4008,7 @@ msgstr "該文章已發布，不能改回「%(new_status)s」。請先取消發�
 msgid "This case's parent chain already contains a cycle, so nothing can be linked under it."
 msgstr "此工單的上層鏈已存在循環，因此無法在其下連結任何工單。"
 
-#: common/middleware/get_company.py:179
+#: common/middleware/get_company.py:181
 msgid "This credential is not valid for this endpoint."
 msgstr "此憑證對該端點無效。"
 
@@ -4113,11 +4133,11 @@ msgstr "此運算子不適用於該欄位。"
 msgid "This operator takes no value."
 msgstr "此運算子不需要值。"
 
-#: eduplus/access.py:50
+#: eduplus/access.py:58
 msgid "This organization is inactive."
 msgstr "此組織已停用。"
 
-#: eduplus/access.py:52
+#: eduplus/access.py:62
 msgid "This organization needs an active EduPlus subscription."
 msgstr "此組織需要有效的 EduPlus 訂閱。"
 
@@ -4564,6 +4584,10 @@ msgstr "瓦利斯及富圖納"
 msgid "Warning Days"
 msgstr "預警天數"
 
+#: eduplus/oidc.py:39
+msgid "We could not open that organization. Check the code, or ask your organization administrator."
+msgstr "無法開啟該組織。請檢查代碼，或聯絡您的組織管理員。"
+
 #: accounts/models.py:34 leads/models.py:68
 msgid "Website"
 msgstr "網站"
@@ -4677,13 +4701,22 @@ msgstr "只有管理員或此工單的建立者才能合併它。"
 msgid "You must be an organization administrator to perform this action."
 msgstr "您必須是組織管理員才能執行此操作。"
 
-#: common/middleware/get_company.py:292
+#: common/middleware/get_company.py:294
 msgid "You no longer have access to this organization. Please login again."
 msgstr "您已無權存取此組織，請重新登入。"
+
+#: eduplus/oidc.py:35
+msgid "Your EduPlus account is not a member of this organization in EPCRM. Ask an organization administrator to add you."
+msgstr "您的 EduPlus 帳號不是該組織的 EPCRM 成員。請聯絡組織管理員將您加入為成員。"
 
 #: invoices/public_views.py:535
 msgid "Your name and email are required to accept this estimate."
 msgstr "接受此報價單需要填寫您的姓名和電子郵件。"
+
+#: leads/csv_import.py:374
+#, python-format
+msgid "Your organization requires custom fields that CSV import cannot set on leads: %(fields)s"
+msgstr "您的組織要求商機線索填寫以下自訂欄位，但 CSV 匯入無法設定這些欄位：%(fields)s"
 
 #: common/utils.py:406
 msgid "ZAR, Rand"

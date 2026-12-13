@@ -51,8 +51,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             // Profile Section
             _buildProfileSection(),
 
-            // Workspace Section. Destinations that aren't on the bottom nav.
-            _buildSectionHeader('Workspace'),
+            _buildSectionHeader('Organization'),
             MenuRow(
               icon: LucideIcons.building2,
               label: 'Accounts',
@@ -116,7 +115,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             if ((ref.watch(authProvider).organizations?.length ?? 0) > 1)
               MenuRow(
                 icon: LucideIcons.building2,
-                label: 'Switch Organization',
+              label: 'Switch organization',
                 description: ref.watch(selectedOrgProvider)?.name,
                 onTap: () => context.push(AppRoutes.orgSelection),
               ),

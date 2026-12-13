@@ -9,11 +9,14 @@ from urllib.parse import parse_qs, urlsplit
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from django.core.cache import cache
 from django.db import IntegrityError
+from django.utils import timezone
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from common.models import Profile, User
 from common.serializer import OrgAwareRefreshToken
+from common.throttles import EduplusStartGlobalThrottle, EduplusStartIPThrottle
 from eduplus.models import EduplusIdentity
 from eduplus.oidc import NO_ACCESS, _jwks
 
@@ -216,9 +219,9 @@ def test_missing_access(login, problem):
         Profile.objects.all().delete()
     result = callback()
     assert result.status_code == 403
-    assert (
-        result.json()["error"]
-        == "You do not have access to this CRM. Ask your CRM administrator."
+    assert result.json()["error"] == (
+        "Your EduPlus account is not a member of this organization in EPCRM. "
+        "Ask an organization administrator to add you."
     )
     assert EduplusIdentity.objects.count() == User.objects.count() == 1
     assert Profile.objects.count() == (0 if problem == "no_profile" else 1)
@@ -253,6 +256,92 @@ def test_check_subscription_before_exchange(login, client, lifecycle):
     assert blocked.status_code == unknown.status_code == 403
     assert blocked.json() == unknown.json()
     assert callback(skip_exchange=True).status_code == 403
+
+
+@pytest.fixture
+def start(client, settings):
+    settings.CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "eduplus-start-test",
+        }
+    }
+    cache.clear()
+
+    def lookup(code, ip="198.51.100.1", **headers):
+        return client.post(START, {"tenant_code": code}, REMOTE_ADDR=ip, **headers)
+
+    yield lookup
+    cache.clear()
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "unsubscribed",
+        "suspended",
+        "terminated",
+        "expired",
+        "inactive",
+        "wrong_app",
+        "revoked",
+    ],
+)
+def test_start_refuses_unavailable_organizations_identically(start, tenant, condition):
+    assert start("north").status_code == 200
+    if condition in {"suspended", "terminated"}:
+        tenant.subscription_status = condition
+        tenant.save(update_fields=["subscription_status"])
+    elif condition == "unsubscribed":
+        tenant.subscription_status = ""
+        tenant.save(update_fields=["subscription_status"])
+    elif condition == "expired":
+        tenant.expires_at = timezone.now()
+        tenant.save(update_fields=["expires_at"])
+    elif condition == "inactive":
+        tenant.org.is_active = False
+        tenant.org.save(update_fields=["is_active"])
+    elif condition == "wrong_app":
+        tenant.app_id += 1
+        tenant.save(update_fields=["app_id"])
+    else:
+        tenant.clients.update(status="revoked")
+
+    unknown = start("unknown")
+    unavailable = start("north")
+    assert unavailable.status_code == unknown.status_code == 403
+    assert (
+        unavailable.json()
+        == unknown.json()
+        == {
+            "error": (
+                "We could not open that organization. "
+                "Check the code, or ask your organization administrator."
+            )
+        }
+    )
+
+
+def test_start_limits_by_client_before_global_budget(start, tenant, monkeypatch):
+    monkeypatch.setattr(
+        EduplusStartIPThrottle, "THROTTLE_RATES", {"eduplus_start_ip": "2/minute"}
+    )
+    monkeypatch.setattr(
+        EduplusStartGlobalThrottle,
+        "THROTTLE_RATES",
+        {"eduplus_start_global": "3/minute"},
+    )
+
+    assert start("north").status_code == 200
+    assert start("unknown").status_code == 403
+    refused = start("north")
+    assert refused.status_code == 429
+    assert 1 <= int(refused.headers["Retry-After"]) <= 60
+    unknown = start("unknown")
+    assert unknown.status_code == 429
+    assert unknown.json() == refused.json()
+    assert start("north", ip="198.51.100.2").status_code == 200
+    assert start("north", ip="198.51.100.3").status_code == 429
 
 
 @pytest.fixture

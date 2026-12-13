@@ -98,7 +98,7 @@ void main() {
         goal(teamId: 't1', teamName: 'Support').targetLabel,
         'Support (team)',
       );
-      expect(goal().targetLabel, 'Whole organisation');
+      expect(goal().targetLabel, 'Whole organization');
     });
 
     test('prefers the person when the API sends both', () {

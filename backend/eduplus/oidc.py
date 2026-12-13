@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -20,14 +21,25 @@ from rest_framework.response import Response
 from common.audit_log import audit_log
 from common.models import Profile, User
 from common.serializer import OrgAwareRefreshToken
+from common.throttles import (
+    EduplusStartGlobalThrottle,
+    EduplusStartIPThrottle,
+    FirstRefusalThrottleMixin,
+)
 from common.views.auth_views import AuthOrgSerializer, _org_payload
 from eduplus.access import EduplusEndpoint, subscribed_orgs
 from eduplus.models import EduplusClient, EduplusIdentity
 from eduplus.payloads import Text
 
 TICKET_SALT = "eduplus.oidc.login"
-NO_ACCESS = "You do not have access to this CRM. Ask your CRM administrator."
-UNAVAILABLE = "EduPlus sign-in is unavailable for this organization."
+NO_ACCESS = _(
+    "Your EduPlus account is not a member of this organization in EPCRM. "
+    "Ask an organization administrator to add you."
+)
+UNAVAILABLE = _(
+    "We could not open that organization. "
+    "Check the code, or ask your organization administrator."
+)
 
 
 def _client(**lookup):
@@ -57,7 +69,9 @@ def _base64url(value):
     return base64.urlsafe_b64encode(value).rstrip(b"=").decode()
 
 
-class StartView(EduplusEndpoint):
+class StartView(FirstRefusalThrottleMixin, EduplusEndpoint):
+    throttle_classes = [EduplusStartIPThrottle, EduplusStartGlobalThrottle]
+
     @extend_schema(
         request=EduplusStart,
         responses={
@@ -215,13 +229,13 @@ def _login(request, client, *, expected_nonce, data):
             raise jwt.InvalidTokenError()
         claims = _validate_tokens(client, response.json(), expected_nonce)
     except (requests.RequestException, jwt.PyJWKClientConnectionError):
-        return Response({"error": "Could not reach EduPlus."}, status=502)
+        return Response({"error": _("Could not reach EduPlus.")}, status=502)
     except (jwt.PyJWTError, ValueError, KeyError, TypeError):
-        return Response({"error": "Invalid EduPlus login."}, status=401)
+        return Response({"error": _("Invalid EduPlus login.")}, status=401)
 
     org = client.tenant.org
     if not _client(pk=client.pk):
-        return Response({"error": NO_ACCESS}, status=403)
+        return Response({"error": UNAVAILABLE}, status=403)
     profile = _login_profile(org, claims, request)
     if not profile:
         return Response({"error": NO_ACCESS}, status=403)
@@ -276,7 +290,8 @@ class CallbackView(EduplusEndpoint):
                 raise signing.BadSignature()
         except (InvalidToken, signing.BadSignature):
             return Response(
-                {"error": "Invalid or expired login. Please start again."}, status=400
+                {"error": _("Invalid or expired login. Please start again.")},
+                status=400,
             )
 
         client = _client(

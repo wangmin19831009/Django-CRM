@@ -13,7 +13,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const { load } = await import('./+layout.server.js');
-const { resetObjectsAbsentMemo } = await import('#lib/server/v2/custom-objects.js');
 
 const ANSWER = {
   has_custom_objects: true,
@@ -43,7 +42,6 @@ function route(objects: () => Promise<any>) {
 describe('the shell custom objects answer', () => {
   beforeEach(() => {
     asked = [];
-    resetObjectsAbsentMemo();
   });
 
   it('carries the objects answer', async () => {

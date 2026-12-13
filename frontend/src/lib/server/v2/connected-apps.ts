@@ -21,18 +21,8 @@ export type ConnectedApps = Schemas['ConnectedAppListResponse'];
 export type ConnectedApp = Schemas['ConnectedApp'];
 export type KeyResponse = Schemas['ConnectedAppKeyResponse'];
 
-const ABSENT_FOR_MS = 5 * 60 * 1000;
 const notOffered = () => m.connected_apps_connected_apps_are_not_available_here();
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-
-/** Set when the API answers 404, so a self-hosted install is asked once per 5 minutes. */
-let absentUntil = 0;
-const absent = () => Date.now() < absentUntil;
-
-/** Forget the absent memo; for tests. */
-export function resetConnectedAppsAbsentMemo() {
-  absentUntil = 0;
-}
 
 export function isAppId(id: unknown): id is string {
   return typeof id === 'string' && ID.test(id);
@@ -45,14 +35,12 @@ export function isAppId(id: unknown): id is string {
 export async function readConnectedApps({
   cookies
 }: Event): Promise<({ forbidden: false } & ConnectedApps) | { forbidden: true }> {
-  if (absent()) error(404, notOffered());
   try {
     const body: ConnectedApps = await apiRequest(
       '/connected-apps/',
       { expectedStatuses: [403, 404] },
       { cookies }
     );
-    absentUntil = 0;
     return {
       forbidden: false,
       apps: Array.isArray(body?.apps) ? body.apps : [],
@@ -62,7 +50,6 @@ export async function readConnectedApps({
   } catch (err) {
     if (apiStatus(err) === 403) return { forbidden: true };
     if (apiStatus(err) === 404) {
-      absentUntil = Date.now() + ABSENT_FOR_MS;
       error(404, notOffered());
     }
     throw err;

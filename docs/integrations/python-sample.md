@@ -173,5 +173,5 @@ email collides. Comes back as a `400` and the script exits with the error body B
 per [Errors](../api/errors.md#validation-errors):
 
 ```text
-Create failed (400): {'error': True, 'errors': {'email': ['Another lead in this organisation already uses that email address.']}}
+Create failed (400): {'error': True, 'errors': {'email': ['Another lead in this organization already uses that email address.']}}
 ```

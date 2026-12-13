@@ -367,13 +367,13 @@ def _custom_field_refusal(org) -> str | None:
     The create API refuses a lead missing a required custom field, and a file
     has no way to supply one, so an import would be a way around it.
     """
-    _, cf_errors = validate_custom_fields_payload("Lead", {}, org)
+    _values, cf_errors = validate_custom_fields_payload("Lead", {}, org)
     if not cf_errors:
         return None
-    return (
-        "Your organisation requires custom field(s) on every lead that CSV "
-        f"import cannot set: {', '.join(sorted(cf_errors))}"
-    )
+    return _(
+        "Your organization requires custom fields that CSV import cannot "
+        "set on leads: %(fields)s"
+    ) % {"fields": ", ".join(sorted(cf_errors))}
 
 
 def _reference_maps(parsed, org) -> tuple[dict[str, str], ...]:
@@ -493,7 +493,7 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
                 RowError(
                     idx,
                     "assigned_emails",
-                    _("No active user '%(email_ref)s' in your organisation")
+                    _("No active user '%(email_ref)s' in your organization")
                     % {"email_ref": email_ref},
                 )
             )
@@ -508,7 +508,7 @@ def _validate_row(idx, record, request, profiles, teams, seen_emails, legacy, ar
                 RowError(
                     idx,
                     "team_names",
-                    _("No team '%(name)s' in your organisation") % {"name": name},
+                    _("No team '%(name)s' in your organization") % {"name": name},
                 )
             )
         elif pk not in team_ids:

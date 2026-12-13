@@ -16,6 +16,8 @@ it:
   over many addresses.
 - `PortalLoginOrgThrottle`, per org. The portal only mails an existing contact
   of that org, so the per-org cap is the useful backstop there.
+- `EduplusStartGlobalThrottle` meters organization-code lookups across clients
+  before any code is checked.
 
 All of them need the shared cache `crm/settings.py` builds from `CACHE_URL`.
 """
@@ -53,11 +55,21 @@ class MagicLinkIPThrottle(_ClientIPThrottle):
     scope = "magic_link_ip"
 
 
-class MagicLinkGlobalThrottle(SimpleRateThrottle):
-    scope = "magic_link_global"
-
+class _GlobalThrottle(SimpleRateThrottle):
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": "all"}
+
+
+class MagicLinkGlobalThrottle(_GlobalThrottle):
+    scope = "magic_link_global"
+
+
+class EduplusStartIPThrottle(_ClientIPThrottle):
+    scope = "eduplus_start_ip"
+
+
+class EduplusStartGlobalThrottle(_GlobalThrottle):
+    scope = "eduplus_start_global"
 
 
 class PortalLoginIPThrottle(_ClientIPThrottle):

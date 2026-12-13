@@ -573,7 +573,7 @@ class _GoalFormScreenState extends ConsumerState<GoalFormScreen> {
               items: [
                 const DropdownMenuItem(
                   value: 'org',
-                  child: Text('The whole organisation'),
+                  child: Text('The whole organization'),
                 ),
                 for (final person in people)
                   DropdownMenuItem(

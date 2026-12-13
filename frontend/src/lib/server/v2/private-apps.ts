@@ -21,16 +21,7 @@ export type ApplyReply = Schemas['PrivateAppAppliedResponse'];
 export type PrivateAppReply = Schemas['PrivateAppResponse'];
 export type KeyReply = Schemas['PrivateAppKeyResponse'];
 
-const ABSENT_FOR_MS = 5 * 60 * 1000;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-
-/** Set when the API answers 404, so a self-hosted install is asked once per 5 minutes. */
-let absentUntil = 0;
-
-/** Forget the absent memo; for tests. */
-export function resetPrivateAppsAbsentMemo() {
-  absentUntil = 0;
-}
 
 export const isUploadId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
 export const isPrivateAppId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
@@ -43,19 +34,16 @@ function checked(id: string, ok: (id: unknown) => boolean): string {
 export async function readPrivateApps({
   cookies
 }: Event): Promise<{ offered: false } | { offered: true; forbidden: boolean; apps: PrivateApp[] }> {
-  if (Date.now() < absentUntil) return { offered: false };
   try {
     const body: Schemas['PrivateAppListResponse'] = await apiRequest(
       '/private-apps/',
       { quietErrors: true, expectedStatuses: [403, 404] },
       { cookies }
     );
-    absentUntil = 0;
     return { offered: true, forbidden: false, apps: Array.isArray(body?.apps) ? body.apps : [] };
   } catch (err) {
     if (apiStatus(err) === 403) return { offered: true, forbidden: true, apps: [] };
     if (apiStatus(err) === 404) {
-      absentUntil = Date.now() + ABSENT_FOR_MS;
       return { offered: false };
     }
     throw err;

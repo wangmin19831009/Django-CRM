@@ -6,9 +6,8 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const { load, actions } = (await import('./+page.server.js')) as any;
-const { resetBillingAbsentMemo } = await import('#lib/server/v2/billing.js');
 
-const cookies = { get: () => 'token' } as any;
+let cookies: any;
 
 const MEMBER = { plan: { key: 'a', name: 'Plan A' }, can_manage: false };
 const ADMIN = {
@@ -54,7 +53,7 @@ const posts = () => apiRequest.mock.calls.filter((c) => c[1]?.method === 'POST')
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetBillingAbsentMemo();
+  cookies = { get: () => 'token' };
 });
 
 describe('load', () => {
@@ -109,6 +108,7 @@ describe('load', () => {
   it('still lands on the page when the sync is refused or fails', async () => {
     for (const status of [403, 404, 500]) {
       apiRequest.mockReset();
+      cookies = { get: () => 'token' };
       apiRequest.mockRejectedValueOnce(failure(status));
       const thrown = await thrownBy(() => load(event({}, '?session_id=sess_123')));
       expect(thrown).toMatchObject({ status: 303, location: '/settings/billing' });
@@ -237,6 +237,7 @@ describe('switch and keep', () => {
       ['keep', 'You stay on Plan A.']
     ]) {
       apiRequest.mockReset();
+      cookies = { get: () => 'token' };
       apiRequest.mockResolvedValueOnce({ message, plan: { key: 'b', name: 'Plan B' } });
       const result = await actions[name](event({ plan: 'b' }));
       expect(result).toEqual({ message, plan: 'b' });

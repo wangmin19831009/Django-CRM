@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
+from django.utils.translation import gettext_lazy as _
+
 # Match `%token%` where token is letters/digits/underscores. Greedy enough
 # to handle adjacent placeholders without eating intermediate text.
 _PLACEHOLDER_RE = re.compile(r"%([a-zA-Z_][a-zA-Z0-9_]*)%")
@@ -99,7 +101,7 @@ SUPPORTED_PLACEHOLDERS: tuple[dict[str, str], ...] = (
     {"token": "%case_subject%", "resolves": "The case title"},
     {"token": "%agent_name%", "resolves": "You: the local part of your email"},
     {"token": "%agent_email%", "resolves": "Your email"},
-    {"token": "%org_name%", "resolves": "The organisation name"},
+    {"token": "%org_name%", "resolves": _("The organization name")},
 )
 
 SUPPORTED_TOKENS: Iterable[str] = frozenset(

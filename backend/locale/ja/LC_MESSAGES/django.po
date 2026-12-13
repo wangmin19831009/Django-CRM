@@ -332,7 +332,7 @@ msgstr "自動生成されたアドレスは変更できません。"
 msgid "A goal belongs to a person or to a team, not to both."
 msgstr "目標は個人またはチームのどちらか一方に設定します。両方には設定できません。"
 
-#: leads/csv_import.py:463
+#: leads/csv_import.py:466
 #, python-format
 msgid "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
 msgstr "リードを%(status)sとしてインポートすることはできません。インポート後に取引開始を行い、取引先、取引先責任者、商談を作成してください。"
@@ -341,11 +341,11 @@ msgstr "リードを%(status)sとしてインポートすることはできま�
 msgid "A lead is converted from its page, not by an edit."
 msgstr "リードの取引開始は、編集ではなくリードのページから行います。"
 
-#: leads/csv_import.py:440
+#: leads/csv_import.py:443
 msgid "A lead needs a first name, last name or title"
 msgstr "リードには姓、名、または件名のいずれかが必要です。"
 
-#: leads/csv_import.py:413
+#: leads/csv_import.py:416
 msgid "A lead needs a first or last name"
 msgstr "リードには姓または名が必要です。"
 
@@ -353,7 +353,7 @@ msgstr "リードには姓または名が必要です。"
 msgid "A lead with these details already exists."
 msgstr "この内容のリードはすでに存在します。"
 
-#: leads/csv_import.py:414
+#: leads/csv_import.py:417
 msgid "A lead with this email already exists"
 msgstr "このメールアドレスのリードはすでに存在します。"
 
@@ -361,11 +361,11 @@ msgstr "このメールアドレスのリードはすでに存在します。"
 msgid "A lead with this email already exists in your organization."
 msgstr "このメールアドレスのリードは、組織内にすでに存在します。"
 
-#: leads/csv_import.py:712
+#: leads/csv_import.py:715
 msgid "A lead with this name already exists; add an email or phone to confirm it's a different person"
 msgstr "この名前のリードはすでに存在します。別人である場合は、メールアドレスまたは電話番号を追加して確認してください。"
 
-#: leads/csv_import.py:709
+#: leads/csv_import.py:712
 msgid "A lead with this phone number already exists in your organization"
 msgstr "この電話番号のリードは、組織内にすでに存在します。"
 
@@ -679,7 +679,7 @@ msgid "Annual revenue cannot be negative."
 msgstr "年間売上をマイナスにすることはできません。"
 
 #: leads/serializer.py:207
-msgid "Another lead in this organisation already uses that email address."
+msgid "Another lead in this organization already uses that email address."
 msgstr "この組織内の別のリードが、すでにそのメールアドレスを使用しています。"
 
 #: common/utils.py:140
@@ -1278,6 +1278,10 @@ msgstr "コスタリカ"
 msgid "Cote d'Ivoire"
 msgstr "コートジボワール"
 
+#: eduplus/oidc.py:232
+msgid "Could not reach EduPlus."
+msgstr "EduPlusに接続できませんでした。"
+
 #: webforms/public_views.py:219
 msgid "Could not verify that you are human. Please try again."
 msgstr "人間であることを確認できませんでした。もう一度お試しください。"
@@ -1447,7 +1451,7 @@ msgstr "期日"
 msgid "Duplicate dropdown value: %(value)s"
 msgstr "選択リストの値が重複しています：%(value)s"
 
-#: leads/csv_import.py:477
+#: leads/csv_import.py:480
 #, python-format
 msgid "Duplicate email also used by row %(prior)s"
 msgstr "メールアドレスが%(prior)s行目と重複しています。"
@@ -1457,7 +1461,7 @@ msgstr "メールアドレスが%(prior)s行目と重複しています。"
 msgid "Duplicate email also used by row %(prior)s in this file"
 msgstr "このファイルの%(prior)s行目とメールアドレスが重複しています。"
 
-#: leads/csv_import.py:655
+#: leads/csv_import.py:658
 #, python-format
 msgid "Duplicate email also used by row %(seen_emails)s"
 msgstr "メールアドレスが%(seen_emails)s行目と重複しています。"
@@ -1778,7 +1782,7 @@ msgid "First name is required"
 msgstr "名を入力してください。"
 
 #: cases/services/csv_import.py:596 contacts/services/csv_import.py:967
-#: leads/csv_import.py:557
+#: leads/csv_import.py:560
 msgid "Fix the invalid rows before importing"
 msgstr "インポートする前に、無効な行を修正してください。"
 
@@ -1984,6 +1988,10 @@ msgstr "APIキーが無効です。"
 msgid "Invalid API Key configuration"
 msgstr "APIキーの設定が無効です。"
 
+#: eduplus/oidc.py:234
+msgid "Invalid EduPlus login."
+msgstr "EduPlusでのログインが無効です。"
+
 #: common/views/auth_views.py:231
 msgid "Invalid ID token format"
 msgstr "IDトークンの形式が無効です。"
@@ -2013,6 +2021,10 @@ msgstr "コードが無効か、有効期限が切れています。"
 #: common/views/auth_views.py:927
 msgid "Invalid or expired link"
 msgstr "リンクが無効か、有効期限が切れています。"
+
+#: eduplus/oidc.py:293
+msgid "Invalid or expired login. Please start again."
+msgstr "ログインが無効か、有効期限が切れました。最初からやり直してください。"
 
 #: common/views/auth_views.py:554
 msgid "Invalid or expired token"
@@ -2525,9 +2537,9 @@ msgstr "メールアドレス「%(assigned_email)s」の有効なメンバーは
 msgid "No active member with email '%(email)s'"
 msgstr "メールアドレス「%(email)s」の有効なメンバーはいません。"
 
-#: leads/csv_import.py:496
+#: leads/csv_import.py:499
 #, python-format
-msgid "No active user '%(email_ref)s' in your organisation"
+msgid "No active user '%(email_ref)s' in your organization"
 msgstr "組織内に有効なユーザー「%(email_ref)s」はいません。"
 
 #: cases/services/csv_import.py:499
@@ -2608,9 +2620,9 @@ msgstr "該当するタスクはありません。"
 msgid "No such webhook endpoint."
 msgstr "該当するWebhookエンドポイントはありません。"
 
-#: leads/csv_import.py:511
+#: leads/csv_import.py:514
 #, python-format
-msgid "No team '%(name)s' in your organisation"
+msgid "No team '%(name)s' in your organization"
 msgstr "組織内に「%(name)s」というチームはありません。"
 
 #: cases/services/csv_import.py:537 contacts/services/csv_import.py:870
@@ -2683,7 +2695,7 @@ msgstr "見つかりませんでした。"
 msgid "Notes"
 msgstr "メモ"
 
-#: contacts/services/csv_import.py:1129 leads/csv_import.py:810
+#: contacts/services/csv_import.py:1129 leads/csv_import.py:813
 msgid "Nothing in this file can be imported."
 msgstr "このファイルにはインポートできるデータがありません。"
 
@@ -2934,7 +2946,7 @@ msgstr "注文名"
 msgid "Order Number"
 msgstr "注文番号"
 
-#: common/external_auth.py:42 common/middleware/get_company.py:335
+#: common/external_auth.py:42 common/middleware/get_company.py:337
 msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
 msgstr "この環境では、組織のAPIキー認証は無効です。個人用アクセストークンを使用してください。"
 
@@ -2942,7 +2954,7 @@ msgstr "この環境では、組織のAPIキー認証は無効です。個人用
 msgid "Organization already exists with this name"
 msgstr "この名前の組織はすでに存在します。"
 
-#: common/middleware/get_company.py:183
+#: common/middleware/get_company.py:185
 msgid "Organization context is required."
 msgstr "組織のコンテキストが必要です。"
 
@@ -3482,6 +3494,10 @@ msgstr "actionにはinstall、upgrade、removeのいずれかを指定してく�
 msgid "Send at most one rate per person."
 msgstr "単価は1人につき最大1件まで指定できます。"
 
+#: leads/views/source_views.py:184
+msgid "Send each of this organization's source keys once."
+msgstr "この組織の各ソースキーを一度ずつ送信してください。"
+
 #: invoices/api_views.py:3271
 msgid "Send either account_id or project_id."
 msgstr "account_idまたはproject_idのいずれかを送信してください。"
@@ -3575,7 +3591,7 @@ msgstr "送料をマイナスにすることはできません。"
 msgid "Sierra Leone"
 msgstr "シエラレオネ"
 
-#: eduplus/access.py:14
+#: eduplus/access.py:17
 msgid "Sign in and manage your subscription through EduPlus."
 msgstr "ログインして、EduPlusでサブスクリプションを管理してください。"
 
@@ -3748,7 +3764,7 @@ msgstr "シリア"
 msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
 msgstr "タグ「%(name)s」はアーカイブされています。管理者は「設定 › タグ」から復元できます。"
 
-#: leads/csv_import.py:525
+#: leads/csv_import.py:528
 #, python-format
 msgid "Tag '%(name)s': %(name_error)s"
 msgstr "タグ「%(name)s」：%(name_error)s"
@@ -3939,6 +3955,10 @@ msgstr "次回生成日を開始日より前にすることはできません。
 msgid "The organization must keep at least one active admin."
 msgstr "組織には、有効な管理者が1人以上必要です。"
 
+#: macros/render.py:104
+msgid "The organization name"
+msgstr "組織名"
+
 #: projects/views.py:504
 msgid "The percent must be more than 0 and at most 100."
 msgstr "割合は0より大きく、100以下にしてください。"
@@ -3988,7 +4008,7 @@ msgstr "この記事は公開済みのため、「%(new_status)s」に戻すこ�
 msgid "This case's parent chain already contains a cycle, so nothing can be linked under it."
 msgstr "このチケットの親の連鎖にはすでに循環が含まれているため、その下にリンクすることはできません。"
 
-#: common/middleware/get_company.py:179
+#: common/middleware/get_company.py:181
 msgid "This credential is not valid for this endpoint."
 msgstr "この認証情報は、このエンドポイントでは使用できません。"
 
@@ -4113,11 +4133,11 @@ msgstr "この演算子は、この項目には使用できません。"
 msgid "This operator takes no value."
 msgstr "この演算子には値を指定できません。"
 
-#: eduplus/access.py:50
+#: eduplus/access.py:58
 msgid "This organization is inactive."
 msgstr "この組織は無効です。"
 
-#: eduplus/access.py:52
+#: eduplus/access.py:62
 msgid "This organization needs an active EduPlus subscription."
 msgstr "この組織には、有効なEduPlusサブスクリプションが必要です。"
 
@@ -4564,6 +4584,10 @@ msgstr "ウォリス・フツナ"
 msgid "Warning Days"
 msgstr "警告日数"
 
+#: eduplus/oidc.py:39
+msgid "We could not open that organization. Check the code, or ask your organization administrator."
+msgstr "その組織を開けませんでした。コードを確認するか、組織の管理者にお問い合わせください。"
+
 #: accounts/models.py:34 leads/models.py:68
 msgid "Website"
 msgstr "Webサイト"
@@ -4677,13 +4701,22 @@ msgstr "このチケットを統合できるのは、管理者、またはこの
 msgid "You must be an organization administrator to perform this action."
 msgstr "この操作を実行するには、組織の管理者である必要があります。"
 
-#: common/middleware/get_company.py:292
+#: common/middleware/get_company.py:294
 msgid "You no longer have access to this organization. Please login again."
 msgstr "この組織へのアクセス権がなくなりました。もう一度ログインしてください。"
+
+#: eduplus/oidc.py:35
+msgid "Your EduPlus account is not a member of this organization in EPCRM. Ask an organization administrator to add you."
+msgstr "お使いのEduPlusアカウントはEPCRMでこの組織のメンバーに登録されていません。組織の管理者に登録を依頼してください。"
 
 #: invoices/public_views.py:535
 msgid "Your name and email are required to accept this estimate."
 msgstr "この見積書を承諾するには、お名前とメールアドレスが必要です。"
+
+#: leads/csv_import.py:374
+#, python-format
+msgid "Your organization requires custom fields that CSV import cannot set on leads: %(fields)s"
+msgstr "この組織ではリードに次のカスタム項目が必須ですが、CSVインポートでは設定できません: %(fields)s"
 
 #: common/utils.py:406
 msgid "ZAR, Rand"

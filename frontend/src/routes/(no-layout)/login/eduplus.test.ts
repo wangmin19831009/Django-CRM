@@ -6,17 +6,21 @@ import { actions, load as loadLogin } from './+page.server.js';
 import { load as loadTenant } from './[tenant_code]/+page.server.js';
 import { load as loadCallback } from './eduplus/callback/+page.server.js';
 import { actions as verifyActions, load as loadVerify } from './verify/+page.server.js';
-import { load as loadOrg } from '../org/+page.server.js';
+import { actions as orgActions, load as loadOrg } from '../org/+page.server.js';
 import { actions as createOrgActions, load as loadCreateOrg } from '../org/new/+page.server.js';
 
 vi.mock('#lib/api-helpers.js', () => ({ apiRequest: vi.fn() }));
-vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
+vi.mock('axios', async (importOriginal) => {
+  const { default: actual } = await importOriginal<typeof import('axios')>();
+  return { default: { get: vi.fn(), post: vi.fn(), isAxiosError: actual.isAxiosError } };
+});
 
 const TICKET = 'eduplus_login_ticket';
 const CALLBACK = '/login/eduplus/callback';
 const AUTHORIZE =
   'https://idp.example.test/authorize?response_type=code&state=fresh&code_challenge_method=S256&code_challenge=challenge';
-const DENIED = 'You do not have access to this CRM. Ask your CRM administrator.';
+const DENIED =
+  'Your EduPlus account is not a member of this organization in EPCRM. Ask an organization administrator to add you.';
 const TENANT = 'north-school';
 const ORG = '11111111-2222-3333-4444-555555555555';
 const DAY = 86400;
@@ -42,7 +46,10 @@ function visit(
     request: new Request(url, body ? { method: 'POST', body } : undefined),
     getClientAddress: () => '198.51.100.7',
     params: { tenant_code: TENANT },
-    locals: { user: initialCookies.jwt_access ? { id: 'user' } : undefined },
+    locals: {
+      user: initialCookies.jwt_access ? { id: 'user' } : undefined,
+      org: initialCookies.jwt_access ? { id: ORG } : undefined
+    },
     setHeaders: vi.fn(),
     cookies: {
       get: vi.fn((name: string) => initialCookies[name]),
@@ -89,7 +96,7 @@ beforeEach(() => {
 
 afterEach(() => setEduPlusConfig());
 
-describe('sign in by school code', () => {
+describe('sign in by organization code', () => {
   it('loads only the EduPlus form without setting Google cookies', async () => {
     const event = visit('/login?code=old-google-code&state=old-google-state');
     await expect(login(event)).resolves.toEqual({ eduplusEnabled: true });
@@ -127,16 +134,27 @@ describe('sign in by school code', () => {
       status,
       data: {
         tenantCode: TENANT,
-        error: 'Could not sign in with that code. Check it or ask your CRM administrator.'
+        error:
+          'We could not open that organization. Check the code, or ask your organization administrator.'
       }
     });
     expect(event.cookies.set).not.toHaveBeenCalled();
   });
 
-  it('requires a school code before contacting the API', async () => {
+  it('lets the caller retry after the rate limit without showing API details', async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce({ status: 429, body: { detail: 'Internal' } });
+    const event = visit('/login', {}, { tenant_code: TENANT });
+    await expect(submit(event)).resolves.toMatchObject({
+      status: 429,
+      data: { tenantCode: TENANT, error: 'Too many attempts. Wait a minute and try again.' }
+    });
+    expect(event.cookies.set).not.toHaveBeenCalled();
+  });
+
+  it('requires an organization code before contacting the API', async () => {
     await expect(submit(visit('/login', {}, { tenant_code: ' ' }))).resolves.toMatchObject({
       status: 400,
-      data: { error: 'Enter your school or organization code.' }
+      data: { error: 'Enter your organization code.' }
     });
     expect(apiRequest).not.toHaveBeenCalled();
   });
@@ -211,7 +229,7 @@ describe('EduPlus workbench entry', () => {
   const query = '?eduplus_handoff_code=unused&eduplus_state=ignored&tenant_code=other-school';
 
   it.each(['', query, '?eduplus_handoff_code='])(
-    'starts PKCE for the route school only, ignoring query %s',
+    'starts PKCE for the route organization only, ignoring query %s',
     async (search) => {
       setEduPlusConfig('true', 'development');
       vi.mocked(apiRequest).mockResolvedValue(START);
@@ -239,15 +257,36 @@ describe('EduPlus workbench entry', () => {
   });
 });
 
+describe('organization switching', () => {
+  it.each([
+    [403, 'You can’t access this organization. Ask an organization administrator for help.'],
+    [500, 'Failed to switch organization']
+  ])(
+    'shows the safe message for API status %s and leaves the session alone',
+    async (status, error) => {
+      vi.mocked(axios.post).mockRejectedValueOnce({
+        isAxiosError: true,
+        response: { status, data: { error: 'Internal' } }
+      });
+      const event = visit('/org?/selectOrg', { jwt_access: 'session' }, { org_id: ORG });
+      await expect(
+        orgActions.selectOrg(event as unknown as Parameters<typeof orgActions.selectOrg>[0])
+      ).resolves.toMatchObject({ status, data: { error } });
+      expect(event.cookies.set).not.toHaveBeenCalled();
+    }
+  );
+});
+
 describe('feature switch', () => {
   it('disables organization creation by page and direct POST while keeping the picker', async () => {
     vi.mocked(apiRequest).mockResolvedValueOnce({
-      organizations: [{ id: ORG, name: 'North' }]
+      organizations: [{ id: ORG, name: 'North', role: 'ADMIN' }]
     });
     const event = visit('/org', { jwt_access: 'session' });
     await expect(loadOrg(event as unknown as Parameters<typeof loadOrg>[0])).resolves.toMatchObject(
       {
-        orgs: [{ id: ORG, name: 'North' }],
+        orgs: [{ id: ORG, name: 'North', role: 'ADMIN' }],
+        currentOrgId: ORG,
         canCreateOrg: false
       }
     );
@@ -316,7 +355,8 @@ describe('feature switch', () => {
     const org = visit('/org');
     await expect(loadOrg(org as unknown as Parameters<typeof loadOrg>[0])).resolves.toEqual({
       orgs: [],
-      canCreateOrg: true
+      canCreateOrg: true,
+      currentOrgId: null
     });
     expect(apiRequest).not.toHaveBeenCalled();
   });

@@ -181,7 +181,7 @@ class LeadSourceOrderView(APIView):
         unknown = [k for k in keys if k not in by_key]
         if unknown or len(set(keys)) != len(keys):
             return _refuse(
-                {"keys": ["Send each of this organisation's source keys once."]}
+                {"keys": [_("Send each of this organization's source keys once.")]}
             )
         # Keys left out follow the listed ones in their current order.
         rest = [s.key for s in sources if s.key not in set(keys)]

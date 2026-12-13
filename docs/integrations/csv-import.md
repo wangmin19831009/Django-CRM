@@ -78,8 +78,8 @@ describe. With it:
   "dropped"}`, or `400` "Nothing in this file can be imported." when no row survives.
 
 The web app and the phone app use this mode. The web app's first-run page, `/welcome` ("Bring in
-your contacts"), is shown after a workspace is created, and the home page shows an import card
-while the workspace is empty. `GET /api/dashboard/` and `GET /api/dashboard/today/` carry
+your contacts"), is shown after an organization is created, and the home page shows an import card
+while the organization is empty. `GET /api/dashboard/` and `GET /api/dashboard/today/` carry
 `empty_workspace` and `can_import` for that.
 
 All four endpoints share a per-user rate limit, scope `csv_import`, set with the `IMPORT_THROTTLE`

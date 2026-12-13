@@ -160,12 +160,29 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 5px 8px 13px;
+  min-height: 44px;
+  padding: 7px 8px;
+  border-radius: var(--v2-radius);
+  color: inherit;
+  text-decoration: none;
+}
+.v2-org:hover {
+  background: var(--v2-hover);
+}
+.v2-org-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .v2-org b {
+  display: block;
   font-size: 13.5px;
   font-weight: 650;
   letter-spacing: -0.012em;
+}
+.v2-org > svg {
+  flex: none;
+  color: var(--v2-slate);
 }
 .v2-mark {
   width: 24px;
@@ -1178,6 +1195,15 @@ a.v2-setting:hover {
   padding-top: 9.5px;
   padding-bottom: 9.5px;
 }
+.v2-auth .v2-auth-action {
+  min-height: 44px;
+}
+.v2-auth-foot-touch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+}
 
 /* The Google mark keeps its own colours on a white tile so it stays itself on
    the Ember button rather than turning into an orange-on-orange blob. */
@@ -1206,9 +1232,6 @@ a.v2-setting:hover {
   text-decoration: none;
   font-family: inherit;
   cursor: pointer;
-}
-.v2-auth-org + .v2-auth-org {
-  margin-top: 8px;
 }
 .v2-auth-org:hover {
   border-color: var(--v2-slate);
@@ -1470,10 +1493,16 @@ a.v2-setting:hover {
   background: var(--v2-paper);
 }
 .v2-mobile-top h2 {
+  min-width: 0;
   margin: 0;
   font-size: 19px;
   font-weight: 640;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.v2-mobile-top .v2-btn {
+  min-width: 44px;
+  min-height: 44px;
 }
 .v2-tabbar {
   height: 52px;

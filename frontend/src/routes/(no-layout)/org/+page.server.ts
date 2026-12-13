@@ -1,15 +1,4 @@
 import { m } from '#lib/paraglide/messages.js';
-/**
- * Organization Selection Page - API Version
- *
- * Migrated from Prisma to Django REST API
- * Django endpoint: GET /api/auth/me/ (returns user with organizations array)
- *
- * To activate:
- *   mv +page.server.js +page.server.prisma.js
- *   mv +page.server.api.js +page.server.js
- */
-
 import * as publicEnv from '$app/env/public';
 import { redirect, fail } from '@sveltejs/kit';
 import axios from 'axios';
@@ -25,19 +14,14 @@ type Schemas = components['schemas'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const load: PageServerLoad = async ({ cookies, locals }) => {
-  const user = locals.user;
   const canCreateOrg = !eduplusEnabled();
+  const currentOrgId = locals.org?.id ?? null;
 
-  if (!user) {
-    return { orgs: [], canCreateOrg };
+  if (!locals.user || !cookies.get('jwt_access')) {
+    return { orgs: [], canCreateOrg, currentOrgId };
   }
 
   try {
-    const jwtAccess = cookies.get('jwt_access');
-    if (!jwtAccess) {
-      return { orgs: [], canCreateOrg };
-    }
-
     const memberships = await getOrgMemberships({ cookies });
     const orgs = memberships.map((org) => ({
       id: org.id,
@@ -45,11 +29,11 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
       role: org.role
     }));
 
-    return { orgs, canCreateOrg };
+    return { orgs, canCreateOrg, currentOrgId };
   } catch (error) {
     // Never log the raw error: its axios `config.headers` carries the JWT.
     console.error('Error fetching organizations:', describeError(error));
-    return { orgs: [], canCreateOrg };
+    return { orgs: [], canCreateOrg, currentOrgId };
   }
 };
 
@@ -120,6 +104,9 @@ export const actions: Actions = {
     } catch (error) {
       if ((error as { status?: unknown }).status === 303) {
         throw error; // Re-throw redirect
+      }
+      if (axios.isAxiosError(error) && error.response?.status === 403) {
+        return fail(403, { error: m.user_org_access_denied() });
       }
       console.error('Org switch failed:', describeError(error));
       return fail(500, { error: m.user_org_switch_failed() });

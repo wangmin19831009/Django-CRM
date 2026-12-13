@@ -6,7 +6,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const { load, actions } = (await import('./+page.server.js')) as any;
-const { resetConnectedAppsAbsentMemo } = await import('#lib/server/v2/connected-apps.js');
 
 const cookies = { get: () => 'token' } as any;
 const failure = (status: number, body = {}) => Object.assign(new Error('x'), { status, body });
@@ -41,7 +40,6 @@ function event(fields: Record<string, string | string[]> = {}) {
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetConnectedAppsAbsentMemo();
 });
 
 describe('load', () => {
@@ -50,11 +48,12 @@ describe('load', () => {
     expect(await load({ cookies })).toEqual({ forbidden: false, ...LIST });
   });
 
-  it('answers a page 404 where the API answers 404, and remembers it', async () => {
+  it('answers a page 404 without hiding apps from the next request', async () => {
     apiRequest.mockRejectedValueOnce(failure(404));
     await expect(load({ cookies })).rejects.toMatchObject({ status: 404 });
-    await expect(load({ cookies })).rejects.toMatchObject({ status: 404 });
-    expect(apiRequest).toHaveBeenCalledTimes(1);
+    apiRequest.mockResolvedValueOnce(LIST);
+    expect(await load({ cookies: { ...cookies } })).toEqual({ forbidden: false, ...LIST });
+    expect(apiRequest).toHaveBeenCalledTimes(2);
   });
 
   it('says forbidden for a non-admin', async () => {

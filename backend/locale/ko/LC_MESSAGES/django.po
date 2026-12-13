@@ -332,7 +332,7 @@ msgstr "자동 생성된 주소는 변경할 수 없습니다."
 msgid "A goal belongs to a person or to a team, not to both."
 msgstr "목표는 개인 또는 팀 중 한쪽에만 설정할 수 있습니다. 둘 다에는 설정할 수 없습니다."
 
-#: leads/csv_import.py:463
+#: leads/csv_import.py:466
 #, python-format
 msgid "A lead cannot be imported as %(status)s. Import it, then convert it so its account, contact and deal are created."
 msgstr "리드를 %(status)s 상태로 가져올 수 없습니다. 가져온 뒤 전환하여 거래처, 연락처, 거래를 생성하세요."
@@ -341,11 +341,11 @@ msgstr "리드를 %(status)s 상태로 가져올 수 없습니다. 가져온 뒤
 msgid "A lead is converted from its page, not by an edit."
 msgstr "리드 전환은 편집이 아니라 리드 페이지에서 진행합니다."
 
-#: leads/csv_import.py:440
+#: leads/csv_import.py:443
 msgid "A lead needs a first name, last name or title"
 msgstr "리드에는 이름, 성 또는 제목이 필요합니다."
 
-#: leads/csv_import.py:413
+#: leads/csv_import.py:416
 msgid "A lead needs a first or last name"
 msgstr "리드에는 이름 또는 성이 필요합니다."
 
@@ -353,7 +353,7 @@ msgstr "리드에는 이름 또는 성이 필요합니다."
 msgid "A lead with these details already exists."
 msgstr "같은 정보의 리드가 이미 있습니다."
 
-#: leads/csv_import.py:414
+#: leads/csv_import.py:417
 msgid "A lead with this email already exists"
 msgstr "이 이메일 주소의 리드가 이미 있습니다."
 
@@ -361,11 +361,11 @@ msgstr "이 이메일 주소의 리드가 이미 있습니다."
 msgid "A lead with this email already exists in your organization."
 msgstr "이 이메일 주소의 리드가 조직에 이미 있습니다."
 
-#: leads/csv_import.py:712
+#: leads/csv_import.py:715
 msgid "A lead with this name already exists; add an email or phone to confirm it's a different person"
 msgstr "이 이름의 리드가 이미 있습니다. 다른 사람이라면 이메일 또는 전화번호를 추가하여 확인해 주세요."
 
-#: leads/csv_import.py:709
+#: leads/csv_import.py:712
 msgid "A lead with this phone number already exists in your organization"
 msgstr "이 전화번호의 리드가 조직에 이미 있습니다."
 
@@ -679,7 +679,7 @@ msgid "Annual revenue cannot be negative."
 msgstr "연 매출은 음수일 수 없습니다."
 
 #: leads/serializer.py:207
-msgid "Another lead in this organisation already uses that email address."
+msgid "Another lead in this organization already uses that email address."
 msgstr "이 조직의 다른 리드가 이미 해당 이메일 주소를 사용하고 있습니다."
 
 #: common/utils.py:140
@@ -1278,6 +1278,10 @@ msgstr "코스타리카"
 msgid "Cote d'Ivoire"
 msgstr "코트디부아르"
 
+#: eduplus/oidc.py:232
+msgid "Could not reach EduPlus."
+msgstr "EduPlus에 연결할 수 없습니다."
+
 #: webforms/public_views.py:219
 msgid "Could not verify that you are human. Please try again."
 msgstr "사람임을 확인하지 못했습니다. 다시 시도해 주세요."
@@ -1447,7 +1451,7 @@ msgstr "기한"
 msgid "Duplicate dropdown value: %(value)s"
 msgstr "드롭다운 값이 중복되었습니다: %(value)s"
 
-#: leads/csv_import.py:477
+#: leads/csv_import.py:480
 #, python-format
 msgid "Duplicate email also used by row %(prior)s"
 msgstr "이메일 주소가 %(prior)s행과 중복됩니다."
@@ -1457,7 +1461,7 @@ msgstr "이메일 주소가 %(prior)s행과 중복됩니다."
 msgid "Duplicate email also used by row %(prior)s in this file"
 msgstr "이 파일의 %(prior)s행과 이메일 주소가 중복됩니다."
 
-#: leads/csv_import.py:655
+#: leads/csv_import.py:658
 #, python-format
 msgid "Duplicate email also used by row %(seen_emails)s"
 msgstr "이메일 주소가 %(seen_emails)s행과 중복됩니다."
@@ -1778,7 +1782,7 @@ msgid "First name is required"
 msgstr "이름을 입력하세요."
 
 #: cases/services/csv_import.py:596 contacts/services/csv_import.py:967
-#: leads/csv_import.py:557
+#: leads/csv_import.py:560
 msgid "Fix the invalid rows before importing"
 msgstr "가져오기 전에 올바르지 않은 행을 수정하세요."
 
@@ -1984,6 +1988,10 @@ msgstr "API 키가 올바르지 않습니다."
 msgid "Invalid API Key configuration"
 msgstr "API 키 설정이 올바르지 않습니다."
 
+#: eduplus/oidc.py:234
+msgid "Invalid EduPlus login."
+msgstr "유효하지 않은 EduPlus 로그인입니다."
+
 #: common/views/auth_views.py:231
 msgid "Invalid ID token format"
 msgstr "ID 토큰 형식이 올바르지 않습니다."
@@ -2013,6 +2021,10 @@ msgstr "코드가 올바르지 않거나 만료되었습니다."
 #: common/views/auth_views.py:927
 msgid "Invalid or expired link"
 msgstr "링크가 올바르지 않거나 만료되었습니다."
+
+#: eduplus/oidc.py:293
+msgid "Invalid or expired login. Please start again."
+msgstr "로그인이 유효하지 않거나 만료되었습니다. 처음부터 다시 시작하세요."
 
 #: common/views/auth_views.py:554
 msgid "Invalid or expired token"
@@ -2525,9 +2537,9 @@ msgstr "이메일 \"%(assigned_email)s\"의 활성 멤버가 없습니다."
 msgid "No active member with email '%(email)s'"
 msgstr "이메일 \"%(email)s\"의 활성 멤버가 없습니다."
 
-#: leads/csv_import.py:496
+#: leads/csv_import.py:499
 #, python-format
-msgid "No active user '%(email_ref)s' in your organisation"
+msgid "No active user '%(email_ref)s' in your organization"
 msgstr "조직에 해당하는 활성 사용자가 없습니다: \"%(email_ref)s\"."
 
 #: cases/services/csv_import.py:499
@@ -2608,9 +2620,9 @@ msgstr "해당하는 작업이 없습니다."
 msgid "No such webhook endpoint."
 msgstr "해당하는 웹훅 엔드포인트가 없습니다."
 
-#: leads/csv_import.py:511
+#: leads/csv_import.py:514
 #, python-format
-msgid "No team '%(name)s' in your organisation"
+msgid "No team '%(name)s' in your organization"
 msgstr "조직에 \"%(name)s\" 팀이 없습니다."
 
 #: cases/services/csv_import.py:537 contacts/services/csv_import.py:870
@@ -2683,7 +2695,7 @@ msgstr "찾을 수 없습니다."
 msgid "Notes"
 msgstr "메모"
 
-#: contacts/services/csv_import.py:1129 leads/csv_import.py:810
+#: contacts/services/csv_import.py:1129 leads/csv_import.py:813
 msgid "Nothing in this file can be imported."
 msgstr "이 파일에는 가져올 수 있는 항목이 없습니다."
 
@@ -2934,7 +2946,7 @@ msgstr "주문 이름"
 msgid "Order Number"
 msgstr "주문 번호"
 
-#: common/external_auth.py:42 common/middleware/get_company.py:335
+#: common/external_auth.py:42 common/middleware/get_company.py:337
 msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
 msgstr "이 배포 환경에서는 조직 API 키 인증이 비활성화되어 있습니다. 개인 액세스 토큰을 사용하세요."
 
@@ -2942,7 +2954,7 @@ msgstr "이 배포 환경에서는 조직 API 키 인증이 비활성화되어 �
 msgid "Organization already exists with this name"
 msgstr "이 이름의 조직이 이미 있습니다."
 
-#: common/middleware/get_company.py:183
+#: common/middleware/get_company.py:185
 msgid "Organization context is required."
 msgstr "조직 컨텍스트가 필요합니다."
 
@@ -3482,6 +3494,10 @@ msgstr "action에는 install, upgrade, remove 중 하나를 지정하세요."
 msgid "Send at most one rate per person."
 msgstr "요율은 한 사람당 최대 하나만 보낼 수 있습니다."
 
+#: leads/views/source_views.py:184
+msgid "Send each of this organization's source keys once."
+msgstr "이 조직의 소스 키를 각각 한 번씩 보내세요."
+
 #: invoices/api_views.py:3271
 msgid "Send either account_id or project_id."
 msgstr "account_id 또는 project_id 중 하나를 보내세요."
@@ -3575,7 +3591,7 @@ msgstr "배송비는 음수일 수 없습니다."
 msgid "Sierra Leone"
 msgstr "시에라리온"
 
-#: eduplus/access.py:14
+#: eduplus/access.py:17
 msgid "Sign in and manage your subscription through EduPlus."
 msgstr "로그인하여 EduPlus에서 구독을 관리하세요."
 
@@ -3748,7 +3764,7 @@ msgstr "시리아"
 msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
 msgstr "보관된 태그입니다: \"%(name)s\". 관리자는 설정 > 태그에서 복원할 수 있습니다."
 
-#: leads/csv_import.py:525
+#: leads/csv_import.py:528
 #, python-format
 msgid "Tag '%(name)s': %(name_error)s"
 msgstr "태그 \"%(name)s\": %(name_error)s"
@@ -3939,6 +3955,10 @@ msgstr "다음 생성일은 시작일보다 앞설 수 없습니다."
 msgid "The organization must keep at least one active admin."
 msgstr "조직에는 활성 관리자가 한 명 이상 있어야 합니다."
 
+#: macros/render.py:104
+msgid "The organization name"
+msgstr "조직 이름"
+
 #: projects/views.py:504
 msgid "The percent must be more than 0 and at most 100."
 msgstr "비율은 0보다 크고 100 이하여야 합니다."
@@ -3988,7 +4008,7 @@ msgstr "이 문서는 게시된 상태이므로 \"%(new_status)s\" 상태로 되
 msgid "This case's parent chain already contains a cycle, so nothing can be linked under it."
 msgstr "이 티켓의 상위 티켓 체인에 이미 순환이 있어 그 아래에는 연결할 수 없습니다."
 
-#: common/middleware/get_company.py:179
+#: common/middleware/get_company.py:181
 msgid "This credential is not valid for this endpoint."
 msgstr "이 자격 증명은 이 엔드포인트에서 사용할 수 없습니다."
 
@@ -4113,11 +4133,11 @@ msgstr "이 연산자는 이 필드에 사용할 수 없습니다."
 msgid "This operator takes no value."
 msgstr "이 연산자에는 값을 지정할 수 없습니다."
 
-#: eduplus/access.py:50
+#: eduplus/access.py:58
 msgid "This organization is inactive."
 msgstr "이 조직은 비활성 상태입니다."
 
-#: eduplus/access.py:52
+#: eduplus/access.py:62
 msgid "This organization needs an active EduPlus subscription."
 msgstr "이 조직에는 활성 EduPlus 구독이 필요합니다."
 
@@ -4564,6 +4584,10 @@ msgstr "왈리스 푸투나"
 msgid "Warning Days"
 msgstr "경고 일수"
 
+#: eduplus/oidc.py:39
+msgid "We could not open that organization. Check the code, or ask your organization administrator."
+msgstr "해당 조직을 열 수 없습니다. 코드를 확인하거나 조직 관리자에게 문의하세요."
+
 #: accounts/models.py:34 leads/models.py:68
 msgid "Website"
 msgstr "웹사이트"
@@ -4677,13 +4701,22 @@ msgstr "이 티켓을 병합하려면 관리자이거나 이 티켓의 작성자
 msgid "You must be an organization administrator to perform this action."
 msgstr "이 작업을 수행하려면 조직 관리자여야 합니다."
 
-#: common/middleware/get_company.py:292
+#: common/middleware/get_company.py:294
 msgid "You no longer have access to this organization. Please login again."
 msgstr "더 이상 이 조직에 접근할 수 없습니다. 다시 로그인하세요."
+
+#: eduplus/oidc.py:35
+msgid "Your EduPlus account is not a member of this organization in EPCRM. Ask an organization administrator to add you."
+msgstr "사용 중인 EduPlus 계정은 EPCRM에서 이 조직의 구성원으로 등록되어 있지 않습니다. 조직 관리자에게 추가를 요청하세요."
 
 #: invoices/public_views.py:535
 msgid "Your name and email are required to accept this estimate."
 msgstr "이 견적서를 수락하려면 이름과 이메일이 필요합니다."
+
+#: leads/csv_import.py:374
+#, python-format
+msgid "Your organization requires custom fields that CSV import cannot set on leads: %(fields)s"
+msgstr "조직에서 리드에 다음 사용자 지정 필드를 요구하지만 CSV 가져오기로는 설정할 수 없습니다: %(fields)s"
 
 #: common/utils.py:406
 msgid "ZAR, Rand"

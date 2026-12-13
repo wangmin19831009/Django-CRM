@@ -204,7 +204,7 @@ class LeadCreateSerializer(serializers.ModelSerializer):
             duplicates = duplicates.exclude(pk=self.instance.pk)
         if duplicates.exists():
             raise serializers.ValidationError(
-                _("Another lead in this organisation already uses that email address.")
+                _("Another lead in this organization already uses that email address.")
             )
         return value
 

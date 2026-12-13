@@ -577,6 +577,10 @@ REST_FRAMEWORK = {
         "magic_link_global": os.environ.get("MAGIC_LINK_THROTTLE_GLOBAL", "300/hour"),
         # Portal sign-in requests per org, across every caller.
         "portal_login_org": os.environ.get("PORTAL_LOGIN_THROTTLE_ORG", "100/hour"),
+        "eduplus_start_ip": os.environ.get("EDUPLUS_START_THROTTLE_IP", "60/minute"),
+        "eduplus_start_global": os.environ.get(
+            "EDUPLUS_START_THROTTLE_GLOBAL", "1200/minute"
+        ),
         # Contact and lead spreadsheet import (preview and commit), per user.
         "csv_import": os.getenv("IMPORT_THROTTLE", "30/minute"),
         # Lead webhook posts, per webhook across every caller

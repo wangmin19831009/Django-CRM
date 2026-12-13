@@ -57,6 +57,7 @@ export async function startEduPlus(tenantCode: string, event: LoginEvent): Promi
     );
   } catch (error) {
     const status = apiStatus(error);
+    if (status === 429) return loginError(429, m.auth_eduplus_rate_limited());
     return status === 403 || status === 404
       ? loginError(status, m.auth_eduplus_invalid_code())
       : loginError(502, m.auth_eduplus_unavailable());

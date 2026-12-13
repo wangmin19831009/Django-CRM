@@ -20,8 +20,8 @@
         <h1>{status === 403 ? m.auth_access_denied() : m.auth_could_not_sign_in()}</h1>
         <p>{error}</p>
       </div>
-      <a href={resolve('login')} class="v2-btn v2-btn-primary v2-btn-block min-h-11"
-        >{m.auth_back_sign_in()}</a
+      <a href={resolve('login')} class="v2-btn v2-btn-primary v2-btn-block v2-auth-action"
+        >{m.auth_eduplus_back_to_code()}</a
       >
     </div>
   </div>

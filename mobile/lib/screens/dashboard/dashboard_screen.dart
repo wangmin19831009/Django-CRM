@@ -1301,7 +1301,7 @@ class _ImportCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Upload a spreadsheet and your workspace fills up in a minute.',
+            'Upload a spreadsheet to bring contacts into your organization in minutes.',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),

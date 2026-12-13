@@ -192,10 +192,10 @@ class _InvoiceReportsScreenState extends ConsumerState<InvoiceReportsScreen> {
                       Expanded(
                         child: Text(
                           currencies.length > 1
-                              ? 'Figures cover the whole organisation, one '
+                              ? 'Figures cover the whole organization, one '
                                     'currency at a time. There are no exchange '
                                     'rates to combine them.'
-                              : 'Figures cover the whole organisation.',
+                              : 'Figures cover the whole organization.',
                           style: AppTypography.caption.copyWith(
                             color: AppColors.textTertiary,
                           ),

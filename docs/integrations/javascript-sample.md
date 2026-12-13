@@ -168,5 +168,5 @@ A validation failure comes back as a `400` and the script throws with the error 
 returned, per [Errors](../api/errors.md#validation-errors):
 
 ```text
-Create failed (400): {"error":true,"errors":{"email":["Another lead in this organisation already uses that email address."]}}
+Create failed (400): {"error":true,"errors":{"email":["Another lead in this organization already uses that email address."]}}
 ```

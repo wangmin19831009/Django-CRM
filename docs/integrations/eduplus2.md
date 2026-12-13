@@ -93,10 +93,16 @@ linked subject, even if the email changes. Signing in never creates members or a
 
 ### Sign-in from the EduPlus workbench
 
-Use `/login/{tenant_code}` as the tenant's entry path, or enter the code at `/login`.
-The code selects the tenant's OAuth client. Both entry points use the OIDC Authorization
+Open EPCRM from the EduPlus workbench to sign in directly to your organization. If
+you're signing in at `/login`, enter your organization code. Ask your organization
+administrator for the code if you don't know it. The workbench opens the organization's
+entry path, `/login/{tenant_code}`. Both entry points use the OIDC Authorization
 Code flow with PKCE. If you're already signed in, CRM takes you home. Sign out first
 to use another account.
+
+To move between organizations you already belong to, choose **Switch organization**
+under your organization's name in the sidebar. On a phone browser, open the menu
+first. The picker lists your organizations and marks the one you're using.
 
 The frontend posts `tenant_code` to `/api/auth/eduplus/start/`, stores the returned
 `login_ticket` in a Secure, HttpOnly, SameSite=Lax cookie and redirects to `authorize_url`.

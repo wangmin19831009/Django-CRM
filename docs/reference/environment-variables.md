@@ -122,6 +122,8 @@ The [MinIO example](../self-hosting/production-deploy.md#private-uploads) includ
 | `MAGIC_LINK_THROTTLE_GLOBAL` | `300/hour` | No | Rate limit for magic-link sign-in requests across all clients, the backstop against a sender spread over many addresses using the instance to mail arbitrary inboxes. Reaching it pauses sign-in email for everyone until the hour rolls over, so keep it well above real sign-in traffic. |
 | `PORTAL_LOGIN_THROTTLE_IP` | `30/hour` | No | Rate limit for customer portal sign-in code requests (`/api/portal/login/<org_id>/request/`), per client IP across all orgs. Same `RELAY_SECRET` caveat as `MAGIC_LINK_THROTTLE_IP`. |
 | `PORTAL_LOGIN_THROTTLE_ORG` | `100/hour` | No | Rate limit for customer portal sign-in code requests, per org across all clients. Reaching it pauses portal sign-in for that org only. |
+| `EDUPLUS_START_THROTTLE_IP` | `60/minute` | No | Rate limit for EduPlus organization-code attempts (`/api/auth/eduplus/start/`), per client IP. Use `RELAY_SECRET` to count individual visitors behind the web server. |
+| `EDUPLUS_START_THROTTLE_GLOBAL` | `1200/minute` | No | Rate limit for EduPlus organization-code attempts across all clients sharing the cache. |
 | `CALENDAR_FEED_THROTTLE_TOKEN` | `60/hour` | No | Rate limit for the task calendar feed, per feed URL across all clients. Bucketed on the token's hash, never the raw token. A calendar app polls every few minutes at most, so this is only reached by something hammering one URL. |
 
 ### Imports

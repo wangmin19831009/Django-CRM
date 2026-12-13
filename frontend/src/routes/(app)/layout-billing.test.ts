@@ -1,6 +1,6 @@
 /**
  * The shell asks whether this install offers billing and hands the answer to
- * every page; a 404 is remembered, and any failure leaves it null with the
+ * every page; a failed lookup leaves it null with the
  * shell intact, so no page mentions billing there.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -14,7 +14,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const { load } = await import('./+layout.server.js');
-const { resetBillingAbsentMemo } = await import('#lib/server/v2/billing.js');
 
 const event = () =>
   ({
@@ -42,7 +41,6 @@ const notFound = async () => {
 describe('the shell billing answer', () => {
   beforeEach(() => {
     asked = [];
-    resetBillingAbsentMemo();
   });
 
   it('carries the plan the server names', async () => {
@@ -52,11 +50,12 @@ describe('the shell billing answer', () => {
     expect(shell.billing.plans).toBeNull();
   });
 
-  it('carries null where billing is not offered, and asks once per process', async () => {
+  it('carries null for one organization without hiding billing from the next request', async () => {
     route(notFound);
     expect(((await load(event())) as any).billing).toBeNull();
-    expect(((await load(event())) as any).billing).toBeNull();
-    expect(asked).toEqual(['/billing/']);
+    route(async () => ({ plan: { key: 'b', name: 'Plan B' }, can_manage: false }));
+    expect(((await load(event())) as any).billing.plan.name).toBe('Plan B');
+    expect(asked).toEqual(['/billing/', '/billing/']);
   });
 
   it('still loads the shell when the billing call fails', async () => {

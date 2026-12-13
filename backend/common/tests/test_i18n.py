@@ -8,6 +8,7 @@ from babel.messages.pofile import write_po
 from django.utils import translation
 from django.utils.cache import has_vary_header
 
+from eduplus.oidc import UNAVAILABLE
 from scripts.localize import (
     LOCALES,
     catalog_path,
@@ -78,8 +79,33 @@ def source_msgids():
 @pytest.mark.parametrize("locale", LOCALES)
 def test_catalog_has_every_source_message(locale, source_msgids):
     path = catalog_path(locale)
-    entries = {(message.context, message.id) for message in read_catalog(path)}
-    assert not source_msgids - entries, f"Run scripts/localize.py extract for {locale}"
+    entries = {
+        (message.context, message.id): message
+        for message in read_catalog(path)
+        if message.id
+    }
+    assert not source_msgids - entries.keys(), (
+        f"Run scripts/localize.py extract for {locale}"
+    )
+    for key in source_msgids:
+        message = entries[key]
+        forms = message.string if message.pluralizable else (message.string,)
+        assert all(forms) and not message.fuzzy, (locale, message.id)
+
+
+@pytest.mark.parametrize(
+    ("locale", "opening"),
+    [
+        ("en", "We could not open that organization."),
+        ("zh-hans", "无法打开该组织。"),
+        ("zh-hant", "無法開啟該組織。"),
+        ("ja", "その組織を開けませんでした。"),
+        ("ko", "해당 조직을 열 수 없습니다."),
+    ],
+)
+def test_eduplus_unavailable_organization_uses_request_language(locale, opening):
+    with translation.override(locale):
+        assert str(UNAVAILABLE).startswith(opening)
 
 
 @pytest.mark.parametrize("locale", LOCALES)

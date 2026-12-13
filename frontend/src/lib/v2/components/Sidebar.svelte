@@ -25,7 +25,8 @@
     Search,
     Boxes,
     Briefcase,
-    LogOut
+    LogOut,
+    ChevronsUpDown
   } from '@lucide/svelte';
   import { sidebarGroups } from '#lib/v2/nav.js';
   import type { ModuleRow } from '#lib/v2/modules.js';
@@ -110,10 +111,14 @@
 </script>
 
 <nav class="v2-nav" aria-label={m.nav_main()}>
-  <div class="v2-org">
-    <span class="v2-mark">{org.name.slice(0, 1)}</span>
-    <b>{org.name}</b>
-  </div>
+  <a class="v2-org" href={resolve('org')} data-sveltekit-preload-data="off">
+    <span class="v2-mark" aria-hidden="true">{org.name.slice(0, 1)}</span>
+    <span class="v2-org-label">
+      <b>{org.name}</b>
+      <span class="v2-sub">{m.user_org_switch()}</span>
+    </span>
+    <ChevronsUpDown size={15} aria-hidden="true" />
+  </a>
 
   <!--
     No entry appears here without a route behind it. v1's "Deals" pointed at

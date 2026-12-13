@@ -75,7 +75,7 @@ class _OrgSelectionScreenState extends ConsumerState<OrgSelectionScreen> {
     }
   }
 
-  Widget _buildOrgCard(Organization org) {
+  Widget _buildOrgCard(Organization org, {required bool isCurrent}) {
     // `Material` rather than a plain `Container`: a ListTile paints its ink
     // splash on the nearest Material ancestor, so a coloured box between the
     // two swallows the tap ripple. Flutter asserts on exactly this in debug
@@ -91,6 +91,7 @@ class _OrgSelectionScreenState extends ConsumerState<OrgSelectionScreen> {
             side: BorderSide(color: Colors.grey.shade200),
           ),
           contentPadding: const EdgeInsets.all(16),
+          isThreeLine: org.role != null && isCurrent,
           leading: CircleAvatar(
             backgroundColor: Theme.of(context).primaryColor,
             child: Text(
@@ -105,9 +106,12 @@ class _OrgSelectionScreenState extends ConsumerState<OrgSelectionScreen> {
             org.name,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          subtitle: org.role != null
+          subtitle: org.role != null || isCurrent
               ? Text(
-                  org.role!,
+                  [
+                    if (org.role != null) org.role!,
+                    if (isCurrent) 'Current organization',
+                  ].join('\n'),
                   style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 )
               : null,
@@ -255,7 +259,12 @@ class _OrgSelectionScreenState extends ConsumerState<OrgSelectionScreen> {
                       : ListView.builder(
                           itemCount: organizations.length,
                           itemBuilder: (context, index) {
-                            return _buildOrgCard(organizations[index]);
+                            final org = organizations[index];
+                            return _buildOrgCard(
+                              org,
+                              isCurrent:
+                                  org.id == authState.selectedOrganization?.id,
+                            );
                           },
                         ),
                 ),

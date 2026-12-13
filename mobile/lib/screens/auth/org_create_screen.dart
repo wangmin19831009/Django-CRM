@@ -258,7 +258,7 @@ class _OrgCreateScreenState extends ConsumerState<OrgCreateScreen> {
                           _packOption(
                             '',
                             'Skip for now',
-                            'Start with a blank workspace.',
+                            'Start with an empty organization.',
                           ),
                           for (final pack in packs)
                             _packOption(pack.id, pack.name, pack.description),

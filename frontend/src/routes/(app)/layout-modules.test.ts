@@ -12,7 +12,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const { load } = await import('./+layout.server.js');
-const { resetObjectsAbsentMemo } = await import('#lib/server/v2/custom-objects.js');
 
 const event = () =>
   ({
@@ -62,7 +61,6 @@ function route(modules: () => Promise<any>) {
 describe('the shell modules answer', () => {
   beforeEach(() => {
     asked = [];
-    resetObjectsAbsentMemo();
   });
 
   it('asks for the counts of available modules only', async () => {

@@ -6,7 +6,6 @@ vi.mock('#lib/api-helpers.js', () => ({
 }));
 
 const mod = (await import('./+page.server.js')) as any;
-const { resetPrivateAppsAbsentMemo } = await import('#lib/server/v2/private-apps.js');
 const { load, actions } = mod;
 
 const cookies = { get: () => undefined } as any;
@@ -122,7 +121,6 @@ async function redirectOf(run: () => Promise<any>) {
 
 beforeEach(() => {
   apiRequest.mockReset();
-  resetPrivateAppsAbsentMemo();
 });
 
 describe('load', () => {
@@ -404,7 +402,6 @@ describe('your own apps', () => {
       forbidden: false,
       apps: [MINE]
     });
-    resetPrivateAppsAbsentMemo();
     serveMine(404);
     expect((await load(event({}))).privateApps).toEqual({ offered: false });
   });

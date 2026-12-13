@@ -390,7 +390,7 @@ class _Footnote extends StatelessWidget {
         'The URL is the key. Anyone who has it can see the titles and '
         'priorities of your open tasks without signing in, so share it with '
         'nobody but your calendar app, and regenerate it if it leaks. It stops '
-        'working on its own if you leave the organisation or your account is '
+        'working on its own if you leave the organization or your account is '
         'deactivated.',
         style: AppTypography.caption.copyWith(color: AppColors.textTertiary),
       ),

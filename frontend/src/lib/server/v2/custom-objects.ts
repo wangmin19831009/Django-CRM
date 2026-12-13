@@ -25,7 +25,6 @@ import { isPhoto, OBJECT_KEY, UUID } from '#lib/v2/custom-objects.js';
 export const FIELD_KEY = /^[a-z][a-z0-9_]{0,63}$/;
 
 const PAGE_SIZE = 20;
-const ABSENT_FOR_MS = 5 * 60 * 1000;
 const notAvailable = () => m.objects_custom_objects_are_not_available_here();
 export const objectGone = () => m.objects_record_object_not_found();
 const recordGone = () => m.objects_detail_not_found();
@@ -81,35 +80,24 @@ async function orNotFound<T>(call: () => Promise<T>, message: string): Promise<T
   }
 }
 
-/**
- * Set when `GET /objects/` answers 404 (a backend without custom objects), so
- * that backend's request log gains one line per 5 minutes, not one per page.
- */
-let absentUntil = 0;
-
-const absent = () => Date.now() < absentUntil;
-
-/** Forget the absent memo; for tests. */
-export function resetObjectsAbsentMemo() {
-  absentUntil = 0;
-}
+// A 404 describes this request, not another user or organization.
+const absent = new WeakSet<Cookies>();
 
 /**
  * The objects answer, or null where there are no custom objects or the call
  * failed for any reason.
  */
 export async function getCustomObjects({ cookies }: Event): Promise<ObjectList | null> {
-  if (absent()) return null;
+  if (absent.has(cookies)) return null;
   try {
     const body: ObjectList = await apiRequest(
       '/objects/',
       { quietErrors: true, expectedStatuses: [404] },
       { cookies }
     );
-    absentUntil = 0;
     return Array.isArray(body?.objects) && Array.isArray(body?.link_targets) ? body : null;
   } catch (err) {
-    if (apiStatus(err) === 404) absentUntil = Date.now() + ABSENT_FOR_MS;
+    if (apiStatus(err) === 404) absent.add(cookies);
     return null;
   }
 }
@@ -435,9 +423,7 @@ export async function getRelated(
   id: string
 ): Promise<RelatedRecords | null> {
   if (!validTarget(to) || !UUID.test(id)) return null;
-  // Once the absent memo lapses, re-ask `/objects/` rather than this route,
-  // which 404s on every detail view of a backend without custom objects.
-  if (absentUntil && !(await getCustomObjects({ cookies }))) return null;
+  if (absent.has(cookies)) return null;
   try {
     const body: RelatedRecords = await apiRequest(
       `/objects/related/?${query({ to, id })}`,

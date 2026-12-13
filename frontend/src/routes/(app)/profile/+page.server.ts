@@ -95,10 +95,9 @@ export const actions: Actions = {
         { cookies }
       );
     } catch (err) {
-      // 403 is the honest one: you asked for an org you are not a member of.
       const message =
         apiStatus(err) === 403
-          ? m.user_profile_not_org_member()
+          ? m.user_org_access_denied()
           : readableError(err, m.user_profile_switch_org_failed());
       return fail(apiStatus(err) === 403 ? 403 : 500, { scope: 'switch', message });
     }

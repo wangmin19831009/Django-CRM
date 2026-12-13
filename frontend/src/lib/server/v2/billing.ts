@@ -16,7 +16,6 @@ import { apiRequest, type FormBody } from '#lib/api-helpers.js';
 import type { components } from '#lib/enterprise-api-schema.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
 
-const ABSENT_FOR_MS = 5 * 60 * 1000;
 const PLAN_KEY = /^[a-z][a-z0-9_]{0,31}$/;
 const SESSION_ID = /^[A-Za-z0-9_]{1,255}$/;
 const ACTIONS = ['choose', 'switch', 'keep'];
@@ -91,35 +90,24 @@ function toPlans(rows: Enterprise['BillingOffer'][]): PlanOffer[] {
   return [...byKey.values()];
 }
 
-/**
- * Set when `GET /billing/` answers 404, so an install without billing is asked
- * once per 5 minutes per process, not on every page.
- */
-let absentUntil = 0;
-
-const absent = () => Date.now() < absentUntil;
-
-/** Forget the absent memo; for tests. */
-export function resetBillingAbsentMemo() {
-  absentUntil = 0;
-}
+// A 404 describes this request, not another user or organization.
+const absent = new WeakSet<Cookies>();
 
 /**
  * The probe the shell runs: the answer, or null where billing is not offered
  * or the read failed for any reason.
  */
 export async function getBilling({ cookies }: Event): Promise<Billing | null> {
-  if (absent()) return null;
+  if (absent.has(cookies)) return null;
   try {
     const body: Enterprise['Billing'] = await apiRequest(
       '/billing/',
       { quietErrors: true, expectedStatuses: [404] },
       { cookies }
     );
-    absentUntil = 0;
     return toBilling(body);
   } catch (err) {
-    if (apiStatus(err) === 404) absentUntil = Date.now() + ABSENT_FOR_MS;
+    if (apiStatus(err) === 404) absent.add(cookies);
     return null;
   }
 }
@@ -129,18 +117,17 @@ export async function getBilling({ cookies }: Event): Promise<Billing | null> {
  * other failure left to the error page rather than shown as "no billing".
  */
 export async function readBilling({ cookies }: Event): Promise<Billing> {
-  if (absent()) error(404, notOffered());
+  if (absent.has(cookies)) error(404, notOffered());
   let body: Enterprise['Billing'];
   try {
     body = await apiRequest('/billing/', { expectedStatuses: [404] }, { cookies });
   } catch (err) {
     if (apiStatus(err) === 404) {
-      absentUntil = Date.now() + ABSENT_FOR_MS;
+      absent.add(cookies);
       error(404, notOffered());
     }
     throw err;
   }
-  absentUntil = 0;
   const answer = toBilling(body);
   if (!answer) error(502, m.billing_billing_could_not_be_read_try_again());
   return answer;
