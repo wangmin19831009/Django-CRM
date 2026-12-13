@@ -13,8 +13,9 @@ data:
     #!/bin/bash
     # Owner runs migrations; the app role is the policy-bound runtime role. Neither is a superuser.
     set -euo pipefail
-    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres \
-      -v owner_pw="$CRM_OWNER_PASSWORD" -v app_pw="$CRM_APP_PASSWORD" <<'SQL'
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres <<'SQL'
+    \getenv owner_pw CRM_OWNER_PASSWORD
+    \getenv app_pw CRM_APP_PASSWORD
     CREATE ROLE crm_owner LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD :'owner_pw';
     CREATE ROLE crm_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD :'app_pw';
     CREATE DATABASE bottlecrm OWNER crm_owner;
@@ -131,6 +132,7 @@ metadata: {name: crm-migrate, namespace: crm-test}
 spec:
   backoffLimit: 2
   template:
+    metadata: {labels: {app: crm-migrate}}
     spec:
       restartPolicy: Never
       imagePullSecrets: [{name: crm-registry}]
@@ -239,13 +241,15 @@ spec:
           resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 768Mi}}
 ---
 # epcrm-test.f123.pub serves the web app plus exactly the backend paths EduPlus2 and MCP
-# clients call; the web app owns every other /api/* path. epcrm-api-test.f123.pub is
-# Django alone, for the links the API builds from DOMAIN_NAME (feeds, web forms, portals).
+# clients call; the web app owns every other /api/* path. Traefik ranks routers by rule length,
+# so the short Path(`/mcp`) would lose to PathPrefix(`/`): the Django paths carry a priority.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: epcrm
+  name: epcrm-backend-paths
   namespace: crm-test
+  annotations:
+    traefik.ingress.kubernetes.io/router.priority: "1000"
 spec:
   ingressClassName: traefik  # the edge forwards *.f123.pub hosts it does not special-case to Traefik
   rules:
@@ -254,10 +258,38 @@ spec:
         paths:
           - {path: /api/eduplus/webhook/, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
           - {path: /mcp, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
-          - {path: /.well-known/oauth-protected-resource, pathType: Prefix, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+          - {path: /.well-known/oauth-protected-resource/mcp, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
           - {path: /healthz/, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+---
+# The web app on the main host, and Django alone on the API host for the links the API
+# builds from DOMAIN_NAME (feeds, web forms, portals).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: epcrm
+  namespace: crm-test
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: epcrm-test.f123.pub
+      http:
+        paths:
           - {path: /, pathType: Prefix, backend: {service: {name: crm-frontend, port: {number: 3000}}}}
     - host: epcrm-api-test.f123.pub
       http:
         paths:
           - {path: /, pathType: Prefix, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+---
+# Redis has no password and Postgres listens to the namespace: only EPCRM's own Django,
+# Celery and migration pods may reach either.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: crm-data-stores, namespace: crm-test}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [crm-redis, crm-postgres]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app, operator: In, values: [crm-backend, crm-worker, crm-beat, crm-migrate]}]

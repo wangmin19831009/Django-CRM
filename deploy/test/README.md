@@ -33,16 +33,24 @@ The backend refuses to start without all of `crm-backend` and `crm-storage` (`EN
 
 ## Deploy
 
+Images are built from a clean `git archive <sha>` and tagged `<utc-timestamp>-<short-sha>`;
+the manifest takes them by digest.
+
 ```bash
-TAG=<utc-timestamp>-<short-sha>          # images built from `git archive <sha>`
-sed -e "s#__BACKEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-backend@sha256:...#" \
-    -e "s#__FRONTEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-frontend@sha256:...#" \
-    epcrm-test.yaml > /tmp/epcrm-test.rendered.yaml
+K="kubectl --kubeconfig $HOME/.kube/test-config --context default -n crm-test"
+sed -e "s#__BACKEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-backend@sha256:<digest>#" \
+    -e "s#__FRONTEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-frontend@sha256:<digest>#" \
+    epcrm-test.yaml > "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
 ./secrets.sh backend && ./secrets.sh storage
-kubectl -n crm-test delete job crm-migrate --ignore-not-found   # a Job's template is immutable
-kubectl apply -f /tmp/epcrm-test.rendered.yaml
-kubectl -n crm-test wait --for=condition=complete job/crm-migrate --timeout=600s
+$K delete job crm-migrate --ignore-not-found        # a Job's pod template is immutable
+$K apply -f "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
+$K wait --for=condition=complete job/crm-migrate --timeout=600s
+$K rollout restart deploy/crm-backend deploy/crm-worker deploy/crm-beat   # start on the migrated schema
 ```
+
+`/mcp`, the webhook, the MCP metadata and `/healthz/` sit in their own Ingress with a Traefik
+router priority: by rule length alone the web app's `PathPrefix(/)` would win over `Path(/mcp)`.
+`crm-data-stores` admits only the Django, Celery and migration pods to Redis and Postgres.
 
 ## EduPlus2 registration
 
@@ -61,4 +69,6 @@ kubectl -n crm-test wait --for=condition=complete job/crm-migrate --timeout=600s
 
 No approved Test SMTP relay exists, so `EMAIL_BACKEND` is the console backend and mail lands in
 the pod log. EduPlus mode turns native sign-in off, so no message carries a sign-in link, and Test
-tenants hold synthetic data only. Point `EMAIL_BACKEND` at SMTP once a relay is approved.
+tenants hold synthetic data only. Customer-portal sign-in codes and portal links still go
+through email and would appear in the worker log, so the customer portal is not used on Test
+until an SMTP relay is approved; then point `EMAIL_BACKEND` at SMTP.
