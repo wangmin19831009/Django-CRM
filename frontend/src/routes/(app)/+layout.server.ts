@@ -126,7 +126,7 @@ export const load: LayoutServerLoad = async (event) => {
   const shell = {
     counts: {} as Record<string, number>,
     org: {
-      name: event.locals.org?.name || 'BottleCRM',
+      name: event.locals.org?.name || 'EPCRM',
       terminology: undefined as Record<string, string> | undefined,
       // The currency for figures that are sums rather than one record: pipeline
       // totals, invoice ageing, goal progress. A per-record currency cannot

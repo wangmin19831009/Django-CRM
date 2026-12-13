@@ -136,7 +136,7 @@ class DealProduct {
   }
 }
 
-/// Deal model for BottleCRM
+/// Deal model for EPCRM
 class Deal {
   final String id;
   final String title;

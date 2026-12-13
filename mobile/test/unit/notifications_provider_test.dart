@@ -248,14 +248,14 @@ void main() {
       ]);
     });
 
-    test('support updates are attributed to BottleCRM Support', () {
+    test('support updates are attributed to EPCRM Support', () {
       final notification = AppNotification(
         id: 'support-1',
         verb: 'support.replied',
         createdAt: DateTime.utc(2026, 8, 8),
       );
 
-      expect(notification.displayActorName, 'BottleCRM Support');
+      expect(notification.displayActorName, 'EPCRM Support');
     });
   });
 

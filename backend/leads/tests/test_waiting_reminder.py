@@ -282,7 +282,7 @@ def test_the_reminder_pushes(
         (
             (
                 str(asha.id),
-                "BottleCRM",
+                "EPCRM",
                 "Maria is waiting for a reply",
                 f"/leads/{lead.id}",
             ),

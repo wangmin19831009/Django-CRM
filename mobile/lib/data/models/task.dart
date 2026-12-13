@@ -76,7 +76,7 @@ enum TaskStatus {
   }
 }
 
-/// Task model for BottleCRM
+/// Task model for EPCRM
 class Task {
   final String id;
   final String title;

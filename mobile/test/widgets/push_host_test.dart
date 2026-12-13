@@ -120,7 +120,7 @@ void main() {
 
     push.foreground.add(
       const PushMessage(
-        title: 'BottleCRM',
+        title: 'EPCRM',
         body: 'New lead assigned: Maria Lopez (Google ads)',
         link: '/leads/$_id',
       ),

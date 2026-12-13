@@ -673,7 +673,7 @@ INBOUND_EMAIL_S3_BUCKET = os.environ.get("INBOUND_EMAIL_S3_BUCKET", "").strip()
 INBOUND_EMAIL_DAILY_LIMIT = int(os.environ.get("INBOUND_EMAIL_DAILY_LIMIT", "300"))
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "BottleCRM API",
+    "TITLE": "EPCRM API",
     "DESCRIPTION": "CRM for AI and People",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,

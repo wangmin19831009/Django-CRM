@@ -27,7 +27,7 @@ async def call_tool(ctx, params):
 
 def build_server():
     server = Server(
-        "BottleCRM",
+        "EPCRM",
         on_list_tools=list_tools,
         on_call_tool=call_tool,
     )

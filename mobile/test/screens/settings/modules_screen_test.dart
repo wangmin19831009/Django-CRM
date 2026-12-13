@@ -99,7 +99,7 @@ void main() {
     expect(modules, greaterThan(org));
     expect(
       find.text(
-        'Switch off the parts of BottleCRM this organization does '
+        'Switch off the parts of EPCRM this organization does '
         'not use',
       ),
       findsOneWidget,

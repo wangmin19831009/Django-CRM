@@ -191,9 +191,9 @@ class SettingsHubScreen extends StatelessWidget {
                   icon: LucideIcons.layoutGrid,
                   label: apps ? 'Apps' : 'Modules',
                   description: apps
-                      ? 'Industry apps, and the parts of BottleCRM this '
+                      ? 'Industry apps, and the parts of EPCRM this '
                             'organization uses'
-                      : 'Switch off the parts of BottleCRM this '
+                      : 'Switch off the parts of EPCRM this '
                             'organization does not use',
                   onTap: () => context.push(AppRoutes.settingsApps),
                 );

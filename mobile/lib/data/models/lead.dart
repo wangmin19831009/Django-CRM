@@ -97,7 +97,7 @@ enum Priority {
   }
 }
 
-/// Lead model for BottleCRM
+/// Lead model for EPCRM
 class Lead {
   final String id;
   final String? title;

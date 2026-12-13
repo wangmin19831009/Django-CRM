@@ -647,7 +647,7 @@ String csvImportSummaryLine(CsvImportTarget target, CsvImportPreview preview) {
     if (total == 0) return 'This file has no rows to import.';
     // With nothing importable there is no earlier row to duplicate, so every
     // duplicate here is a record already in the org.
-    if (duplicates) return 'Everything in this file is already in BottleCRM.';
+    if (duplicates) return 'Everything in this file is already in EPCRM.';
     return 'Nothing in this file can be imported.';
   }
   final head = '$valid ${target.noun(valid)} will be imported';

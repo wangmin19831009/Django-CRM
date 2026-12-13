@@ -135,9 +135,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           Text(
             ref.watch(moduleOnProvider('tickets'))
                 ? 'Notifications arrive for CRM ticket activity, automation '
-                      'rules, and updates from BottleCRM Support.'
+                      'rules, and updates from EPCRM Support.'
                 : 'Notifications arrive for automation rules and updates from '
-                      'BottleCRM Support.',
+                      'EPCRM Support.',
             textAlign: TextAlign.center,
             style: AppTypography.body.copyWith(color: AppColors.textSecondary),
           ),

@@ -1,4 +1,4 @@
-/// User model for BottleCRM
+/// User model for EPCRM
 class User {
   final String id;
   final String name;

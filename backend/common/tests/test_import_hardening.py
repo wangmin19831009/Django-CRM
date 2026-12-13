@@ -302,7 +302,7 @@ class TestSentryScrubPushSecrets:
         monkeypatch.setattr(push, "_service_account", lambda: dict(SERVICE_ACCOUNT))
         monkeypatch.setattr(push, "Profile", LostConnection)
         with pytest.raises(OperationalError) as caught:
-            push.send_push.run("p-1", "BottleCRM", "New lead: Maria", "/leads/1")
+            push.send_push.run("p-1", "EPCRM", "New lead: Maria", "/leads/1")
 
         production = production_sentry()
         options = {**DEFAULT_OPTIONS, "send_default_pii": True}

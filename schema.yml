@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: BottleCRM API
+  title: EPCRM API
   version: 1.0.0
   description: CRM for AI and People
 paths:

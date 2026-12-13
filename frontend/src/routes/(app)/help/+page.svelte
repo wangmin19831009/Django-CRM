@@ -10,7 +10,7 @@
    * splits on `data.available`, which the load sets from whether the enterprise
    * support queue answered:
    *
-   *   available   their tickets with the BottleCRM team, and a way to open one
+   *   available   their tickets with the EPCRM team, and a way to open one
    *   otherwise   how to reach a person, and what to tell them
    *
    * The second tier is not a degraded state, it is the whole of what a

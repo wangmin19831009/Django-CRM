@@ -74,7 +74,7 @@ describe('support API adapter', () => {
         messages: [
           {
             id: 'm1',
-            author_label: 'BottleCRM Support',
+            author_label: 'EPCRM Support',
             author_type: 'staff',
             body: 'Please check this file.',
             attachment_name: 'steps.pdf',

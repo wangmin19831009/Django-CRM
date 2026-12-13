@@ -72,7 +72,7 @@ void main() async {
   );
 }
 
-/// BottleCRM - Main Application Widget
+/// EPCRM - Main Application Widget
 class BottleCRMApp extends ConsumerWidget {
   const BottleCRMApp({super.key});
 
@@ -82,7 +82,7 @@ class BottleCRMApp extends ConsumerWidget {
     ref.watch(moduleOffListenerProvider);
 
     return MaterialApp.router(
-      title: 'BottleCRM',
+      title: 'EPCRM',
       debugShowCheckedModeBanner: false,
 
       // Theme

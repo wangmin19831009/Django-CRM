@@ -155,7 +155,7 @@ class _AppsScreenState extends ConsumerState<AppsScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
             child: Text(
-              'Each sets BottleCRM up for one kind of business: its wording, '
+              'Each sets EPCRM up for one kind of business: its wording, '
               '$parts. You see what changes before anything does, and '
               'removing an app keeps every record.',
               style: AppTypography.body.copyWith(

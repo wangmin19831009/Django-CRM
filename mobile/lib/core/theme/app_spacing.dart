@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// BottleCRM Spacing & Layout System
+/// EPCRM Spacing & Layout System
 /// Optimized for CRM-style dense, data-heavy interfaces
 /// Based on a 4px base unit system for consistent rhythm
 class AppSpacing {
@@ -100,7 +100,7 @@ class AppSpacing {
   );
 }
 
-/// BottleCRM Layout Constants - CRM Optimized
+/// EPCRM Layout Constants - CRM Optimized
 class AppLayout {
   AppLayout._();
 
@@ -215,7 +215,7 @@ class AppLayout {
   ];
 }
 
-/// BottleCRM Animation Constants
+/// EPCRM Animation Constants
 class AppDurations {
   AppDurations._();
 

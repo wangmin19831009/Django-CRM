@@ -184,9 +184,7 @@ def test_milestones_reached_while_off_send_nothing_after_switch_on(
 
     _won(org_a, admin_user, admin_profile, "35")
     check_goal_milestones()
-    assert [m.subject for m in mail.outbox] == [
-        "[BottleCRM] Goal 'Quarter' reached 90%!"
-    ]
+    assert [m.subject for m in mail.outbox] == ["[EPCRM] Goal 'Quarter' reached 90%!"]
 
 
 def test_switching_pipeline_back_on_settles_goals_too(org_a, admin_user, admin_profile):

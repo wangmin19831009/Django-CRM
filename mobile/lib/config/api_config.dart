@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// API Configuration for BottleCRM
+/// API Configuration for EPCRM
 ///
 /// Provides centralized configuration for API endpoints. Point a build at any
 /// server with `--dart-define=API_BASE_URL=...` rather than editing this file.
@@ -530,7 +530,7 @@ class ApiConfig {
   static String csvImportCommit(String moduleUrl) =>
       '${moduleUrl}import/commit/';
 
-  /// BottleCRM product support tickets opened by the signed-in user.
+  /// EPCRM product support tickets opened by the signed-in user.
   static String get supportTickets => '$apiBaseUrl/support/';
 
   static String supportTicket(String id) => '$apiBaseUrl/support/$id/';

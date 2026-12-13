@@ -345,7 +345,7 @@ void main() {
         expect(
           find.text(
             'Notifications arrive for automation rules and updates from '
-            'BottleCRM Support.',
+            'EPCRM Support.',
           ),
           findsOneWidget,
         );

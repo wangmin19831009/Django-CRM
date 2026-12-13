@@ -470,7 +470,7 @@ void main() {
               _skip(
                 7,
                 kind: 'duplicate',
-                message: 'Already in BottleCRM.',
+                message: 'Already in EPCRM.',
                 cells: ['Hypatia', '@SUM(A1)', '555'],
               ),
             ],
@@ -510,7 +510,7 @@ void main() {
       expect(lines, [
         'Name of the person as written on their business card,Email ID,Mobile,'
             'Fax,Reason',
-        "Hypatia,'@SUM(A1),555,,Already in BottleCRM.",
+        "Hypatia,'@SUM(A1),555,,Already in EPCRM.",
       ]);
       expect(find.text('Saved contacts-skipped-rows.csv.'), findsOneWidget);
       expect(tester.takeException(), isNull);

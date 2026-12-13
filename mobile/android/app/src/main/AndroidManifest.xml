@@ -13,7 +13,7 @@
         device needs a sign-in rather than a restore.
     -->
     <application
-        android:label="BottleCRM"
+        android:label="EPCRM"
         android:name="${applicationName}"
         android:allowBackup="false"
         android:icon="@mipmap/launcher_icon">

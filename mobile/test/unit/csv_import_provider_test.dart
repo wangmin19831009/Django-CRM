@@ -690,7 +690,7 @@ void main() {
               _skip(
                 6,
                 field: 'email',
-                message: 'Already in BottleCRM.',
+                message: 'Already in EPCRM.',
                 kind: 'duplicate',
               ),
             ],
@@ -709,7 +709,7 @@ void main() {
       expect(result.skipped.map((s) => s.row), [4, 6]);
       expect(result.skipped.first.cells, ['Plato', '=1+1', '']);
       expect(result.skipped.last.kind, 'duplicate');
-      expect(result.skipped.last.message, 'Already in BottleCRM.');
+      expect(result.skipped.last.message, 'Already in EPCRM.');
       expect(result.dropped, {'email': 12});
       // The preview is kept for its field labels and column headers.
       expect(stateOf().fields, isNotEmpty);
@@ -784,7 +784,7 @@ void main() {
     );
 
     test('the same 400 for records that arrived since the preview says they '
-        'are already in BottleCRM', () async {
+        'are already in EPCRM', () async {
       client
         ..reply(200, _mappedBody(valid: 1))
         ..reply(
@@ -803,7 +803,7 @@ void main() {
 
       expect(
         csvImportSummaryLine(CsvImportTarget.contacts, stateOf().preview!),
-        'Everything in this file is already in BottleCRM.',
+        'Everything in this file is already in EPCRM.',
       );
     });
 
@@ -908,7 +908,7 @@ void main() {
         line(
           _preview(total: 2, skipped: [_row('duplicate'), _row('duplicate')]),
         ),
-        'Everything in this file is already in BottleCRM.',
+        'Everything in this file is already in EPCRM.',
       );
       expect(
         line(_preview(total: 2, skipped: [_row('duplicate'), _row('row')])),
@@ -989,7 +989,7 @@ void main() {
           CsvSkippedRow(
             row: 2,
             field: 'email',
-            message: 'Already in BottleCRM, so it was skipped',
+            message: 'Already in EPCRM, so it was skipped',
             cells: ['Ada', '=HYPERLINK("x")'],
             kind: 'duplicate',
           ),
@@ -1012,7 +1012,7 @@ void main() {
       expect(
         csv,
         'Name,Email,,Reason\n'
-        'Ada,"\'=HYPERLINK(""x"")",,"Already in BottleCRM, so it was '
+        'Ada,"\'=HYPERLINK(""x"")",,"Already in EPCRM, so it was '
         'skipped"\n'
         'Plato,,,A contact needs a first and a last name.\n'
         "'@x,' -1,extra,Needs a last name",

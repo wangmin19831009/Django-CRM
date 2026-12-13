@@ -1,4 +1,4 @@
-// Dashboard data models for BottleCRM
+// Dashboard data models for EPCRM
 import '../api/schema.g.dart' as api;
 import 'deal_pipeline.dart';
 

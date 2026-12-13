@@ -12,7 +12,7 @@ import 'crash_reporting.dart';
 import 'device_registration.dart';
 import 'token_storage.dart';
 
-/// Authentication service for BottleCRM
+/// Authentication service for EPCRM
 ///
 /// Handles Google Sign-In using ID token flow (same as old app),
 /// token storage, and authentication state management.

@@ -30,7 +30,7 @@ KEYWORDS = {
 
 
 def extract_messages():
-    catalog = Catalog(project="BottleCRM", fuzzy=False)
+    catalog = Catalog(project="EPCRM", fuzzy=False)
     for directory, subdirs, filenames in os.walk(BACKEND):
         subdirs[:] = sorted(
             d for d in subdirs if not d.startswith(".") and d not in EXCLUDED_DIRS
@@ -140,7 +140,7 @@ def main():
             catalog = (
                 read_catalog(path)
                 if path.exists()
-                else Catalog(locale=locale, project="BottleCRM", fuzzy=False)
+                else Catalog(locale=locale, project="EPCRM", fuzzy=False)
             )
             catalog.update(template, no_fuzzy_matching=True, update_creation_date=False)
             path.parent.mkdir(parents=True, exist_ok=True)
