@@ -3,6 +3,8 @@
 # never applied to this build. Without this file the whole of node_modules and
 # .svelte-kit ships to the daemon on every build.
 
+.secrets/
+
 # Secrets. Load-bearing, not tidiness: the builder stage copies the source in,
 # and vite.config.js calls loadEnv(), so a real .env in the context would be
 # read at build time. PUBLIC_SENTRY_DSN in particular flips autoUploadSourceMaps

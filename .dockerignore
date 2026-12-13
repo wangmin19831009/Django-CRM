@@ -40,3 +40,6 @@ backend/.env.*
 .DS_Store
 Thumbs.db
 .playwright-mcp
+
+# Local secrets delivered to the checkout; never part of an image
+.secrets/

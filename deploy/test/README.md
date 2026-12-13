@@ -13,23 +13,33 @@ why Django needs a host of its own.
 
 ## Workloads
 
-`crm-postgres` (StatefulSet; roles `crm_owner` for migrations and `crm_app` at runtime, both
-`NOSUPERUSER NOBYPASSRLS`), `crm-redis`, the `crm-migrate` Job, `crm-backend`
-(`uvicorn crm.asgi:application`), `crm-worker`, `crm-beat`, `crm-frontend`.
-`docker/backend/entrypoint.sh` is never used here: it creates a default administrator.
+The `crm-migrate` Job, `crm-backend` (`uvicorn crm.asgi:application`), `crm-worker`, `crm-beat`
+and `crm-frontend`. `docker/backend/entrypoint.sh` is never used here: it creates a default
+administrator.
+
+Backing services are the managed Test ones, not pods in this namespace:
+
+| Service | Use | Notes |
+|---|---|---|
+| PostgreSQL `pgsql` (database `epcrm`) | Django, migrations | TLS `verify-full` against `crm-pg-ca`; role `epcrm_test_owner` is `NOSUPERUSER NOBYPASSRLS`, and tables use `FORCE ROW LEVEL SECURITY`, so RLS binds it although it owns them |
+| RabbitMQ vhost `epcrm` | Celery broker | No result backend: nothing reads task results |
+| Redis (shared DB 0) | Django cache, DRF throttle counters | The ACL admits only keys under `epcrm:test:` (`CACHE_KEY_PREFIX`) |
+| MinIO `minio.f123.pub`, bucket `epcrm` | Uploaded files | Private bucket; policy `epcrm-objects-rw` |
 
 ## Secrets
 
-No secret value is in this directory. `secrets.sh` builds them from private files, mode 600:
+No secret value is in this directory. `secrets.sh all` builds them, printing no values, from the
+git-ignored `.secrets/` of the main checkout and `~/.config/bottlecrm/test-generated.env` (mode 600):
 
 | Secret | Keys | Source |
 |---|---|---|
-| `crm-postgres` | `POSTGRES_PASSWORD`, `CRM_OWNER_PASSWORD`, `CRM_APP_PASSWORD` | `test-generated.env` (created once with the database) |
 | `crm-backend` | `SECRET_KEY`, `EDUPLUS_CREDENTIAL_KEY` | `test-generated.env` |
-| | `EDUPLUS_APP_ID`, `EDUPLUS_WEBHOOK_SECRET` | `test-eduplus.env`, from the EduPlus2 developer portal |
-| `crm-storage` | `AWS_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, optional `AWS_S3_REGION_NAME` | `test-minio.env`: a dedicated EPCRM key limited to its bucket on `minio.f123.pub` |
+| | `EDUPLUS_APP_ID`, `EDUPLUS_WEBHOOK_SECRET` | `.secrets/webhook.secret`, from the EduPlus2 registration |
+| | `DBPASSWORD`, `CELERY_BROKER_URL`, `CACHE_URL` | `.secrets/resource.secret` |
+| `crm-storage` | `AWS_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_REGION_NAME` | `.secrets/resource.secret` |
+| `crm-pg-ca` | `ca.crt` | `.secrets/resource.secret` |
 
-The backend refuses to start without all of `crm-backend` and `crm-storage` (`ENV_TYPE=prod`).
+The backend refuses to start without `crm-backend` and `crm-storage` (`ENV_TYPE=prod`).
 
 ## Deploy
 
@@ -41,7 +51,7 @@ K="kubectl --kubeconfig $HOME/.kube/test-config --context default -n crm-test"
 sed -e "s#__BACKEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-backend@sha256:<digest>#" \
     -e "s#__FRONTEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-frontend@sha256:<digest>#" \
     epcrm-test.yaml > "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
-./secrets.sh backend && ./secrets.sh storage
+./secrets.sh all
 $K delete job crm-migrate --ignore-not-found        # a Job's pod template is immutable
 $K apply -f "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
 $K wait --for=condition=complete job/crm-migrate --timeout=600s
@@ -51,7 +61,6 @@ $K rollout restart deploy/crm-backend deploy/crm-worker deploy/crm-beat   # star
 `/mcp`, the webhook, the MCP metadata and `/healthz/` sit in their own Ingress. Traefik serves
 them through its ingress-nginx provider, which ranks rules by length and ignores priority
 annotations, so `/mcp` is a `Prefix` path: an `Exact` one loses to the web app's `PathPrefix(/)`.
-`crm-data-stores` admits only the Django, Celery and migration pods to Redis and Postgres.
 
 ## EduPlus2 registration
 
