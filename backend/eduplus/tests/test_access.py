@@ -37,7 +37,10 @@ def test_lifecycle_all_credentials(client, tenant, lifecycle, created, deliver):
             response = client.get("/api/leads/", **header)
             assert response.status_code == expected
             if expected == 403:
-                assert "subscription" in response.json()["detail"]
+                assert response.json() == {
+                    "detail": "This organization needs an active EduPlus subscription.",
+                    "code": "subscription_inactive",
+                }
 
     check_access(200)
     assert lifecycle("suspended", "suspended", 110).status_code == 200
@@ -163,7 +166,12 @@ def test_inactive_org(integration, tenant, client, enabled):
     header = {"HTTP_AUTHORIZATION": f"Bearer {token.access_token}"}
     tenant.org.is_active = False
     tenant.org.save()
-    assert client.get("/api/leads/", **header).status_code == 403
+    response = client.get("/api/org/modules/", **header, HTTP_ACCEPT_LANGUAGE="ja")
+    assert response.status_code == 403
+    assert response.json() == {
+        "detail": "この組織は無効です。",
+        "code": "org_inactive",
+    }
     assert client.post(REFRESH, {"refresh": str(token)}).status_code == 403
     assert (
         client.post(SWITCH, {"org_id": str(tenant.org_id)}, **header).status_code == 403

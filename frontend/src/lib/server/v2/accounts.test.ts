@@ -1,3 +1,4 @@
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const apiRequest = vi.fn();
@@ -74,5 +75,18 @@ describe('account rollups', () => {
     ]);
     const { results } = await listAccounts(event);
     expect(results.map((r) => r.id)).toEqual(['eur-small', 'usd-big', 'usd-small', 'none']);
+  });
+});
+
+it('localizes an account industry enum without changing its value', async () => {
+  respond([{ ...account('a', []), industry: 'BUILDING MATERIALS & EQUIPMENT' }]);
+  const request = new Request('https://crm.test/accounts', {
+    headers: { 'Accept-Language': 'ja' }
+  });
+  await paraglideMiddleware(request, async () => {
+    const [row] = (await listAccounts(event)).results;
+    expect(row.industry).toBe('建築資材・設備');
+    expect(row.industry_value).toBe('BUILDING MATERIALS & EQUIPMENT');
+    return new Response();
   });
 });

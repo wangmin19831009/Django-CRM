@@ -4,12 +4,13 @@ import { m } from '#lib/paraglide/messages.js';
  * module pages, and the page an API `module_off` refusal becomes.
  *
  * Any member reads; only an admin writes, and the server decides. A failed
- * read answers null, which every caller treats as "all modules on".
+ * read answers null, which callers treat as "all modules on", unless the org is blocked.
  */
 
 import { error, type Cookies } from '@sveltejs/kit';
 import { apiRequest } from '#lib/api-helpers.js';
 import { apiErrorBody, apiStatus } from '#lib/api-errors.js';
+import { orgAccessCode } from '#lib/server/v2/org-access.js';
 import { readableError } from '#lib/server/v2/form-errors.js';
 import { refusalFor, requirementFor, type ModuleRow } from '#lib/v2/modules.js';
 import type { components } from '#lib/api-schema.js';
@@ -50,7 +51,8 @@ async function readModules(event: ModulesEvent): Promise<ModulesAnswer | null> {
       event
     );
     return shape(data);
-  } catch {
+  } catch (err) {
+    if (orgAccessCode(err)) throw err;
     return null;
   }
 }

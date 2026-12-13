@@ -9,13 +9,13 @@
   type Props = {
     /** HTTP status code */
     status?: number;
-    /** Error message from the server (optional) */
-    message?: string;
+    /** Localized message supplied by the app (optional) */
+    localizedMessage?: string;
     /** Show the "Try one of these" panel (default true for 404) */
     showQuickLinks?: boolean;
   };
 
-  let { status = 404, message = '', showQuickLinks }: Props = $props();
+  let { status = 404, localizedMessage, showQuickLinks }: Props = $props();
 
   let isNotFound = $derived(status === 404);
   let showLinks = $derived(showQuickLinks ?? isNotFound);
@@ -29,7 +29,7 @@
   });
 
   let description = $derived.by(() => {
-    if (message) return message;
+    if (localizedMessage) return localizedMessage;
     if (isNotFound) return m.error_missing_page_description();
     if (status === 403) return m.error_forbidden_description();
     if (status === 401) return m.error_session_expired();

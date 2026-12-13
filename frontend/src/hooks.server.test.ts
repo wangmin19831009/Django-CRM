@@ -165,6 +165,27 @@ describe('hooks.server.ts handleError', () => {
     expect(log).not.toHaveBeenCalled();
   });
 
+  it('exposes specific app copy, not framework copy or a status-only placeholder', () => {
+    expect(
+      handleError({
+        kind: 'app',
+        error: { status: 404, message: '商談が見つかりません。' }
+      } as any)
+    ).toEqual({ localizedMessage: '商談が見つかりません。' });
+    expect(
+      handleError({
+        kind: 'framework',
+        error: { status: 404, message: 'Not Found' }
+      } as any)
+    ).toBeUndefined();
+    expect(
+      handleError({
+        kind: 'app',
+        error: { status: 403, message: 'Error: 403' }
+      } as any)
+    ).toBeUndefined();
+  });
+
   it('still prints the stack of any other unexpected error, and only the stack', () => {
     const error = Object.assign(new Error('boom'), { config: { headers: { Authorization: 'x' } } });
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});

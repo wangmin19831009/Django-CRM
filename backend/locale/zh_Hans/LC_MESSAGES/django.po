@@ -23,22 +23,51 @@ msgstr ""
 msgid "\"%(module)s\" is not a valid choice."
 msgstr "“%(module)s”不是有效的选项。"
 
+#: common/views/dashboard_views.py:713
+#, python-format
+msgid "%(amount)s · %(account)s · due %(date)s"
+msgstr "%(amount)s · %(account)s · %(date)s到期"
+
 #: cases/parent_views.py:417
 #, python-format
 msgid "%(count)s linked ticket under this one is not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
 msgid_plural "%(count)s linked tickets under this one are not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
-msgstr[0] "此工单下有 %(count)s 个关联工单您无权关闭，因此未关闭任何工单。请单独关闭此工单，或请管理员全部关闭。"
+msgstr[0] "此工单下有%(count)s张关联工单，您无权关闭，因此未关闭任何工单。请单独关闭此工单，或请管理员全部关闭。"
 
 #: cases/parent_views.py:444
 #, python-format
 msgid "%(count)s linked ticket under this one need an approval before closing (%(names)s), so nothing was closed."
 msgid_plural "%(count)s linked tickets under this one need an approval before closing (%(names)s), so nothing was closed."
-msgstr[0] "此工单下有 %(count)s 个关联工单需要审批后才能关闭（%(names)s），因此未关闭任何工单。"
+msgstr[0] "此工单下有%(count)s张关联工单须先通过审批才能关闭（%(names)s），因此未关闭任何工单。"
+
+#: common/views/dashboard_views.py:816
+#, python-format
+msgid "%(count)s overdue invoice"
+msgid_plural "%(count)s overdue invoices"
+msgstr[0] "%(count)s 张逾期发票"
+
+#: common/views/dashboard_views.py:827
+#, python-format
+msgid "%(count)s quiet deal"
+msgid_plural "%(count)s quiet deals"
+msgstr[0] "%(count)s 个进展缓慢的商机"
+
+#: common/views/dashboard_views.py:838
+#, python-format
+msgid "%(count)s task due"
+msgid_plural "%(count)s tasks due"
+msgstr[0] "%(count)s 项待处理任务"
+
+#: common/views/dashboard_views.py:805
+#, python-format
+msgid "%(count)s ticket awaiting a reply"
+msgid_plural "%(count)s tickets awaiting a reply"
+msgstr[0] "%(count)s 张工单等待回复"
 
 #: common/validators.py:107 common/validators.py:113
 #, python-format
 msgid "%(field)s must be a list of ids."
-msgstr "%(field)s必须是 ID 列表。"
+msgstr "%(field)s必须是ID列表。"
 
 #: common/views/tags_views.py:144
 #, python-format
@@ -50,15 +79,20 @@ msgstr "%(field)s必须是文本。"
 msgid "%(frozen)s cannot be changed after creation"
 msgstr "%(frozen)s创建后不能修改"
 
+#: common/views/dashboard_views.py:949
+#, python-format
+msgid "%(invoice)s due"
+msgstr "%(invoice)s到期"
+
 #: common/saved_views.py:276
 #, python-format
 msgid "%(key)s: a value can be at most %(max_value_length)s characters."
-msgstr "%(key)s：值最多 %(max_value_length)s 个字符。"
+msgstr "%(key)s：值最多%(max_value_length)s个字符。"
 
 #: common/saved_views.py:271
 #, python-format
 msgid "%(key)s: at most %(max_values_per_param)s values."
-msgstr "%(key)s：最多 %(max_values_per_param)s 个值。"
+msgstr "%(key)s：最多%(max_values_per_param)s个值。"
 
 #: common/saved_views.py:266
 #, python-format
@@ -78,17 +112,17 @@ msgstr "%(module)s依赖%(dependency)s，请先启用%(dependency)s。"
 #: common/module_settings.py:122
 #, python-format
 msgid "%(module)s still receives email at %(address)s. Switch that mailbox off first, so no email is lost."
-msgstr "%(module)s仍在通过 %(address)s 接收邮件。请先关闭该邮箱，以免丢失邮件。"
+msgstr "%(module)s仍在通过%(address)s接收邮件。请先关闭该邮箱，以免丢失邮件。"
 
 #: common/module_settings.py:137
 #, python-format
 msgid "%(module)s still receives email at %(count)s mailboxes: %(addresses)s. Switch them off first, so no email is lost."
-msgstr "%(module)s仍在通过 %(count)s 个邮箱接收邮件：%(addresses)s。请先将它们关闭，以免丢失邮件。"
+msgstr "%(module)s仍在通过%(count)s个邮箱接收邮件：%(addresses)s。请先将它们关闭，以免丢失邮件。"
 
 #: common/module_settings.py:105
 #, python-format
 msgid "%(module)s still receives submissions from %(count)s published web forms: %(names)s. Unpublish them first, so no submission is lost."
-msgstr "%(module)s仍在接收来自 %(count)s 个已发布网页表单的提交：%(names)s。请先取消发布，以免丢失提交内容。"
+msgstr "%(module)s仍在接收来自%(count)s个已发布网页表单的提交：%(names)s。请先取消发布，以免丢失提交内容。"
 
 #: common/module_settings.py:97
 #, python-format
@@ -103,12 +137,22 @@ msgstr "当前组织已关闭%(module_label)s。"
 #: webforms/views.py:261
 #, python-format
 msgid "%(module_off_message)s Switch it on before publishing this form."
-msgstr "%(module_off_message)s发布此表单前请先启用。"
+msgstr "%(module_off_message)s 发布此表单前请先启用该模块。"
+
+#: common/views/dashboard_views.py:937
+#, python-format
+msgid "%(name)s expected to close"
+msgstr "%(name)s预计成交"
 
 #: common/module_settings.py:75 common/module_settings.py:132
 #, python-format
 msgid "%(names)s and %(count)s more"
-msgstr "%(names)s等另外 %(count)s 项"
+msgstr "%(names)s等另外%(count)s项"
+
+#: common/views/dashboard_views.py:692
+#, python-format
+msgid "%(priority)s · %(account)s · awaiting first reply"
+msgstr "%(priority)s · %(account)s · 等待首次回复"
 
 #: cases/serializer.py:1291
 #, python-format
@@ -118,17 +162,17 @@ msgstr "“%(strategy)s”策略至少需要一位目标负责人。"
 #: common/module_deletes.py:113
 #, python-format
 msgid "%(subject)s has %(count)s %(plural)s. %(label)s is switched off, so switch it on to review them before deleting."
-msgstr "%(subject)s有 %(count)s 个%(plural)s。%(label)s已关闭，请先启用以便查看，然后再删除。"
+msgstr "%(subject)s有%(count)s个%(plural)s。%(label)s已关闭，请先启用以便查看，然后再删除。"
 
 #: common/module_deletes.py:109
 #, python-format
 msgid "%(subject)s has 1 %(noun)s. %(label)s is switched off, so switch it on to review it before deleting."
-msgstr "%(subject)s有 1 个%(noun)s。%(label)s已关闭，请先启用以便查看，然后再删除。"
+msgstr "%(subject)s有1个%(noun)s。%(label)s已关闭，请先启用以便查看，然后再删除。"
 
 #: common/validators.py:265
 #, python-format
 msgid "%(value)s is not a valid IANA timezone."
-msgstr "%(value)s不是有效的 IANA 时区。"
+msgstr "%(value)s不是有效的IANA时区。"
 
 #: contacts/services/csv_import.py:844
 #, python-format
@@ -174,17 +218,17 @@ msgstr "“%(value)s”不是网页表单可以收集的字段。"
 #: cases/analytics_views.py:71
 #, python-format
 msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD or an ISO-8601 timestamp."
-msgstr "“%(value)s”不是有效的日期。请使用 YYYY-MM-DD 或 ISO-8601 时间戳。"
+msgstr "“%(value)s”不是有效的日期。请使用YYYY-MM-DD或ISO-8601时间戳。"
 
 #: common/validators.py:180
 #, python-format
 msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD."
-msgstr "“%(value)s”不是有效的日期。请使用 YYYY-MM-DD。"
+msgstr "“%(value)s”不是有效的日期。请使用YYYY-MM-DD。"
 
 #: common/validators.py:57
 #, python-format
 msgid "'%(value)s' is not a valid id."
-msgstr "“%(value)s”不是有效的 ID。"
+msgstr "“%(value)s”不是有效的ID。"
 
 #: common/validators.py:213
 #, python-format
@@ -204,7 +248,7 @@ msgstr "“%(value)s”为保留地址，请选择其他地址。"
 #: leads/serializer.py:249
 #, python-format
 msgid "A %(current)s lead cannot be changed back to '%(value)s'. The account, contact and opportunity created by the conversion are not removed, so the lead would reopen with duplicates already downstream of it."
-msgstr "状态为%(current)s的线索不能改回“%(value)s”。转化时创建的客户、联系人和商机不会被删除，线索重新打开后会产生重复数据。"
+msgstr "状态为%(current)s的线索不能改回“%(value)s”。转化时创建的客户、联系人和商机仍会保留，因此重新打开这条线索会造成重复记录。"
 
 #: leads/views/kanban_views.py:340
 #, python-format
@@ -258,11 +302,11 @@ msgstr "自定义频率需要设置以天为单位的间隔，否则计划将按
 
 #: opportunity/serializer.py:450
 msgid "A deal cannot be closed without the date it closed on."
-msgstr "关闭商机时必须填写成交日期。"
+msgstr "关闭商机时必须填写关闭日期。"
 
 #: invoices/models.py:108
 msgid "A deposit must be more than 0% and at most 100%."
-msgstr "定金必须大于 0% 且不超过 100%。"
+msgstr "定金必须大于0%且不超过100%。"
 
 #: invoices/serializer.py:395 invoices/serializer.py:592
 msgid "A discount cannot be negative."
@@ -327,7 +371,7 @@ msgstr "您的组织中已存在使用此电话号码的线索"
 
 #: invoices/serializer.py:511
 msgid "A line item references a product from another organization."
-msgstr "订单行引用了其他组织的产品。"
+msgstr "明细行引用了其他组织的产品。"
 
 #: macros/serializers.py:152
 msgid "A macro needs a body, an action, or both."
@@ -336,7 +380,7 @@ msgstr "宏需要正文、操作，或两者兼有。"
 #: cases/serializer.py:995
 #, python-format
 msgid "A mailbox with address %(value)s already exists for this org."
-msgstr "此组织中已存在地址为 %(value)s 的邮箱。"
+msgstr "此组织中已存在地址为%(value)s 的邮箱。"
 
 #: cases/models.py:249
 msgid "A merged case cannot be linked under a parent."
@@ -344,7 +388,7 @@ msgstr "已合并的工单不能关联到上级工单之下。"
 
 #: invoices/serializer.py:400 invoices/serializer.py:597
 msgid "A percentage discount cannot exceed 100."
-msgstr "百分比折扣不能超过 100。"
+msgstr "百分比折扣不能超过100。"
 
 #: opportunity/serializer.py:759
 msgid "A pipeline needs a name."
@@ -392,12 +436,12 @@ msgstr "阶段需要名称。"
 
 #: common/serializer.py:239
 msgid "A starting number only applies to numbers without a date. A dated number's counter restarts at 1 each period."
-msgstr "起始编号仅适用于不含日期的编号。含日期的编号，其计数器每个周期都会从 1 重新开始。"
+msgstr "起始编号仅适用于不含日期的编号。含日期的编号，其计数器每个周期都会从1重新开始。"
 
 #: invoices/statements.py:64
 #, python-format
 msgid "A statement can cover at most %(max_statement_days)s days."
-msgstr "对账单最多涵盖 %(max_statement_days)s 天。"
+msgstr "对账单最多涵盖%(max_statement_days)s天。"
 
 #: common/views/tags_views.py:611
 msgid "A tag cannot merge into itself."
@@ -406,12 +450,12 @@ msgstr "标签不能合并到自身。"
 #: common/models.py:394
 #, python-format
 msgid "A tag name can be at most %(name_max)s characters."
-msgstr "标签名称最多 %(name_max)s 个字符。"
+msgstr "标签名称最多%(name_max)s个字符。"
 
 #: common/models.py:403
 #, python-format
 msgid "A tag name is too long once normalised: it becomes %(len)s characters and the limit is %(slug_max)s."
-msgstr "标签名称规范化后过长：变为 %(len)s 个字符，上限为 %(slug_max)s。"
+msgstr "标签名称规范化后过长：变为%(len)s 个字符，上限为%(slug_max)s。"
 
 #: common/models.py:399
 msgid "A tag name needs at least one letter or digit."
@@ -442,11 +486,11 @@ msgstr "已存在同名的工单"
 #: common/saved_views.py:246
 #, python-format
 msgid "A view can hold at most %(max_params)s filters."
-msgstr "视图最多可包含 %(max_params)s 个筛选条件。"
+msgstr "视图最多可包含%(max_params)s个筛选条件。"
 
 #: opportunity/serializer.py:454 opportunity/views/kanban_views.py:261
 msgid "A won deal has to record what it was worth."
-msgstr "赢单的商机必须记录其价值。"
+msgstr "赢单的商机必须填写金额。"
 
 #: common/utils.py:403
 msgid "AED, Dirham"
@@ -454,7 +498,7 @@ msgstr "AED，迪拉姆"
 
 #: common/scopes.py:352
 msgid "API tokens and organization API keys cannot read or manage other credentials. Sign in to manage them."
-msgstr "API 令牌和组织 API 密钥无法读取或管理其他凭据。请登录后再管理。"
+msgstr "API令牌和组织API 密钥无法读取或管理其他凭据。请登录后再管理。"
 
 #: common/utils.py:398
 msgid "AUD, Dollar"
@@ -474,11 +518,11 @@ msgstr "接受人姓名"
 
 #: invoices/models.py:1009
 msgid "Accepted From IP"
-msgstr "接受来源 IP"
+msgstr "接受来源IP"
 
 #: invoices/models.py:1012
 msgid "Accepted User Agent"
-msgstr "接受时的 User Agent"
+msgstr "接受时的User Agent"
 
 #: accounts/models.py:25
 msgid "Account Name"
@@ -534,6 +578,10 @@ msgstr "需要管理员权限"
 #: common/utils.py:132
 msgid "Afghanistan"
 msgstr "阿富汗"
+
+#: common/views/dashboard_views.py:739
+msgid "Aging"
+msgstr "进展缓慢"
 
 #: common/utils.py:133
 msgid "Aland Islands"
@@ -594,7 +642,7 @@ msgstr "应用成员不能关注工单。"
 
 #: cases/approval_views.py:354
 msgid "An approval is already pending for this case."
-msgstr "此工单已有待处理的审批。"
+msgstr "此工单已有申请在等待审批。"
 
 #: cases/approvals.py:208
 #, python-format
@@ -608,7 +656,7 @@ msgstr "报价单不能在开具日期之前到期。"
 #: webhooks/views.py:127
 #, python-format
 msgid "An organization can have at most %(max_endpoints_per_org)s webhooks."
-msgstr "一个组织最多可以有 %(max_endpoints_per_org)s 个 Webhook。"
+msgstr "一个组织最多可以有%(max_endpoints_per_org)s个Webhook。"
 
 #: common/utils.py:137
 msgid "Andorra"
@@ -676,16 +724,16 @@ msgstr "阿鲁巴"
 #: automation/validation.py:351
 #, python-format
 msgid "At most %(max_actions)s actions."
-msgstr "最多 %(max_actions)s 项操作。"
+msgstr "最多%(max_actions)s项操作。"
 
 #: automation/validation.py:296
 #, python-format
 msgid "At most %(max_conditions)s conditions."
-msgstr "最多 %(max_conditions)s 个条件。"
+msgstr "最多%(max_conditions)s个条件。"
 
 #: projects/serializer.py:336
 msgid "At most 744 hours, the hours in a month."
-msgstr "最多 744 小时，即一个月的小时数。"
+msgstr "最多744小时，即一个月的小时数。"
 
 #: common/models.py:717
 msgid "Attachment organization must match the referenced object's organization."
@@ -835,17 +883,17 @@ msgstr "CNY，人民币"
 #: leads/csv_import.py:279
 #, python-format
 msgid "CSV could not be read: %(exc)s"
-msgstr "无法读取 CSV：%(exc)s"
+msgstr "无法读取CSV：%(exc)s"
 
 #: cases/services/csv_import.py:201 contacts/services/csv_import.py:395
 #: leads/csv_import.py:275
 msgid "CSV could not be read: it contains NUL characters"
-msgstr "无法读取 CSV：其中包含 NUL 字符"
+msgstr "无法读取CSV：其中包含NUL字符"
 
 #: cases/services/csv_import.py:214 contacts/services/csv_import.py:408
 #: leads/csv_import.py:281
 msgid "CSV is empty"
-msgstr "CSV 为空"
+msgstr "CSV为空"
 
 #: common/utils.py:168
 msgid "Cambodia"
@@ -883,22 +931,22 @@ msgstr "已开具发票的条目不能删除。"
 #: cases/kanban_views.py:609
 #, python-format
 msgid "Cannot delete pipeline with %(case_count)s cases. Move cases first."
-msgstr "无法删除含有 %(case_count)s 张工单的销售漏斗。请先移走这些工单。"
+msgstr "无法删除含有%(case_count)s张工单的工单流程。请先移走这些工单。"
 
 #: tasks/views/kanban_views.py:600
 #, python-format
 msgid "Cannot delete pipeline with %(task_count)s tasks. Move tasks first."
-msgstr "无法删除含有 %(task_count)s 项任务的销售漏斗。请先移走这些任务。"
+msgstr "无法删除含有%(task_count)s项任务的任务流程。请先移走这些任务。"
 
 #: cases/kanban_views.py:704
 #, python-format
 msgid "Cannot delete stage with %(case_count)s cases. Move cases first."
-msgstr "无法删除含有 %(case_count)s 张工单的阶段。请先移走这些工单。"
+msgstr "无法删除含有%(case_count)s张工单的阶段。请先移走这些工单。"
 
 #: tasks/views/kanban_views.py:699
 #, python-format
 msgid "Cannot delete stage with %(task_count)s tasks. Move tasks first."
-msgstr "无法删除含有 %(task_count)s 项任务的阶段。请先移走这些任务。"
+msgstr "无法删除含有%(task_count)s项任务的阶段。请先移走这些任务。"
 
 #: cases/time_views.py:480
 msgid "Cannot edit an entry that has been invoiced."
@@ -959,12 +1007,12 @@ msgstr "未找到工单"
 #: cases/models.py:242
 #, python-format
 msgid "Case tree is limited to %(max)d levels."
-msgstr "工单层级最多 %(max)d 层。"
+msgstr "工单层级最多%(max)d 层。"
 
 #: cases/parent_guards.py:84
 #, python-format
 msgid "Case tree is limited to %(max_depth)s levels."
-msgstr "工单层级最多 %(max_depth)s 层。"
+msgstr "工单层级最多%(max_depth)s层。"
 
 #: cases/services/csv_import.py:448
 #, python-format
@@ -1009,11 +1057,11 @@ msgstr "请为此值选择一个字段。"
 
 #: automation/validation.py:456
 msgid "Choose a person."
-msgstr "请选择一个人员。"
+msgstr "请选择一位人员。"
 
 #: opportunity/serializer.py:421
 msgid "Choose a stage of the pipeline the deal is moving to."
-msgstr "请选择商机要移入的销售漏斗阶段。"
+msgstr "请选择商机要移入的漏斗阶段。"
 
 #: projects/entries.py:40
 msgid "Choose a task on this project."
@@ -1022,7 +1070,7 @@ msgstr "请选择此项目中的一项任务。"
 #: leads/views/response_views.py:32
 #, python-format
 msgid "Choose a whole number of days from %(min_days)s to %(max_days)s."
-msgstr "请选择 %(min_days)s 到 %(max_days)s 之间的整数天数。"
+msgstr "请选择%(min_days)s 到%(max_days)s之间的整数天数。"
 
 #: automation/validation.py:172
 msgid "Choose all or any."
@@ -1034,7 +1082,7 @@ msgstr "请选择要为其创建项目的客户。"
 
 #: automation/validation.py:495
 msgid "Choose an active JSON endpoint of this org."
-msgstr "请选择此组织中一个启用的 JSON 端点。"
+msgstr "请选择此组织中一个启用的JSON端点。"
 
 #: common/serializer.py:337
 msgid "Choose an address before turning the help center on."
@@ -1059,7 +1107,7 @@ msgstr "请至少选择一位人员。"
 #: automation/validation.py:227
 #, python-format
 msgid "Choose at most %(at_most)s people."
-msgstr "最多选择 %(at_most)s 位人员。"
+msgstr "最多选择%(at_most)s 位人员。"
 
 #: automation/validation.py:266
 msgid "Choose created or updated."
@@ -1255,7 +1303,7 @@ msgstr "货币"
 
 #: invoices/models.py:211
 msgid "Custom CSS"
-msgstr "自定义 CSS"
+msgstr "自定义CSS"
 
 #: invoices/models.py:1295
 msgid "Custom Days Interval"
@@ -1263,7 +1311,7 @@ msgstr "自定义间隔天数"
 
 #: invoices/models.py:210
 msgid "Custom HTML"
-msgstr "自定义 HTML"
+msgstr "自定义HTML"
 
 #: common/views/custom_field_views.py:192
 #: common/views/custom_field_views.py:208
@@ -1281,7 +1329,7 @@ msgstr "捷克"
 
 #: cases/services/csv_import.py:464
 msgid "Date must be a real date in YYYY-MM-DD format"
-msgstr "日期必须是真实存在的日期，格式为 YYYY-MM-DD"
+msgstr "日期必须是真实存在的日期，格式为YYYY-MM-DD"
 
 #: opportunity/models.py:629
 msgid "Deal Type Weights"
@@ -1309,7 +1357,7 @@ msgstr "默认条款"
 
 #: leads/models.py:370
 msgid "Default Win Probability %"
-msgstr "默认赢单概率 %"
+msgstr "默认赢单概率%"
 
 #: common/utils.py:190
 msgid "Denmark"
@@ -1366,7 +1414,7 @@ msgstr "吉布提"
 
 #: contacts/models.py:40
 msgid "Do Not Call"
-msgstr "禁止来电"
+msgstr "请勿致电"
 
 #: common/serializer.py:1108 common/serializer.py:1113
 msgid "Document with this Title already exists"
@@ -1383,7 +1431,12 @@ msgstr "多米尼加共和国"
 #: common/custom_fields.py:44
 #, python-brace-format
 msgid "Dropdown fields require a non-empty list of {value, label} pairs"
-msgstr "下拉字段需要一个非空的 {value, label} 列表"
+msgstr "下拉列表字段必须提供至少一组 {value, label}。"
+
+#: common/views/dashboard_views.py:768
+#, python-format
+msgid "Due %(date)s · %(priority)s"
+msgstr "%(date)s到期 · %(priority)s"
 
 #: invoices/models.py:468 invoices/models.py:1500
 msgid "Due Date"
@@ -1397,27 +1450,27 @@ msgstr "下拉选项值重复：%(value)s"
 #: leads/csv_import.py:477
 #, python-format
 msgid "Duplicate email also used by row %(prior)s"
-msgstr "重复的邮箱，第 %(prior)s 行也使用了"
+msgstr "重复的邮箱，第%(prior)s行也使用了"
 
 #: contacts/services/csv_import.py:692
 #, python-format
 msgid "Duplicate email also used by row %(prior)s in this file"
-msgstr "重复的邮箱，此文件中第 %(prior)s 行也使用了"
+msgstr "重复的邮箱，此文件中第%(prior)s 行也使用了"
 
 #: leads/csv_import.py:655
 #, python-format
 msgid "Duplicate email also used by row %(seen_emails)s"
-msgstr "重复的邮箱，第 %(seen_emails)s 行也使用了"
+msgstr "重复的邮箱，第%(seen_emails)s行也使用了"
 
 #: cases/services/csv_import.py:404
 #, python-format
 msgid "Duplicate of row %(prior)s within this file"
-msgstr "与此文件中第 %(prior)s 行重复"
+msgstr "与此文件中第%(prior)s 行重复"
 
 #: contacts/services/csv_import.py:731
 #, python-format
 msgid "Duplicate phone number also used by row %(prior)s in this file"
-msgstr "重复的电话号码，此文件中第 %(prior)s 行也使用了"
+msgstr "重复的电话号码，此文件中第%(prior)s 行也使用了"
 
 #: common/utils.py:394
 msgid "EUR, Euro"
@@ -1429,7 +1482,7 @@ msgstr "每项操作都必须是对象。"
 
 #: common/views/settings_views.py:77
 msgid "Each assignee must be an active member of this organization."
-msgstr "每位负责人都必须是此组织的活跃成员。"
+msgstr "每位负责人都必须是此组织中已启用的成员。"
 
 #: automation/validation.py:305
 msgid "Each condition must be an object."
@@ -1437,7 +1490,7 @@ msgstr "每个条件都必须是对象。"
 
 #: automation/views.py:228
 msgid "Each id must be one of this org's rules."
-msgstr "每个 ID 都必须是此组织的规则。"
+msgstr "每个ID都必须对应此组织中的一条规则。"
 
 #: webforms/serializers.py:426
 msgid "Each origin must be a non-empty string."
@@ -1445,11 +1498,11 @@ msgstr "每个来源都必须是非空字符串。"
 
 #: automation/validation.py:51
 msgid "Each person must be an active member of this org."
-msgstr "每位人员都必须是此组织的活跃成员。"
+msgstr "所选人员都必须是此组织中已启用的成员。"
 
 #: projects/serializer.py:547
 msgid "Each rate needs a profile and an hourly_rate."
-msgstr "每个费率都需要指定成员和 hourly_rate。"
+msgstr "每个费率都需要指定成员和hourly_rate。"
 
 #: common/utils.py:194
 msgid "Ecuador"
@@ -1461,7 +1514,7 @@ msgstr "埃及"
 
 #: cases/serializer.py:1473 leads/serializer.py:597 tasks/serializer.py:738
 msgid "Either stage_id or status must be provided"
-msgstr "必须提供 stage_id 或 status 之一"
+msgstr "必须提供stage_id或status之一"
 
 #: common/utils.py:196
 msgid "El Salvador"
@@ -1478,7 +1531,7 @@ msgstr "不能在此处修改邮箱。"
 #: contacts/services/csv_import.py:672
 #, python-format
 msgid "Email exceeds %(email_max_len)s characters"
-msgstr "邮箱超过 %(email_max_len)s 个字符"
+msgstr "邮箱超过%(email_max_len)s个字符"
 
 #: leads/models.py:260
 msgid "Email is required to convert lead"
@@ -1498,12 +1551,12 @@ msgstr "咨询以及由集成写入的互动记录不能修改。"
 
 #: automation/validation.py:243
 msgid "Enter a date as YYYY-MM-DD."
-msgstr "请按 YYYY-MM-DD 格式输入日期。"
+msgstr "请按YYYY-MM-DD格式输入日期。"
 
 #: automation/validation.py:477
 #, python-format
 msgid "Enter a message of 1 to %(max_message)s characters."
-msgstr "请输入 1 到 %(max_message)s 个字符的消息。"
+msgstr "请输入1到%(max_message)s个字符的消息。"
 
 #: automation/validation.py:241
 msgid "Enter a number."
@@ -1512,7 +1565,7 @@ msgstr "输入一个数字。"
 #: automation/validation.py:435
 #, python-format
 msgid "Enter a title of 1 to %(max_title)s characters."
-msgstr "请输入 1 到 %(max_title)s 个字符的标题。"
+msgstr "请输入1到%(max_title)s个字符的标题。"
 
 #: webhooks/ssrf.py:59 webhooks/ssrf.py:67
 msgid "Enter a valid URL."
@@ -1524,11 +1577,11 @@ msgstr "请输入有效的主机名。"
 
 #: common/validators.py:31
 msgid "Enter a valid phone number (7-25 characters, digits and separators only)"
-msgstr "请输入有效的电话号码（7 到 25 个字符，仅限数字和分隔符）"
+msgstr "请输入有效的电话号码（7到25个字符，仅限数字和分隔符）"
 
 #: automation/validation.py:404
 msgid "Enter a value, or null to clear the field."
-msgstr "请输入一个值，或输入 null 以清空该字段。"
+msgstr "请输入一个值，或输入null以清空该字段。"
 
 #: automation/validation.py:52
 msgid "Enter a value."
@@ -1537,15 +1590,15 @@ msgstr "请输入值。"
 #: automation/validation.py:446
 #, python-format
 msgid "Enter a whole number of days from 0 to %(max_due_in_days)s."
-msgstr "请输入 0 到 %(max_due_in_days)s 之间的整数天数。"
+msgstr "请输入0到%(max_due_in_days)s之间的整数天数。"
 
 #: cases/serializer.py:1006
 msgid "Enter an SNS topic ARN, like arn:aws:sns:us-east-1:123456789012:inbound-mail."
-msgstr "请输入 SNS 主题 ARN，例如 arn:aws:sns:us-east-1:123456789012:inbound-mail。"
+msgstr "请输入SNS主题ARN，例如arn:aws:sns:us-east-1:123456789012:inbound-mail。"
 
 #: webforms/serializers.py:413
 msgid "Enter an http or https URL. Other schemes are not allowed."
-msgstr "请输入 http 或 https URL，不允许其他协议。"
+msgstr "请输入http或https URL，不允许其他协议。"
 
 #: automation/validation.py:239
 msgid "Enter text."
@@ -1553,22 +1606,22 @@ msgstr "请输入文本。"
 
 #: automation/validation.py:245
 msgid "Enter true or false."
-msgstr "请输入 true 或 false。"
+msgstr "请输入true或false。"
 
 #: common/custom_fields.py:71
 #, python-format
 msgid "Entry %(idx)s is missing a non-empty string label"
-msgstr "第 %(idx)s 项缺少非空的字符串 label"
+msgstr "第%(idx)s 项缺少非空的字符串label"
 
 #: common/custom_fields.py:64
 #, python-format
 msgid "Entry %(idx)s is missing a non-empty string value"
-msgstr "第 %(idx)s 项缺少非空的字符串 value"
+msgstr "第%(idx)s 项缺少非空的字符串value"
 
 #: common/custom_fields.py:55
 #, python-format
 msgid "Entry %(idx)s must be an object with value and label"
-msgstr "第 %(idx)s 项必须是包含 value 和 label 的对象"
+msgstr "第%(idx)s 项必须是包含value和label的对象"
 
 #: common/utils.py:197
 msgid "Equatorial Guinea"
@@ -1627,20 +1680,20 @@ msgstr "此宏分配的人员均已停用，因此负责人保持不变。"
 #: contacts/services/csv_import.py:786
 #, python-format
 msgid "Exceeds %(linkedin_url_max_len)s characters"
-msgstr "超过 %(linkedin_url_max_len)s 个字符"
+msgstr "超过%(linkedin_url_max_len)s个字符"
 
 #: contacts/services/csv_import.py:890
 #, python-format
 msgid "Exceeds %(name_max_len)s characters"
-msgstr "超过 %(name_max_len)s 个字符"
+msgstr "超过%(name_max_len)s个字符"
 
 #: contacts/services/csv_import.py:897
 msgid "Exceeds 64 characters"
-msgstr "超过 64 个字符"
+msgstr "超过64个字符"
 
 #: leads/models.py:104 opportunity/models.py:226
 msgid "Expected Close Date"
-msgstr "预计成交日期"
+msgstr "预计关闭日期"
 
 #: opportunity/models.py:144
 msgid "Expected Days"
@@ -1656,12 +1709,12 @@ msgstr "有效期至"
 
 #: common/views/auth_views.py:193
 msgid "Failed to communicate with Google"
-msgstr "与 Google 通信失败"
+msgstr "与Google通信失败"
 
 #: invoices/api_views.py:985 invoices/public_views.py:301
 #: invoices/public_views.py:450
 msgid "Failed to generate PDF"
-msgstr "生成 PDF 失败"
+msgstr "生成PDF失败"
 
 #: common/utils.py:201
 msgid "Falkland Islands (Malvinas)"
@@ -1678,12 +1731,12 @@ msgstr "斐济"
 #: cases/services/csv_import.py:191 contacts/services/csv_import.py:385
 #: leads/csv_import.py:268
 msgid "File could not be decoded as UTF-8. Save your CSV as UTF-8 and try again."
-msgstr "文件无法按 UTF-8 解码。请将 CSV 另存为 UTF-8 后重试。"
+msgstr "文件无法按UTF-8解码。请将CSV另存为UTF-8后重试。"
 
 #: cases/import_views.py:48 common/spreadsheet.py:234
 #: contacts/import_views.py:73 leads/views/import_views.py:96
 msgid "File exceeds the 5 MB upload limit"
-msgstr "文件超过 5 MB 的上传上限"
+msgstr "文件超过5 MB的上传上限"
 
 #: cases/import_views.py:42 contacts/import_views.py:67
 #: leads/views/import_views.py:93
@@ -1697,7 +1750,7 @@ msgstr "请上传文件"
 #: common/utils.py:576
 #, python-format
 msgid "Files must be %(max_mb)s MB or smaller."
-msgstr "文件大小不能超过 %(max_mb)s MB。"
+msgstr "文件大小不能超过%(max_mb)s MB。"
 
 #: common/utils.py:204
 msgid "Finland"
@@ -1709,7 +1762,7 @@ msgstr "首次响应时间"
 
 #: cases/models.py:65
 msgid "First Response SLA (hours)"
-msgstr "首次响应 SLA（小时）"
+msgstr "首次响应SLA（小时）"
 
 #: contacts/models.py:20 leads/models.py:50
 msgid "First name"
@@ -1718,7 +1771,7 @@ msgstr "名"
 #: contacts/services/csv_import.py:645
 #, python-format
 msgid "First name exceeds %(name_max_len)s characters"
-msgstr "名超过 %(name_max_len)s 个字符"
+msgstr "名超过%(name_max_len)s个字符"
 
 #: contacts/services/csv_import.py:638
 msgid "First name is required"
@@ -1787,7 +1840,7 @@ msgstr "直布罗陀"
 
 #: webforms/serializers.py:103
 msgid "Give the field a label."
-msgstr "请为该字段填写标签。"
+msgstr "请填写字段的显示名称。"
 
 #: cases/portal_serializers.py:118
 msgid "Give the request a short summary."
@@ -1815,7 +1868,7 @@ msgstr "未找到目标。"
 
 #: common/views/auth_views.py:247 common/views/auth_views.py:376
 msgid "Google account email is not verified"
-msgstr "Google 账号邮箱未验证"
+msgstr "Google账号邮箱未验证"
 
 #: common/utils.py:215
 msgid "Greece"
@@ -1869,6 +1922,11 @@ msgstr "表头重复出现：%(choices)s"
 #: common/utils.py:226
 msgid "Heard Island and McDonald Islands"
 msgstr "赫德岛和麦克唐纳群岛"
+
+#: common/views/dashboard_views.py:69
+msgctxt "priority"
+msgid "High"
+msgstr "高"
 
 #: common/utils.py:227
 msgid "Holy See (Vatican City State)"
@@ -1928,7 +1986,7 @@ msgstr "API 密钥配置无效"
 
 #: common/views/auth_views.py:231
 msgid "Invalid ID token format"
-msgstr "ID 令牌格式无效"
+msgstr "ID令牌格式无效"
 
 #: tasks/views/board_views.py:549
 msgid "Invalid column for this board."
@@ -1946,7 +2004,7 @@ msgstr "数据无效"
 #: cases/time_views.py:191
 #, python-format
 msgid "Invalid date %(value)s; expected YYYY-MM-DD."
-msgstr "日期 %(value)s 无效，应为 YYYY-MM-DD。"
+msgstr "日期%(value)s无效，应为YYYY-MM-DD。"
 
 #: common/views/auth_views.py:1039
 msgid "Invalid or expired code"
@@ -2110,7 +2168,7 @@ msgstr "吉尔吉斯斯坦"
 
 #: opportunity/models.py:140
 msgid "Label"
-msgstr "标签"
+msgstr "显示名称"
 
 #: common/utils.py:251
 msgid "Lao People's Democratic Republic"
@@ -2135,7 +2193,7 @@ msgstr "姓"
 #: contacts/services/csv_import.py:659
 #, python-format
 msgid "Last name exceeds %(name_max_len)s characters"
-msgstr "姓超过 %(name_max_len)s 个字符"
+msgstr "姓超过%(name_max_len)s个字符"
 
 #: contacts/services/csv_import.py:652
 msgid "Last name is required"
@@ -2200,9 +2258,19 @@ msgstr "立陶宛"
 msgid "Logo"
 msgstr "徽标"
 
+#: common/views/dashboard_views.py:66
+msgctxt "priority"
+msgid "Low"
+msgstr "低"
+
 #: common/utils.py:259
 msgid "Luxembourg"
 msgstr "卢森堡"
+
+#: common/views/dashboard_views.py:105
+msgctxt "dashboard month and day"
+msgid "M j"
+msgstr "n月j日"
 
 #: common/utils.py:405
 msgid "MXN, Peso"
@@ -2273,6 +2341,11 @@ msgstr "毛里求斯"
 msgid "Mayotte"
 msgstr "马约特"
 
+#: common/views/dashboard_views.py:68
+msgctxt "priority"
+msgid "Medium"
+msgstr "中"
+
 #: common/utils.py:273
 msgid "Mexico"
 msgstr "墨西哥"
@@ -2283,7 +2356,7 @@ msgstr "密克罗尼西亚联邦"
 
 #: common/views/auth_views.py:342
 msgid "Missing idToken"
-msgstr "缺少 idToken"
+msgstr "缺少idToken"
 
 #: cases/services/csv_import.py:222 contacts/services/csv_import.py:416
 #: leads/csv_import.py:297
@@ -2325,7 +2398,7 @@ msgstr "莫桑比克"
 
 #: contacts/services/csv_import.py:798
 msgid "Must be a valid URL starting with http:// or https://"
-msgstr "必须是以 http:// 或 https:// 开头的有效 URL"
+msgstr "必须是以http:// 或https:// 开头的有效URL"
 
 #: common/views/audit_log_views.py:202
 msgid "Must be on or before 'to'."
@@ -2354,12 +2427,12 @@ msgstr "每条规则只能出现一次。"
 
 #: interactions/serializers.py:26
 msgid "Name exactly one record: lead, contact, account, opportunity or case."
-msgstr "请指定且仅指定一种记录：线索、联系人、客户、商机或工单。"
+msgstr "请指定一条且仅一条记录：线索、联系人、客户、商机或工单。"
 
 #: cases/services/csv_import.py:392
 #, python-format
 msgid "Name exceeds %(name_max_len)s characters"
-msgstr "名称超过 %(name_max_len)s 个字符"
+msgstr "名称超过%(name_max_len)s个字符"
 
 #: cases/services/csv_import.py:386
 msgid "Name is required"
@@ -2371,7 +2444,7 @@ msgstr "请填写名称。"
 
 #: common/serializer.py:1567
 msgid "Name too long (max 255)."
-msgstr "名称过长（最多 255 个字符）。"
+msgstr "名称过长（最多255个字符）。"
 
 #: common/utils.py:283
 msgid "Namibia"
@@ -2427,12 +2500,16 @@ msgstr "纽埃"
 
 #: common/views/auth_views.py:213
 msgid "No ID token received"
-msgstr "未收到 ID 令牌"
+msgstr "未收到ID令牌"
+
+#: common/views/dashboard_views.py:695 common/views/dashboard_views.py:718
+msgid "No account"
+msgstr "无客户"
 
 #: cases/services/csv_import.py:477 contacts/services/csv_import.py:832
 #, python-format
 msgid "No account you can open is named '%(account_name)s'"
-msgstr "没有您可以打开的客户名为“%(account_name)s”"
+msgstr "未找到名为“%(account_name)s”且您有权访问的客户"
 
 #: cases/approval_views.py:339
 msgid "No active approval rule matches this case."
@@ -2441,22 +2518,22 @@ msgstr "没有符合此工单的有效审批规则。"
 #: contacts/services/csv_import.py:855
 #, python-format
 msgid "No active member with email '%(assigned_email)s'"
-msgstr "没有邮箱为“%(assigned_email)s”的活跃成员"
+msgstr "没有邮箱为“%(assigned_email)s”且已启用的成员"
 
 #: cases/services/csv_import.py:523
 #, python-format
 msgid "No active member with email '%(email)s'"
-msgstr "没有邮箱为“%(email)s”的活跃成员"
+msgstr "没有邮箱为“%(email)s”且已启用的成员"
 
 #: leads/csv_import.py:496
 #, python-format
 msgid "No active user '%(email_ref)s' in your organisation"
-msgstr "您的组织中没有活跃用户“%(email_ref)s”"
+msgstr "您的组织中没有账号已启用的用户“%(email_ref)s”"
 
 #: cases/services/csv_import.py:499
 #, python-format
 msgid "No contact you can open has the email '%(email)s'"
-msgstr "没有您可以打开的联系人使用邮箱“%(email)s”"
+msgstr "未找到使用邮箱“%(email)s”且您有权访问的联系人"
 
 #: common/views/auth_views.py:238 common/views/auth_views.py:367
 msgid "No email in token"
@@ -2474,7 +2551,13 @@ msgstr "未上传文件（应使用字段“file”）"
 
 #: cases/serializer.py:1089
 msgid "No free address was found. Try again."
-msgstr "未找到可用的空闲地址，请重试。"
+msgstr "未找到可用地址，请重试。"
+
+#: common/views/dashboard_views.py:741
+#, python-format
+msgid "No movement for %(days)s day · %(amount)s · %(stage)s"
+msgid_plural "No movement for %(days)s days · %(amount)s · %(stage)s"
+msgstr[0] "%(days)s 天无进展 · %(amount)s · %(stage)s"
 
 #: common/lookups.py:41 common/lookups.py:45
 #: common/views/attachment_views.py:54
@@ -2511,7 +2594,7 @@ msgstr "没有此记录。"
 
 #: common/views/saved_view_views.py:103
 msgid "No such saved view."
-msgstr "没有此已保存的视图。"
+msgstr "未找到该已保存的视图。"
 
 #: cases/kb_access.py:59 cases/kb_access.py:61
 msgid "No such solution."
@@ -2523,7 +2606,7 @@ msgstr "没有此任务。"
 
 #: webhooks/views.py:164
 msgid "No such webhook endpoint."
-msgstr "没有此 Webhook 端点。"
+msgstr "没有此Webhook端点。"
 
 #: leads/csv_import.py:511
 #, python-format
@@ -2547,6 +2630,11 @@ msgstr "所选操作均不在此宏中。"
 msgid "Norfolk Island"
 msgstr "诺福克岛"
 
+#: common/views/dashboard_views.py:67
+msgctxt "priority"
+msgid "Normal"
+msgstr "普通"
+
 #: common/utils.py:295
 msgid "Northern Mariana Islands"
 msgstr "北马里亚纳群岛"
@@ -2566,7 +2654,7 @@ msgstr "不是门户令牌。"
 
 #: business_hours/serializers.py:53
 msgid "Not a valid IANA timezone."
-msgstr "不是有效的 IANA 时区。"
+msgstr "不是有效的IANA时区。"
 
 #: cases/time_views.py:521
 msgid "Not authorized to delete this entry."
@@ -2629,7 +2717,7 @@ msgstr "只有管理员可以对项目开具账单。"
 
 #: opportunity/views/pipeline_views.py:27
 msgid "Only admins can change deal pipelines."
-msgstr "只有管理员可以修改商机销售漏斗。"
+msgstr "只有管理员可以修改商机漏斗。"
 
 #: leads/views/source_views.py:23
 msgid "Only admins can change lead sources"
@@ -2751,7 +2839,7 @@ msgstr "只有已批准的知识库文章才能发布，请先批准。"
 
 #: cases/solution_serializers.py:155
 msgid "Only approved solutions can be published. Please set status to 'approved' first."
-msgstr "只有已批准的知识库文章才能发布，请先将状态设为“已批准”。"
+msgstr "只有已批准的知识库文章才能发布，请先将状态设为“approved”。"
 
 #: tasks/views/board_views.py:334
 msgid "Only board owner can delete the board"
@@ -2759,7 +2847,7 @@ msgstr "只有看板所有者可以删除看板"
 
 #: common/views/organization_views.py:326
 msgid "Only organization admins can access the API key"
-msgstr "只有组织管理员可以访问 API 密钥"
+msgstr "只有组织管理员可以访问API 密钥"
 
 #: common/views/organization_views.py:204
 msgid "Only organization admins can update organization details"
@@ -2779,7 +2867,7 @@ msgstr "只有申请人可以取消。"
 
 #: webhooks/ssrf.py:79
 msgid "Only the standard HTTPS port (443) is allowed."
-msgstr "只允许使用标准 HTTPS 端口（443）。"
+msgstr "只允许使用标准HTTPS端口（443）。"
 
 #: cases/time_views.py:490
 msgid "Only time on a project can name a task."
@@ -2788,6 +2876,14 @@ msgstr "只有项目下的工时才能指定任务。"
 #: business_hours/serializers.py:67
 msgid "Open and close must be both set or both null."
 msgstr "开始时间和结束时间必须同时设置或同时为空。"
+
+#: common/views/dashboard_views.py:751
+msgid "Open the deal"
+msgstr "打开商机"
+
+#: common/views/dashboard_views.py:776
+msgid "Open the task"
+msgstr "打开任务"
 
 #: opportunity/models.py:187
 msgid "Opportunity Name"
@@ -2807,7 +2903,7 @@ msgstr "商机必须关联客户才能创建发票"
 
 #: invoices/api_views.py:3130
 msgid "Opportunity must have at least one contact you can open to create an invoice"
-msgstr "商机至少需要有一位您可以打开的联系人，才能创建发票"
+msgstr "商机必须至少关联一位您有权访问的联系人，才能创建发票"
 
 #: invoices/api_views.py:3075 opportunity/views/line_item_views.py:25
 msgid "Opportunity not found"
@@ -2840,7 +2936,7 @@ msgstr "订单编号"
 
 #: common/external_auth.py:42 common/middleware/get_company.py:335
 msgid "Organization API key authentication is disabled on this deployment. Use a personal access token."
-msgstr "此部署已禁用组织 API 密钥认证。请使用个人访问令牌。"
+msgstr "此部署已禁用组织API 密钥认证。请使用个人访问令牌。"
 
 #: common/serializer.py:705
 msgid "Organization already exists with this name"
@@ -2876,10 +2972,15 @@ msgstr "您在该组织的成员资格已被撤销，请重新登录。"
 msgid "Organization not found"
 msgstr "未找到组织"
 
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:711
+#: common/views/dashboard_views.py:765
+msgid "Overdue"
+msgstr "逾期"
+
 #: invoices/api_views.py:979 invoices/public_views.py:295
 #: invoices/public_views.py:444
 msgid "PDF generation unavailable"
-msgstr "PDF 生成功能不可用"
+msgstr "PDF生成功能不可用"
 
 #: invoices/models.py:522
 msgid "PO Number"
@@ -2919,11 +3020,11 @@ msgstr "此组织中未找到上级工单。"
 
 #: invoices/models.py:806
 msgid "Payment Date"
-msgstr "付款日期"
+msgstr "收款日期"
 
 #: invoices/models.py:808
 msgid "Payment Method"
-msgstr "付款方式"
+msgstr "收款方式"
 
 #: invoices/models.py:470 invoices/models.py:1305
 msgid "Payment Terms"
@@ -2932,15 +3033,15 @@ msgstr "付款条款"
 #: invoices/serializer.py:775
 #, python-format
 msgid "Payment amount exceeds the amount due (%(amount_due)s)."
-msgstr "付款金额超过应付金额（%(amount_due)s）。"
+msgstr "收款金额超过应付金额（%(amount_due)s）。"
 
 #: invoices/serializer.py:769
 msgid "Payment amount must be greater than zero."
-msgstr "付款金额必须大于零。"
+msgstr "收款金额必须大于零。"
 
 #: invoices/api_views.py:1258
 msgid "Payment not found"
-msgstr "未找到付款记录"
+msgstr "未找到收款记录"
 
 #: automation/validation.py:319
 msgid "People have no old value to compare."
@@ -3000,11 +3101,11 @@ msgstr "电话"
 
 #: contacts/services/csv_import.py:717
 msgid "Phone must be 7-25 characters of digits and separators (+ - ( ) . space)"
-msgstr "电话号码必须为 7 到 25 个字符，仅限数字和分隔符（+ - ( ) . 空格）"
+msgstr "电话号码必须为7到25个字符，仅限数字和分隔符（+ - ( ) . 空格）"
 
 #: common/validators.py:23
 msgid "Phone must be in E.164 format (e.g., +12025551234)"
-msgstr "电话号码必须采用 E.164 格式（例如 +12025551234）"
+msgstr "电话号码必须采用E.164格式（例如 +12025551234）"
 
 #: cases/models.py:547 leads/models.py:302 opportunity/models.py:60
 #: tasks/models.py:202
@@ -3025,7 +3126,7 @@ msgstr "请输入有效的邮箱地址。"
 
 #: common/serializer.py:1155
 msgid "Please provide a valid URL with schema and without trailing slash - Example: http://google.com"
-msgstr "请提供包含协议且末尾不带斜杠的有效 URL，例如 http://google.com"
+msgstr "请提供包含协议且末尾不带斜杠的有效URL，例如 http://google.com"
 
 #: common/serializer.py:1152
 msgid "Please provide valid schema"
@@ -3038,7 +3139,7 @@ msgstr "波兰"
 #: cases/serializer.py:859
 #, python-format
 msgid "Policy already exists for priority %(priority)s."
-msgstr "优先级 %(priority)s 已存在策略。"
+msgstr "优先级%(priority)s已存在策略。"
 
 #: common/portal_auth.py:140
 msgid "Portal access has been withdrawn."
@@ -3171,9 +3272,13 @@ msgstr "已发送提醒"
 msgid "Replace takes exactly one person."
 msgstr "“替换”只能指定一位人员。"
 
+#: common/views/dashboard_views.py:697
+msgid "Reply"
+msgstr "回复"
+
 #: cases/models.py:72
 msgid "Resolution SLA (hours)"
-msgstr "解决 SLA（小时）"
+msgstr "解决SLA（小时）"
 
 #: cases/models.py:57
 msgid "Resolved At"
@@ -3181,7 +3286,7 @@ msgstr "解决时间"
 
 #: common/views/tags_views.py:623
 msgid "Restore that tag before merging records onto it."
-msgstr "请先恢复该标签，再将记录合并到它上面。"
+msgstr "请先恢复该标签，再将记录上的其他标签合并到该标签。"
 
 #: common/utils.py:311
 msgid "Reunion"
@@ -3194,31 +3299,31 @@ msgstr "罗马尼亚"
 #: automation/validation.py:424
 #, python-format
 msgid "Rotate takes %(rotate_min)s to %(rotate_max)s people."
-msgstr "“轮换”需要 %(rotate_min)s 到 %(rotate_max)s 位人员。"
+msgstr "“轮换”需要%(rotate_min)s 到%(rotate_max)s位人员。"
 
 #: webforms/serializers.py:330
 msgid "Rotation is for lead forms only. Tickets from a ticket form are assigned by your routing rules."
-msgstr "轮换仅适用于线索表单。工单表单提交的工单由您的分配路由规则分配。"
+msgstr "轮流分配仅适用于线索表单。工单表单生成的工单会按照分配路由规则分配。"
 
 #: cases/routing_views.py:174 cases/routing_views.py:195
 #: cases/routing_views.py:230
 msgid "Routing rule not found"
-msgstr "未找到路由规则"
+msgstr "未找到分配路由规则"
 
 #: leads/intake_presets.py:204
 #, python-format
 msgid "Row %(number)s is not a from, to pair."
-msgstr "第 %(number)s 行不是 from、to 配对。"
+msgstr "第%(number)s行不是from、to配对。"
 
 #: leads/intake_presets.py:226
 #, python-format
 msgid "Row %(number)s: choose a lead field or one of your lead custom fields."
-msgstr "第 %(number)s 行：请选择线索字段或您的线索自定义字段之一。"
+msgstr "第%(number)s行：请选择线索字段或您的线索自定义字段之一。"
 
 #: leads/intake_presets.py:213
 #, python-format
 msgid "Row %(number)s: name the field in the post, up to %(path_max_length)s characters."
-msgstr "第 %(number)s 行：请填写表单提交中的字段名称，最多 %(path_max_length)s 个字符。"
+msgstr "第%(number)s行：请填写表单提交中的字段名称，最多%(path_max_length)s个字符。"
 
 #: leads/csv_import.py:327
 msgid "Row has more cells than the header; quote values that contain commas"
@@ -3226,7 +3331,7 @@ msgstr "该行的单元格多于表头；包含逗号的值请加引号"
 
 #: cases/approval_views.py:330
 msgid "Rule does not match this case."
-msgstr "规则不适用于此工单。"
+msgstr "此工单不符合规则条件。"
 
 #: cases/approval_views.py:216 cases/approval_views.py:232
 #: cases/approval_views.py:269
@@ -3292,7 +3397,7 @@ msgstr "称谓"
 #: contacts/services/csv_import.py:761
 #, python-format
 msgid "Same name as row %(prior)s in this file; add an email or phone to either row to confirm they're different people"
-msgstr "与此文件中第 %(prior)s 行同名；请为其中一行添加邮箱或电话，以确认是不同的人"
+msgstr "与此文件中第%(prior)s 行同名；请为其中一行添加邮箱或电话，以确认是不同的人"
 
 #: common/utils.py:322
 msgid "Samoa"
@@ -3312,12 +3417,12 @@ msgstr "沙特阿拉伯"
 
 #: common/spreadsheet.py:219
 msgid "Save it as .xlsx or .csv and try again."
-msgstr "请另存为 .xlsx 或 .csv 后重试。"
+msgstr "请另存为 .xlsx或 .csv后重试。"
 
 #: common/scopes.py:251
 #, python-format
 msgid "Scope %(raw)s is not in <resource>:<action> form."
-msgstr "范围 %(raw)s 不符合 <resource>:<action> 格式。"
+msgstr "范围%(raw)s 不符合 <resource>:<action> 格式。"
 
 #: invoices/models.py:208
 msgid "Secondary Color"
@@ -3326,7 +3431,7 @@ msgstr "辅助色"
 #: cases/bulk_views.py:47
 #, python-format
 msgid "Select at most %(max_bulk_ids)s tickets at a time."
-msgstr "一次最多选择 %(max_bulk_ids)s 张工单。"
+msgstr "一次最多选择%(max_bulk_ids)s张工单。"
 
 #: opportunity/serializer.py:887
 msgid "Selected assignee is not a member of this organization."
@@ -3346,7 +3451,7 @@ msgstr "请提供费率列表。"
 
 #: automation/views.py:219
 msgid "Send a list of rule ids."
-msgstr "请提供规则 ID 列表。"
+msgstr "请提供规则ID列表。"
 
 #: leads/intake_presets.py:182
 #, python-brace-format
@@ -3355,11 +3460,15 @@ msgstr "请提供 {from, to} 行的列表。"
 
 #: projects/views.py:589
 msgid "Send a month as YYYY-MM."
-msgstr "请按 YYYY-MM 格式提供月份。"
+msgstr "请按YYYY-MM格式提供月份。"
 
 #: projects/views.py:80
 msgid "Send a number of 0 or more."
-msgstr "请提供不小于 0 的数字。"
+msgstr "请提供不小于0的数字。"
+
+#: common/views/dashboard_views.py:721
+msgid "Send a reminder"
+msgstr "发送提醒"
 
 #: projects/views.py:78
 msgid "Send a whole number."
@@ -3367,7 +3476,7 @@ msgstr "请提供整数。"
 
 #: common/views/app_views.py:123
 msgid "Send action=install, upgrade or remove."
-msgstr "请提供 action=install、upgrade 或 remove。"
+msgstr "请提供action=install、upgrade或remove。"
 
 #: projects/serializer.py:556
 msgid "Send at most one rate per person."
@@ -3375,7 +3484,7 @@ msgstr "每人最多提供一个费率。"
 
 #: invoices/api_views.py:3271
 msgid "Send either account_id or project_id."
-msgstr "请提供 account_id 或 project_id 之一。"
+msgstr "请提供account_id或project_id之一。"
 
 #: projects/views.py:496
 msgid "Send either an amount or a percent."
@@ -3388,7 +3497,7 @@ msgstr "请按新顺序提供此销售漏斗的每个阶段，每个阶段仅一
 
 #: common/views/team_views.py:47
 msgid "Send member ids, or an empty list to remove every member."
-msgstr "请提供成员 ID，或提供空列表以移除所有成员。"
+msgstr "请提供成员ID，或提供空列表以移除所有成员。"
 
 #: common/saved_views.py:243
 msgid "Send the filters as an object."
@@ -3400,7 +3509,7 @@ msgstr "更改目标时请同时提供新的字段列表。当前字段是为旧
 
 #: cases/time_views.py:274
 msgid "Send true or false."
-msgstr "请提供 true 或 false。"
+msgstr "请提供true或false。"
 
 #: common/utils.py:326
 msgid "Senegal"
@@ -3468,7 +3577,7 @@ msgstr "塞拉利昂"
 
 #: eduplus/access.py:14
 msgid "Sign in and manage your subscription through EduPlus."
-msgstr "请登录 EduPlus 管理您的订阅。"
+msgstr "请登录EduPlus管理您的订阅。"
 
 #: common/utils.py:330
 msgid "Singapore"
@@ -3535,7 +3644,7 @@ msgstr "阶段“%(stage_name)s”会转化线索，请改在线索自己的页�
 #: tasks/views/kanban_views.py:371
 #, python-format
 msgid "Stage '%(stage_name)s' has reached its WIP limit of %(wip_limit)s"
-msgstr "阶段“%(stage_name)s”已达到在制上限 %(wip_limit)s"
+msgstr "阶段“%(stage_name)s”已达到在制上限%(wip_limit)s"
 
 #: opportunity/models.py:271
 msgid "Stage Changed At"
@@ -3544,6 +3653,10 @@ msgstr "阶段变更时间"
 #: cases/models.py:597 leads/models.py:353 tasks/models.py:253
 msgid "Stage Name"
 msgstr "阶段名称"
+
+#: common/views/dashboard_views.py:739
+msgid "Stalled"
+msgstr "已停滞"
 
 #: invoices/models.py:1297
 msgid "Start Date"
@@ -3620,7 +3733,7 @@ msgstr "瑞典"
 
 #: leads/views/intake_views.py:381
 msgid "Switch the webhook on first."
-msgstr "请先启用该 Webhook。"
+msgstr "请先启用该Webhook。"
 
 #: common/utils.py:344
 msgid "Switzerland"
@@ -3676,7 +3789,12 @@ msgstr "目标工单已不存在，无法取消合并。"
 
 #: opportunity/serializer.py:965
 msgid "Target value must be greater than 0."
-msgstr "目标值必须大于 0。"
+msgstr "目标值必须大于0。"
+
+#: common/views/dashboard_views.py:925
+#, python-format
+msgid "Task · %(priority)s"
+msgstr "任务 · %(priority)s"
 
 #: invoices/models.py:442 invoices/models.py:734 invoices/models.py:980
 #: invoices/models.py:1209 orders/models.py:72
@@ -3694,7 +3812,7 @@ msgstr "税率不能为负数。"
 
 #: invoices/models.py:97
 msgid "Tax rate cannot exceed 100."
-msgstr "税率不能超过 100。"
+msgstr "税率不能超过100。"
 
 #: common/serializer.py:1501 common/serializer.py:1506
 msgid "Team already exists with this name"
@@ -3727,11 +3845,11 @@ msgstr "泰国"
 
 #: common/spreadsheet.py:31
 msgid "That .xlsx file could not be opened. Save it again, or export it as .csv."
-msgstr "无法打开该 .xlsx 文件。请重新保存，或导出为 .csv。"
+msgstr "无法打开该 .xlsx文件。请重新保存，或导出为 .csv。"
 
 #: common/spreadsheet.py:34
 msgid "That .xlsx file is too large to read."
-msgstr "该 .xlsx 文件过大，无法读取。"
+msgstr "该 .xlsx文件过大，无法读取。"
 
 #: common/serializer.py:275
 msgid "That address is already taken. Choose another."
@@ -3751,23 +3869,23 @@ msgstr "该文档没有文件。"
 
 #: opportunity/serializer.py:416 opportunity/views/kanban_views.py:243
 msgid "That is not a stage of this deal's pipeline."
-msgstr "这不是此商机所属销售漏斗中的阶段。"
+msgstr "此阶段不属于该商机所在的漏斗。"
 
 #: webhooks/ssrf.py:64
 msgid "The URL must not contain a username or password."
-msgstr "URL 不能包含用户名或密码。"
+msgstr "URL不能包含用户名或密码。"
 
 #: webhooks/ssrf.py:62
 msgid "The URL must start with https://."
-msgstr "URL 必须以 https:// 开头。"
+msgstr "URL必须以https:// 开头。"
 
 #: webhooks/ssrf.py:119 webhooks/ssrf.py:137
 msgid "The URL points at a private or reserved network address."
-msgstr "该 URL 指向私有或保留的网络地址。"
+msgstr "该URL指向私有或保留的网络地址。"
 
 #: projects/views.py:500
 msgid "The amount must be more than 0."
-msgstr "金额必须大于 0。"
+msgstr "金额必须大于0。"
 
 #: common/import_mapping.py:25
 msgid "The column choices could not be read."
@@ -3799,7 +3917,7 @@ msgstr "无法读取该文件。"
 
 #: common/spreadsheet.py:163
 msgid "The file could not be read: it contains NUL characters."
-msgstr "无法读取该文件：其中包含 NUL 字符。"
+msgstr "无法读取该文件：其中包含NUL字符。"
 
 #: common/spreadsheet.py:140 common/spreadsheet.py:221
 msgid "The file is empty."
@@ -3819,11 +3937,11 @@ msgstr "下次生成日期不能早于开始日期。"
 
 #: common/views/user_views.py:674
 msgid "The organization must keep at least one active admin."
-msgstr "组织必须至少保留一位活跃的管理员。"
+msgstr "组织必须至少保留一位已启用的管理员。"
 
 #: projects/views.py:504
 msgid "The percent must be more than 0 and at most 100."
-msgstr "百分比必须大于 0 且不超过 100。"
+msgstr "百分比必须大于0且不超过100。"
 
 #: interactions/serializers.py:25
 msgid "The record an interaction is on cannot be changed."
@@ -3836,7 +3954,7 @@ msgstr "签名密钥由服务器生成。"
 #: opportunity/serializer.py:940
 #, python-format
 msgid "The weight for '%(deal_type)s' cannot be above %(max_deal_type_weight)s."
-msgstr "“%(deal_type)s”的权重不能超过 %(max_deal_type_weight)s。"
+msgstr "“%(deal_type)s”的权重不能超过%(max_deal_type_weight)s。"
 
 #: opportunity/serializer.py:935
 #, python-format
@@ -3889,12 +4007,12 @@ msgstr "这与该行所指定的字段不匹配。"
 #: invoices/public_views.py:518
 #, python-format
 msgid "This estimate expired on %(expiry_date)s and can no longer be accepted. Please request an updated quote."
-msgstr "此报价单已于 %(expiry_date)s 过期，无法再接受。请申请新的报价。"
+msgstr "此报价单已于%(expiry_date)s 过期，无法再接受。请申请更新后的报价单。"
 
 #: invoices/api_views.py:1856
 #, python-format
 msgid "This estimate expired on %(expiry_date)s. Update the expiry date or raise a new quote before sending it."
-msgstr "此报价单已于 %(expiry_date)s 过期。请先更新有效期，或重新开具报价单后再发送。"
+msgstr "此报价单已于%(expiry_date)s过期。请先更新有效期，或重新开具报价单后再发送。"
 
 #: automation/validation.py:257
 msgid "This field cannot be used in rules."
@@ -3917,11 +4035,11 @@ msgstr "该字段不能为空。"
 
 #: webforms/serializers.py:483
 msgid "This form already has submissions, so what it creates cannot change. Create a new form instead."
-msgstr "此表单已有提交记录，因此其创建的内容不能更改。请新建一个表单。"
+msgstr "此表单已有提交记录，不能再更改它所创建的记录类型。请新建表单。"
 
 #: webforms/serializers.py:472
 msgid "This form backs a legacy web-to-lead API key, so it can only create leads."
-msgstr "此表单对应旧版网页转线索 API 密钥，只能创建线索。"
+msgstr "此表单对应旧版网页转线索API 密钥，只能创建线索。"
 
 #: webforms/public_views.py:176
 msgid "This form cannot be submitted from this site."
@@ -3937,7 +4055,7 @@ msgstr "此表单未发布。"
 
 #: webforms/views.py:249
 msgid "This form redirects on success but has no redirect URL set."
-msgstr "此表单设置了成功后跳转，但未设置跳转 URL。"
+msgstr "此表单设置了成功后跳转，但未设置跳转URL。"
 
 #: interactions/serializers.py:27
 msgid "This is more than five minutes in the future."
@@ -3960,7 +4078,7 @@ msgstr "此线索已是%(lead_status)s。再次转化会在同一客户下生成
 #: leads/views/kanban_views.py:381
 #, python-format
 msgid "This lead is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
-msgstr "此线索位于“%(pipeline_name)s”销售漏斗中，请将其移到该销售漏斗的某个阶段。"
+msgstr "此线索位于“%(pipeline_name)s”线索漏斗中，请将其移到同一漏斗的某个阶段。"
 
 #: leads/views/lead_views.py:1062
 msgid "This lead needs an email address before it can be converted. The contact record is created from it."
@@ -4001,11 +4119,11 @@ msgstr "此组织已停用。"
 
 #: eduplus/access.py:52
 msgid "This organization needs an active EduPlus subscription."
-msgstr "此组织需要有效的 EduPlus 订阅。"
+msgstr "此组织需要有效的EduPlus订阅。"
 
 #: automation/validation.py:50
 msgid "This person is not an active member of this org."
-msgstr "此人员不是该组织的活跃成员。"
+msgstr "此人不是该组织中已启用的成员。"
 
 #: leads/serializer.py:439
 msgid "This pipeline already has a stage with that name."
@@ -4017,29 +4135,29 @@ msgstr "此销售漏斗中已有同名阶段。"
 
 #: opportunity/models.py:434
 msgid "This pipeline has no open stage for the deal."
-msgstr "此销售漏斗没有可用于商机的未关闭阶段。"
+msgstr "此漏斗没有可供该商机进入的未关闭阶段。"
 
 #: leads/views/kanban_views.py:667
 #, python-format
 msgid "This pipeline still has %(lead_count)s lead(s). Move them out of its stages first."
-msgstr "此销售漏斗仍有 %(lead_count)s 条线索。请先将它们移出其阶段。"
+msgstr "此线索漏斗中仍有%(lead_count)s条线索。请先将这些线索移出漏斗。"
 
 #: invoices/api_views.py:3352
 msgid "This project has no unbilled time to bill."
-msgstr "此项目没有可开具账单的未计费工时。"
+msgstr "此项目没有可计费但尚未开票的工时。"
 
 #: projects/retainers.py:35
 msgid "This retainer has ended."
-msgstr "此预付服务已结束。"
+msgstr "此项目的月费计费已结束。"
 
 #: projects/retainers.py:36
 msgid "This retainer is not running. Make the project active to bill it."
-msgstr "此预付服务未在运行。请先将项目设为活跃再开具账单。"
+msgstr "此项目的月费计费尚未生效。请先将项目设为“进行中”，再开票。"
 
 #: projects/retainers.py:123
 #, python-format
 msgid "This retainer starts in %(month)s."
-msgstr "此预付服务将于 %(month)s 开始。"
+msgstr "此项目将于%(month)s开始按月计费。"
 
 #: cases/serializer.py:1035
 msgid "This server has no inbound email domain, so it cannot make an address. Type one instead."
@@ -4048,7 +4166,7 @@ msgstr "此服务器未配置入站邮件域名，无法生成地址，请手动
 #: leads/views/kanban_views.py:777
 #, python-format
 msgid "This stage still has %(lead_count)s lead(s). Move them to another stage first."
-msgstr "此阶段仍有 %(lead_count)s 条线索。请先将它们移到其他阶段。"
+msgstr "此阶段仍有%(lead_count)s条线索。请先将它们移到其他阶段。"
 
 #: macros/serializers.py:129
 msgid "This tag is archived. Choose an active tag."
@@ -4057,12 +4175,12 @@ msgstr "此标签已归档，请选择有效的标签。"
 #: tasks/views/kanban_views.py:355
 #, python-format
 msgid "This task is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
-msgstr "此任务位于“%(pipeline_name)s”销售漏斗中，请将其移到该销售漏斗的某个阶段。"
+msgstr "此任务位于“%(pipeline_name)s”任务流程中，请将其移到同一流程的某个阶段。"
 
 #: cases/kanban_views.py:339
 #, python-format
 msgid "This ticket is in the %(pipeline_name)s pipeline. Move it to one of that pipeline's stages."
-msgstr "此工单位于“%(pipeline_name)s”销售漏斗中，请将其移到该销售漏斗的某个阶段。"
+msgstr "此工单位于“%(pipeline_name)s”工单流程中，请将其移到同一流程的某个阶段。"
 
 #: cases/workflow.py:133
 msgid "This ticket is merged into another. Unmerge it first to change its status."
@@ -4075,12 +4193,12 @@ msgstr "此工单当前未被合并。"
 #: common/scopes.py:378
 #, python-format
 msgid "This token is not scoped for %(action)s access to %(resource)s. It needs the %(scope)s scope."
-msgstr "此令牌没有%(resource)s的%(action)s权限范围，需要 %(scope)s 范围。"
+msgstr "此令牌无权对%(resource)s执行%(action)s操作，需要权限范围%(scope)s。"
 
 #: common/scopes.py:371
 #, python-format
 msgid "This token is not scoped for %(action)s access to this endpoint."
-msgstr "此令牌没有该端点的%(action)s权限范围。"
+msgstr "此令牌无权对该端点执行%(action)s操作。"
 
 #: common/views/user_views.py:610
 msgid "This user can't be deleted while they still have time entries or approvals linked to them."
@@ -4090,7 +4208,7 @@ msgstr "此用户仍有关联的工时记录或审批，无法删除。"
 #: macros/serializers.py:118 webforms/serializers.py:286
 #: webforms/serializers.py:306
 msgid "This user is deactivated. Choose an active member."
-msgstr "此用户已停用，请选择活跃成员。"
+msgstr "此用户已停用，请选择一位已启用的成员。"
 
 #: cases/merge_views.py:184 cases/unmerge_views.py:60
 msgid "Ticket not found."
@@ -4099,27 +4217,27 @@ msgstr "未找到工单。"
 #: cases/services/billing.py:82
 #, python-format
 msgid "Time entry %(entry_id)s has already been invoiced."
-msgstr "工时记录 %(entry_id)s 已开具发票。"
+msgstr "工时记录%(entry_id)s 已开具发票。"
 
 #: cases/services/billing.py:92
 #, python-format
 msgid "Time entry %(entry_id)s is not marked billable."
-msgstr "工时记录 %(entry_id)s 未标记为可计费。"
+msgstr "工时记录%(entry_id)s 未标记为可计费。"
 
 #: invoices/api_views.py:3365
 #, python-format
 msgid "Time entry %(entry_id)s is not on a ticket for this account."
-msgstr "工时记录 %(entry_id)s 不属于此客户的工单。"
+msgstr "工时记录%(entry_id)s 不属于此客户的工单。"
 
 #: invoices/api_views.py:3359
 #, python-format
 msgid "Time entry %(entry_id)s is not on this project."
-msgstr "工时记录 %(entry_id)s 不属于此项目。"
+msgstr "工时记录%(entry_id)s 不属于此项目。"
 
 #: cases/services/billing.py:87
 #, python-format
 msgid "Time entry %(entry_id)s is still running and cannot be invoiced."
-msgstr "工时记录 %(entry_id)s 仍在计时中，无法开具发票。"
+msgstr "工时记录%(entry_id)s 仍在计时中，无法开具发票。"
 
 #: cases/time_views.py:557
 msgid "Timer is already stopped."
@@ -4132,6 +4250,10 @@ msgstr "东帝汶"
 #: invoices/models.py:911 invoices/models.py:1260 leads/models.py:37
 msgid "Title"
 msgstr "标题"
+
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:765
+msgid "Today"
+msgstr "今天"
 
 #: common/utils.py:351
 msgid "Togo"
@@ -4160,7 +4282,7 @@ msgstr "汤加"
 #: common/spreadsheet.py:87
 #, python-format
 msgid "Too many columns (more than %(max_columns)s); the limit is %(max_columns)s."
-msgstr "列数过多（超过 %(max_columns)s 列），上限为 %(max_columns)s 列。"
+msgstr "列数过多（超过%(max_columns)s列），上限为%(max_columns)s列。"
 
 #: common/middleware/get_company.py:44
 msgid "Too many requests. Try again later."
@@ -4170,21 +4292,21 @@ msgstr "请求过于频繁，请稍后再试。"
 #: leads/csv_import.py:309
 #, python-format
 msgid "Too many rows (%(len)s); limit is %(max_rows)s"
-msgstr "行数过多（%(len)s 行），上限为 %(max_rows)s 行"
+msgstr "行数过多（%(len)s行），上限为%(max_rows)s行"
 
 #: common/spreadsheet.py:143
 #, python-format
 msgid "Too many rows (%(len)s); the limit is %(max_rows)s."
-msgstr "行数过多（%(len)s 行），上限为 %(max_rows)s 行。"
+msgstr "行数过多（%(len)s行），上限为%(max_rows)s行。"
 
 #: common/spreadsheet.py:84
 #, python-format
 msgid "Too many rows (more than %(max_rows)s); the limit is %(max_rows)s."
-msgstr "行数过多（超过 %(max_rows)s 行），上限为 %(max_rows)s 行。"
+msgstr "行数过多（超过%(max_rows)s行），上限为%(max_rows)s行。"
 
 #: common/serializer.py:1589
 msgid "Too many scopes (max 32)."
-msgstr "范围过多（最多 32 个）。"
+msgstr "范围过多（最多32个）。"
 
 #: invoices/models.py:741 invoices/models.py:1215 opportunity/models.py:520
 #: orders/models.py:169
@@ -4218,15 +4340,15 @@ msgstr "特克斯和凯科斯群岛"
 
 #: webhooks/views.py:286
 msgid "Turn the webhook on before redelivering."
-msgstr "重新投递前请先启用该 Webhook。"
+msgstr "重新投递前请先启用该Webhook。"
 
 #: webhooks/views.py:207
 msgid "Turn the webhook on before sending a test."
-msgstr "发送测试前请先启用该 Webhook。"
+msgstr "发送测试前请先启用该Webhook。"
 
 #: webforms/serializers.py:545
 msgid "Turnstile needs both a site key and a secret. Verification fails closed, so a half-configured captcha rejects every submission."
-msgstr "Turnstile 需要同时提供站点密钥和私钥。验证采用失败即拒绝的策略，因此只配置一半的验证码会拒绝所有提交。"
+msgstr "Turnstile需要同时配置站点密钥和验证密钥。只配置其中一项会导致验证失败，所有提交都会被拒绝。"
 
 #: common/utils.py:359
 msgid "Tuvalu"
@@ -4235,7 +4357,7 @@ msgstr "图瓦卢"
 #: common/import_mapping.py:108
 #, python-format
 msgid "Two columns are set to %(value)s; choose one."
-msgstr "有两列被设置为 %(value)s，请只保留一列。"
+msgstr "有两列被设置为%(value)s，请只保留一列。"
 
 #: opportunity/models.py:207
 msgid "Type"
@@ -4323,12 +4445,12 @@ msgstr "未知的人员：%(who)s"
 #: common/scopes.py:264
 #, python-format
 msgid "Unknown scope action %(action)s. Use 'read' or 'write'."
-msgstr "未知的范围操作 %(action)s。请使用“read”或“write”。"
+msgstr "未知的范围操作%(action)s。请使用“read”或“write”。"
 
 #: common/scopes.py:260
 #, python-format
 msgid "Unknown scope resource %(resource)s."
-msgstr "未知的范围资源 %(resource)s。"
+msgstr "未知的范围资源%(resource)s。"
 
 #: cases/portal_views.py:157
 msgid "Unknown status."
@@ -4343,6 +4465,11 @@ msgstr "此工单缺少取消合并所需的元数据（它是在加入取消合
 msgid "Unsupported fields: %(sorted)s"
 msgstr "不支持的字段：%(sorted)s"
 
+#: common/views/dashboard_views.py:70
+msgctxt "priority"
+msgid "Urgent"
+msgstr "紧急"
+
 #: common/utils.py:365
 msgid "Uruguay"
 msgstr "乌拉圭"
@@ -4354,12 +4481,12 @@ msgstr "请使用六位十六进制颜色，例如 #3B82F6。"
 #: leads/intake_presets.py:185
 #, python-format
 msgid "Use at most %(mapping_max_rows)s rows."
-msgstr "最多使用 %(mapping_max_rows)s 行。"
+msgstr "最多使用%(mapping_max_rows)s行。"
 
 #: common/validators.py:319
 #, python-format
 msgid "Use between %(help_center_slug_min)s and %(help_center_slug_max)s characters."
-msgstr "请使用 %(help_center_slug_min)s 到 %(help_center_slug_max)s 个字符。"
+msgstr "请使用%(help_center_slug_min)s 到%(help_center_slug_max)s个字符。"
 
 #: common/validators.py:348
 msgid "Use letters, numbers, hyphens and underscores only."
@@ -4371,7 +4498,7 @@ msgstr "请使用小写字母、数字和单个连字符，且不能以连字符
 
 #: contacts/services/csv_import.py:820
 msgid "Use yes/no, true/false, or 1/0"
-msgstr "请使用 yes/no、true/false 或 1/0"
+msgstr "请使用yes/no、true/false或1/0"
 
 #: common/views/auth_views.py:119 common/views/auth_views.py:505
 msgid "User account is disabled"
@@ -4383,11 +4510,11 @@ msgstr "用户已在该组织中"
 
 #: common/views/user_views.py:533
 msgid "User company does not match with header...."
-msgstr "用户所属公司与表头不匹配。"
+msgstr "用户所属组织与请求头指定的组织不一致。"
 
 #: common/views/user_views.py:453
 msgid "User company doesnot match with header...."
-msgstr "用户所属公司与表头不匹配。"
+msgstr "用户所属组织与请求头指定的组织不一致。"
 
 #: common/views/auth_views.py:758
 msgid "User does not have access to this organization"
@@ -4447,7 +4574,7 @@ msgstr "西撒哈拉"
 
 #: leads/models.py:102
 msgid "Win Probability %"
-msgstr "赢单概率 %"
+msgstr "赢单概率%"
 
 #: cases/portal_serializers.py:140
 msgid "Write a message before sending."
@@ -4472,7 +4599,7 @@ msgstr "您不是此规则的审批人。"
 #: common/saved_views.py:371
 #, python-format
 msgid "You can save at most %(max_views_per_list)s views for one list."
-msgstr "每个列表最多可保存 %(max_views_per_list)s 个视图。"
+msgstr "每个列表最多可保存%(max_views_per_list)s个视图。"
 
 #: cases/approval_views.py:522
 msgid "You cannot approve your own request; another approver must decide it."
@@ -4532,7 +4659,7 @@ msgstr "您没有权限，请联系管理员。"
 
 #: common/views/duplicate_views.py:248
 msgid "You may not delete the record being merged away, so you cannot merge it."
-msgstr "您无权删除被合并掉的记录，因此不能合并它。"
+msgstr "您无权删除要并入目标的记录，因此无法合并。"
 
 #: cases/merge_views.py:193
 msgid "You must be an admin, or the creator of both tickets, to merge them."
@@ -4573,35 +4700,35 @@ msgstr "津巴布韦"
 #: common/serializer.py:634
 #, python-format
 msgid "a %(target_model)s field with key %(key)s already exists"
-msgstr "已存在键为 %(key)s 的%(target_model)s字段"
+msgstr "已存在键为%(key)s 的%(target_model)s字段"
 
 #: cases/analytics.py:765
 msgid "agents drilldown requires a bucket=<profile_id>"
-msgstr "agents 下钻需要提供 bucket=<profile_id>"
+msgstr "agents下钻需要提供bucket=<profile_id>"
 
 #: cases/analytics.py:754
 msgid "backlog drilldown requires a bucket=YYYY-MM-DD"
-msgstr "backlog 下钻需要提供 bucket=YYYY-MM-DD"
+msgstr "backlog下钻需要提供bucket=YYYY-MM-DD"
 
 #: cases/time_views.py:233
 msgid "billable must be 'true' or 'false'."
-msgstr "billable 必须为“true”或“false”。"
+msgstr "billable必须为“true”或“false”。"
 
 #: cases/serializer.py:1283
 msgid "by_team strategy requires target_team_id."
-msgstr "by_team 策略需要提供 target_team_id。"
+msgstr "by_team策略需要提供target_team_id。"
 
 #: cases/routing_views.py:275
 msgid "case_id is required"
-msgstr "必须提供 case_id"
+msgstr "必须提供case_id"
 
 #: macros/views.py:326 macros/views.py:422
 msgid "case_id is required."
-msgstr "必须提供 case_id。"
+msgstr "必须提供case_id。"
 
 #: cases/serializer.py:1237
 msgid "conditions must be a list of objects."
-msgstr "conditions 必须是对象列表。"
+msgstr "conditions必须是对象列表。"
 
 #: cases/serializer.py:1242
 #, python-format
@@ -4616,7 +4743,7 @@ msgstr "conditions[%(i)s].field %(field)s 不受支持。"
 #: cases/serializer.py:1248
 #, python-format
 msgid "conditions[%(i)s].field is required."
-msgstr "必须提供 conditions[%(i)s].field。"
+msgstr "必须提供conditions[%(i)s].field。"
 
 #: cases/serializer.py:1259
 #, python-format
@@ -4631,7 +4758,7 @@ msgstr "conditions[%(i)s].value %(exc)s。"
 #: cases/serializer.py:1264
 #, python-format
 msgid "conditions[%(i)s].value is required."
-msgstr "必须提供 conditions[%(i)s].value。"
+msgstr "必须提供conditions[%(i)s].value。"
 
 #: common/models.py:49
 msgid "email address"
@@ -4639,41 +4766,41 @@ msgstr "邮箱地址"
 
 #: cases/time_views.py:248 cases/time_views.py:622
 msgid "end must be on or after start."
-msgstr "end 不得早于 start。"
+msgstr "end不得早于start。"
 
 #: cases/serializer.py:1398 cases/serializer.py:1442
 msgid "ended_at must be on or after started_at."
-msgstr "ended_at 不得早于 started_at。"
+msgstr "ended_at不得早于started_at。"
 
 #: invoices/api_views.py:3317
 msgid "entry_ids must be a non-empty list."
-msgstr "entry_ids 必须是非空列表。"
+msgstr "entry_ids必须是非空列表。"
 
 #: common/serializer.py:1605
 msgid "expires_at must be in the future."
-msgstr "expires_at 必须是将来的时间。"
+msgstr "expires_at必须是将来的时间。"
 
 #: cases/bulk_views.py:155
 msgid "fields required"
-msgstr "必须提供 fields"
+msgstr "必须提供fields"
 
 #: cases/time_reports.py:130
 #, python-format
 msgid "group_by must be one of %(choices)s, not %(group_by)s."
-msgstr "group_by 必须是 %(choices)s 之一，而不是 %(group_by)s。"
+msgstr "group_by必须是%(choices)s之一，而不是%(group_by)s。"
 
 #: cases/services/billing.py:64 invoices/api_views.py:3279
 #, python-format
 msgid "group_by must be one of %(choices)s."
-msgstr "group_by 必须是 %(choices)s 之一。"
+msgstr "group_by必须是%(choices)s之一。"
 
 #: cases/serializer.py:1403 cases/serializer.py:1447
 msgid "hourly_rate cannot be negative."
-msgstr "hourly_rate 不能为负数。"
+msgstr "hourly_rate不能为负数。"
 
 #: cases/bulk_views.py:150 cases/bulk_views.py:298
 msgid "ids required"
-msgstr "必须提供 ids"
+msgstr "必须提供ids"
 
 #: cases/routing.py:74
 #, python-format
@@ -4686,20 +4813,20 @@ msgstr "为必填项"
 
 #: common/serializer.py:596
 msgid "key is required"
-msgstr "必须提供 key"
+msgstr "必须提供key"
 
 #: common/serializer.py:599
 msgid "key must be a lowercase slug starting with a letter (a-z, 0-9, _)"
-msgstr "key 必须是以字母开头的小写标识（a-z、0-9、_）"
+msgstr "key必须是以字母开头的小写标识（a-z、0-9、_）"
 
 #: tasks/serializer.py:574
 #, python-format
 msgid "maps_to_status must be one of %(choices)s, or empty."
-msgstr "maps_to_status 必须是 %(choices)s 之一，或留空。"
+msgstr "maps_to_status必须是%(choices)s之一，或留空。"
 
 #: common/custom_fields.py:130 common/custom_fields.py:131
 msgid "must be a YYYY-MM-DD date"
-msgstr "必须是 YYYY-MM-DD 格式的日期"
+msgstr "必须是YYYY-MM-DD格式的日期"
 
 #: common/custom_fields.py:121
 msgid "must be a boolean"
@@ -4716,7 +4843,7 @@ msgstr "必须是对象"
 #: cases/routing.py:64
 #, python-format
 msgid "must be at most %(max_pattern_length)s characters"
-msgstr "最多 %(max_pattern_length)s 个字符"
+msgstr "最多%(max_pattern_length)s个字符"
 
 #: common/custom_fields.py:224
 #, python-format
@@ -4737,24 +4864,24 @@ msgstr "名称"
 
 #: cases/analytics_views.py:512
 msgid "only fmt=csv is supported"
-msgstr "仅支持 fmt=csv"
+msgstr "仅支持fmt=csv"
 
 #: macros/views.py:406
 #, python-format
 msgid "only must be a list of: %(actions)s."
-msgstr "only 必须是以下操作的列表：%(actions)s。"
+msgstr "only必须是以下操作的列表：%(actions)s。"
 
 #: common/custom_fields.py:37
 msgid "options is only valid for dropdown fields"
-msgstr "options 仅适用于下拉字段"
+msgstr "options仅适用于下拉列表字段"
 
 #: common/views/auth_views.py:734
 msgid "org_id is required"
-msgstr "必须提供 org_id"
+msgstr "必须提供org_id"
 
 #: common/views/auth_views.py:741
 msgid "org_id must be a valid UUID"
-msgstr "org_id 必须是有效的 UUID"
+msgstr "org_id必须是有效的UUID"
 
 #: common/serializer.py:701
 msgid "organization name should not contain any special characters"
@@ -4767,33 +4894,33 @@ msgstr "优先级"
 #: cases/csat_views.py:209
 #, python-format
 msgid "rating must be %(csat_rating_min)s..%(csat_rating_max)s"
-msgstr "rating 必须在 %(csat_rating_min)s 到 %(csat_rating_max)s 之间"
+msgstr "rating必须在%(csat_rating_min)s到%(csat_rating_max)s之间"
 
 #: cases/csat_views.py:196
 #, python-format
 msgid "rating must be an integer %(csat_rating_min)s-%(csat_rating_max)s"
-msgstr "rating 必须是 %(csat_rating_min)s 到 %(csat_rating_max)s 之间的整数"
+msgstr "rating必须是%(csat_rating_min)s到%(csat_rating_max)s之间的整数"
 
 #: cases/serializer.py:750
 #, python-format
 msgid "reopen_to_status must be one of %(non_terminal_statuses)s"
-msgstr "reopen_to_status 必须是 %(non_terminal_statuses)s 之一"
+msgstr "reopen_to_status必须是%(non_terminal_statuses)s之一"
 
 #: cases/serializer.py:758
 msgid "reopen_window_days must be between 1 and 365"
-msgstr "reopen_window_days 必须在 1 到 365 之间"
+msgstr "reopen_window_days必须在1到365之间"
 
 #: macros/views.py:143
 msgid "scope must be 'org' or 'personal'."
-msgstr "scope 必须为“org”或“personal”。"
+msgstr "scope必须为“org”或“personal”。"
 
 #: common/serializer.py:1587
 msgid "scopes must be a list of strings."
-msgstr "scopes 必须是字符串列表。"
+msgstr "scopes必须是字符串列表。"
 
 #: cases/views.py:1180
 msgid "solution_id required"
-msgstr "必须提供 solution_id"
+msgstr "必须提供solution_id"
 
 #: common/models.py:55
 msgid "staff status"
@@ -4805,7 +4932,7 @@ msgstr "状态"
 
 #: common/views/settings_views.py:53
 msgid "tags must be a list of tag names."
-msgstr "tags 必须是标签名称列表。"
+msgstr "tags必须是标签名称列表。"
 
 #: tasks/models.py:308
 msgid "title"
@@ -4814,7 +4941,7 @@ msgstr "标题"
 #: cases/analytics.py:721
 #, python-format
 msgid "unknown frt bucket: %(bucket)s"
-msgstr "未知的 frt 分组：%(bucket)s"
+msgstr "未知的frt分组：%(bucket)s"
 
 #: cases/analytics.py:777
 #, python-format
@@ -4824,12 +4951,12 @@ msgstr "未知的指标：%(metric)s"
 #: cases/analytics.py:746
 #, python-format
 msgid "unknown sla bucket: %(bucket)s"
-msgstr "未知的 sla 分组：%(bucket)s"
+msgstr "未知的sla分组：%(bucket)s"
 
 #: common/custom_fields.py:139
 #, python-format
 msgid "unsupported field_type %(field_type)s"
-msgstr "不支持的 field_type %(field_type)s"
+msgstr "不支持的field_type %(field_type)s"
 
 #: leads/views/lead_views.py:1188
 msgid "you don't have permission to delete this lead"

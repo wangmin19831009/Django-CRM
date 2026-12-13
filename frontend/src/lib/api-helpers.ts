@@ -5,6 +5,7 @@
  * Used by SvelteKit server files during migration from Prisma to API.
  */
 
+import { isOrgAccessCode } from '#lib/v2/org-access.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import type { Cookies } from '@sveltejs/kit';
 import * as env from '$app/env/public';
@@ -20,6 +21,10 @@ type RequestOptions = {
   expectedStatuses?: number[];
   logErrors?: boolean;
 };
+
+function isExpectedRefusal(status?: number, code?: unknown) {
+  return (status === 404 && code === 'module_off') || (status === 403 && isOrgAccessCode(code));
+}
 
 /**
  * A body relayed from a form: field names from a request type
@@ -144,12 +149,11 @@ export async function apiRequest<T = unknown>(
         }
       }
 
-      // A switched-off module's refusal is an answer: the page that asked
-      // becomes the module page, so it is not logged as a failure.
+      // The error pages handle expected access refusals without logging a failure.
       if (
         !logErrors ||
         expectedStatuses.includes(response.status) ||
-        errorData?.code === 'module_off'
+        isExpectedRefusal(response.status, errorData?.code)
       ) {
         // Thrown below, not logged.
       } else if (quietErrors) {
@@ -189,7 +193,7 @@ export async function apiRequest<T = unknown>(
     if (
       !logErrors ||
       (status !== undefined && expectedStatuses.includes(status)) ||
-      failedBody?.code === 'module_off'
+      isExpectedRefusal(status, failedBody?.code)
     ) {
       // An expected answer, already left unlogged above.
     } else if (!quietErrors) {

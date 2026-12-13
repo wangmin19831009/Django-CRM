@@ -6636,6 +6636,7 @@ export interface components {
         };
         ApiTodaySource: {
             label: string;
+            text?: string;
             count: number;
             href: string;
         };

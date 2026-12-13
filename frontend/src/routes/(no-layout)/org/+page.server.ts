@@ -14,6 +14,7 @@ import * as publicEnv from '$app/env/public';
 import { redirect, fail } from '@sveltejs/kit';
 import axios from 'axios';
 import { eduplusEnabled } from '#lib/server/eduplus.js';
+import { getOrgMemberships } from '#lib/server/v2/org-access.js';
 import { describeError } from '#lib/server/log-safe.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import type { components } from '#lib/api-schema.js';
@@ -37,17 +38,8 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
       return { orgs: [], canCreateOrg };
     }
 
-    const apiUrl = publicEnv.PUBLIC_DJANGO_API_URL;
-
-    // Fetch current user with organization memberships
-    // The /api/auth/me/ endpoint returns user data with organizations array
-    const response = await axios.get<Schemas['UserDetail']>(`${apiUrl}/api/auth/me/`, {
-      headers: {
-        Authorization: `Bearer ${jwtAccess}`
-      }
-    });
-
-    const orgs = response.data.organizations.map((org) => ({
+    const memberships = await getOrgMemberships({ cookies });
+    const orgs = memberships.map((org) => ({
       id: org.id,
       name: org.name,
       role: org.role

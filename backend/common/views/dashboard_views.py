@@ -2,7 +2,9 @@ from datetime import timedelta
 
 from django.db.models import Count, DecimalField, F, Q, Sum
 from django.db.models.functions import Coalesce
-from django.utils import timezone
+from django.utils import formats, timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import ngettext, pgettext, pgettext_lazy
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
@@ -60,6 +62,15 @@ _CURRENCY_SYMBOL = {
 }
 
 
+_PRIORITY_LABELS = {
+    "Low": pgettext_lazy("priority", "Low"),
+    "Normal": pgettext_lazy("priority", "Normal"),
+    "Medium": pgettext_lazy("priority", "Medium"),
+    "High": pgettext_lazy("priority", "High"),
+    "Urgent": pgettext_lazy("priority", "Urgent"),
+}
+
+
 def import_prompt_facts(profile):
     """Two facts the home screens use to offer "Bring in your contacts".
 
@@ -91,8 +102,7 @@ def _fmt_money(amount, currency):
 
 
 def _fmt_date(d):
-    """'Jul 5'. Portable (avoids the platform-specific %-d)."""
-    return f"{d:%b} {d.day}"
+    return formats.date_format(d, pgettext("dashboard month and day", "M j"))
 
 
 def _readable(queryset, visible):
@@ -562,6 +572,7 @@ class ApiTodayView(APIView):
                                 many=True,
                                 fields={
                                     "label": serializers.CharField(),
+                                    "text": serializers.CharField(required=False),
                                     "count": serializers.IntegerField(),
                                     "href": serializers.CharField(),
                                 },
@@ -676,10 +687,14 @@ class ApiTodayView(APIView):
                     "_rank": 0 if breached else 3,
                     "id": f"case-{c.id}",
                     "tone": "rust" if (hot or breached) else "clay",
-                    "due": "Overdue" if breached else "Today",
+                    "due": _("Overdue") if breached else _("Today"),
                     "title": c.name,
-                    "detail": f"{c.priority} · {c.account.name if c.account_id else 'No account'} · awaiting first reply",
-                    "action": "Reply",
+                    "detail": _("%(priority)s · %(account)s · awaiting first reply")
+                    % {
+                        "priority": _PRIORITY_LABELS.get(c.priority, c.priority),
+                        "account": c.account.name if c.account_id else _("No account"),
+                    },
+                    "action": _("Reply"),
                     "href": f"/tickets/{c.id}",
                 }
             )
@@ -693,10 +708,17 @@ class ApiTodayView(APIView):
                     "_rank": 1,
                     "id": f"invoice-{inv.id}",
                     "tone": "clay",
-                    "due": "Overdue",
+                    "due": _("Overdue"),
                     "title": inv.invoice_title or inv.invoice_number,
-                    "detail": f"{_fmt_money(inv.total_amount, inv.currency)} · {inv.account.name if inv.account_id else 'No account'} · due {_fmt_date(inv.due_date)}",
-                    "action": "Send a reminder",
+                    "detail": _("%(amount)s · %(account)s · due %(date)s")
+                    % {
+                        "amount": _fmt_money(inv.total_amount, inv.currency),
+                        "account": inv.account.name
+                        if inv.account_id
+                        else _("No account"),
+                        "date": _fmt_date(inv.due_date),
+                    },
+                    "action": _("Send a reminder"),
                     "href": f"/invoices/{inv.id}",
                 }
             )
@@ -714,10 +736,19 @@ class ApiTodayView(APIView):
                     "_rank": 2 if rotten else 6,
                     "id": f"deal-{opp.id}",
                     "tone": "rust" if rotten else "clay",
-                    "due": "Stalled" if rotten else "Aging",
+                    "due": _("Stalled") if rotten else _("Aging"),
                     "title": opp.name,
-                    "detail": f"No movement for {days} days · {_fmt_money(opp.amount, opp.currency)} · {stage_label(opp)}",
-                    "action": "Open the deal",
+                    "detail": ngettext(
+                        "No movement for %(days)s day · %(amount)s · %(stage)s",
+                        "No movement for %(days)s days · %(amount)s · %(stage)s",
+                        days,
+                    )
+                    % {
+                        "days": days,
+                        "amount": _fmt_money(opp.amount, opp.currency),
+                        "stage": stage_label(opp),
+                    },
+                    "action": _("Open the deal"),
                     "href": f"/pipeline/{opp.id}",
                 }
             )
@@ -725,19 +756,24 @@ class ApiTodayView(APIView):
         # 4. Tasks overdue or due today.
         for t in tasks.order_by("due_date")[:TODAY_SOURCE_LIMIT]:
             overdue = t.due_date is not None and t.due_date < today
+            priority = _PRIORITY_LABELS.get(t.priority, t.priority)
             queue.append(
                 {
                     "_rank": 4 if overdue else 5,
                     "id": f"task-{t.id}",
                     "tone": "clay" if overdue else "slate",
-                    "due": "Overdue" if overdue else "Today",
+                    "due": _("Overdue") if overdue else _("Today"),
                     "title": t.title,
                     "detail": (
-                        f"Due {_fmt_date(t.due_date)} · {t.priority}"
+                        _("Due %(date)s · %(priority)s")
+                        % {
+                            "date": _fmt_date(t.due_date),
+                            "priority": priority,
+                        }
                         if t.due_date
-                        else t.priority
+                        else str(priority)
                     ),
-                    "action": "Open the task",
+                    "action": _("Open the task"),
                     "href": f"/tasks/{t.id}",
                 }
             )
@@ -755,19 +791,55 @@ class ApiTodayView(APIView):
         # neither its true total nor its visible one. Count each source instead,
         # and hand the page a per-source breakdown so the overflow has somewhere
         # to go. The hrefs are literals built here, never stored values.
+        ticket_count, invoice_count, task_count = (
+            awaiting_cases.count(),
+            invoices.count(),
+            tasks.count(),
+        )
+        # Keep the legacy count and label; text is the complete localized phrase.
         sources = [
             {
                 "label": "tickets awaiting a reply",
-                "count": awaiting_cases.count(),
+                "count": ticket_count,
                 "href": "/tickets",
+                "text": ngettext(
+                    "%(count)s ticket awaiting a reply",
+                    "%(count)s tickets awaiting a reply",
+                    ticket_count,
+                )
+                % {"count": ticket_count},
             },
             {
                 "label": "overdue invoices",
-                "count": invoices.count(),
+                "count": invoice_count,
                 "href": "/invoices",
+                "text": ngettext(
+                    "%(count)s overdue invoice",
+                    "%(count)s overdue invoices",
+                    invoice_count,
+                )
+                % {"count": invoice_count},
             },
-            {"label": "quiet deals", "count": quiet_deals, "href": "/pipeline"},
-            {"label": "tasks due", "count": tasks.count(), "href": "/tasks"},
+            {
+                "label": "quiet deals",
+                "count": quiet_deals,
+                "href": "/pipeline",
+                "text": ngettext(
+                    "%(count)s quiet deal",
+                    "%(count)s quiet deals",
+                    quiet_deals,
+                )
+                % {"count": quiet_deals},
+            },
+            {
+                "label": "tasks due",
+                "count": task_count,
+                "href": "/tasks",
+                "text": ngettext(
+                    "%(count)s task due", "%(count)s tasks due", task_count
+                )
+                % {"count": task_count},
+            },
         ]
         sources = [s for s in sources if s["count"]]
         total_urgent = sum(s["count"] for s in sources)
@@ -848,9 +920,10 @@ class ApiTodayView(APIView):
                     t.due_date,
                     {
                         "id": f"task-{t.id}",
-                        "day": t.due_date.strftime("%a"),
+                        "day": formats.date_format(t.due_date, "D"),
                         "title": t.title,
-                        "meta": f"Task · {t.priority}",
+                        "meta": _("Task · %(priority)s")
+                        % {"priority": _PRIORITY_LABELS.get(t.priority, t.priority)},
                     },
                 )
             )
@@ -860,8 +933,8 @@ class ApiTodayView(APIView):
                     o.closed_on,
                     {
                         "id": f"deal-{o.id}",
-                        "day": o.closed_on.strftime("%a"),
-                        "title": f"{o.name} expected to close",
+                        "day": formats.date_format(o.closed_on, "D"),
+                        "title": _("%(name)s expected to close") % {"name": o.name},
                         "meta": f"{stage_label(o)} · {_fmt_money(o.amount, o.currency)}",
                     },
                 )
@@ -872,8 +945,9 @@ class ApiTodayView(APIView):
                     inv.due_date,
                     {
                         "id": f"invoice-{inv.id}",
-                        "day": inv.due_date.strftime("%a"),
-                        "title": f"{inv.invoice_title or inv.invoice_number} due",
+                        "day": formats.date_format(inv.due_date, "D"),
+                        "title": _("%(invoice)s due")
+                        % {"invoice": inv.invoice_title or inv.invoice_number},
                         "meta": _fmt_money(inv.total_amount, inv.currency),
                     },
                 )

@@ -15,6 +15,7 @@ const { load } = await import('./+layout.server.js');
 
 function event(orgSettings: any) {
   return {
+    url: new URL('http://app.test/'),
     locals: { org: { name: 'Acme' }, org_settings: orgSettings, profile: {} },
     cookies: { get: () => 'token' }
   } as any;

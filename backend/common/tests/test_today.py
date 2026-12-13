@@ -101,6 +101,57 @@ class TestTodayView:
         assert item["action"] == "Send a reminder"
         assert item["href"] == f"/invoices/{inv.id}"
 
+    @pytest.mark.parametrize(
+        ("locale", "due", "reminder", "source", "task_meta"),
+        [
+            ("zh-CN", "逾期", "发送提醒", "1 张逾期发票", "任务 · 低"),
+            ("zh-TW", "逾期", "傳送提醒", "1 張逾期發票", "任務 · 低"),
+            (
+                "ja",
+                "期限超過",
+                "支払いのリマインダーを送る",
+                "支払期限を過ぎた請求書 1 件",
+                "タスク · 低",
+            ),
+            ("ko", "기한 초과", "결제 알림 보내기", "연체된 청구서 1건", "작업 · 낮음"),
+        ],
+    )
+    def test_display_text_is_localized_but_record_titles_are_not(
+        self, admin_client, org_a, locale, due, reminder, source, task_meta
+    ):
+        _set_rls(org_a)
+        invoice = Invoice.objects.create(
+            invoice_title="Invoice for Sundial Manufacturing",
+            org=org_a,
+            currency="USD",
+            total_amount=1200,
+            status="Sent",
+            due_date=_today() - _days(9),
+        )
+        task = Task.objects.create(
+            org=org_a,
+            title="Call Elisabeth",
+            status="New",
+            priority="Low",
+            due_date=_today() + _days(1),
+        )
+        response = admin_client.get(self.url, headers={"Accept-Language": locale})
+        assert response.status_code == 200
+        body = response.json()
+        row = next(row for row in body["queue"] if row["id"] == f"invoice-{invoice.pk}")
+        assert (row["due"], row["action"]) == (due, reminder)
+        assert row["title"] == "Invoice for Sundial Manufacturing"
+        assert "due " not in row["detail"]
+        invoice_source = next(
+            row for row in body["summary"]["sources"] if row["href"] == "/invoices"
+        )
+        assert invoice_source["text"] == source
+        assert invoice_source["label"] == "overdue invoices"
+        later = next(row for row in body["later"] if row["id"] == f"task-{task.pk}")
+        assert not later["day"].isascii()
+        assert later["title"] == "Call Elisabeth"
+        assert later["meta"] == task_meta
+
     def test_future_invoice_is_later_not_queue(self, admin_client, org_a):
         _set_rls(org_a)
         inv = Invoice.objects.create(

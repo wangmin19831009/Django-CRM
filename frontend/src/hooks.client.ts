@@ -1,3 +1,4 @@
+import type { HandleClientError } from '@sveltejs/kit/hooks';
 import { handleErrorWithSentry, replayIntegration } from '@sentry/sveltekit';
 import * as Sentry from '@sentry/sveltekit';
 import * as env from '$app/env/public';
@@ -19,4 +20,12 @@ Sentry.init({
   integrations: [replayIntegration()]
 });
 
-export const handleError = handleErrorWithSentry();
+const reportError = handleErrorWithSentry<HandleClientError>();
+
+export const handleError: HandleClientError = (input) => {
+  if (input.kind === 'app') {
+    const { message, status } = input.error;
+    if (message && message !== `Error: ${status}`) return { localizedMessage: message };
+  }
+  return reportError(input);
+};

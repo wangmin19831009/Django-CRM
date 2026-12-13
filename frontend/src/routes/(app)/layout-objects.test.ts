@@ -23,6 +23,7 @@ const ANSWER = {
 
 const event = () =>
   ({
+    url: new URL('http://app.test/'),
     locals: { org: { name: 'Acme' }, org_settings: {}, profile: {} },
     cookies: { get: () => 'token' }
   }) as any;

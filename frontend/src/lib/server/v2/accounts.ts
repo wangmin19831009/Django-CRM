@@ -1,4 +1,5 @@
 import { m } from '#lib/paraglide/messages.js';
+import { industryLabel } from '#lib/v2/enums.js';
 /**
  * Accounts: the third v2 module wired to the real API.
  *
@@ -80,20 +81,6 @@ function isPastDue(invoice: Schemas['InvoiceList']) {
   if (!invoice.due_date) return false;
   if ((num(invoice.amount_due) ?? 0) <= 0) return false;
   return new Date(invoice.due_date) < new Date(new Date().toDateString());
-}
-
-/**
- * `INDCHOICES` stores the label in the value, "FOOD & BEVERAGE", shouting.
- * Only the presentation changes; the value that round-trips to the API is
- * untouched.
- */
-function industryLabel(industry: string | null) {
-  if (!industry) return '';
-  return industry
-    .toLowerCase()
-    .split(' ')
-    .map((word) => (word === '&' ? '&' : word.charAt(0).toUpperCase() + word.slice(1)))
-    .join(' ');
 }
 
 /**

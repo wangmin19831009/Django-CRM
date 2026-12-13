@@ -7,7 +7,6 @@
   import FilterBar from '#lib/v2/components/FilterBar.svelte';
   import Pill from '#lib/v2/components/Pill.svelte';
   import EmptyState from '#lib/v2/components/EmptyState.svelte';
-  import { INDUSTRY_LABEL } from '#lib/v2/enums.js';
   import { moneyEach, count } from '#lib/v2/format.js';
   import { activeChips, activePresetKey } from '#lib/v2/filters.js';
   import { Download, Plus, Building2 } from '@lucide/svelte';
@@ -134,7 +133,7 @@
                 </a>
               </td>
               <td class="v2-muted" data-m="hide" style="font-size:12.5px">
-                {a.industry ? (INDUSTRY_LABEL[a.industry]?.toUpperCase() ?? a.industry) : '—'}
+                {a.industry || '—'}
               </td>
               <!-- All four figures are computed by the API over the whole
                    related set, never derived from the rows on screen. Money is

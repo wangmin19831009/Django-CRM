@@ -182,7 +182,7 @@
         {/each}
         {#each summary.sources as source, i (source.href)}<a
             href={resolve(asInternalPath(source.href))}
-            style="color:inherit">{source.count} {source.label}</a
+            style="color:inherit">{source.text ?? `${source.count} ${source.label}`}</a
           >{i < summary.sources.length - 1 ? ', ' : '.'}{/each}
       </p>
     {:else if layout.tail === 'clear' && !waiting}

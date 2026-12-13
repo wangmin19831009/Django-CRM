@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+import { blockedOrgError } from '#lib/server/v2/org-access.js';
 import { isOrgAdmin } from '#lib/admin.js';
 import { listLeads } from '#lib/server/v2/leads.js';
 import { listDeals } from '#lib/server/v2/deals.js';
@@ -189,7 +191,14 @@ export const load: LayoutServerLoad = async (event) => {
       countsCall
     ]);
 
-  if (modulesResult.status === 'fulfilled') shell.modules = modulesResult.value?.modules ?? null;
+  if (modulesResult.status === 'fulfilled') {
+    shell.modules = modulesResult.value?.modules ?? null;
+  } else {
+    const blocked = await blockedOrgError(modulesResult.reason, event);
+    if (blocked) {
+      error(403, blocked.message, { code: blocked.code, hasOtherOrgs: blocked.hasOtherOrgs });
+    }
+  }
   if (objectsResult.status === 'fulfilled') shell.customObjects = objectsResult.value ?? null;
   if (billingResult.status === 'fulfilled') shell.billing = billingResult.value;
   if (terminologyResult.status === 'fulfilled') {

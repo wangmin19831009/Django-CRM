@@ -23,6 +23,11 @@ msgstr ""
 msgid "\"%(module)s\" is not a valid choice."
 msgstr "「%(module)s」は有効な選択肢ではありません。"
 
+#: common/views/dashboard_views.py:713
+#, python-format
+msgid "%(amount)s · %(account)s · due %(date)s"
+msgstr "%(amount)s · %(account)s · 支払期限：%(date)s"
+
 #: cases/parent_views.py:417
 #, python-format
 msgid "%(count)s linked ticket under this one is not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
@@ -34,6 +39,30 @@ msgstr[0] "この下にあるリンクされたチケット%(count)s件は、ク
 msgid "%(count)s linked ticket under this one need an approval before closing (%(names)s), so nothing was closed."
 msgid_plural "%(count)s linked tickets under this one need an approval before closing (%(names)s), so nothing was closed."
 msgstr[0] "この下にあるリンクされたチケット%(count)s件は、クローズ前に承認が必要なため（%(names)s）、何もクローズされませんでした。"
+
+#: common/views/dashboard_views.py:816
+#, python-format
+msgid "%(count)s overdue invoice"
+msgid_plural "%(count)s overdue invoices"
+msgstr[0] "支払期限を過ぎた請求書 %(count)s 件"
+
+#: common/views/dashboard_views.py:827
+#, python-format
+msgid "%(count)s quiet deal"
+msgid_plural "%(count)s quiet deals"
+msgstr[0] "進展が遅れている商談 %(count)s 件"
+
+#: common/views/dashboard_views.py:838
+#, python-format
+msgid "%(count)s task due"
+msgid_plural "%(count)s tasks due"
+msgstr[0] "期限が来たタスク %(count)s 件"
+
+#: common/views/dashboard_views.py:805
+#, python-format
+msgid "%(count)s ticket awaiting a reply"
+msgid_plural "%(count)s tickets awaiting a reply"
+msgstr[0] "返信待ちのチケット %(count)s 件"
 
 #: common/validators.py:107 common/validators.py:113
 #, python-format
@@ -50,20 +79,25 @@ msgstr "%(field)sはテキストで指定してください。"
 msgid "%(frozen)s cannot be changed after creation"
 msgstr "%(frozen)sは作成後に変更できません。"
 
+#: common/views/dashboard_views.py:949
+#, python-format
+msgid "%(invoice)s due"
+msgstr "%(invoice)s（支払期限）"
+
 #: common/saved_views.py:276
 #, python-format
 msgid "%(key)s: a value can be at most %(max_value_length)s characters."
-msgstr "%(key)s: 値は最大%(max_value_length)s文字までです。"
+msgstr "%(key)s：値は最大%(max_value_length)s文字までです。"
 
 #: common/saved_views.py:271
 #, python-format
 msgid "%(key)s: at most %(max_values_per_param)s values."
-msgstr "%(key)s: 値は最大%(max_values_per_param)s個までです。"
+msgstr "%(key)s：値は最大%(max_values_per_param)s個までです。"
 
 #: common/saved_views.py:266
 #, python-format
 msgid "%(key)s: every value must be text."
-msgstr "%(key)s: すべての値をテキストで指定してください。"
+msgstr "%(key)s：すべての値をテキストで指定してください。"
 
 #: invoices/serializer.py:642
 #, python-format
@@ -83,12 +117,12 @@ msgstr "%(module)sは現在も%(address)sでメールを受信しています。
 #: common/module_settings.py:137
 #, python-format
 msgid "%(module)s still receives email at %(count)s mailboxes: %(addresses)s. Switch them off first, so no email is lost."
-msgstr "%(module)sは現在も%(count)s件のメールボックスでメールを受信しています: %(addresses)s。メールが失われないよう、先にそれらをオフにしてください。"
+msgstr "%(module)sは現在も%(count)s件のメールボックスでメールを受信しています：%(addresses)s。メールが失われないよう、先にそれらをオフにしてください。"
 
 #: common/module_settings.py:105
 #, python-format
 msgid "%(module)s still receives submissions from %(count)s published web forms: %(names)s. Unpublish them first, so no submission is lost."
-msgstr "%(module)sは現在も公開中のWebフォーム%(count)s件から送信を受け付けています: %(names)s。送信が失われないよう、先に公開を停止してください。"
+msgstr "%(module)sは現在も公開中のWebフォーム%(count)s件から送信を受け付けています：%(names)s。送信が失われないよう、先に公開を停止してください。"
 
 #: common/module_settings.py:97
 #, python-format
@@ -105,10 +139,20 @@ msgstr "%(module_label)sは、この組織ではオフになっています。"
 msgid "%(module_off_message)s Switch it on before publishing this form."
 msgstr "%(module_off_message)s このフォームを公開する前にオンにしてください。"
 
+#: common/views/dashboard_views.py:937
+#, python-format
+msgid "%(name)s expected to close"
+msgstr "%(name)s（成約予定）"
+
 #: common/module_settings.py:75 common/module_settings.py:132
 #, python-format
 msgid "%(names)s and %(count)s more"
 msgstr "%(names)sほか%(count)s件"
+
+#: common/views/dashboard_views.py:692
+#, python-format
+msgid "%(priority)s · %(account)s · awaiting first reply"
+msgstr "%(priority)s · %(account)s · 初回返信待ち"
 
 #: cases/serializer.py:1291
 #, python-format
@@ -143,7 +187,7 @@ msgstr "「%(country_raw)s」は不明な国コードです。"
 #: opportunity/serializer.py:923
 #, python-format
 msgid "'%(deal_type)s' is not a deal type. Choose from: %(choices)s."
-msgstr "「%(deal_type)s」は商談の種別ではありません。次から選択してください: %(choices)s。"
+msgstr "「%(deal_type)s」は商談の種別ではありません。次から選択してください：%(choices)s。"
 
 #: cases/services/csv_import.py:489 cases/services/csv_import.py:513
 #: contacts/services/csv_import.py:681
@@ -159,7 +203,7 @@ msgstr "「%(entry)s」にパスが含まれています。オリジンはスキ
 #: webforms/serializers.py:432
 #, python-format
 msgid "'%(entry)s' is not a valid origin. Use a scheme and a host, for example https://example.com."
-msgstr "「%(entry)s」は有効なオリジンではありません。スキームとホストを指定してください（例: https://example.com）。"
+msgstr "「%(entry)s」は有効なオリジンではありません。スキームとホストを指定してください（例：https://example.com）。"
 
 #: common/views/team_views.py:56
 #, python-format
@@ -194,7 +238,7 @@ msgstr "「%(value)s」は有効な数値ではありません。"
 #: cases/analytics_views.py:97
 #, python-format
 msgid "'%(value)s' is not a whole number of days."
-msgstr "「%(value)s」は日数の整数ではありません。"
+msgstr "「%(value)s」は整数の日数ではありません。"
 
 #: common/validators.py:336
 #, python-format
@@ -204,7 +248,7 @@ msgstr "「%(value)s」は予約済みです。別のアドレスを選択して
 #: leads/serializer.py:249
 #, python-format
 msgid "A %(current)s lead cannot be changed back to '%(value)s'. The account, contact and opportunity created by the conversion are not removed, so the lead would reopen with duplicates already downstream of it."
-msgstr "%(current)sのリードを「%(value)s」に戻すことはできません。取引開始で作成された取引先、取引先責任者、商談は削除されないため、リードを再オープンすると、すでに下流にある情報と重複してしまいます。"
+msgstr "%(current)sのリードを「%(value)s」に戻すことはできません。取引開始時に作成した取引先、取引先責任者、商談が残るため、リードを再開すると重複が生じます。"
 
 #: leads/views/kanban_views.py:340
 #, python-format
@@ -242,7 +286,7 @@ msgstr "この電話番号の取引先責任者は、組織内にすでに存在
 
 #: leads/views/duplicate_views.py:58
 msgid "A converted lead cannot be merged."
-msgstr "取引開始済みのリードはマージできません。"
+msgstr "取引開始済みのリードは統合できません。"
 
 #: automation/validation.py:270
 msgid "A created trigger takes no field."
@@ -254,7 +298,7 @@ msgstr "「作成時」トリガーには値を指定できません。"
 
 #: invoices/serializer.py:1717
 msgid "A custom frequency needs an interval in days. Without one the schedule would bill monthly."
-msgstr "カスタム頻度には日数の間隔が必要です。指定しないと、スケジュールは毎月請求になります。"
+msgstr "カスタム頻度を選ぶ場合は、請求間隔を日数で指定してください。指定しない場合は毎月請求されます。"
 
 #: opportunity/serializer.py:450
 msgid "A deal cannot be closed without the date it closed on."
@@ -262,7 +306,7 @@ msgstr "商談をクローズするには、クローズ日が必要です。"
 
 #: invoices/models.py:108
 msgid "A deposit must be more than 0% and at most 100%."
-msgstr "頭金は0%を超え、100%以下で指定してください。"
+msgstr "内金の割合は0%を超え、100%以下にしてください。"
 
 #: invoices/serializer.py:395 invoices/serializer.py:592
 msgid "A discount cannot be negative."
@@ -340,11 +384,11 @@ msgstr "アドレス%(value)sのメールボックスは、この組織にすで
 
 #: cases/models.py:249
 msgid "A merged case cannot be linked under a parent."
-msgstr "マージ済みのチケットを親の下にリンクすることはできません。"
+msgstr "統合済みのチケットを親の下にリンクすることはできません。"
 
 #: invoices/serializer.py:400 invoices/serializer.py:597
 msgid "A percentage discount cannot exceed 100."
-msgstr "割引率は100を超えることはできません。"
+msgstr "割引率は100%以下にしてください。"
 
 #: opportunity/serializer.py:759
 msgid "A pipeline needs a name."
@@ -360,7 +404,7 @@ msgstr "プロジェクトには名前が必要です。"
 
 #: common/views/duplicate_views.py:211
 msgid "A record cannot be merged into itself."
-msgstr "レコードを自身にマージすることはできません。"
+msgstr "レコードを自身に統合することはできません。"
 
 #: automation/validation.py:401
 msgid "A rule cannot set this field."
@@ -380,7 +424,7 @@ msgstr "スコープを空にすることはできません。"
 
 #: leads/views/source_views.py:24
 msgid "A source with this name already exists."
-msgstr "この名前のソースはすでに存在します。"
+msgstr "この名前のリードソースはすでに存在します。"
 
 #: leads/serializer.py:455
 msgid "A stage cannot convert a lead. Convert it from the lead's own page."
@@ -401,7 +445,7 @@ msgstr "明細書の対象期間は最大%(max_statement_days)s日までです�
 
 #: common/views/tags_views.py:611
 msgid "A tag cannot merge into itself."
-msgstr "タグを自身にマージすることはできません。"
+msgstr "タグを自身に統合することはできません。"
 
 #: common/models.py:394
 #, python-format
@@ -424,16 +468,16 @@ msgstr "この名前のタグはすでに存在します。"
 #: tasks/models.py:406
 #, python-format
 msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently linked to: %(choices)s"
-msgstr "タスクにリンクできる親は1つだけです（取引先、商談、チケット、リード、プロジェクト）。現在のリンク先: %(choices)s"
+msgstr "タスクにリンクできる親は1つだけです（取引先、商談、チケット、リード、プロジェクト）。現在のリンク先：%(choices)s"
 
 #: tasks/serializer.py:451
 #, python-format
 msgid "A task can only be linked to one parent entity (Account, Opportunity, Case, Lead, or Project). Currently set: %(choices)s"
-msgstr "タスクにリンクできる親は1つだけです（取引先、商談、チケット、リード、プロジェクト）。現在の設定: %(choices)s"
+msgstr "タスクにリンクできる親は1つだけです（取引先、商談、チケット、リード、プロジェクト）。現在の設定：%(choices)s"
 
 #: cases/workflow.py:107
 msgid "A ticket becomes Duplicate only by merging it into another ticket."
-msgstr "チケットが重複になるのは、別のチケットにマージした場合のみです。"
+msgstr "チケットが重複になるのは、別のチケットに統合した場合のみです。"
 
 #: cases/services/csv_import.py:409
 msgid "A ticket with this name already exists"
@@ -535,6 +579,10 @@ msgstr "管理者権限が必要です。"
 msgid "Afghanistan"
 msgstr "アフガニスタン"
 
+#: common/views/dashboard_views.py:739
+msgid "Aging"
+msgstr "進展の遅れ"
+
 #: common/utils.py:133
 msgid "Aland Islands"
 msgstr "オーランド諸島"
@@ -557,7 +605,7 @@ msgstr "金額"
 
 #: invoices/models.py:463 invoices/models.py:1495
 msgid "Amount Due"
-msgstr "未払い金額"
+msgstr "未払額"
 
 #: invoices/models.py:460
 msgid "Amount Paid"
@@ -599,7 +647,7 @@ msgstr "このチケットには、すでに承認待ちの申請があります
 #: cases/approvals.py:208
 #, python-format
 msgid "An approval is required before this case can be closed (rule: %(rule_name)s)."
-msgstr "このチケットをクローズするには承認が必要です（ルール: %(rule_name)s）。"
+msgstr "このチケットをクローズするには承認が必要です（ルール：%(rule_name)s）。"
 
 #: invoices/serializer.py:1446
 msgid "An estimate cannot expire before it is issued."
@@ -835,12 +883,12 @@ msgstr "CNY, 元"
 #: leads/csv_import.py:279
 #, python-format
 msgid "CSV could not be read: %(exc)s"
-msgstr "CSVを読み込めませんでした: %(exc)s"
+msgstr "CSVを読み込めませんでした：%(exc)s"
 
 #: cases/services/csv_import.py:201 contacts/services/csv_import.py:395
 #: leads/csv_import.py:275
 msgid "CSV could not be read: it contains NUL characters"
-msgstr "CSVを読み込めませんでした: NUL文字が含まれています。"
+msgstr "CSVを読み込めませんでした：NUL文字が含まれています。"
 
 #: cases/services/csv_import.py:214 contacts/services/csv_import.py:408
 #: leads/csv_import.py:281
@@ -874,11 +922,11 @@ msgstr "支払い済みの請求書はキャンセルできません。"
 
 #: cases/parent_views.py:385
 msgid "Cannot close a merged case."
-msgstr "マージ済みのチケットはクローズできません。"
+msgstr "統合済みのチケットはクローズできません。"
 
 #: cases/time_views.py:526
 msgid "Cannot delete an entry that has been invoiced."
-msgstr "請求済みのエントリは削除できません。"
+msgstr "請求済みの工数入力は削除できません。"
 
 #: cases/kanban_views.py:609
 #, python-format
@@ -902,7 +950,7 @@ msgstr "タスクが%(task_count)s件あるフェーズは削除できません�
 
 #: cases/time_views.py:480
 msgid "Cannot edit an entry that has been invoiced."
-msgstr "請求済みのエントリは編集できません。"
+msgstr "請求済みの工数入力は編集できません。"
 
 #: automation/objects.py:220
 #, python-format
@@ -912,19 +960,19 @@ msgstr "この%(lower)sは編集できません。"
 #: cases/services/billing.py:74
 #, python-format
 msgid "Cannot invoice entries in multiple currencies: %(sorted)s."
-msgstr "複数の通貨のエントリは請求できません: %(sorted)s。"
+msgstr "通貨が異なる工数入力は、同じ請求書にまとめられません：%(sorted)s。"
 
 #: cases/models.py:247
 msgid "Cannot link to a case that has been merged."
-msgstr "マージ済みのチケットにはリンクできません。"
+msgstr "統合済みのチケットにはリンクできません。"
 
 #: cases/parent_guards.py:58
 msgid "Cannot link to or from a merged case."
-msgstr "マージ済みのチケットへのリンク、またはマージ済みのチケットからのリンクはできません。"
+msgstr "統合済みのチケットをリンク元またはリンク先にすることはできません。"
 
 #: cases/merge_views.py:160
 msgid "Cannot merge a ticket into itself."
-msgstr "チケットを自身にマージすることはできません。"
+msgstr "チケットを自身に統合することはできません。"
 
 #: invoices/serializer.py:760
 msgid "Cannot record a payment against a cancelled invoice."
@@ -969,7 +1017,7 @@ msgstr "チケットのツリーは最大%(max_depth)s階層までです。"
 #: cases/services/csv_import.py:448
 #, python-format
 msgid "Case type must be one of: %(valid_values)s"
-msgstr "チケットの種別は次のいずれかにしてください: %(valid_values)s"
+msgstr "チケットの種別は次のいずれかにしてください：%(valid_values)s"
 
 #: invoices/models.py:261
 msgid "Category"
@@ -1080,7 +1128,7 @@ msgstr "登録済みのリードソースから選択してください。"
 #: common/views/saved_view_views.py:66
 #, python-format
 msgid "Choose one of: %(choices)s."
-msgstr "次のいずれかを選択してください: %(choices)s。"
+msgstr "次のいずれかを選択してください：%(choices)s。"
 
 #: automation/validation.py:468
 msgid "Choose recipients from the list."
@@ -1321,7 +1369,7 @@ msgstr "部署"
 
 #: invoices/models.py:1030
 msgid "Deposit (%)"
-msgstr "頭金（%）"
+msgstr "内金（%）"
 
 #: cases/models.py:548 invoices/models.py:255 invoices/models.py:706
 #: invoices/models.py:1183 invoices/models.py:1426 leads/models.py:303
@@ -1385,6 +1433,11 @@ msgstr "ドミニカ共和国"
 msgid "Dropdown fields require a non-empty list of {value, label} pairs"
 msgstr "選択リスト項目には、{value, label}の組を1つ以上含むリストが必要です。"
 
+#: common/views/dashboard_views.py:768
+#, python-format
+msgid "Due %(date)s · %(priority)s"
+msgstr "期限：%(date)s · %(priority)s"
+
 #: invoices/models.py:468 invoices/models.py:1500
 msgid "Due Date"
 msgstr "期日"
@@ -1392,7 +1445,7 @@ msgstr "期日"
 #: common/custom_fields.py:78
 #, python-format
 msgid "Duplicate dropdown value: %(value)s"
-msgstr "選択リストの値が重複しています: %(value)s"
+msgstr "選択リストの値が重複しています：%(value)s"
 
 #: leads/csv_import.py:477
 #, python-format
@@ -1449,7 +1502,7 @@ msgstr "各メンバーは、この組織の有効なメンバーである必要
 
 #: projects/serializer.py:547
 msgid "Each rate needs a profile and an hourly_rate."
-msgstr "各レートには、プロフィールとhourly_rateが必要です。"
+msgstr "単価ごとにプロフィールとhourly_rateを指定してください。"
 
 #: common/utils.py:194
 msgid "Ecuador"
@@ -1541,7 +1594,7 @@ msgstr "0〜%(max_due_in_days)sの整数の日数を入力してください。"
 
 #: cases/serializer.py:1006
 msgid "Enter an SNS topic ARN, like arn:aws:sns:us-east-1:123456789012:inbound-mail."
-msgstr "SNSトピックのARNを入力してください（例: arn:aws:sns:us-east-1:123456789012:inbound-mail）。"
+msgstr "SNSトピックのARNを入力してください（例：arn:aws:sns:us-east-1:123456789012:inbound-mail）。"
 
 #: webforms/serializers.py:413
 msgid "Enter an http or https URL. Other schemes are not allowed."
@@ -1585,7 +1638,7 @@ msgstr "エスカレーションポリシーが見つかりません。"
 
 #: invoices/models.py:910
 msgid "Estimate Number"
-msgstr "見積番号"
+msgstr "見積書番号"
 
 #: invoices/api_views.py:1717
 msgid "Estimate already converted to invoice"
@@ -1697,7 +1750,7 @@ msgstr "ファイルを指定してください。"
 #: common/utils.py:576
 #, python-format
 msgid "Files must be %(max_mb)s MB or smaller."
-msgstr "ファイルは%(max_mb)s MB以下にしてください。"
+msgstr "ファイルは%(max_mb)sMB以下にしてください。"
 
 #: common/utils.py:204
 msgid "Finland"
@@ -1864,11 +1917,16 @@ msgstr "ハイチ"
 #: leads/csv_import.py:290
 #, python-format
 msgid "Header(s) given more than once: %(choices)s"
-msgstr "ヘッダーが複数回指定されています: %(choices)s"
+msgstr "ヘッダーが複数回指定されています：%(choices)s"
 
 #: common/utils.py:226
 msgid "Heard Island and McDonald Islands"
 msgstr "ハード島・マクドナルド諸島"
+
+#: common/views/dashboard_views.py:69
+msgctxt "priority"
+msgid "High"
+msgstr "高"
 
 #: common/utils.py:227
 msgid "Holy See (Vatican City State)"
@@ -1937,7 +1995,7 @@ msgstr "このボードでは無効な列です。"
 #: common/serializer.py:481 common/serializer.py:1031
 #, python-format
 msgid "Invalid content type: %(content_type_str)s"
-msgstr "コンテンツタイプが無効です: %(content_type_str)s"
+msgstr "コンテンツタイプが無効です：%(content_type_str)s"
 
 #: leads/views/lead_interactions.py:315
 msgid "Invalid data"
@@ -2200,9 +2258,19 @@ msgstr "リトアニア"
 msgid "Logo"
 msgstr "ロゴ"
 
+#: common/views/dashboard_views.py:66
+msgctxt "priority"
+msgid "Low"
+msgstr "低"
+
 #: common/utils.py:259
 msgid "Luxembourg"
 msgstr "ルクセンブルク"
+
+#: common/views/dashboard_views.py:105
+msgctxt "dashboard month and day"
+msgid "M j"
+msgstr "n月j日"
 
 #: common/utils.py:405
 msgid "MXN, Peso"
@@ -2273,6 +2341,11 @@ msgstr "モーリシャス"
 msgid "Mayotte"
 msgstr "マヨット"
 
+#: common/views/dashboard_views.py:68
+msgctxt "priority"
+msgid "Medium"
+msgstr "中"
+
 #: common/utils.py:273
 msgid "Mexico"
 msgstr "メキシコ"
@@ -2289,7 +2362,7 @@ msgstr "idTokenがありません。"
 #: leads/csv_import.py:297
 #, python-format
 msgid "Missing required header(s): %(choices)s"
-msgstr "必須のヘッダーがありません: %(choices)s"
+msgstr "必須のヘッダーがありません：%(choices)s"
 
 #: common/views/auth_views.py:172
 msgid "Missing required parameters"
@@ -2429,10 +2502,14 @@ msgstr "ニウエ"
 msgid "No ID token received"
 msgstr "IDトークンを受信できませんでした。"
 
+#: common/views/dashboard_views.py:695 common/views/dashboard_views.py:718
+msgid "No account"
+msgstr "取引先なし"
+
 #: cases/services/csv_import.py:477 contacts/services/csv_import.py:832
 #, python-format
 msgid "No account you can open is named '%(account_name)s'"
-msgstr "「%(account_name)s」という名前の、開ける取引先はありません。"
+msgstr "「%(account_name)s」という名前の取引先が見つからないか、閲覧権限がありません。"
 
 #: cases/approval_views.py:339
 msgid "No active approval rule matches this case."
@@ -2456,7 +2533,7 @@ msgstr "組織内に有効なユーザー「%(email_ref)s」はいません。"
 #: cases/services/csv_import.py:499
 #, python-format
 msgid "No contact you can open has the email '%(email)s'"
-msgstr "メールアドレス「%(email)s」の、開ける取引先責任者はいません。"
+msgstr "メールアドレス「%(email)s」の取引先責任者が見つからないか、閲覧権限がありません。"
 
 #: common/views/auth_views.py:238 common/views/auth_views.py:367
 msgid "No email in token"
@@ -2475,6 +2552,12 @@ msgstr "ファイルがアップロードされていません（「file」フ�
 #: cases/serializer.py:1089
 msgid "No free address was found. Try again."
 msgstr "空いているアドレスが見つかりませんでした。もう一度お試しください。"
+
+#: common/views/dashboard_views.py:741
+#, python-format
+msgid "No movement for %(days)s day · %(amount)s · %(stage)s"
+msgid_plural "No movement for %(days)s days · %(amount)s · %(stage)s"
+msgstr[0] "%(days)s 日間進展なし · %(amount)s · %(stage)s"
 
 #: common/lookups.py:41 common/lookups.py:45
 #: common/views/attachment_views.py:54
@@ -2547,6 +2630,11 @@ msgstr "選択したアクションは、このマクロに含まれていませ
 msgid "Norfolk Island"
 msgstr "ノーフォーク島"
 
+#: common/views/dashboard_views.py:67
+msgctxt "priority"
+msgid "Normal"
+msgstr "通常"
+
 #: common/utils.py:295
 msgid "Northern Mariana Islands"
 msgstr "北マリアナ諸島"
@@ -2558,7 +2646,7 @@ msgstr "ノルウェー"
 #: accounts/views.py:1294
 #, python-format
 msgid "Not a contact of this account: %(contacts)s"
-msgstr "この取引先の取引先責任者ではありません: %(contacts)s"
+msgstr "この取引先の取引先責任者ではありません：%(contacts)s"
 
 #: common/portal_auth.py:134
 msgid "Not a portal token."
@@ -2570,15 +2658,15 @@ msgstr "有効なIANAタイムゾーンではありません。"
 
 #: cases/time_views.py:521
 msgid "Not authorized to delete this entry."
-msgstr "このエントリを削除する権限がありません。"
+msgstr "この工数入力を削除する権限がありません。"
 
 #: cases/time_views.py:475
 msgid "Not authorized to edit this entry."
-msgstr "このエントリを編集する権限がありません。"
+msgstr "この工数入力を編集する権限がありません。"
 
 #: cases/time_views.py:552
 msgid "Not authorized to stop this entry."
-msgstr "このエントリを停止する権限がありません。"
+msgstr "この工数入力を停止する権限がありません。"
 
 #: cases/help_center_views.py:52 common/views/calendar_feed_views.py:72
 msgid "Not found"
@@ -2670,11 +2758,11 @@ msgstr "組織全体のマクロを管理できるのは管理者のみです。
 
 #: common/views/tags_views.py:586
 msgid "Only admins can merge tags"
-msgstr "タグをマージできるのは管理者のみです。"
+msgstr "タグを統合できるのは管理者のみです。"
 
 #: cases/time_views.py:215
 msgid "Only admins can report on another profile's time."
-msgstr "他のプロフィールの作業時間を報告できるのは管理者のみです。"
+msgstr "他のユーザーの工数レポートを作成できるのは管理者のみです。"
 
 #: common/views/tags_views.py:519
 msgid "Only admins can restore tags"
@@ -2767,7 +2855,7 @@ msgstr "組織の詳細を更新できるのは組織の管理者のみです。
 
 #: common/serializer.py:817
 msgid "Only the account's owner can change their picture."
-msgstr "アカウントの画像を変更できるのは、そのアカウントの所有者のみです。"
+msgstr "アカウントの画像を変更できるのは、そのアカウントのオーナーのみです。"
 
 #: interactions/views.py:51
 msgid "Only the person who logged this, or an admin, can change it."
@@ -2789,6 +2877,14 @@ msgstr "タスクを指定できるのは、プロジェクトの工数のみで
 msgid "Open and close must be both set or both null."
 msgstr "開始と終了は、両方を設定するか、両方をnullにしてください。"
 
+#: common/views/dashboard_views.py:751
+msgid "Open the deal"
+msgstr "商談を開く"
+
+#: common/views/dashboard_views.py:776
+msgid "Open the task"
+msgstr "タスクを開く"
+
 #: opportunity/models.py:187
 msgid "Opportunity Name"
 msgstr "商談名"
@@ -2807,7 +2903,7 @@ msgstr "請求書を作成するには、商談に取引先が必要です。"
 
 #: invoices/api_views.py:3130
 msgid "Opportunity must have at least one contact you can open to create an invoice"
-msgstr "請求書を作成するには、商談に、開ける取引先責任者が1件以上必要です。"
+msgstr "請求書を作成するには、この商談に閲覧可能な取引先責任者が1人以上必要です。"
 
 #: invoices/api_views.py:3075 opportunity/views/line_item_views.py:25
 msgid "Opportunity not found"
@@ -2876,6 +2972,11 @@ msgstr "組織のメンバーシップが取り消されました。もう一度
 msgid "Organization not found"
 msgstr "組織が見つかりません。"
 
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:711
+#: common/views/dashboard_views.py:765
+msgid "Overdue"
+msgstr "期限超過"
+
 #: invoices/api_views.py:979 invoices/public_views.py:295
 #: invoices/public_views.py:444
 msgid "PDF generation unavailable"
@@ -2932,15 +3033,15 @@ msgstr "支払い条件"
 #: invoices/serializer.py:775
 #, python-format
 msgid "Payment amount exceeds the amount due (%(amount_due)s)."
-msgstr "支払い金額が未払い金額（%(amount_due)s）を超えています。"
+msgstr "入金額が未払額（%(amount_due)s）を超えています。"
 
 #: invoices/serializer.py:769
 msgid "Payment amount must be greater than zero."
-msgstr "支払い金額は0より大きい値にしてください。"
+msgstr "入金額は0より大きい値にしてください。"
 
 #: invoices/api_views.py:1258
 msgid "Payment not found"
-msgstr "支払いが見つかりません。"
+msgstr "入金記録が見つかりません。"
 
 #: automation/validation.py:319
 msgid "People have no old value to compare."
@@ -3004,7 +3105,7 @@ msgstr "電話番号は7〜25文字の数字と区切り文字（+ - ( ) . ス�
 
 #: common/validators.py:23
 msgid "Phone must be in E.164 format (e.g., +12025551234)"
-msgstr "電話番号はE.164形式で入力してください（例: +12025551234）。"
+msgstr "電話番号はE.164形式で入力してください（例：+12025551234）。"
 
 #: cases/models.py:547 leads/models.py:302 opportunity/models.py:60
 #: tasks/models.py:202
@@ -3025,7 +3126,7 @@ msgstr "有効なメールアドレスを入力してください。"
 
 #: common/serializer.py:1155
 msgid "Please provide a valid URL with schema and without trailing slash - Example: http://google.com"
-msgstr "スキーム付きで末尾にスラッシュのない有効なURLを指定してください（例: http://google.com）。"
+msgstr "スキーム付きで末尾にスラッシュのない有効なURLを指定してください（例：http://google.com）。"
 
 #: common/serializer.py:1152
 msgid "Please provide valid schema"
@@ -3067,7 +3168,7 @@ msgstr "プライマリカラー"
 #: cases/services/csv_import.py:433
 #, python-format
 msgid "Priority must be one of: %(valid_values)s"
-msgstr "優先度は次のいずれかにしてください: %(valid_values)s"
+msgstr "優先度は次のいずれかにしてください：%(valid_values)s"
 
 #: opportunity/models.py:224
 msgid "Probability (%)"
@@ -3096,7 +3197,7 @@ msgstr "プロジェクトが見つかりません。"
 
 #: webforms/serializers.py:420
 msgid "Provide a list of origins, for example [\"https://example.com\"]."
-msgstr "オリジンのリストを指定してください（例: [\"https://example.com\"]）。"
+msgstr "オリジンのリストを指定してください（例：[\"https://example.com\"]）。"
 
 #: invoices/models.py:502 invoices/models.py:1065
 msgid "Public Link Enabled"
@@ -3171,6 +3272,10 @@ msgstr "送信済みリマインダー"
 msgid "Replace takes exactly one person."
 msgstr "「置き換え」で指定できるのは1人だけです。"
 
+#: common/views/dashboard_views.py:697
+msgid "Reply"
+msgstr "返信"
+
 #: cases/models.py:72
 msgid "Resolution SLA (hours)"
 msgstr "解決SLA（時間）"
@@ -3181,7 +3286,7 @@ msgstr "解決日時"
 
 #: common/views/tags_views.py:623
 msgid "Restore that tag before merging records onto it."
-msgstr "レコードをマージする前に、そのタグを復元してください。"
+msgstr "タグを統合する前に、統合先のタグを復元してください。"
 
 #: common/utils.py:311
 msgid "Reunion"
@@ -3213,12 +3318,12 @@ msgstr "%(number)s行目は「from」と「to」のペアになっていませ�
 #: leads/intake_presets.py:226
 #, python-format
 msgid "Row %(number)s: choose a lead field or one of your lead custom fields."
-msgstr "%(number)s行目: リード項目、またはリードのカスタム項目のいずれかを選択してください。"
+msgstr "%(number)s行目：リード項目、またはリードのカスタム項目のいずれかを選択してください。"
 
 #: leads/intake_presets.py:213
 #, python-format
 msgid "Row %(number)s: name the field in the post, up to %(path_max_length)s characters."
-msgstr "%(number)s行目: 送信データ内の項目名を%(path_max_length)s文字以内で指定してください。"
+msgstr "%(number)s行目：送信データ内の項目名を%(path_max_length)s文字以内で指定してください。"
 
 #: leads/csv_import.py:327
 msgid "Row has more cells than the header; quote values that contain commas"
@@ -3361,6 +3466,10 @@ msgstr "月はYYYY-MM形式で送信してください。"
 msgid "Send a number of 0 or more."
 msgstr "0以上の数値を送信してください。"
 
+#: common/views/dashboard_views.py:721
+msgid "Send a reminder"
+msgstr "支払いのリマインダーを送る"
+
 #: projects/views.py:78
 msgid "Send a whole number."
 msgstr "整数を送信してください。"
@@ -3371,7 +3480,7 @@ msgstr "actionにはinstall、upgrade、removeのいずれかを指定してく�
 
 #: projects/serializer.py:556
 msgid "Send at most one rate per person."
-msgstr "レートは1人につき最大1件まで送信できます。"
+msgstr "単価は1人につき最大1件まで指定できます。"
 
 #: invoices/api_views.py:3271
 msgid "Send either account_id or project_id."
@@ -3424,7 +3533,7 @@ msgstr "先にプロジェクトの予算額を設定してください。"
 
 #: projects/serializer.py:469
 msgid "Set the rate for hours over the allowance."
-msgstr "含まれる時間を超えた分のレートを設定してください。"
+msgstr "超過分の時間単価を設定してください。"
 
 #: common/utils.py:328
 msgid "Seychelles"
@@ -3504,7 +3613,7 @@ msgstr "ソース"
 
 #: cases/merge_views.py:224
 msgid "Source ticket is already merged into a different ticket."
-msgstr "移動元のチケットは、すでに別のチケットにマージされています。"
+msgstr "統合元のチケットは、すでに別のチケットに統合されています。"
 
 #: common/utils.py:335
 msgid "South Africa"
@@ -3545,6 +3654,10 @@ msgstr "フェーズ変更日時"
 msgid "Stage Name"
 msgstr "フェーズ名"
 
+#: common/views/dashboard_views.py:739
+msgid "Stalled"
+msgstr "停滞"
+
 #: invoices/models.py:1297
 msgid "Start Date"
 msgstr "開始日"
@@ -3566,7 +3679,7 @@ msgstr "ステータス"
 #: cases/services/csv_import.py:421
 #, python-format
 msgid "Status must be one of: %(valid_values)s"
-msgstr "ステータスは次のいずれかにしてください: %(valid_values)s"
+msgstr "ステータスは次のいずれかにしてください：%(valid_values)s"
 
 #: common/models.py:84
 msgid "Street"
@@ -3638,12 +3751,12 @@ msgstr "タグ「%(name)s」はアーカイブされています。管理者は�
 #: leads/csv_import.py:525
 #, python-format
 msgid "Tag '%(name)s': %(name_error)s"
-msgstr "タグ「%(name)s」: %(name_error)s"
+msgstr "タグ「%(name)s」：%(name_error)s"
 
 #: cases/services/csv_import.py:551 contacts/services/csv_import.py:907
 #, python-format
 msgid "Tag '%(tag_name)s': %(name_error)s"
-msgstr "タグ「%(tag_name)s」: %(name_error)s"
+msgstr "タグ「%(tag_name)s」：%(name_error)s"
 
 #: common/views/tags_views.py:353 common/views/tags_views.py:387
 #: common/views/tags_views.py:478 common/views/tags_views.py:527
@@ -3668,15 +3781,20 @@ msgstr "目標値"
 
 #: cases/merge_views.py:236
 msgid "Target ticket has already been merged elsewhere."
-msgstr "移動先のチケットは、すでに別のチケットにマージされています。"
+msgstr "統合先のチケットは、すでに別のチケットに統合されています。"
 
 #: cases/unmerge_views.py:97
 msgid "Target ticket no longer exists; cannot unmerge."
-msgstr "マージ先のチケットが存在しないため、マージを解除できません。"
+msgstr "統合先のチケットが存在しないため、統合を解除できません。"
 
 #: opportunity/serializer.py:965
 msgid "Target value must be greater than 0."
 msgstr "目標値は0より大きい値にしてください。"
+
+#: common/views/dashboard_views.py:925
+#, python-format
+msgid "Task · %(priority)s"
+msgstr "タスク · %(priority)s"
 
 #: invoices/models.py:442 invoices/models.py:734 invoices/models.py:980
 #: invoices/models.py:1209 orders/models.py:72
@@ -3799,7 +3917,7 @@ msgstr "ファイルを読み込めませんでした。"
 
 #: common/spreadsheet.py:163
 msgid "The file could not be read: it contains NUL characters."
-msgstr "ファイルを読み込めませんでした: NUL文字が含まれています。"
+msgstr "ファイルを読み込めませんでした：NUL文字が含まれています。"
 
 #: common/spreadsheet.py:140 common/spreadsheet.py:221
 msgid "The file is empty."
@@ -3969,7 +4087,7 @@ msgstr "リードの取引開始には、メールアドレスが必要です。
 #: common/saved_views.py:258
 #, python-format
 msgid "This list does not filter by: %(choices)s."
-msgstr "この一覧では、次の条件での絞り込みはできません: %(choices)s。"
+msgstr "この一覧では、次の条件での絞り込みはできません：%(choices)s。"
 
 #: macros/views.py:397
 msgid "This macro has no actions to apply."
@@ -4030,16 +4148,16 @@ msgstr "このプロジェクトには、請求できる未請求の工数があ
 
 #: projects/retainers.py:35
 msgid "This retainer has ended."
-msgstr "このリテイナー契約は終了しています。"
+msgstr "このリテーナー契約は終了しています。"
 
 #: projects/retainers.py:36
 msgid "This retainer is not running. Make the project active to bill it."
-msgstr "このリテイナー契約は稼働していません。請求するには、プロジェクトを有効にしてください。"
+msgstr "リテーナー契約は稼働していません。請求するには、プロジェクトのステータスを「進行中」にしてください。"
 
 #: projects/retainers.py:123
 #, python-format
 msgid "This retainer starts in %(month)s."
-msgstr "このリテイナー契約は%(month)sに開始します。"
+msgstr "このリテーナー契約は%(month)sに開始します。"
 
 #: cases/serializer.py:1035
 msgid "This server has no inbound email domain, so it cannot make an address. Type one instead."
@@ -4066,11 +4184,11 @@ msgstr "このチケットは%(pipeline_name)sパイプラインにあります�
 
 #: cases/workflow.py:133
 msgid "This ticket is merged into another. Unmerge it first to change its status."
-msgstr "このチケットは別のチケットにマージされています。ステータスを変更するには、先にマージを解除してください。"
+msgstr "このチケットは別のチケットに統合されています。ステータスを変更するには、先に統合を解除してください。"
 
 #: cases/unmerge_views.py:68
 msgid "This ticket is not currently merged."
-msgstr "このチケットは現在マージされていません。"
+msgstr "このチケットは現在統合されていません。"
 
 #: common/scopes.py:378
 #, python-format
@@ -4133,6 +4251,10 @@ msgstr "東ティモール"
 msgid "Title"
 msgstr "タイトル"
 
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:765
+msgid "Today"
+msgstr "今日"
+
 #: common/utils.py:351
 msgid "Togo"
 msgstr "トーゴ"
@@ -4147,11 +4269,11 @@ msgstr "トークンの交換に失敗しました。"
 
 #: common/pat_auth.py:47
 msgid "Token owner or org is inactive"
-msgstr "トークンの所有者または組織が無効です。"
+msgstr "トークンのオーナーまたは組織が無効です。"
 
 #: common/pat_auth.py:45
 msgid "Token revoked or expired"
-msgstr "トークンが取り消されたか、有効期限が切れています。"
+msgstr "トークンが失効したか、有効期限が切れています。"
 
 #: common/utils.py:353
 msgid "Tonga"
@@ -4226,7 +4348,7 @@ msgstr "テスト送信する前に、Webhookをオンにしてください。"
 
 #: webforms/serializers.py:545
 msgid "Turnstile needs both a site key and a secret. Verification fails closed, so a half-configured captcha rejects every submission."
-msgstr "Turnstileにはサイトキーとシークレットの両方が必要です。検証は失敗側に倒れるため、設定が片方だけのCAPTCHAはすべての送信を拒否します。"
+msgstr "Turnstileにはサイトキーとシークレットの両方が必要です。片方しか設定されていない場合は検証できず、すべての送信が拒否されます。"
 
 #: common/utils.py:359
 msgid "Tuvalu"
@@ -4281,7 +4403,7 @@ msgstr "合衆国領有小離島"
 #: automation/validation.py:203
 #, python-format
 msgid "Unknown %(noun)s: %(choices)s."
-msgstr "不明な%(noun)s: %(choices)s。"
+msgstr "不明な%(noun)s：%(choices)s。"
 
 #: automation/validation.py:368
 msgid "Unknown action."
@@ -4298,18 +4420,18 @@ msgstr "不明なイベントタイプです。"
 #: webhooks/serializers.py:102
 #, python-format
 msgid "Unknown event: %(choices)s."
-msgstr "不明なイベント: %(choices)s。"
+msgstr "不明なイベント：%(choices)s。"
 
 #: cases/services/csv_import.py:230 contacts/services/csv_import.py:424
 #: leads/csv_import.py:303
 #, python-format
 msgid "Unknown header(s): %(choices)s"
-msgstr "不明なヘッダー: %(choices)s"
+msgstr "不明なヘッダー：%(choices)s"
 
 #: common/module_settings.py:63
 #, python-format
 msgid "Unknown module: \"%(key)s\"."
-msgstr "不明なモジュール: 「%(key)s」。"
+msgstr "不明なモジュール：「%(key)s」。"
 
 #: common/views/pack_views.py:128
 msgid "Unknown pack."
@@ -4318,7 +4440,7 @@ msgstr "不明なパックです。"
 #: automation/objects.py:197
 #, python-format
 msgid "Unknown people: %(who)s"
-msgstr "不明なメンバー: %(who)s"
+msgstr "不明なメンバー：%(who)s"
 
 #: common/scopes.py:264
 #, python-format
@@ -4336,12 +4458,17 @@ msgstr "不明なステータスです。"
 
 #: cases/unmerge_views.py:79
 msgid "Unmerge metadata is missing for this ticket (it was merged before unmerge tracking was added). Please restore manually."
-msgstr "このチケットにはマージ解除用のメタデータがありません（マージ解除の記録が追加される前にマージされたものです）。手動で復元してください。"
+msgstr "このチケットには統合解除用のメタデータがありません（統合解除の記録が追加される前に統合されたものです）。手動で復元してください。"
 
 #: cases/bulk_views.py:164
 #, python-format
 msgid "Unsupported fields: %(sorted)s"
-msgstr "サポートされていない項目: %(sorted)s"
+msgstr "サポートされていない項目：%(sorted)s"
+
+#: common/views/dashboard_views.py:70
+msgctxt "priority"
+msgid "Urgent"
+msgstr "緊急"
 
 #: common/utils.py:365
 msgid "Uruguay"
@@ -4349,7 +4476,7 @@ msgstr "ウルグアイ"
 
 #: invoices/serializer.py:264
 msgid "Use a six digit hex colour, for example #3B82F6."
-msgstr "6桁の16進数カラーコードを指定してください（例: #3B82F6）。"
+msgstr "6桁の16進数カラーコードを指定してください（例：#3B82F6）。"
 
 #: leads/intake_presets.py:185
 #, python-format
@@ -4467,7 +4594,7 @@ msgstr "この一覧には、同じ名前のビューがすでにあります。
 
 #: cases/approval_views.py:512 cases/approval_views.py:584
 msgid "You are not an approver for this rule."
-msgstr "あなたはこのルールの承認者ではありません。"
+msgstr "このルールを承認する権限がありません。"
 
 #: common/saved_views.py:371
 #, python-format
@@ -4532,19 +4659,19 @@ msgstr "権限がありません。管理者にお問い合わせください。
 
 #: common/views/duplicate_views.py:248
 msgid "You may not delete the record being merged away, so you cannot merge it."
-msgstr "マージによって削除されるレコードを削除する権限がないため、マージできません。"
+msgstr "統合元のレコードを削除する権限がないため、統合できません。"
 
 #: cases/merge_views.py:193
 msgid "You must be an admin, or the creator of both tickets, to merge them."
-msgstr "チケットをマージできるのは、管理者、または両方のチケットの作成者のみです。"
+msgstr "チケットを統合できるのは、管理者、または両方のチケットの作成者のみです。"
 
 #: cases/unmerge_views.py:107
 msgid "You must be an admin, or the creator of both tickets, to unmerge them."
-msgstr "チケットのマージを解除できるのは、管理者、または両方のチケットの作成者のみです。"
+msgstr "チケットの統合を解除できるのは、管理者、または両方のチケットの作成者のみです。"
 
 #: cases/merge_views.py:92
 msgid "You must be an admin, or the creator of this ticket, to merge it."
-msgstr "このチケットをマージできるのは、管理者、またはこのチケットの作成者のみです。"
+msgstr "このチケットを統合できるのは、管理者、またはこのチケットの作成者のみです。"
 
 #: common/permissions.py:140
 msgid "You must be an organization administrator to perform this action."
@@ -4626,7 +4753,7 @@ msgstr "conditions[%(i)s].op %(op)sはサポートされていません。"
 #: cases/serializer.py:1271
 #, python-format
 msgid "conditions[%(i)s].value %(exc)s."
-msgstr "conditions[%(i)s].value %(exc)s。"
+msgstr "conditions[%(i)s].valueのエラー：%(exc)s。"
 
 #: cases/serializer.py:1264
 #, python-format
@@ -4678,7 +4805,7 @@ msgstr "idsが必要です。"
 #: cases/routing.py:74
 #, python-format
 msgid "is not a supported pattern: %(detail)s"
-msgstr "サポートされていないパターンです: %(detail)s"
+msgstr "サポートされていないパターンです：%(detail)s"
 
 #: common/custom_fields.py:236
 msgid "is required"
@@ -4690,7 +4817,7 @@ msgstr "keyが必要です。"
 
 #: common/serializer.py:599
 msgid "key must be a lowercase slug starting with a letter (a-z, 0-9, _)"
-msgstr "keyは英小文字で始まるスラッグ（a-z、0-9、_）にしてください。"
+msgstr "keyは英小文字で始め、英小文字、数字、アンダースコアのみを使用してください（a-z、0-9、_）。"
 
 #: tasks/serializer.py:574
 #, python-format
@@ -4721,7 +4848,7 @@ msgstr "%(max_pattern_length)s文字以内で指定してください。"
 #: common/custom_fields.py:224
 #, python-format
 msgid "must be one of %(sorted)s"
-msgstr "次のいずれかにしてください: %(sorted)s"
+msgstr "次のいずれかにしてください：%(sorted)s"
 
 #: cases/routing.py:61
 msgid "must be text"
@@ -4742,7 +4869,7 @@ msgstr "fmt=csvのみサポートされています。"
 #: macros/views.py:406
 #, python-format
 msgid "only must be a list of: %(actions)s."
-msgstr "onlyは次のいずれかのリストで指定してください: %(actions)s。"
+msgstr "onlyには、次の値のいずれかを含むリストを指定してください：%(actions)s。"
 
 #: common/custom_fields.py:37
 msgid "options is only valid for dropdown fields"
@@ -4814,17 +4941,17 @@ msgstr "タイトル"
 #: cases/analytics.py:721
 #, python-format
 msgid "unknown frt bucket: %(bucket)s"
-msgstr "不明なfrtバケット: %(bucket)s"
+msgstr "不明なfrtバケット：%(bucket)s"
 
 #: cases/analytics.py:777
 #, python-format
 msgid "unknown metric: %(metric)s"
-msgstr "不明な指標: %(metric)s"
+msgstr "不明な指標：%(metric)s"
 
 #: cases/analytics.py:746
 #, python-format
 msgid "unknown sla bucket: %(bucket)s"
-msgstr "不明なslaバケット: %(bucket)s"
+msgstr "不明なslaバケット：%(bucket)s"
 
 #: common/custom_fields.py:139
 #, python-format

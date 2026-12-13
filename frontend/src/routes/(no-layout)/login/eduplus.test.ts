@@ -241,8 +241,8 @@ describe('EduPlus workbench entry', () => {
 
 describe('feature switch', () => {
   it('disables organization creation by page and direct POST while keeping the picker', async () => {
-    vi.mocked(axios.get).mockResolvedValue({
-      data: { organizations: [{ id: ORG, name: 'North' }] }
+    vi.mocked(apiRequest).mockResolvedValueOnce({
+      organizations: [{ id: ORG, name: 'North' }]
     });
     const event = visit('/org', { jwt_access: 'session' });
     await expect(loadOrg(event as unknown as Parameters<typeof loadOrg>[0])).resolves.toMatchObject(
@@ -264,7 +264,10 @@ describe('feature switch', () => {
       status: 303,
       location: '/org'
     });
-    expect(apiRequest).not.toHaveBeenCalled();
+    expect(apiRequest).toHaveBeenCalledTimes(1);
+    expect(apiRequest).toHaveBeenCalledWith('/auth/me/', expect.any(Object), {
+      cookies: event.cookies
+    });
     expect(axios.post).not.toHaveBeenCalled();
   });
 

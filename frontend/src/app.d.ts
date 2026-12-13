@@ -7,6 +7,8 @@ declare global {
     interface Error {
       message: string;
       code?: string;
+      localizedMessage?: string;
+      hasOtherOrgs?: boolean;
       module?: string;
       label?: string;
     }

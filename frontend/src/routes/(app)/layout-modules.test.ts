@@ -16,7 +16,8 @@ const { resetObjectsAbsentMemo } = await import('#lib/server/v2/custom-objects.j
 
 const event = () =>
   ({
-    locals: { org: { name: 'Acme' }, org_settings: {}, profile: {} },
+    url: new URL('http://app.test/'),
+    locals: { org: { id: 'acme', name: 'Acme' }, org_settings: {}, profile: {} },
     cookies: { get: () => 'token' }
   }) as any;
 
@@ -86,5 +87,50 @@ describe('the shell modules answer', () => {
     expect(asked.some((e) => e.startsWith('/cases/'))).toBe(true);
     expect(asked.some((e) => e.startsWith('/opportunities/'))).toBe(true);
     expect(shell.org.name).toBe('Acme');
+  });
+
+  it.each([
+    ['subscription_inactive', [{ id: 'acme' }, { id: 'other' }], true],
+    ['org_inactive', [{ id: 'acme' }], false]
+  ])(
+    'refuses the app shell for %s and offers the picker only with another org',
+    async (code, organizations, hasOtherOrgs) => {
+      respond = async (endpoint) => {
+        asked.push(endpoint);
+        if (endpoint === '/auth/me/') return { organizations };
+        throw Object.assign(new Error('upstream detail'), { status: 403, body: { code } });
+      };
+      await expect(load(event())).rejects.toMatchObject({
+        status: 403,
+        body: {
+          code,
+          hasOtherOrgs,
+          message: 'Contact your organization administrator to restore access.'
+        }
+      });
+      expect(asked).toContain('/auth/me/');
+      expect(asked).not.toContain('/leads/?limit=1');
+    }
+  );
+
+  it('keeps the shell when the modules list fails for another reason', async () => {
+    route(async () => {
+      throw Object.assign(new Error('upstream'), { status: 502 });
+    });
+    const shell = (await load(event())) as any;
+    expect(shell.modules).toBeNull();
+    expect(shell.org.name).toBe('Acme');
+  });
+
+  it('does not mistake another 403 for paused organization access', async () => {
+    route(async () => {
+      throw Object.assign(new Error('forbidden'), {
+        status: 403,
+        body: { code: 'permission_denied' }
+      });
+    });
+    const shell = await load(event());
+    expect(shell?.modules).toBeNull();
+    expect(asked).not.toContain('/auth/me/');
   });
 });

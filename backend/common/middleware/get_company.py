@@ -71,8 +71,10 @@ class GetProfileAndOrg:
             return denial
 
         org = getattr(request, "org", None)
-        if org and (reason := access_denial(org)):
-            return _denied(reason)
+        if org and (denial := access_denial(org)):
+            return JsonResponse(
+                {"detail": denial.detail, "code": denial.code}, status=403
+            )
 
         # The org's day, for the rest of this request. Everything downstream
         # asks the framework what "today" is (`timezone.localdate()`), so

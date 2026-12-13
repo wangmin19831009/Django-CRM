@@ -20,6 +20,7 @@ On 2026-09-26 the counts were 90 `+page.svelte` files under `frontend/src/routes
 | ID | Gap | Missing on | Backend | Opened | Notes |
 |---|---|---|---|---|---|
 | B37 | Five-language UI and language selector | Mobile | No API change | 2026-12-12 | Add English, Simplified and Traditional Chinese, Japanese and Korean catalogs. Keep currency and org timezone independent of language. |
+| B38 | Organization access paused | Mobile | Org-scoped requests return `403` with `subscription_inactive` or `org_inactive` | 2026-12-12 | Web explains that access is paused and offers sign out or the organization picker. Mobile still uses its generic access error. |
 | B36 | EduPlus2 sign-in | Mobile | `/api/auth/eduplus/` | 2026-12-12 | EduPlus2 sign-in is web-only for now. |
 | B10 | Download an invoice's PDF | Mobile | `GET /api/invoices/{id}/pdf/` exists | 2026-10-15 | Found while building account statements (#810). The web's invoice page has Download PDF (`routes/(app)/invoices/[id]/pdf/+server.ts`); the phone's invoice detail has no PDF action. The statement screen already saves its PDF through `downloadAttachment`, which is the pattern to reuse. |
 | B13 | Terminology on the phone | Mobile | `terminology` is served with the org settings and drives the web's nav and labels | 2026-10-23 | The phone shows default names for renamed objects (bar, More, lists). Found while building Modules, which already follows the row's `label`. |

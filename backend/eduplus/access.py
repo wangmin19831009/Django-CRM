@@ -1,7 +1,10 @@
+from typing import NamedTuple
+
 from django.conf import settings
 from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from rest_framework.permissions import BasePermission
 from rest_framework.renderers import JSONRenderer
@@ -45,9 +48,17 @@ def subscription_blocked(org_id):
     return settings.EDUPLUS_ENABLED and not subscribed_orgs().filter(pk=org_id).exists()
 
 
+class AccessDenial(NamedTuple):
+    code: str
+    detail: str
+
+
 def access_denial(org):
     if not org.is_active:
-        return _("This organization is inactive.")
+        return AccessDenial("org_inactive", gettext("This organization is inactive."))
     if subscription_blocked(org.pk):
-        return _("This organization needs an active EduPlus subscription.")
+        return AccessDenial(
+            "subscription_inactive",
+            gettext("This organization needs an active EduPlus subscription."),
+        )
     return None

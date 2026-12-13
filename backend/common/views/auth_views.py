@@ -515,8 +515,8 @@ class OrgAwareTokenRefreshView(APIView):
                         user=user, org_id=org_id, is_active=True
                     )
                     org = profile.org
-                    if reason := access_denial(org):
-                        return Response({"error": reason}, status=403)
+                    if denial := access_denial(org):
+                        return Response({"error": denial.detail}, status=403)
                 except Profile.DoesNotExist:
                     # Membership revoked - user must login again
                     audit_log.token_revoked(
@@ -759,8 +759,8 @@ class OrgSwitchView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        if reason := access_denial(profile.org):
-            return Response({"error": reason}, status=403)
+        if denial := access_denial(profile.org):
+            return Response({"error": denial.detail}, status=403)
 
         # Retire the outgoing refresh token and issue its replacement together,
         # so a failure cannot leave the caller without a usable token while the

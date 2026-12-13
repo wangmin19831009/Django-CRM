@@ -1,4 +1,4 @@
-import { sequence, type Handle } from '@sveltejs/kit/hooks';
+import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
 import * as Sentry from '@sentry/sveltekit';
 /**
  * SvelteKit Server Hooks with JWT Authentication
@@ -16,6 +16,7 @@ import axios from 'axios';
 import * as env from '$app/env/public';
 import { isOrgAdmin } from '#lib/admin.js';
 import { describeError } from '#lib/server/log-safe.js';
+import { blockedOrgError, orgAccessCode } from '#lib/server/v2/org-access.js';
 import { moduleOffError } from '#lib/server/v2/modules.js';
 import { relayHeaders } from '#lib/server/relay.js';
 import { eduplusEnabled, setEduPlusOrgCookie } from '#lib/server/eduplus.js';
@@ -234,8 +235,23 @@ const reportError = Sentry.handleErrorWithSentry(
  * A module the API calls switched off renders as the module page. It is an
  * answer, not a fault, so it is checked before Sentry captures anything.
  */
-export const handleError = (input: Parameters<typeof reportError>[0]) =>
-  moduleOffError(input.error) ?? reportError(input);
+export const handleError: HandleServerError = (input) => {
+  const off = moduleOffError(input.error);
+  if (off) return off;
+  if (
+    input.kind === 'unknown' &&
+    orgAccessCode(input.error) &&
+    input.event.route.id?.startsWith('/(app)')
+  ) {
+    return blockedOrgError(input.error, input.event);
+  }
+  if (input.kind === 'app') {
+    const { message, status } = input.error;
+    // Kit uses this placeholder when our error() call supplies only a status.
+    if (message && message !== `Error: ${status}`) return { localizedMessage: message };
+  }
+  return reportError(input);
+};
 
 // Sentry 11.7's typings import `Handle` from `@sveltejs/kit`; Kit 3 moved it to `/hooks`.
 export const handle = sequence(

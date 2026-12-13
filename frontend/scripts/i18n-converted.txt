@@ -1,5 +1,6 @@
 src/lib/components/EduPlusSignInError.svelte
 src/lib/components/ErrorPage.svelte
+src/lib/components/OrgAccessBlocked.svelte
 src/lib/components/contacts/ContactImportDrawer.svelte
 src/lib/components/import/ImportFlow.svelte
 src/lib/components/leads/LeadImportDrawer.svelte

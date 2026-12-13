@@ -23,6 +23,11 @@ msgstr ""
 msgid "\"%(module)s\" is not a valid choice."
 msgstr "올바르지 않은 선택입니다: \"%(module)s\""
 
+#: common/views/dashboard_views.py:713
+#, python-format
+msgid "%(amount)s · %(account)s · due %(date)s"
+msgstr "%(amount)s · %(account)s · 결제 기한: %(date)s"
+
 #: cases/parent_views.py:417
 #, python-format
 msgid "%(count)s linked ticket under this one is not yours to close, so nothing was closed. Close this ticket on its own, or ask an admin to close them all."
@@ -34,6 +39,30 @@ msgstr[0] "이 티켓 하위에 연결된 티켓 %(count)s건은 직접 종료�
 msgid "%(count)s linked ticket under this one need an approval before closing (%(names)s), so nothing was closed."
 msgid_plural "%(count)s linked tickets under this one need an approval before closing (%(names)s), so nothing was closed."
 msgstr[0] "이 티켓 하위에 연결된 티켓 %(count)s건은 종료 전에 승인이 필요하므로(%(names)s) 아무것도 종료되지 않았습니다."
+
+#: common/views/dashboard_views.py:816
+#, python-format
+msgid "%(count)s overdue invoice"
+msgid_plural "%(count)s overdue invoices"
+msgstr[0] "연체된 청구서 %(count)s건"
+
+#: common/views/dashboard_views.py:827
+#, python-format
+msgid "%(count)s quiet deal"
+msgid_plural "%(count)s quiet deals"
+msgstr[0] "진행이 더딘 거래 %(count)s건"
+
+#: common/views/dashboard_views.py:838
+#, python-format
+msgid "%(count)s task due"
+msgid_plural "%(count)s tasks due"
+msgstr[0] "기한이 된 작업 %(count)s건"
+
+#: common/views/dashboard_views.py:805
+#, python-format
+msgid "%(count)s ticket awaiting a reply"
+msgid_plural "%(count)s tickets awaiting a reply"
+msgstr[0] "회신 대기 중인 티켓 %(count)s건"
 
 #: common/validators.py:107 common/validators.py:113
 #, python-format
@@ -49,6 +78,11 @@ msgstr "%(field)s 값은 텍스트여야 합니다."
 #, python-format
 msgid "%(frozen)s cannot be changed after creation"
 msgstr "%(frozen)s 값은 생성 후에 변경할 수 없습니다."
+
+#: common/views/dashboard_views.py:949
+#, python-format
+msgid "%(invoice)s due"
+msgstr "%(invoice)s 결제 기한"
 
 #: common/saved_views.py:276
 #, python-format
@@ -105,10 +139,20 @@ msgstr "이 조직에서는 %(module_label)s 모듈이 꺼져 있습니다."
 msgid "%(module_off_message)s Switch it on before publishing this form."
 msgstr "%(module_off_message)s 이 양식을 게시하기 전에 켜 주세요."
 
+#: common/views/dashboard_views.py:937
+#, python-format
+msgid "%(name)s expected to close"
+msgstr "%(name)s 거래 성사 예정"
+
 #: common/module_settings.py:75 common/module_settings.py:132
 #, python-format
 msgid "%(names)s and %(count)s more"
 msgstr "%(names)s 외 %(count)s건"
+
+#: common/views/dashboard_views.py:692
+#, python-format
+msgid "%(priority)s · %(account)s · awaiting first reply"
+msgstr "%(priority)s · %(account)s · 첫 회신 대기 중"
 
 #: cases/serializer.py:1291
 #, python-format
@@ -128,28 +172,28 @@ msgstr "%(subject)s에 %(noun)s 1건이 있습니다. %(label)s 모듈이 꺼져
 #: common/validators.py:265
 #, python-format
 msgid "%(value)s is not a valid IANA timezone."
-msgstr "%(value)s은(는) 올바른 IANA 시간대가 아닙니다."
+msgstr "유효하지 않은 IANA 시간대입니다: %(value)s."
 
 #: contacts/services/csv_import.py:844
 #, python-format
 msgid "'%(assigned_email)s' is not a valid email"
-msgstr "\"%(assigned_email)s\"은(는) 올바른 이메일 주소가 아닙니다."
+msgstr "올바르지 않은 이메일 주소입니다: \"%(assigned_email)s\"."
 
 #: contacts/services/csv_import.py:811
 #, python-format
 msgid "'%(country_raw)s' is not a known country code"
-msgstr "\"%(country_raw)s\"은(는) 알 수 없는 국가 코드입니다."
+msgstr "알 수 없는 국가 코드입니다: \"%(country_raw)s\"."
 
 #: opportunity/serializer.py:923
 #, python-format
 msgid "'%(deal_type)s' is not a deal type. Choose from: %(choices)s."
-msgstr "\"%(deal_type)s\"은(는) 거래 유형이 아닙니다. 다음 중에서 선택하세요: %(choices)s."
+msgstr "지원하지 않는 거래 유형입니다: \"%(deal_type)s\". 다음 중에서 선택하세요: %(choices)s."
 
 #: cases/services/csv_import.py:489 cases/services/csv_import.py:513
 #: contacts/services/csv_import.py:681
 #, python-format
 msgid "'%(email)s' is not a valid email"
-msgstr "\"%(email)s\"은(는) 올바른 이메일 주소가 아닙니다."
+msgstr "올바르지 않은 이메일 주소입니다: \"%(email)s\"."
 
 #: webforms/serializers.py:442
 #, python-format
@@ -159,47 +203,47 @@ msgstr "\"%(entry)s\"에 경로가 포함되어 있습니다. 오리진은 스�
 #: webforms/serializers.py:432
 #, python-format
 msgid "'%(entry)s' is not a valid origin. Use a scheme and a host, for example https://example.com."
-msgstr "\"%(entry)s\"은(는) 올바른 오리진이 아닙니다. 스킴과 호스트를 지정하세요(예: https://example.com)."
+msgstr "유효하지 않은 오리진입니다: \"%(entry)s\". 스킴과 호스트를 지정하세요(예: https://example.com)."
 
 #: common/views/team_views.py:56
 #, python-format
 msgid "'%(i)s' is not a member of this organization."
-msgstr "\"%(i)s\"은(는) 이 조직의 멤버가 아닙니다."
+msgstr "이 조직의 멤버가 아닙니다: \"%(i)s\"."
 
 #: webforms/serializers.py:75
 #, python-format
 msgid "'%(value)s' is not a field a web form may collect."
-msgstr "\"%(value)s\"은(는) 웹 양식에서 수집할 수 있는 필드가 아닙니다."
+msgstr "웹 양식에서 수집할 수 없는 필드입니다: \"%(value)s\"."
 
 #: cases/analytics_views.py:71
 #, python-format
 msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD or an ISO-8601 timestamp."
-msgstr "\"%(value)s\"은(는) 올바른 날짜가 아닙니다. YYYY-MM-DD 형식 또는 ISO-8601 타임스탬프를 사용하세요."
+msgstr "올바르지 않은 날짜입니다: \"%(value)s\". YYYY-MM-DD 형식 또는 ISO-8601 타임스탬프를 사용하세요."
 
 #: common/validators.py:180
 #, python-format
 msgid "'%(value)s' is not a valid date. Use YYYY-MM-DD."
-msgstr "\"%(value)s\"은(는) 올바른 날짜가 아닙니다. YYYY-MM-DD 형식을 사용하세요."
+msgstr "올바르지 않은 날짜입니다: \"%(value)s\". YYYY-MM-DD 형식을 사용하세요."
 
 #: common/validators.py:57
 #, python-format
 msgid "'%(value)s' is not a valid id."
-msgstr "\"%(value)s\"은(는) 올바른 ID가 아닙니다."
+msgstr "올바르지 않은 ID입니다: \"%(value)s\"."
 
 #: common/validators.py:213
 #, python-format
 msgid "'%(value)s' is not a valid number."
-msgstr "\"%(value)s\"은(는) 올바른 숫자가 아닙니다."
+msgstr "올바르지 않은 숫자입니다: \"%(value)s\"."
 
 #: cases/analytics_views.py:97
 #, python-format
 msgid "'%(value)s' is not a whole number of days."
-msgstr "\"%(value)s\"은(는) 정수 일수가 아닙니다."
+msgstr "일수는 정수여야 합니다. 입력값: \"%(value)s\"."
 
 #: common/validators.py:336
 #, python-format
 msgid "'%(value)s' is reserved. Choose another address."
-msgstr "\"%(value)s\"은(는) 예약된 주소입니다. 다른 주소를 선택하세요."
+msgstr "예약된 주소입니다: \"%(value)s\". 다른 주소를 선택하세요."
 
 #: leads/serializer.py:249
 #, python-format
@@ -262,7 +306,7 @@ msgstr "거래를 종료하려면 종료일이 필요합니다."
 
 #: invoices/models.py:108
 msgid "A deposit must be more than 0% and at most 100%."
-msgstr "보증금은 0%를 초과하고 100% 이하여야 합니다."
+msgstr "선금은 0%를 초과하고 100% 이하여야 합니다."
 
 #: invoices/serializer.py:395 invoices/serializer.py:592
 msgid "A discount cannot be negative."
@@ -498,7 +542,7 @@ msgstr "거래처를 찾을 수 없습니다."
 
 #: automation/validation.py:343
 msgid "Actions must be a list."
-msgstr "작업은 목록 형식이어야 합니다."
+msgstr "동작은 목록으로 지정해야 합니다."
 
 #: orders/models.py:80
 msgid "Activated Date"
@@ -506,7 +550,7 @@ msgstr "활성화일"
 
 #: automation/validation.py:346
 msgid "Add at least one action."
-msgstr "작업을 하나 이상 추가하세요."
+msgstr "동작을 하나 이상 추가하세요."
 
 #: invoices/serializer.py:1769
 msgid "Add at least one line before turning on auto-send."
@@ -534,6 +578,10 @@ msgstr "관리자 권한이 필요합니다."
 #: common/utils.py:132
 msgid "Afghanistan"
 msgstr "아프가니스탄"
+
+#: common/views/dashboard_views.py:739
+msgid "Aging"
+msgstr "진행 지연"
 
 #: common/utils.py:133
 msgid "Aland Islands"
@@ -624,11 +672,11 @@ msgstr "앵귈라"
 
 #: accounts/models.py:44
 msgid "Annual Revenue"
-msgstr "연간 매출"
+msgstr "연 매출"
 
 #: accounts/serializer.py:341
 msgid "Annual revenue cannot be negative."
-msgstr "연간 매출은 음수일 수 없습니다."
+msgstr "연 매출은 음수일 수 없습니다."
 
 #: leads/serializer.py:207
 msgid "Another lead in this organisation already uses that email address."
@@ -676,7 +724,7 @@ msgstr "아루바"
 #: automation/validation.py:351
 #, python-format
 msgid "At most %(max_actions)s actions."
-msgstr "작업은 최대 %(max_actions)s개까지 가능합니다."
+msgstr "동작은 최대 %(max_actions)s개까지 지정할 수 있습니다."
 
 #: automation/validation.py:296
 #, python-format
@@ -907,7 +955,7 @@ msgstr "청구된 항목은 편집할 수 없습니다."
 #: automation/objects.py:220
 #, python-format
 msgid "Cannot edit this %(lower)s."
-msgstr "이 %(lower)s은(는) 편집할 수 없습니다."
+msgstr "편집할 수 없는 항목입니다. 유형: %(lower)s."
 
 #: cases/services/billing.py:74
 #, python-format
@@ -959,12 +1007,12 @@ msgstr "티켓을 찾을 수 없습니다."
 #: cases/models.py:242
 #, python-format
 msgid "Case tree is limited to %(max)d levels."
-msgstr "티켓 트리는 최대 %(max)d단계까지 가능합니다."
+msgstr "티켓 계층은 최대 %(max)d단계까지 허용됩니다."
 
 #: cases/parent_guards.py:84
 #, python-format
 msgid "Case tree is limited to %(max_depth)s levels."
-msgstr "티켓 트리는 최대 %(max_depth)s단계까지 가능합니다."
+msgstr "티켓 계층은 최대 %(max_depth)s단계까지 허용됩니다."
 
 #: cases/services/csv_import.py:448
 #, python-format
@@ -1301,11 +1349,11 @@ msgstr "거절 일시"
 
 #: invoices/models.py:212
 msgid "Default Notes"
-msgstr "기본 비고"
+msgstr "기본 메모"
 
 #: invoices/models.py:213
 msgid "Default Terms"
-msgstr "기본 약관"
+msgstr "기본 조건"
 
 #: leads/models.py:370
 msgid "Default Win Probability %"
@@ -1321,7 +1369,7 @@ msgstr "부서"
 
 #: invoices/models.py:1030
 msgid "Deposit (%)"
-msgstr "보증금(%)"
+msgstr "선금(%)"
 
 #: cases/models.py:548 invoices/models.py:255 invoices/models.py:706
 #: invoices/models.py:1183 invoices/models.py:1426 leads/models.py:303
@@ -1385,6 +1433,11 @@ msgstr "도미니카 공화국"
 msgid "Dropdown fields require a non-empty list of {value, label} pairs"
 msgstr "드롭다운 필드에는 {value, label} 쌍이 하나 이상 들어 있는 목록이 필요합니다."
 
+#: common/views/dashboard_views.py:768
+#, python-format
+msgid "Due %(date)s · %(priority)s"
+msgstr "기한: %(date)s · %(priority)s"
+
 #: invoices/models.py:468 invoices/models.py:1500
 msgid "Due Date"
 msgstr "기한"
@@ -1425,7 +1478,7 @@ msgstr "EUR, 유로"
 
 #: automation/validation.py:364
 msgid "Each action must be an object."
-msgstr "각 작업은 객체여야 합니다."
+msgstr "각 동작은 객체여야 합니다."
 
 #: common/views/settings_views.py:77
 msgid "Each assignee must be an active member of this organization."
@@ -1568,7 +1621,7 @@ msgstr "항목 %(idx)s에 비어 있지 않은 문자열 값이 없습니다."
 #: common/custom_fields.py:55
 #, python-format
 msgid "Entry %(idx)s must be an object with value and label"
-msgstr "항목 %(idx)s은(는) value와 label을 가진 객체여야 합니다."
+msgstr "value와 label을 가진 객체가 필요합니다. 항목: %(idx)s."
 
 #: common/utils.py:197
 msgid "Equatorial Guinea"
@@ -1585,7 +1638,7 @@ msgstr "에스컬레이션 정책을 찾을 수 없습니다."
 
 #: invoices/models.py:910
 msgid "Estimate Number"
-msgstr "견적 번호"
+msgstr "견적서 번호"
 
 #: invoices/api_views.py:1717
 msgid "Estimate already converted to invoice"
@@ -1870,6 +1923,11 @@ msgstr "헤더가 두 번 이상 지정되었습니다: %(choices)s"
 msgid "Heard Island and McDonald Islands"
 msgstr "허드 맥도널드 제도"
 
+#: common/views/dashboard_views.py:69
+msgctxt "priority"
+msgid "High"
+msgstr "높음"
+
 #: common/utils.py:227
 msgid "Holy See (Vatican City State)"
 msgstr "바티칸 시국"
@@ -1946,7 +2004,7 @@ msgstr "데이터가 올바르지 않습니다."
 #: cases/time_views.py:191
 #, python-format
 msgid "Invalid date %(value)s; expected YYYY-MM-DD."
-msgstr "날짜 %(value)s이(가) 올바르지 않습니다. YYYY-MM-DD 형식이어야 합니다."
+msgstr "올바르지 않은 날짜입니다: %(value)s. YYYY-MM-DD 형식을 사용하세요."
 
 #: common/views/auth_views.py:1039
 msgid "Invalid or expired code"
@@ -2200,9 +2258,19 @@ msgstr "리투아니아"
 msgid "Logo"
 msgstr "로고"
 
+#: common/views/dashboard_views.py:66
+msgctxt "priority"
+msgid "Low"
+msgstr "낮음"
+
 #: common/utils.py:259
 msgid "Luxembourg"
 msgstr "룩셈부르크"
+
+#: common/views/dashboard_views.py:105
+msgctxt "dashboard month and day"
+msgid "M j"
+msgstr "n월 j일"
 
 #: common/utils.py:405
 msgid "MXN, Peso"
@@ -2272,6 +2340,11 @@ msgstr "모리셔스"
 #: common/utils.py:272
 msgid "Mayotte"
 msgstr "마요트"
+
+#: common/views/dashboard_views.py:68
+msgctxt "priority"
+msgid "Medium"
+msgstr "보통"
 
 #: common/utils.py:273
 msgid "Mexico"
@@ -2429,6 +2502,10 @@ msgstr "니우에"
 msgid "No ID token received"
 msgstr "ID 토큰을 받지 못했습니다."
 
+#: common/views/dashboard_views.py:695 common/views/dashboard_views.py:718
+msgid "No account"
+msgstr "거래처 없음"
+
 #: cases/services/csv_import.py:477 contacts/services/csv_import.py:832
 #, python-format
 msgid "No account you can open is named '%(account_name)s'"
@@ -2451,7 +2528,7 @@ msgstr "이메일 \"%(email)s\"의 활성 멤버가 없습니다."
 #: leads/csv_import.py:496
 #, python-format
 msgid "No active user '%(email_ref)s' in your organisation"
-msgstr "조직에 활성 사용자 \"%(email_ref)s\"가 없습니다."
+msgstr "조직에 해당하는 활성 사용자가 없습니다: \"%(email_ref)s\"."
 
 #: cases/services/csv_import.py:499
 #, python-format
@@ -2475,6 +2552,12 @@ msgstr "파일이 업로드되지 않았습니다(\"file\" 필드가 필요합�
 #: cases/serializer.py:1089
 msgid "No free address was found. Try again."
 msgstr "사용 가능한 주소를 찾지 못했습니다. 다시 시도해 주세요."
+
+#: common/views/dashboard_views.py:741
+#, python-format
+msgid "No movement for %(days)s day · %(amount)s · %(stage)s"
+msgid_plural "No movement for %(days)s days · %(amount)s · %(stage)s"
+msgstr[0] "%(days)s일 동안 진전 없음 · %(amount)s · %(stage)s"
 
 #: common/lookups.py:41 common/lookups.py:45
 #: common/views/attachment_views.py:54
@@ -2546,6 +2629,11 @@ msgstr "선택한 작업이 이 매크로에 없습니다."
 #: common/utils.py:294
 msgid "Norfolk Island"
 msgstr "노퍽섬"
+
+#: common/views/dashboard_views.py:67
+msgctxt "priority"
+msgid "Normal"
+msgstr "보통"
 
 #: common/utils.py:295
 msgid "Northern Mariana Islands"
@@ -2789,6 +2877,14 @@ msgstr "작업을 지정할 수 있는 것은 프로젝트의 시간 기록뿐�
 msgid "Open and close must be both set or both null."
 msgstr "시작과 종료는 둘 다 설정하거나 둘 다 null이어야 합니다."
 
+#: common/views/dashboard_views.py:751
+msgid "Open the deal"
+msgstr "거래 열기"
+
+#: common/views/dashboard_views.py:776
+msgid "Open the task"
+msgstr "작업 열기"
+
 #: opportunity/models.py:187
 msgid "Opportunity Name"
 msgstr "거래 이름"
@@ -2876,6 +2972,11 @@ msgstr "조직 멤버십이 해지되었습니다. 다시 로그인하세요."
 msgid "Organization not found"
 msgstr "조직을 찾을 수 없습니다."
 
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:711
+#: common/views/dashboard_views.py:765
+msgid "Overdue"
+msgstr "기한 초과"
+
 #: invoices/api_views.py:979 invoices/public_views.py:295
 #: invoices/public_views.py:444
 msgid "PDF generation unavailable"
@@ -2932,15 +3033,15 @@ msgstr "결제 조건"
 #: invoices/serializer.py:775
 #, python-format
 msgid "Payment amount exceeds the amount due (%(amount_due)s)."
-msgstr "결제 금액이 미결제 금액(%(amount_due)s)을 초과합니다."
+msgstr "입금액이 미결제 금액(%(amount_due)s)을 초과합니다."
 
 #: invoices/serializer.py:769
 msgid "Payment amount must be greater than zero."
-msgstr "결제 금액은 0보다 커야 합니다."
+msgstr "입금액은 0보다 커야 합니다."
 
 #: invoices/api_views.py:1258
 msgid "Payment not found"
-msgstr "결제를 찾을 수 없습니다."
+msgstr "입금 기록을 찾을 수 없습니다."
 
 #: automation/validation.py:319
 msgid "People have no old value to compare."
@@ -3171,6 +3272,10 @@ msgstr "발송된 리마인더"
 msgid "Replace takes exactly one person."
 msgstr "\"바꾸기\"에는 정확히 한 명만 지정할 수 있습니다."
 
+#: common/views/dashboard_views.py:697
+msgid "Reply"
+msgstr "회신"
+
 #: cases/models.py:72
 msgid "Resolution SLA (hours)"
 msgstr "해결 SLA(시간)"
@@ -3317,7 +3422,7 @@ msgstr ".xlsx 또는 .csv로 저장한 뒤 다시 시도해 주세요."
 #: common/scopes.py:251
 #, python-format
 msgid "Scope %(raw)s is not in <resource>:<action> form."
-msgstr "스코프 %(raw)s이(가) <resource>:<action> 형식이 아닙니다."
+msgstr "스코프는 <resource>:<action> 형식이어야 합니다. 입력값: %(raw)s."
 
 #: invoices/models.py:208
 msgid "Secondary Color"
@@ -3360,6 +3465,10 @@ msgstr "월은 YYYY-MM 형식으로 보내세요."
 #: projects/views.py:80
 msgid "Send a number of 0 or more."
 msgstr "0 이상의 숫자를 보내세요."
+
+#: common/views/dashboard_views.py:721
+msgid "Send a reminder"
+msgstr "결제 알림 보내기"
 
 #: projects/views.py:78
 msgid "Send a whole number."
@@ -3529,13 +3638,13 @@ msgstr "단계"
 #: leads/views/kanban_views.py:393
 #, python-format
 msgid "Stage '%(stage_name)s' converts the lead. Convert it from its own page instead."
-msgstr "단계 \"%(stage_name)s\"은(는) 리드를 전환합니다. 대신 리드 페이지에서 전환하세요."
+msgstr "리드를 전환하는 단계입니다: \"%(stage_name)s\". 리드 페이지에서 전환하세요."
 
 #: cases/kanban_views.py:355 leads/views/kanban_views.py:419
 #: tasks/views/kanban_views.py:371
 #, python-format
 msgid "Stage '%(stage_name)s' has reached its WIP limit of %(wip_limit)s"
-msgstr "단계 \"%(stage_name)s\"이(가) WIP 제한 %(wip_limit)s에 도달했습니다."
+msgstr "단계 \"%(stage_name)s\"의 진행 중 항목 수가 한도(%(wip_limit)s)에 도달했습니다."
 
 #: opportunity/models.py:271
 msgid "Stage Changed At"
@@ -3544,6 +3653,10 @@ msgstr "단계 변경 일시"
 #: cases/models.py:597 leads/models.py:353 tasks/models.py:253
 msgid "Stage Name"
 msgstr "단계 이름"
+
+#: common/views/dashboard_views.py:739
+msgid "Stalled"
+msgstr "진행 정체"
 
 #: invoices/models.py:1297
 msgid "Start Date"
@@ -3633,7 +3746,7 @@ msgstr "시리아"
 #: common/models.py:421
 #, python-format
 msgid "Tag '%(name)s' is archived; an admin can restore it in Settings > Tags"
-msgstr "태그 \"%(name)s\"은(는) 보관 처리되었습니다. 관리자는 설정 > 태그에서 복원할 수 있습니다."
+msgstr "보관된 태그입니다: \"%(name)s\". 관리자는 설정 > 태그에서 복원할 수 있습니다."
 
 #: leads/csv_import.py:525
 #, python-format
@@ -3677,6 +3790,11 @@ msgstr "대상 티켓이 더 이상 없으므로 병합을 해제할 수 없습�
 #: opportunity/serializer.py:965
 msgid "Target value must be greater than 0."
 msgstr "목표 값은 0보다 커야 합니다."
+
+#: common/views/dashboard_views.py:925
+#, python-format
+msgid "Task · %(priority)s"
+msgstr "작업 · %(priority)s"
 
 #: invoices/models.py:442 invoices/models.py:734 invoices/models.py:980
 #: invoices/models.py:1209 orders/models.py:72
@@ -3836,7 +3954,7 @@ msgstr "서명 시크릿은 서버에서 생성됩니다."
 #: opportunity/serializer.py:940
 #, python-format
 msgid "The weight for '%(deal_type)s' cannot be above %(max_deal_type_weight)s."
-msgstr "\"%(deal_type)s\"의 가중치는 %(max_deal_type_weight)s을(를) 초과할 수 없습니다."
+msgstr "거래 유형 \"%(deal_type)s\"의 가중치 상한은 %(max_deal_type_weight)s입니다."
 
 #: opportunity/serializer.py:935
 #, python-format
@@ -4099,27 +4217,27 @@ msgstr "티켓을 찾을 수 없습니다."
 #: cases/services/billing.py:82
 #, python-format
 msgid "Time entry %(entry_id)s has already been invoiced."
-msgstr "시간 기록 %(entry_id)s은(는) 이미 청구되었습니다."
+msgstr "이미 청구된 시간 기록입니다: %(entry_id)s."
 
 #: cases/services/billing.py:92
 #, python-format
 msgid "Time entry %(entry_id)s is not marked billable."
-msgstr "시간 기록 %(entry_id)s은(는) 청구 가능으로 표시되어 있지 않습니다."
+msgstr "청구 가능으로 표시되지 않은 시간 기록입니다: %(entry_id)s."
 
 #: invoices/api_views.py:3365
 #, python-format
 msgid "Time entry %(entry_id)s is not on a ticket for this account."
-msgstr "시간 기록 %(entry_id)s은(는) 이 거래처의 티켓에 속해 있지 않습니다."
+msgstr "이 거래처의 티켓에 연결되지 않은 시간 기록입니다: %(entry_id)s."
 
 #: invoices/api_views.py:3359
 #, python-format
 msgid "Time entry %(entry_id)s is not on this project."
-msgstr "시간 기록 %(entry_id)s은(는) 이 프로젝트에 속해 있지 않습니다."
+msgstr "이 프로젝트에 속하지 않은 시간 기록입니다: %(entry_id)s."
 
 #: cases/services/billing.py:87
 #, python-format
 msgid "Time entry %(entry_id)s is still running and cannot be invoiced."
-msgstr "시간 기록 %(entry_id)s은(는) 진행 중이므로 청구할 수 없습니다."
+msgstr "아직 진행 중이어서 청구할 수 없는 시간 기록입니다: %(entry_id)s."
 
 #: cases/time_views.py:557
 msgid "Timer is already stopped."
@@ -4132,6 +4250,10 @@ msgstr "동티모르"
 #: invoices/models.py:911 invoices/models.py:1260 leads/models.py:37
 msgid "Title"
 msgstr "제목"
+
+#: common/views/dashboard_views.py:690 common/views/dashboard_views.py:765
+msgid "Today"
+msgstr "오늘"
 
 #: common/utils.py:351
 msgid "Togo"
@@ -4235,7 +4357,7 @@ msgstr "투발루"
 #: common/import_mapping.py:108
 #, python-format
 msgid "Two columns are set to %(value)s; choose one."
-msgstr "열 두 개가 %(value)s(으)로 설정되어 있습니다. 하나만 선택하세요."
+msgstr "두 열에 같은 값이 지정되었습니다: %(value)s. 하나만 선택하세요."
 
 #: opportunity/models.py:207
 msgid "Type"
@@ -4343,6 +4465,11 @@ msgstr "이 티켓에는 병합 해제 메타데이터가 없습니다(병합 �
 msgid "Unsupported fields: %(sorted)s"
 msgstr "지원되지 않는 필드: %(sorted)s"
 
+#: common/views/dashboard_views.py:70
+msgctxt "priority"
+msgid "Urgent"
+msgstr "긴급"
+
 #: common/utils.py:365
 msgid "Uruguay"
 msgstr "우루과이"
@@ -4367,7 +4494,7 @@ msgstr "영문자, 숫자, 하이픈, 밑줄만 사용할 수 있습니다."
 
 #: common/validators.py:329
 msgid "Use lowercase letters, numbers and single hyphens, not starting or ending with a hyphen."
-msgstr "영문 소문자, 숫자, 하이픈 하나만 사용할 수 있으며 하이픈으로 시작하거나 끝날 수 없습니다."
+msgstr "영문 소문자, 숫자, 하이픈만 사용할 수 있습니다. 하이픈을 연속해서 쓰거나 처음 또는 끝에 넣을 수 없습니다."
 
 #: contacts/services/csv_import.py:820
 msgid "Use yes/no, true/false, or 1/0"
@@ -4611,7 +4738,7 @@ msgstr "conditions[%(i)s]는 객체여야 합니다."
 #: cases/serializer.py:1254
 #, python-format
 msgid "conditions[%(i)s].field %(field)s is not supported."
-msgstr "conditions[%(i)s].field %(field)s은(는) 지원되지 않습니다."
+msgstr "conditions[%(i)s].field에서 지원하지 않는 필드입니다: %(field)s."
 
 #: cases/serializer.py:1248
 #, python-format
@@ -4621,7 +4748,7 @@ msgstr "conditions[%(i)s].field가 필요합니다."
 #: cases/serializer.py:1259
 #, python-format
 msgid "conditions[%(i)s].op %(op)s is not supported."
-msgstr "conditions[%(i)s].op %(op)s은(는) 지원되지 않습니다."
+msgstr "conditions[%(i)s].op에서 지원하지 않는 연산자입니다: %(op)s."
 
 #: cases/serializer.py:1271
 #, python-format
@@ -4660,7 +4787,7 @@ msgstr "fields가 필요합니다."
 #: cases/time_reports.py:130
 #, python-format
 msgid "group_by must be one of %(choices)s, not %(group_by)s."
-msgstr "group_by는 %(choices)s 중 하나여야 합니다(%(group_by)s은(는) 사용할 수 없습니다)."
+msgstr "group_by는 다음 중 하나여야 합니다: %(choices)s. 사용할 수 없는 값: %(group_by)s."
 
 #: cases/services/billing.py:64 invoices/api_views.py:3279
 #, python-format
