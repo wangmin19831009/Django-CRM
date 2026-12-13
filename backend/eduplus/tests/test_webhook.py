@@ -57,9 +57,10 @@ def test_reject_foreign_endpoint(deliver, created, field, integration):
 def test_bad_envelope_and_mock(deliver, created):
     assert deliver(created, event="subscription.suspended").status_code == 422
     assert deliver(created | {"app": {"id": 17}}).status_code == 422
-    assert deliver(created | {"tenant": []}, mock=True).status_code == 422
-    assert deliver(created | {"oauth_client": {}}, mock=True).status_code == 422
-    assert deliver(created, mock=True).json() == {"mock": True}
+    # The portal's test sends sample data; a signed test is acknowledged and never processed.
+    for body in (created, created | {"tenant": []}, created | {"app": {"id": 1}}):
+        response = deliver(body, mock=True)
+        assert response.status_code == 200 and response.json() == {"mock": True}
     for model in (
         Org,
         Profile,
@@ -70,6 +71,17 @@ def test_bad_envelope_and_mock(deliver, created):
         EduplusWebhookEvent,
     ):
         assert not model.objects.exists()
+
+
+def test_rejection_is_logged_without_values(deliver, created, caplog, integration):
+    created["tenant"]["code"] = ["secret-looking-value"]
+    created["oauth_client"]["token_endpoint"] = "https://elsewhere.example/token"
+    assert deliver(created).status_code == 422
+    (record,) = [r for r in caplog.records if "webhook rejected" in r.getMessage()]
+    message = record.getMessage()
+    assert "tenant.code" in message and "oauth_client: Unexpected issuer" in message
+    assert "secret-looking-value" not in message and "elsewhere" not in message
+    assert created["oauth_client"]["client_secret"] not in message
 
 
 def test_retry_and_redelivery(tenant, created, deliver):

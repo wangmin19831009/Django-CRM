@@ -52,7 +52,9 @@ Select these events explicitly:
 
 Run a production-environment test in the console before activating. A signed mock returns
 `{"mock": true}` without provisioning anything. A 401 means the signature or five-minute
-timestamp check failed. Check the signing secret, clock and proxy first.
+timestamp check failed. Check the signing secret, clock and proxy first. The test carries sample
+data, so its payload is not checked against this deployment's app id and issuer. A real event
+that fails those checks gets 422, and the API log names the failing fields (never their values).
 
 ### Event ordering
 

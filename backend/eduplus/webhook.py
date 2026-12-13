@@ -16,6 +16,20 @@ from eduplus.payloads import WebhookPayload
 logger = logging.getLogger(__name__)
 
 
+def _error_paths(errors, prefix=""):
+    """Where a payload failed. Field messages can echo the value sent, so they are dropped;
+    non-field messages are this module's own fixed text."""
+    paths = []
+    for key, value in errors.items():
+        if key == "non_field_errors":
+            paths += [f"{prefix.rstrip('.') or 'payload'}: {m}" for m in value]
+        elif isinstance(value, dict):
+            paths += _error_paths(value, f"{prefix}{key}.")
+        else:
+            paths.append(prefix + key)
+    return paths
+
+
 def _authenticated(request, event):
     timestamp = request.headers.get("X-EduPlus-Timestamp", "")
     if not timestamp.isascii() or not timestamp.isdecimal() or len(timestamp) > 19:
@@ -54,11 +68,18 @@ class WebhookView(EduplusEndpoint):
             body = json.loads(request.body)
         except (ValueError, RecursionError):
             return Response({"error": "Invalid JSON"}, status=400)
-        payload = WebhookPayload(data=body, context={"event": event})
-        if not payload.is_valid():
-            return Response({"error": "Invalid EduPlus event"}, status=422)
+        # The developer portal's test carries sample data that cannot match this deployment
+        # (its app id, its issuer), and a test is never processed, so a signed one is enough.
         if request.headers.get("X-EduPlus-Mock", "").lower() == "true":
             return Response({"mock": True})
+        payload = WebhookPayload(data=body, context={"event": event})
+        if not payload.is_valid():
+            logger.warning(
+                "EduPlus webhook rejected: event=%s %s",
+                event[:64],
+                "; ".join(_error_paths(payload.errors)),
+            )
+            return Response({"error": "Invalid EduPlus event"}, status=422)
         try:
             outcome, status = process_event(payload.validated_data)
         except Exception as exc:
