@@ -62,6 +62,20 @@ def test_unused_fields_sent_as_null(deliver, created):
     assert deliver(created | {"oauth_client": None}).status_code == 422
     revoked = created | {"event": "credential.revoked", "credential": None}
     assert deliver(revoked).status_code == 422
+    # A credential event carries its subscription with a null status.
+    revoked = created | {
+        "event": "credential.revoked",
+        "event_id": str(uuid.uuid4()),
+        "subscription": {"id": 25, "status": None},
+        "credential": {"client_id": "north-client"},
+    }
+    assert deliver(revoked).status_code == 200
+    suspended = created | {
+        "event": "subscription.suspended",
+        "event_id": str(uuid.uuid4()),
+        "subscription": {"id": 25, "status": None},
+    }
+    assert deliver(suspended).status_code == 422
 
 
 def test_bad_envelope_and_mock(deliver, created):

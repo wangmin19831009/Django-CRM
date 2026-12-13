@@ -54,7 +54,9 @@ class App(serializers.Serializer):
 class Subscription(serializers.Serializer):
     id = Number(allow_null=True)
     status = serializers.ChoiceField(
-        choices=["active", "suspended", "expired", "terminated"], required=False
+        choices=["active", "suspended", "expired", "terminated"],
+        required=False,
+        allow_null=True,  # credential events carry the subscription with a null status
     )
     status_reason = Text(required=False, allow_null=True, allow_blank=True)
     subscribed_at = serializers.DateTimeField(
@@ -137,7 +139,7 @@ class WebhookPayload(serializers.Serializer):
             return attrs
 
         sub = attrs["subscription"]
-        if sub["id"] is None or "status" not in sub:
+        if sub["id"] is None or sub.get("status") is None:
             raise serializers.ValidationError("Missing subscription")
         if (
             event == "subscription.expired"
