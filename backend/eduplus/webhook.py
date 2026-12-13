@@ -24,9 +24,9 @@ def _error_paths(errors, prefix=""):
         if key == "non_field_errors":
             paths += [f"{prefix.rstrip('.') or 'payload'}: {m}" for m in value]
         elif isinstance(value, dict):
-            paths += _error_paths(value, f"{prefix}{key}.")
+            paths += _error_paths(value, f"{prefix}{key}.")  # keys may be list indexes
         else:
-            paths.append(prefix + key)
+            paths.append(f"{prefix}{key}")
     return paths
 
 

@@ -56,8 +56,17 @@ def created(integration):
 def deliver(integration):
     client = Client(enforce_csrf_checks=True)
 
-    def post(payload, *, key=None, event=None, offset=0, raw=None, mock=False):
-        body = json.dumps(payload).encode()
+    def post(
+        payload,
+        *,
+        key=None,
+        event=None,
+        offset=0,
+        raw=None,
+        signed_raw=None,
+        mock=False,
+    ):
+        body = signed_raw if signed_raw is not None else json.dumps(payload).encode()
         ts = int(time.time()) + offset
         event = event or payload["event"]
         signature = hmac.new(

@@ -61,6 +61,7 @@ def test_bad_envelope_and_mock(deliver, created):
     for body in (created, created | {"tenant": []}, created | {"app": {"id": 1}}):
         response = deliver(body, mock=True)
         assert response.status_code == 200 and response.json() == {"mock": True}
+    assert deliver(created, signed_raw=b"{", mock=True).status_code == 400
     for model in (
         Org,
         Profile,
@@ -75,12 +76,16 @@ def test_bad_envelope_and_mock(deliver, created):
 
 def test_rejection_is_logged_without_values(deliver, created, caplog, integration):
     created["tenant"]["code"] = ["secret-looking-value"]
+    created["subscription"]["status"] = "echoed-status-value"  # DRF echoes a bad choice
     created["oauth_client"]["token_endpoint"] = "https://elsewhere.example/token"
     assert deliver(created).status_code == 422
     (record,) = [r for r in caplog.records if "webhook rejected" in r.getMessage()]
     message = record.getMessage()
-    assert "tenant.code" in message and "oauth_client: Unexpected issuer" in message
-    assert "secret-looking-value" not in message and "elsewhere" not in message
+    assert "tenant.code" in message and "subscription.status" in message
+    assert "oauth_client: Unexpected issuer" in message and "elsewhere" not in message
+    assert (
+        "secret-looking-value" not in message and "echoed-status-value" not in message
+    )
     assert created["oauth_client"]["client_secret"] not in message
 
 
