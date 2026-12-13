@@ -85,3 +85,23 @@ the pod log. EduPlus mode turns native sign-in off, so no message carries a sign
 tenants hold synthetic data only. Customer-portal sign-in codes and portal links still go
 through email and would appear in the worker log, so the customer portal is not used on Test
 until an SMTP relay is approved; then point `EMAIL_BACKEND` at SMTP.
+
+## Production requirements (not met on Test)
+
+Test runs with exceptions the product owner accepted for synthetic data only. A production
+deployment must not go live until each of these holds:
+
+1. **Two database roles.** A migration owner that owns the schema and business tables, and a
+   separate application runtime role that the backend, worker and beat use. The runtime role has
+   no `SUPERUSER`, no `BYPASSRLS`, owns no business table, and holds no privilege that can create,
+   alter or drop an RLS policy or disable row security (only `SELECT`, `INSERT`, `UPDATE`,
+   `DELETE` on tables and `USAGE` on sequences). Test uses the single owner role
+   `epcrm_test_owner` because the managed database grants no other.
+2. **Encrypted transport to Redis and RabbitMQ** (`rediss://`, `amqps://`, verified certificates),
+   plus network access rules that admit only EPCRM's own workloads. Test uses plain connections on
+   the trusted private network.
+3. **Client IP for rate limits.** The organization-code lookup limit is per client address. On
+   Test every visitor shares one bucket because the proxies do not pass the address through.
+   Production needs the relay secret (`RELAY_SECRET`) between the web app and the API, and a
+   trusted proxy path that sets the visitor address. Forwarded headers from untrusted hops are
+   never believed.
