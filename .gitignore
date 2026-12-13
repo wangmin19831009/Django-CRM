@@ -79,3 +79,6 @@ openapi.json
 TODO.md
 .playwright-mcp
 .superpowers/
+
+# Local deployment secrets (deploy/test/secrets.sh reads them)
+.secrets/

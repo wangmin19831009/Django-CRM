@@ -21,9 +21,9 @@ Backing services are the managed Test ones, not pods in this namespace:
 
 | Service | Use | Notes |
 |---|---|---|
-| PostgreSQL `pgsql` (database `epcrm`) | Django, migrations | TLS `verify-full` against `crm-pg-ca`; role `epcrm_test_owner` is `NOSUPERUSER NOBYPASSRLS`, and tables use `FORCE ROW LEVEL SECURITY`, so RLS binds it although it owns them |
-| RabbitMQ vhost `epcrm` | Celery broker | No result backend: nothing reads task results |
-| Redis (shared DB 0) | Django cache, DRF throttle counters | The ACL admits only keys under `epcrm:test:` (`CACHE_KEY_PREFIX`) |
+| PostgreSQL `pgsql` (database `epcrm`) | Django, migrations | TLS `verify-full` against `crm-pg-ca`; role `epcrm_test_owner` is `NOSUPERUSER NOBYPASSRLS`, and tables use `FORCE ROW LEVEL SECURITY`, so RLS binds its queries although it owns them. As owner it could still drop or alter policies, so this single role is acceptable for synthetic Test data only: production needs a separate non-owner runtime role |
+| RabbitMQ vhost `epcrm` | Celery broker | No result backend: nothing reads task results. Plain AMQP, on the trusted private network only |
+| Redis (shared DB 0) | Django cache, DRF throttle counters | The ACL admits only keys under `epcrm:test:` (`CACHE_KEY_PREFIX`). Plain Redis protocol, on the trusted private network only |
 | MinIO `minio.f123.pub`, bucket `epcrm` | Uploaded files | Private bucket; policy `epcrm-objects-rw` |
 
 ## Secrets
@@ -53,9 +53,12 @@ sed -e "s#__BACKEND_IMAGE__#docker-hub.f123.pub/lfun/bottlecrm-backend@sha256:<d
     epcrm-test.yaml > "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
 ./secrets.sh all
 $K delete job crm-migrate --ignore-not-found        # a Job's pod template is immutable
-$K apply -f "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
+# Migrate first: applying everything at once would roll the Deployments onto the new image
+# before the schema exists, and /healthz/ is static, so it would not hold traffic back.
+$K apply -l epcrm.f123.pub/phase=migrate -f "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
 $K wait --for=condition=complete job/crm-migrate --timeout=600s
-$K rollout restart deploy/crm-backend deploy/crm-worker deploy/crm-beat   # start on the migrated schema
+$K apply -f "$XDG_RUNTIME_DIR/epcrm-test.rendered.yaml"
+$K rollout restart deploy/crm-backend deploy/crm-worker deploy/crm-beat   # pick up changed Secrets
 ```
 
 `/mcp`, the webhook, the MCP metadata and `/healthz/` sit in their own Ingress. Traefik serves

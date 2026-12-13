@@ -9,7 +9,7 @@ metadata:
 ---
 apiVersion: v1
 kind: ConfigMap
-metadata: {name: crm-backend-env, namespace: crm-test}
+metadata: {name: crm-backend-env, namespace: crm-test, labels: {epcrm.f123.pub/phase: migrate}}
 data:
   ENV_TYPE: prod
   DEBUG: "False"
@@ -45,7 +45,7 @@ data:
 ---
 apiVersion: batch/v1
 kind: Job
-metadata: {name: crm-migrate, namespace: crm-test}
+metadata: {name: crm-migrate, namespace: crm-test, labels: {epcrm.f123.pub/phase: migrate}}
 spec:
   backoffLimit: 2
   template:
