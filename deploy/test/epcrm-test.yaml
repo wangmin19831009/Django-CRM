@@ -1,0 +1,263 @@
+# EPCRM on the Test cluster (namespace crm-test). No secret values live here: see README.md.
+# __BACKEND_IMAGE__ and __FRONTEND_IMAGE__ are replaced with digest-pinned refs at apply time.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crm-test
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: crm-postgres-init, namespace: crm-test}
+data:
+  10-roles.sh: |
+    #!/bin/bash
+    # Owner runs migrations; the app role is the policy-bound runtime role. Neither is a superuser.
+    set -euo pipefail
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres \
+      -v owner_pw="$CRM_OWNER_PASSWORD" -v app_pw="$CRM_APP_PASSWORD" <<'SQL'
+    CREATE ROLE crm_owner LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD :'owner_pw';
+    CREATE ROLE crm_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE PASSWORD :'app_pw';
+    CREATE DATABASE bottlecrm OWNER crm_owner;
+    SQL
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d bottlecrm <<'SQL'
+    REVOKE ALL ON DATABASE bottlecrm FROM PUBLIC;
+    GRANT CONNECT ON DATABASE bottlecrm TO crm_app;
+    ALTER SCHEMA public OWNER TO crm_owner;
+    GRANT USAGE ON SCHEMA public TO crm_app;
+    ALTER DEFAULT PRIVILEGES FOR ROLE crm_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO crm_app;
+    ALTER DEFAULT PRIVILEGES FOR ROLE crm_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO crm_app;
+    SQL
+---
+apiVersion: v1
+kind: Service
+metadata: {name: crm-postgres, namespace: crm-test}
+spec:
+  selector: {app: crm-postgres}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: crm-postgres, namespace: crm-test}
+spec:
+  serviceName: crm-postgres
+  replicas: 1
+  selector: {matchLabels: {app: crm-postgres}}
+  template:
+    metadata: {labels: {app: crm-postgres}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: postgres
+          image: docker-hub.f123.pub/base/postgres:17@sha256:e711be2c7ff64c9eb8883fc87571621be6caa2f943d825a49e5d20ac5b0221d7
+          env:
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: POSTGRES_PASSWORD}}}
+            - {name: CRM_OWNER_PASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_OWNER_PASSWORD}}}
+            - {name: CRM_APP_PASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_APP_PASSWORD}}}
+          ports: [{containerPort: 5432}]
+          readinessProbe: {exec: {command: [pg_isready, -U, postgres]}, periodSeconds: 5}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 1Gi}}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: init
+          configMap: {name: crm-postgres-init, defaultMode: 0555}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: syno-nfs
+        resources: {requests: {storage: 10Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: crm-redis, namespace: crm-test}
+spec:
+  selector: {app: crm-redis}
+  ports: [{port: 6379}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crm-redis, namespace: crm-test}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crm-redis}}
+  template:
+    metadata: {labels: {app: crm-redis}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: redis
+          image: docker-hub.f123.pub/base/redis:7-alpine
+          args: [--save, "", --appendonly, "no"]
+          ports: [{containerPort: 6379}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: crm-backend-env, namespace: crm-test}
+data:
+  ENV_TYPE: prod
+  DEBUG: "False"
+  ALLOWED_HOSTS: epcrm-test.f123.pub,epcrm-api-test.f123.pub,crm-backend
+  CSRF_TRUSTED_ORIGINS: https://epcrm-test.f123.pub,https://epcrm-api-test.f123.pub
+  CORS_ALLOWED_ORIGINS: https://epcrm-test.f123.pub
+  FRONTEND_URL: https://epcrm-test.f123.pub
+  DOMAIN_NAME: https://epcrm-api-test.f123.pub
+  DBHOST: crm-postgres
+  DBPORT: "5432"
+  DBNAME: bottlecrm
+  DBUSER: crm_app
+  CELERY_BROKER_URL: redis://crm-redis:6379/0
+  CELERY_RESULT_BACKEND: redis://crm-redis:6379/1
+  CACHE_URL: redis://crm-redis:6379/2
+  # No approved Test SMTP relay exists. Native sign-in is off in EduPlus mode, so no
+  # mail carries a sign-in link; Test tenants hold synthetic data only.
+  EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+  DEFAULT_FROM_EMAIL: noreply@epcrm-test.f123.pub
+  AWS_S3_ENDPOINT_URL: https://minio.f123.pub
+  AWS_S3_ADDRESSING_STYLE: path
+  EDUPLUS_ENABLED: "true"
+  EDUPLUS_ISSUER: https://eduplus-auth-test.f123.pub/realms/eduplus
+  EDUPLUS_OIDC_REDIRECT_URI: https://epcrm-test.f123.pub/login/eduplus/callback
+  EDUPLUS_MCP_RESOURCE: https://epcrm-test.f123.pub/mcp
+  # Confirmed against a real EduPlus2 access token before acceptance.
+  EDUPLUS_MCP_AUDIENCE: https://epcrm-test.f123.pub/mcp
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: crm-migrate, namespace: crm-test}
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: migrate
+          image: __BACKEND_IMAGE__
+          command: [python, manage.py, migrate, --noinput]
+          envFrom: [{configMapRef: {name: crm-backend-env}}, {secretRef: {name: crm-backend}}, {secretRef: {name: crm-storage}}]
+          env:
+            - {name: DBUSER, value: crm_owner}
+            - {name: DBPASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_OWNER_PASSWORD}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: crm-backend, namespace: crm-test}
+spec:
+  selector: {app: crm-backend}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crm-backend, namespace: crm-test}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crm-backend}}
+  template:
+    metadata: {labels: {app: crm-backend}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: backend
+          image: __BACKEND_IMAGE__
+          command: [sh, -c, "python manage.py collectstatic --noinput -v0 && exec uvicorn crm.asgi:application --host 0.0.0.0 --port 8000 --lifespan on --workers 2"]
+          envFrom: [{configMapRef: {name: crm-backend-env}}, {secretRef: {name: crm-backend}}, {secretRef: {name: crm-storage}}]
+          env:
+            - {name: DBPASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_APP_PASSWORD}}}
+          ports: [{containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /healthz/, port: 8000, httpHeaders: [{name: Host, value: crm-backend}]}, periodSeconds: 10}
+          resources: {requests: {cpu: 200m, memory: 512Mi}, limits: {memory: 1536Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crm-worker, namespace: crm-test}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crm-worker}}
+  template:
+    metadata: {labels: {app: crm-worker}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: worker
+          image: __BACKEND_IMAGE__
+          command: [celery, -A, crm, worker, --loglevel=INFO, --concurrency=2]
+          envFrom: [{configMapRef: {name: crm-backend-env}}, {secretRef: {name: crm-backend}}, {secretRef: {name: crm-storage}}]
+          env:
+            - {name: DBPASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_APP_PASSWORD}}}
+          resources: {requests: {cpu: 100m, memory: 384Mi}, limits: {memory: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crm-beat, namespace: crm-test}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: crm-beat}}
+  template:
+    metadata: {labels: {app: crm-beat}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: beat
+          image: __BACKEND_IMAGE__
+          command: [celery, -A, crm, beat, --loglevel=INFO, --schedule=/tmp/celerybeat-schedule]
+          envFrom: [{configMapRef: {name: crm-backend-env}}, {secretRef: {name: crm-backend}}, {secretRef: {name: crm-storage}}]
+          env:
+            - {name: DBPASSWORD, valueFrom: {secretKeyRef: {name: crm-postgres, key: CRM_APP_PASSWORD}}}
+          resources: {requests: {cpu: 50m, memory: 256Mi}, limits: {memory: 512Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: crm-frontend, namespace: crm-test}
+spec:
+  selector: {app: crm-frontend}
+  ports: [{port: 3000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crm-frontend, namespace: crm-test}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crm-frontend}}
+  template:
+    metadata: {labels: {app: crm-frontend}}
+    spec:
+      imagePullSecrets: [{name: crm-registry}]
+      containers:
+        - name: frontend
+          image: __FRONTEND_IMAGE__
+          env:
+            - {name: PUBLIC_DJANGO_API_URL, value: "http://crm-backend:8000"}
+            - {name: EDUPLUS_ENABLED, value: "true"}
+            - {name: NODE_ENV, value: production}
+          ports: [{containerPort: 3000}]
+          readinessProbe: {tcpSocket: {port: 3000}, periodSeconds: 10}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 768Mi}}
+---
+# epcrm-test.f123.pub serves the web app plus exactly the backend paths EduPlus2 and MCP
+# clients call; the web app owns every other /api/* path. epcrm-api-test.f123.pub is
+# Django alone, for the links the API builds from DOMAIN_NAME (feeds, web forms, portals).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: epcrm
+  namespace: crm-test
+spec:
+  ingressClassName: traefik  # the edge forwards *.f123.pub hosts it does not special-case to Traefik
+  rules:
+    - host: epcrm-test.f123.pub
+      http:
+        paths:
+          - {path: /api/eduplus/webhook/, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+          - {path: /mcp, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+          - {path: /.well-known/oauth-protected-resource, pathType: Prefix, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+          - {path: /healthz/, pathType: Exact, backend: {service: {name: crm-backend, port: {number: 8000}}}}
+          - {path: /, pathType: Prefix, backend: {service: {name: crm-frontend, port: {number: 3000}}}}
+    - host: epcrm-api-test.f123.pub
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: crm-backend, port: {number: 8000}}}}

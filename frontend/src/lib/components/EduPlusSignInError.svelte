@@ -2,7 +2,6 @@
   import { m } from '#lib/paraglide/messages.js';
   import { resolve } from '$app/paths';
   import '#lib/v2/styles/v2.css';
-  import imgLogo from '#lib/assets/images/logo.png';
 
   let { status, error }: { status: number; error: string } = $props();
 </script>
@@ -14,7 +13,6 @@
 <main class="v2-root v2-auth">
   <div class="v2-auth-box">
     <div class="v2-auth-brand">
-      <img src={imgLogo} alt="" />
       <b>{m.common_brand()}</b>
     </div>
     <div class="v2-auth-card">

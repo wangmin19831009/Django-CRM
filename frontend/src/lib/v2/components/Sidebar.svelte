@@ -23,7 +23,6 @@
     Bell,
     SlidersHorizontal,
     Search,
-    Smartphone,
     Boxes,
     Briefcase,
     LogOut
@@ -165,18 +164,6 @@
     <a class="v2-link" href={resolve('help')}>
       <CircleHelp />
       {m.nav_help()}
-    </a>
-    <!-- The phone app for people on the hosted service. No pulsing dot. A
-         download link is not something that needs you right now, and v2 keeps
-         attention for the things that do. -->
-    <a
-      class="v2-link"
-      href="https://play.google.com/store/apps/details?id=io.bottlecrm&hl=en"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Smartphone />
-      {m.nav_download_app()}
     </a>
     <!-- Leaving the app. Last in the list, and a plain link. /logout is a
          server load that clears the auth cookies and redirects to /login, so a

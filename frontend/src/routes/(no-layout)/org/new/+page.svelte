@@ -5,7 +5,6 @@
   import '#lib/v2/styles/v2.css';
   import { enhance } from '$app/forms';
   import { goto } from '$app/navigation';
-  import imgLogo from '#lib/assets/images/logo.png';
   import { ArrowLeft, Check, AlertCircle } from '@lucide/svelte';
   import type { PageProps } from './$types';
 
@@ -49,7 +48,6 @@
 <div class="v2-root v2-auth">
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
-      <img src={imgLogo} alt="" />
       <b>{m.common_brand()}</b>
     </a>
 

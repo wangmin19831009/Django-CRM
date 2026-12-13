@@ -7,7 +7,6 @@
   import { enhance, type SubmitFunction } from '$app/forms';
 
   import imgGoogle from '#lib/assets/images/google.svg';
-  import imgLogo from '#lib/assets/images/logo.png';
   import { Mail, Check } from '@lucide/svelte';
   import type { PageProps } from './$types';
 
@@ -48,7 +47,6 @@
 <div class="v2-root v2-auth">
   <div class="v2-auth-box">
     <a href={resolve('')} class="v2-auth-brand">
-      <img src={imgLogo} alt="" />
       <b>{m.common_brand()}</b>
     </a>
 
