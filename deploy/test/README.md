@@ -48,8 +48,9 @@ $K wait --for=condition=complete job/crm-migrate --timeout=600s
 $K rollout restart deploy/crm-backend deploy/crm-worker deploy/crm-beat   # start on the migrated schema
 ```
 
-`/mcp`, the webhook, the MCP metadata and `/healthz/` sit in their own Ingress with a Traefik
-router priority: by rule length alone the web app's `PathPrefix(/)` would win over `Path(/mcp)`.
+`/mcp`, the webhook, the MCP metadata and `/healthz/` sit in their own Ingress. Traefik serves
+them through its ingress-nginx provider, which ranks rules by length and ignores priority
+annotations, so `/mcp` is a `Prefix` path: an `Exact` one loses to the web app's `PathPrefix(/)`.
 `crm-data-stores` admits only the Django, Celery and migration pods to Redis and Postgres.
 
 ## EduPlus2 registration
