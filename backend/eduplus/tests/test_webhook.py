@@ -54,6 +54,16 @@ def test_reject_foreign_endpoint(deliver, created, field, integration):
     assert not Org.objects.exists()
 
 
+def test_unused_fields_sent_as_null(deliver, created):
+    # EduPlus2 serializes the fields an event does not use as null.
+    unused = {"credential": None, "plan": None, "hmac_credential": None, "school": None}
+    assert deliver(created | unused).status_code == 200
+    assert Org.objects.filter(eduplus_tenant__tenant_id=12).exists()
+    assert deliver(created | {"oauth_client": None}).status_code == 422
+    revoked = created | {"event": "credential.revoked", "credential": None}
+    assert deliver(revoked).status_code == 422
+
+
 def test_bad_envelope_and_mock(deliver, created):
     assert deliver(created, event="subscription.suspended").status_code == 422
     assert deliver(created | {"app": {"id": 17}}).status_code == 422

@@ -108,8 +108,10 @@ class WebhookPayload(serializers.Serializer):
     tenant = Tenant()
     app = App()
     subscription = Subscription()
-    oauth_client = OAuthClient(required=False)
-    credential = Credential(required=False)
+    # EduPlus2 sends the fields an event does not use as null; validate() requires each
+    # where its event needs it.
+    oauth_client = OAuthClient(required=False, allow_null=True)
+    credential = Credential(required=False, allow_null=True)
     actor = Actor(required=False, allow_null=True)
 
     def validate(self, attrs):
